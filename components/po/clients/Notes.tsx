@@ -22,13 +22,21 @@ import {
 } from 'react';
 import { hueOf } from '../people/Peep';
 import { coachOf, faceOf, type Client, type Note, type Person } from './model';
-import type { Done, Why } from './port';
+import type { Done } from './port';
+import { edited, gone, pinned, wrote } from './proof';
 import { firstName, useFile, useSay } from './kit';
+import type { Proof } from './proof';
+import { useReach } from './reach';
 import { Face, isImeKey, SPRING, useKeys, useWide } from './vis';
 
 const MAX = 5000;
+/** A note has the colour of its writer's portrait. Without a portrait it is the gym's own, and LIFTER's blue where no gym has one. */
 const hue = (p: Pick<Person, 'look'> | null) =>
-  ({ '--h': p?.look ? hueOf(p.look, 'hues') : 250 }) as CSSProperties;
+  ({
+    '--hc': p?.look
+      ? `oklch(0.7 0.14 ${hueOf(p.look, 'hues')})`
+      : 'var(--gym-mid, oklch(0.7 0.14 250))',
+  }) as CSSProperties;
 export function Notes({ c }: { c: Client }) {
   const { t, n, date, why } = useSay(),
     { port, act, drafts, draft } = useFile(),
@@ -37,7 +45,7 @@ export function Notes({ c }: { c: Client }) {
     me = faceOf(c, c.me);
   const text = drafts[key] ?? '',
     [busy, setBusy] = useState(false),
-    [failed, setFailed] = useState<Why | null>(null),
+    [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null),
     [older, setOlder] = useState<{ notes: Note[]; more: boolean } | null>(null),
     [found, setFound] = useState<{ word: string; notes: Note[] | null } | null>(
       null,
@@ -50,7 +58,9 @@ export function Notes({ c }: { c: Client }) {
     [pin, setPin] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null),
     look = useRef<HTMLInputElement>(null),
+    sheet = useRef<HTMLDivElement>(null),
     [wall, W] = useWide<HTMLDivElement>(900);
+  useReach(sheet, !!text || !!failed);
   useKeys({
     KeyN: () => area.current?.focus(),
     KeyS: () => look.current?.focus(),
@@ -139,15 +149,16 @@ export function Notes({ c }: { c: Client }) {
   const add = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
-    setFailed(null);
     let nid = '';
-    const done = await act(async () => {
-      const r = await port.addNote(text, pin);
-      if (r.ok) nid = r.id ?? '';
-      return r;
-    });
+    const done = await (failed?.again?.() ??
+      act(async () => {
+        const r = await port.addNote(text, pin);
+        if (r.ok) nid = r.id ?? '';
+        return r;
+      }, wrote(text)));
     setBusy(false);
     if (done.ok) {
+      setFailed(null);
       draft(key, '');
       setPin(false);
       setBy(null);
@@ -155,11 +166,13 @@ export function Notes({ c }: { c: Client }) {
       setTimeout(
         () =>
           document
-            .querySelector<HTMLElement>(`[data-id="${nid}"] .nw-note`)
+            .querySelector<HTMLElement>(
+              nid ? `[data-id="${nid}"] .nw-note` : '.nw-cols .nw-note',
+            )
             ?.focus({ preventScroll: true }),
         80,
       );
-    } else setFailed(done.why);
+    } else setFailed(done);
   };
   const cols = W > 900 ? 3 : W > 540 ? 2 : 1,
     shown = list.slice(0, many);
@@ -203,7 +216,7 @@ export function Notes({ c }: { c: Client }) {
         data-has={!!text || undefined}
       >
         <Face who={me} />
-        <div className="nw-sheet">
+        <div className="nw-sheet" ref={sheet}>
           <label htmlFor={id}>
             {t(
               `What should the team know about ${firstName(c)}?`,
@@ -217,6 +230,7 @@ export function Notes({ c }: { c: Client }) {
             placeholder={t('Add a note for the team', 'اكتب ملاحظة للفريق')}
             maxLength={MAX}
             value={text}
+            readOnly={!!failed?.again}
             onChange={(e) => draft(key, e.target.value)}
             aria-describedby={`${id}p`}
             onKeyDown={(e) => {
@@ -239,7 +253,10 @@ export function Notes({ c }: { c: Client }) {
           />
           {failed && (
             <p role="alert" className="cd-bad">
-              {why(failed, t('Your text is still here.', 'كلامك لسه موجود.'))}
+              {why(
+                failed.why,
+                t('Your text is still here.', 'كلامك لسه موجود.'),
+              )}
             </p>
           )}
           <div>
@@ -260,7 +277,13 @@ export function Notes({ c }: { c: Client }) {
               onClick={() => void add()}
             >
               <ArrowUp size={18} aria-hidden />
-              {busy ? t('Saving', 'بنحفظ') : t('Save note', 'احفظ الملاحظة')}
+              {failed?.again
+                ? busy
+                  ? t('Checking', 'بنتأكد')
+                  : t('Check if it was saved', 'اتأكد اتحفظت ولا لأ')
+                : busy
+                  ? t('Saving', 'بنحفظ')
+                  : t('Save note', 'احفظ الملاحظة')}
             </button>
           </div>
         </div>
@@ -446,8 +469,12 @@ export function Notes({ c }: { c: Client }) {
                           x.pinned ? t('Unpin', 'فك التثبيت') : t('Pin', 'ثبّت')
                         }
                         onClick={() =>
-                          void act(() => port.pinNote(x.id, !x.pinned)).then(
-                            (r) => setFailed(r.ok ? null : r.why),
+                          void act(
+                            () => port.pinNote(x.id, !x.pinned),
+                            pinned(x.id, !x.pinned),
+                          ).then((r) =>
+                            /* A pin can be pressed twice without harm, so there is nothing to check first. */
+                            setFailed(r.ok ? null : { ok: false, why: r.why }),
                           )
                         }
                       >
@@ -515,32 +542,57 @@ function Reader({
   role: (n: string) => string;
 }) {
   const { t, date, time, ar, lang, why } = useSay(),
-    { port, act } = useFile(),
+    { port, act, look } = useFile(),
+    /* What the note said when the pencil was taken. */
+    [base, setBase] = useState(''),
+    [theirs, setTheirs] = useState<string | null>(null),
     [v, setV] = useState<string | null>(null),
     [sure, setSure] = useState<null | 'drop' | 'leave'>(null),
     [busy, setBusy] = useState(false),
-    [bad, setBad] = useState<Why | null>(null),
+    [bad, setBad] = useState<Extract<Done, { ok: false }> | null>(null),
     id = useId(),
-    key = x?.id;
+    key = x?.id,
+    mine = !!x && (port.mayEdit?.(x) ?? true),
+    drop = port.dropNote;
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- another note, a fresh sheet
     setV(null);
     setSure(null);
     setBad(null);
     setBusy(false);
+    setTheirs(null);
   }, [key]);
   const out = () =>
     v !== null && x && v !== x.text && sure !== 'leave'
       ? setSure('leave')
       : close();
-  const run = async (f: () => Promise<Done>, then?: () => void) => {
+  const run = async (f: () => Promise<Done>, did: Proof, then?: () => void) => {
     if (busy) return;
     setBusy(true);
-    setBad(null);
-    const done = await act(f);
+    const done = await (bad?.again?.() ?? act(f, did));
     setBusy(false);
-    if (done.ok) then?.();
-    else setBad(done.why);
+    if (done.ok) {
+      setBad(null);
+      then?.();
+    } else setBad(done);
+  };
+  /* The server keeps the last text it is given. So before ours goes, one look: did somebody else rewrite it since? */
+  const save = async () => {
+    if (!x || v === null || busy) return;
+    if (!bad?.again) {
+      setBusy(true);
+      const now = (await look())?.notes.find((n) => n.id === x.id);
+      setBusy(false);
+      if (now && now.text !== (theirs ?? base)) return setTheirs(now.text);
+    }
+    await run(
+      () => port.editNote(x.id, v),
+      edited(x.id, v),
+      () => {
+        setV(null);
+        setTheirs(null);
+      },
+    );
   };
   return (
     <Dialog.Root open={!!x} onOpenChange={(o) => !o && out()}>
@@ -657,10 +709,7 @@ function Reader({
                             v !== x.text
                           ) {
                             e.preventDefault();
-                            void run(
-                              () => port.editNote(x.id, v),
-                              () => setV(null),
-                            );
+                            void save();
                           }
                         }}
                       />
@@ -668,8 +717,34 @@ function Reader({
                   )}
                   {bad && (
                     <p role="alert" className="cd-bad">
-                      {why(bad)}
+                      {why(
+                        bad.why,
+                        v === null
+                          ? ''
+                          : t('Your text is still here.', 'كلامك لسه موجود.'),
+                      )}
                     </p>
+                  )}
+                  {theirs !== null && v !== null && !bad && (
+                    <div role="alert" className="nw-theirs">
+                      <b>
+                        {t(
+                          'Somebody rewrote this note while you were typing:',
+                          'حد عدّل الملاحظة دي وإنت بتكتب:',
+                        )}
+                      </b>
+                      <q dir="auto">{theirs}</q>
+                      <button
+                        type="button"
+                        className="cx-text"
+                        onClick={() => {
+                          setV(null);
+                          setTheirs(null);
+                        }}
+                      >
+                        {t('Take theirs', 'خد بتاعته')}
+                      </button>
+                    </div>
                   )}
                   {sure && (
                     <p role="alert" className="nw-sure">
@@ -700,12 +775,14 @@ function Reader({
                           data-bad
                           disabled={busy}
                           onClick={() =>
-                            void run(() => port.dropNote(x.id), close)
+                            void run(() => drop!(x.id), gone(x.id), close)
                           }
                         >
-                          {busy
-                            ? t('Deleting', 'بنمسح')
-                            : t('Delete note', 'امسح الملاحظة')}
+                          {bad?.again
+                            ? t('Check if it is gone', 'اتأكد اتمسحت ولا لأ')
+                            : busy
+                              ? t('Deleting', 'بنمسح')
+                              : t('Delete note', 'امسح الملاحظة')}
                         </button>
                       </>
                     ) : sure === 'leave' ? (
@@ -731,26 +808,38 @@ function Reader({
                           type="button"
                           data-go
                           disabled={busy || !v.trim() || v === x.text}
-                          onClick={() =>
-                            void run(
-                              () => port.editNote(x.id, v),
-                              () => setV(null),
-                            )
-                          }
+                          onClick={() => void save()}
                         >
-                          {busy ? t('Saving', 'بنحفظ') : t('Save', 'احفظ')}
+                          {bad?.again
+                            ? t('Check if it was saved', 'اتأكد اتحفظت ولا لأ')
+                            : busy
+                              ? t('Saving', 'بنحفظ')
+                              : theirs !== null
+                                ? t('Save mine instead', 'احفظ بتاعتي بدالها')
+                                : t('Save', 'احفظ')}
                         </button>
                       </>
                     ) : (
                       <>
-                        <button type="button" onClick={() => setV(x.text)}>
-                          <Pencil size={16} aria-hidden />
-                          {t('Edit', 'عدّل')}
-                        </button>
+                        {mine && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBase(x.text);
+                              setV(x.text);
+                            }}
+                          >
+                            <Pencil size={16} aria-hidden />
+                            {t('Edit', 'عدّل')}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
-                            void run(() => port.pinNote(x.id, !x.pinned))
+                            void run(
+                              () => port.pinNote(x.id, !x.pinned),
+                              pinned(x.id, !x.pinned),
+                            )
                           }
                         >
                           {x.pinned ? (
@@ -762,14 +851,16 @@ function Reader({
                             ? t('Unpin', 'فك التثبيت')
                             : t('Pin', 'ثبّت')}
                         </button>
-                        <button
-                          type="button"
-                          data-bad
-                          onClick={() => setSure('drop')}
-                        >
-                          <Trash2 size={16} aria-hidden />
-                          {t('Delete', 'امسح')}
-                        </button>
+                        {drop && (
+                          <button
+                            type="button"
+                            data-bad
+                            onClick={() => setSure('drop')}
+                          >
+                            <Trash2 size={16} aria-hidden />
+                            {t('Delete', 'امسح')}
+                          </button>
+                        )}
                       </>
                     )}
                   </footer>

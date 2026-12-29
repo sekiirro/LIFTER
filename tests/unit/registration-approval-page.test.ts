@@ -21,7 +21,6 @@ const mock = vi.hoisted(() => ({
   registrations: vi.fn(),
   review: vi.fn(),
   paymentQueue: vi.fn(),
-  paymentsLedger: vi.fn(),
   paymentStatus: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
@@ -73,22 +72,7 @@ vi.mock('../../lib/supabase/server', () => ({
 vi.mock('../../lib/registration-approval/read', () => ({
   readRegistrationApprovalQueue: vi.fn(),
   readWorkspacePaymentQueue: mock.paymentQueue,
-  readWorkspacePaymentsLedgerPage: mock.paymentsLedger,
   readSubscriptionPaymentStatus: mock.paymentStatus,
-}));
-// P9-2 (prompt3): owners and the Platform Owner get the workspace payments ledger board.
-vi.mock('../../components/payments-wo/PaymentsBoard', () => ({
-  PaymentsBoard: (props: {
-    workspaceId: string;
-    workspaces: unknown[];
-    rows: unknown[];
-  }) =>
-    createElement('div', {
-      'data-testid': 'payments-board',
-      'data-workspace': props.workspaceId,
-      'data-workspaces': String(props.workspaces.length),
-      'data-rows': String(props.rows.length),
-    }),
 }));
 vi.mock('../../components/registration-approval/PaymentQueue', () => ({
   PaymentQueue: (props: { items: unknown[] }) =>
@@ -237,25 +221,10 @@ describe('registration approval and payment pages', () => {
   });
   it('gives a gym owner the payments of their own gym', async () => {
     asPlatformOwner();
-    // The layout draws Payments for the Platform Owner; a Workspace Owner gets the ledger of their own workspace.
+    // The layout draws Payments for the Platform Owner; a gym's owner has their own page (tests/unit/owner-money-page.test.tsx).
     expect(
       await PaymentPage({ searchParams: Promise.resolve({ workspace }) }),
     ).toBeNull();
-    expect(mock.paymentsLedger).not.toHaveBeenCalled();
-    asWorkspaceOwner();
-    mock.paymentsLedger.mockResolvedValue({ today: '2026-12-14', rows: [] });
-    const payments = renderToStaticMarkup(
-      await PaymentPage({ searchParams: Promise.resolve({ workspace }) }),
-    );
-    expect(payments).toContain('data-testid="payments-board"');
-    expect(payments).toContain(`data-workspace="${workspace}"`);
-    expect(mock.paymentsLedger).toHaveBeenCalledWith({
-      workspaceId: workspace,
-      tab: 'all',
-      quick: null,
-      page: 1,
-      pageSize: 20,
-    });
     expect(mock.paymentQueue).not.toHaveBeenCalled();
   });
   it('starts the first answer before the page is sent, for exactly the list the address names', async () => {

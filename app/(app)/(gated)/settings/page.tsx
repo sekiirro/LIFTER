@@ -1,12 +1,10 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { EmptyState } from '../../../../components/ui/States';
-import { SettingsView } from '../../../../components/settings/SettingsView';
+import { LiveOwnSettings } from '../../../../components/settings/LiveOwnSettings';
+import { readOwnLook } from '../../../../lib/platform-owner/own-look.server';
 import { LiveSettings } from '../../../../components/po/settings/LiveSettings';
 import { requireActor } from '../../../../lib/auth/actor';
-import { createSupabaseBrandingRepository } from '../../../../lib/branding/repository';
-import { filterBrandingWorkspaces } from '../../../../lib/branding/workspaces';
-import { DEFAULT_BRAND } from '../../../../lib/design/color';
 import {
   LOCALE_COOKIE,
   THEME_COOKIE,
@@ -15,15 +13,9 @@ import {
 } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n/index';
 import { createSessionClient } from '../../../../lib/supabase/server';
-import { ensureRequestedWorkspace } from '../../../../lib/workspaces/switcher';
 import { TrainerSettings } from '../../../../components/tp/settings/TrainerSettings';
 import { readStaffDisplayNames } from '../../../../lib/staff/display-names';
 import type { Actor } from '../../../../lib/auth/authorize';
-import {
-  publishSettingsBrandingAction,
-  saveSettingsBrandingAction,
-  takePublishedBrandingAction,
-} from '../../settings/actions';
 
 export default async function SettingsPage({
   searchParams,
@@ -36,99 +28,42 @@ export default async function SettingsPage({
   if (actor.role === 'platform_owner') return <LiveSettings />;
   if (actor.role !== 'workspace_owner') notFound();
 
-  const store = await cookies();
-  const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
-  const theme = parseTheme(store.get(THEME_COOKIE)?.value);
-  const m = getMessages(locale);
-
   const client = await createSessionClient();
   if (!client) notFound();
-
-  const [workspaceResult, accountResult] = await Promise.all([
-    client.from('workspaces').select('id,name').order('name'),
-    client.auth.getUser(),
-  ]);
-
+  const { data, error } = actor.activeWorkspaceIds.length
+    ? await client
+        .from('workspaces')
+        .select('id,name')
+        .in('id', actor.activeWorkspaceIds)
+        .is('archived_at', null)
+        .order('name')
+        .order('id')
+    : { data: [], error: null };
   // A failed read is a fetch error (route error boundary with retry), never a not-found.
-  if (workspaceResult.error || !workspaceResult.data)
-    throw new Error('settings_workspaces_read_failed');
-  const query = await searchParams;
-  const requested = Array.isArray(query.workspace)
-    ? undefined
-    : query.workspace;
-  const workspaces = filterBrandingWorkspaces(
-    await ensureRequestedWorkspace(
-      client,
-      actor,
-      workspaceResult.data,
-      requested,
-    ),
-    actor,
-  );
-  if (!workspaces.length) {
+  if (error || !data) throw new Error('settings_workspaces_read_failed');
+  if (!data.length) {
+    const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
     return (
       <main
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
         className="mx-auto max-w-4xl px-4 py-8"
       >
-        <EmptyState title={m['settings.noWorkspace']} />
+        <EmptyState title={getMessages(locale)['settings.noWorkspace']} />
       </main>
     );
   }
-
-  // An unknown or foreign workspace id is a 404, never a silent fallback to another workspace.
-  if (requested && !workspaces.some((w) => w.id === requested)) notFound();
-  const workspaceId = requested ?? workspaces[0]!.id;
-
-  const repository = createSupabaseBrandingRepository(client);
-  let draft: Awaited<ReturnType<typeof repository.getDraft>> | null = null;
-  let current: Awaited<
-    ReturnType<typeof repository.getCurrentPublication>
-  > | null = null;
-  try {
-    /* The person's own draft. Whatever they did not change themselves is what is published now. */
-    [draft, current] = await Promise.all([
-      repository.openDraft(workspaceId),
-      repository.getCurrentPublication(workspaceId),
-    ]);
-  } catch {
-    throw new Error('settings_branding_read_failed');
-  }
-
+  // The same workspace the frame shows. An unknown or foreign one is a 404, never a silent fallback to another.
+  const { workspace } = await searchParams;
+  const asked = Array.isArray(workspace) ? undefined : workspace;
+  const ws = asked ? data.find((w) => w.id === asked) : data[0]!;
+  if (!ws) notFound();
+  /* The look is streamed: a person's own settings never wait for it. */
   return (
-    <SettingsView
-      key={workspaceId}
-      locale={locale}
-      theme={theme}
-      workspaceId={workspaceId}
-      workspaces={workspaces}
-      initial={{
-        revision: draft?.revision ?? 0,
-        nameAr: draft?.fields.names.ar ?? '',
-        nameEn: draft?.fields.names.en ?? '',
-        color: draft?.fields.color ?? current?.fields.color ?? DEFAULT_BRAND,
-        bannerAltAr: draft?.fields.bannerAltText?.ar ?? '',
-        bannerAltEn: draft?.fields.bannerAltText?.en ?? '',
-      }}
-      initialThumbnails={{
-        logo: draft?.assets?.logo?.thumbnailUrl ?? null,
-        banner: draft?.assets?.banner?.thumbnailUrl ?? null,
-      }}
-      published={
-        current
-          ? {
-              revision: current.sequence,
-              nameAr: current.fields.names.ar,
-              nameEn: current.fields.names.en,
-            }
-          : null
-      }
-      userEmail={accountResult.data.user?.email ?? null}
-      actions={{
-        save: saveSettingsBrandingAction,
-        publish: publishSettingsBrandingAction,
-        take: takePublishedBrandingAction,
-      }}
+    <LiveOwnSettings
+      key={ws.id}
+      id={ws.id}
+      label={ws.name}
+      first={readOwnLook(ws.id)}
     />
   );
 }

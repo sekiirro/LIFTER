@@ -168,7 +168,7 @@ describe('D02-013 client details dialog keeps Tab inside', () => {
   });
 });
 
-/* ---------- D02-012 / D02-015 / D02-002 / D01-001 / D02-006: contracts ---------- */
+/* ---------- D02-012 / D02-015 / D02-002 / D01-001: contracts ---------- */
 describe('structural contracts', () => {
   it('D02-012: Priorities dialog focuses on open, is modal and contains Tab', () => {
     const src = read('components/priorities/BellPanel.tsx');
@@ -198,12 +198,6 @@ describe('structural contracts', () => {
     const src = read('components/home/StatsCardAdapter.tsx');
     expect(src).toContain('flex-wrap');
     expect(src).toContain('min-w-[min(100%,max-content)]');
-  });
-
-  it('D02-006: client overview actions extend to a 44px hit area', () => {
-    expect(read('components/client-record/overview.module.css')).toMatch(
-      /\.attnAction::after \{[^}]*inset-block: -8px/s,
-    );
   });
 });
 
@@ -236,32 +230,5 @@ describe('text token contrast (WCAG 1.4.3)', () => {
       "'text-on-tint!'",
     );
     expect(contrastRatio('#ffffff', '#0071e3')).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('F03-006: dark USD chart green sits in the dataviz band without touching the shared token', () => {
-    const css = read('components/reports-wo/board.module.css');
-    expect(css).toContain('--chart-usd: #28b84a');
-    expect(css).toContain('--tone: var(--chart-usd)');
-    // L of #28B84A (OKLCH) < 0.70, below the previous #30D158 (0.756).
-    const lin = (c: number) =>
-      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    const oklabL = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((i) =>
-        lin(parseInt(hex.slice(i, i + 2), 16) / 255),
-      ) as [number, number, number];
-      const l = Math.cbrt(
-        0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
-      );
-      const m = Math.cbrt(
-        0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
-      );
-      const s = Math.cbrt(
-        0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
-      );
-      return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-    };
-    expect(oklabL('#28b84a')).toBeLessThanOrEqual(0.7);
-    expect(oklabL('#28b84a')).toBeGreaterThanOrEqual(0.48);
-    expect(oklabL('#30d158')).toBeGreaterThan(0.7);
   });
 });

@@ -23,7 +23,8 @@ import {
 } from 'react';
 import { Panel } from '../deck/shared';
 import { OUT, travel } from './move';
-import { useStudio, type SaveResult } from './store';
+import { useWords } from './desk';
+import type { SaveResult } from './store';
 
 /** The height of what is inside, so a box can grow to it. */
 export function useHeight() {
@@ -154,7 +155,7 @@ export function Stepper({
   more: string;
   onChange: (n: number) => void;
 }) {
-  const { w } = useStudio();
+  const { w } = useWords();
   const [typed, setTyped] = useState<string | null>(null);
   const now = useRef(value);
   useEffect(() => {
@@ -296,6 +297,22 @@ function useKeyboard() {
  * comes to rest across a control. Scrolling afterwards is the reader's own.
  */
 function clear(dock: HTMLElement) {
+  /* The look editor pins its own picture above the choices, and moves the page itself. */
+  if (dock.closest('.st-look')) {
+    /* Only a field being written in is never left under the bar. */
+    const at = document.activeElement;
+    if (
+      at?.matches('.st-look-side input') &&
+      at.getBoundingClientRect().bottom > dock.getBoundingClientRect().top - 12
+    )
+      at.scrollIntoView({
+        block: 'center',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+      });
+    return;
+  }
   if (!matchMedia('(max-width: 1023px)').matches) return;
   const rise = new DOMMatrix(getComputedStyle(dock).transform).m42;
   const edge = dock.getBoundingClientRect().top - rise;
@@ -331,7 +348,9 @@ function clear(dock: HTMLElement) {
 export function land(from: Element | null) {
   if (from?.contains(document.activeElement))
     document
-      .querySelector<HTMLElement>(':is(.st-tabs, .st-strip) [aria-current]')
+      .querySelector<HTMLElement>(
+        ':is(.st-tabs, .st-strip) [aria-current], .st-look-side > .st-seg [aria-checked="true"]',
+      )
       ?.focus({ preventScroll: true });
 }
 
@@ -356,6 +375,7 @@ export function SaveDock({
   blocked,
   busyWord,
   done,
+  failed,
   review,
   onSave,
   onUndo,
@@ -374,13 +394,15 @@ export function SaveDock({
   busyWord?: string;
   /** Said instead of "Published" when there is more to know, and for longer. */
   done?: string;
+  /** Said instead of "Didn't save", when it is known what stopped it. */
+  failed?: string;
   review?: Review;
   onSave: () => Promise<SaveResult>;
   onUndo: () => void;
   /** Consequences, above the buttons. */
   children?: ReactNode;
 }) {
-  const { w } = useStudio();
+  const { w } = useWords();
   const id = useId();
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>(
     'idle',
@@ -503,7 +525,7 @@ export function SaveDock({
                     {state === 'failed' ? (
                       <p role="alert">
                         <TriangleAlert size={18} aria-hidden />
-                        <span>{w.save.failed}</span>
+                        <span>{failed ?? w.save.failed}</span>
                       </p>
                     ) : (
                       <p role="status">{open ? null : (what ?? w.save.n(n))}</p>

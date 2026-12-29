@@ -8,7 +8,14 @@ import {
   isScene,
   settledIn,
 } from '../../../../../../../components/po/clients/showcase/scenes';
-import { readList, readSampleFile } from '../../../../../../../components/po/clients/showcase/read';
+import {
+  readList,
+  readSampleFile,
+} from '../../../../../../../components/po/clients/showcase/read';
+import {
+  LOCALE_COOKIE,
+  parseLocale,
+} from '../../../../../../../lib/design/preferences';
 import { isShowcaseEnabled } from '../../../../../../../lib/design/showcase';
 
 type Query = Record<string, string | string[] | undefined>;
@@ -24,11 +31,19 @@ export default async function Page({
   if (!isShowcaseEnabled(process.env) || !isReader(reader) || !isScene(scene))
     notFound();
   const query = await searchParams,
-    done = settledIn((await cookies()).get(DONE)?.value);
+    jar = await cookies(),
+    done = settledIn(jar.get(DONE)?.value);
   if (rest[0] !== 'clients') return null;
   await new Promise((r) => setTimeout(r, scene === 'slow' ? 2500 : 120));
   if (rest[1]) {
-    const file = readSampleFile(reader, scene, rest[1], query, done);
+    const file = readSampleFile(
+      reader,
+      scene,
+      rest[1],
+      query,
+      done,
+      parseLocale(jar.get(LOCALE_COOKIE)?.value) === 'ar',
+    );
     return file ? <SampleFile key={rest[1]} {...file} /> : notFound();
   }
   return <SampleList {...readList(reader, scene, query, done)} />;

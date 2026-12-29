@@ -40,7 +40,7 @@ import {
 import { useDeckContext } from '../deck/context';
 import type { DeckWorkspace } from '../deck/core';
 import { studioCopy, type StudioCopy } from './copy';
-import type { LookPort } from './look-port';
+import type { StudioLookPort } from './look-port';
 import { words, type Words } from './words';
 
 /** Kept beside React: a limit being dragged redraws its own section, not the page and the shell around it. */
@@ -95,7 +95,7 @@ type Live = {
   latest: () => StudioModel;
   drafts: DraftStore;
   /** Where the look is read and published, part by part. */
-  look: LookPort;
+  look: StudioLookPort;
 };
 const Context = createContext<Live | null>(null);
 
@@ -108,7 +108,7 @@ export function StudioProvider({
   children,
 }: {
   id: string;
-  look: LookPort;
+  look: StudioLookPort;
   /** Streamed by the page, so the figures are on their way before this code has loaded. */
   first: Promise<Reading>;
   children: ReactNode;

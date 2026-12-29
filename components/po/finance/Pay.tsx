@@ -292,26 +292,32 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
   const [loadingMoreLines, setLoadingMoreLines] = useState(false);
   const [linesError, setLinesError] = useState(false);
   const boundedSeq = useRef(0);
+  /* Another object with every drawing. As a reason to ask again it would ask for ever: each answer draws the page. */
+  const reads = useRef(act);
+  useEffect(() => {
+    reads.current = act;
+  });
+  const gym = ws?.id ?? null;
 
   // When viewing a bounded large month (>2,000 lines) or bounded open dues (>1,000 dues), fetch matching server rows on search/workspace change.
   useEffect(() => {
     if (!on || (!boundedSummary && !boundedOpen)) return;
-    if (!term && !ws) return;
+    if (!term && !gym) return;
     const seq = ++boundedSeq.current;
     let active = true;
     void Promise.all([
       boundedSummary
-        ? act.loadLines({
+        ? reads.current.loadLines({
             month,
-            workspaceId: ws?.id ?? null,
+            workspaceId: gym,
             search: term || null,
             page: 1,
             pageSize: 50,
           })
         : Promise.resolve(null),
       boundedOpen
-        ? act.loadDues({
-            workspaceId: ws?.id ?? null,
+        ? reads.current.loadDues({
+            workspaceId: gym,
             search: term || null,
             page: 1,
             pageSize: 50,
@@ -336,7 +342,7 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
     return () => {
       active = false;
     };
-  }, [on, boundedSummary, boundedOpen, month, ws, term, act]);
+  }, [on, boundedSummary, boundedOpen, month, gym, term]);
 
   const loadMoreBoundedLines = useCallback(() => {
     if ((!boundedSummary && !boundedOpen) || loadingMoreLines) return;

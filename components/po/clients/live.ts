@@ -10,9 +10,12 @@ import {
   type Client,
   type Life,
   type Metric,
+  type Past,
   type Person,
   type Reading,
+  type ReadingPage,
   type Term,
+  type TermPage,
 } from './model';
 
 export type Raw = Record<string, unknown>;
@@ -103,6 +106,71 @@ const unitOf = (r: Raw): Bi => {
     ar = str(r.unit_ar);
   return { en: en ?? ar ?? '', ar: ar ?? en ?? '' };
 };
+const readingFrom = (r: Raw): Reading => ({
+  id: must(str(r.id), 'reading'),
+  on: must(day(r.on), 'reading.on'),
+  value: must(num(r.value), 'reading.value'),
+  from: r.from === 'manual' ? 'manual' : 'checkin',
+  by: str(r.by),
+  week: str(r.week),
+  stamp: must(str(r.stamp), 'reading.stamp'),
+  was: list(r.was).map((w) => ({
+    value: must(num(w.value), 'was'),
+    at: must(str(w.at), 'was.at'),
+    by: str(w.by),
+  })),
+});
+const whole = (v: unknown) => Math.max(0, Math.trunc(num(v) ?? 0));
+const pastFrom = (v: unknown, here: number): Past => {
+  const p = rec(v);
+  return {
+    terms: whole(p.terms),
+    count: num(p.count) ?? here,
+    since: day(p.since),
+    money: list(p.money).map((m) => ({
+      cur: must(str(m.cur), 'past.cur'),
+      minor: must(num(m.minor), 'past.minor'),
+    })),
+    pays: whole(p.pays),
+    reviews: whole(p.reviews),
+    ice: (Array.isArray(p.ice) ? p.ice : []).flatMap((x: unknown) =>
+      Array.isArray(x) && day(x[0]) && num(x[1])
+        ? [[day(x[0])!, num(x[1])!] as [string, number]]
+        : [],
+    ),
+    readings: day(p.readings),
+  };
+};
+const checked = <T>(what: string, f: () => T): T | null => {
+  try {
+    return f();
+  } catch (e) {
+    if (!(e instanceof Unreadable)) throw e;
+    console.error(`${what} unreadable:`, e.message);
+    return null;
+  }
+};
+export const termPageFrom = (raw: unknown): TermPage | null =>
+  checked('older subscriptions', () => {
+    const p = rec(raw);
+    return p.status === 'ok'
+      ? {
+          terms: list(p.terms).map(termFrom),
+          weeks: weeksFrom(p.weeks),
+          more: whole(p.more),
+          at: str(p.at),
+        }
+      : null;
+  });
+export const readingPageFrom = (raw: unknown): ReadingPage | null =>
+  checked('older readings', () => {
+    const p = rec(raw);
+    if (p.status !== 'ok') return null;
+    const points: Record<string, Reading[]> = {};
+    for (const r of list(p.readings))
+      (points[must(str(r.type), 'reading.type')] ??= []).push(readingFrom(r));
+    return { points, from: day(p.from) };
+  });
 /** Everything that comes with the file itself. Goal, plans, notes and forms are read beside it and laid on top. */
 export function clientFrom(
   raw: unknown,
@@ -138,6 +206,7 @@ export function clientFrom(
       };
     }
     const readings = list(f.readings),
+      kinds = rec(f.kinds),
       wanted = list(f.asked);
     const types = [
       ...new Set([
@@ -149,9 +218,7 @@ export function clientFrom(
       words = (t: string): Bi =>
         said[t]!.name ??
         bi(wanted.find((a) => a.type === t)?.label) ??
-        bi(
-          [...readings].reverse().find((r) => r.type === t && r.label)?.label,
-        ) ?? {
+        bi(rec(kinds[t]).label) ?? {
           en: t,
           ar: t,
         };
@@ -164,21 +231,8 @@ export function clientFrom(
           hue: said[t]!.hue,
           type: t,
           name: words(t),
-          unit: unitOf(mine[mine.length - 1]!),
-          points: mine.map((r): Reading => ({
-            id: must(str(r.id), 'reading'),
-            on: must(day(r.on), 'reading.on'),
-            value: must(num(r.value), 'reading.value'),
-            from: r.from === 'manual' ? 'manual' : 'checkin',
-            by: str(r.by),
-            week: str(r.week),
-            stamp: must(str(r.stamp), 'reading.stamp'),
-            was: list(r.was).map((w) => ({
-              value: must(num(w.value), 'was'),
-              at: must(str(w.at), 'was.at'),
-              by: str(w.by),
-            })),
-          })),
+          unit: unitOf(rec(kinds[t])),
+          points: mine.map(readingFrom),
         },
       ];
     });
@@ -219,6 +273,7 @@ export function clientFrom(
       people,
       from: day(f.from),
       terms: list(f.terms).map(termFrom),
+      past: pastFrom(f.past, list(f.terms).length),
       weeks: weeksFrom(f.weeks),
       metrics,
       asked,

@@ -11,9 +11,6 @@ import {
   loadClientDirectory,
 } from '../client-directory/service';
 import { parseDirectoryQuery } from '../client-directory/query';
-import { readListAddress } from '../client-directory/list-address';
-import { readListPlace } from '../client-directory/owner-list.server';
-import { toRequestFilters } from '../client-directory/table-filters';
 
 type Rpc = Parameters<typeof loadClientDirectory>[0];
 
@@ -98,63 +95,6 @@ export async function loadClientRecord(
   };
 }
 
-/**
- * The same for a gym's owner, in the list they came from: one read finds the client, who stands beside them and where, however
- * many there are. Somebody who left that list meanwhile is found in the whole gym; then nobody stands beside them.
- */
-export async function loadOwnerRecord(
-  client: Rpc,
-  actor: Actor,
-  workspaceId: string,
-  clientId: string,
-  list: string,
-  versions: () => Promise<Record<string, string[]>>,
-): Promise<ClientRecordResult> {
-  const query: Record<string, string[]> = {};
-  for (const [k, v] of new URLSearchParams(list)) (query[k] ??= []).push(v);
-  const at = readListAddress(query),
-    ask = (whole: boolean) =>
-      readListPlace(
-        client,
-        actor,
-        workspaceId,
-        {
-          searchTokens: whole ? [] : at.tokens,
-          filters: whole ? {} : filters,
-          sort: at.sort,
-        },
-        clientId,
-        0,
-      ),
-    filters = {
-      ...toRequestFilters(
-        at.filters,
-        at.filters.packageIds.length ? await versions() : {},
-      ),
-      ...(at.within ? { expiringHours: at.within } : {}),
-    };
-  const mine = await ask(false),
-    here = mine?.position ? mine : mine && (await ask(true)),
-    row = here?.position
-      ? here.opened?.rows.find((r) => r.clientId === clientId)
-      : undefined;
-  if (!here) return { status: 'unavailable' };
-  if (!row) return { status: 'not_found' };
-  const beside = (x: { id: string } | null | undefined) =>
-    mine?.position && x ? { clientId: x.id } : null;
-  return {
-    status: 'ok',
-    row,
-    clientCode: here.me?.code ?? null,
-    prev: beside(mine?.prev),
-    next: beside(mine?.next),
-    position: here.position!,
-    total: here.total,
-    hasMoreTotal: false,
-    sort: at.sort,
-  };
-}
-
 async function findClientCode(
   client: Rpc,
   actor: Actor,
@@ -217,49 +157,30 @@ export async function loadClientCheckins(
   session: SessionRpc,
   target: { clientId: string; workspaceId: string },
   now = Date.now(),
-  scope: 'owner' | 'trainer' = 'owner',
 ): Promise<ClientCheckinsResult> {
   const from = dayKey(now - 89 * 86_400_000);
   const to = dayKey(now);
-  let returned: Record<string, unknown>[] = [];
+  const returned: Record<string, unknown>[] = [];
   let capped = false;
-  if (scope === 'trainer') {
-    // get_client_checkins is owner-only; trainers read the workspace check-in projection
-    // (get_trainer_checkins, gated by read_form_answers) and keep this client's rows.
-    const PAGE = 100;
-    const MAX_PAGES = 20;
-    for (let page = 0; page < MAX_PAGES; page += 1) {
-      const result = await session.rpc('get_trainer_checkins', {
-        p_workspace_id: target.workspaceId,
-        p_from: from,
-        p_to: to,
-        p_limit: PAGE,
-        p_offset: page * PAGE,
-      });
-      if (result.error)
-        return { status: result.error.code === '42501' ? 'denied' : 'error' };
-      const batch = Array.isArray(result.data)
-        ? (result.data as Record<string, unknown>[])
-        : [];
-      returned.push(
-        ...batch.filter((row) => row.client_id === target.clientId),
-      );
-      if (batch.length < PAGE) break;
-      if (page === MAX_PAGES - 1) capped = true;
-    }
-  } else {
-    const result = await session.rpc('get_client_checkins', {
+  // Trainers read the workspace check-in projection (gated by read_form_answers) and keep this client's rows.
+  const PAGE = 100;
+  const MAX_PAGES = 20;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const result = await session.rpc('get_trainer_checkins', {
       p_workspace_id: target.workspaceId,
-      p_client_id: target.clientId,
       p_from: from,
       p_to: to,
+      p_limit: PAGE,
+      p_offset: page * PAGE,
     });
     if (result.error)
       return { status: result.error.code === '42501' ? 'denied' : 'error' };
-    returned = Array.isArray(result.data)
+    const batch = Array.isArray(result.data)
       ? (result.data as Record<string, unknown>[])
       : [];
-    capped = returned.length === 100;
+    returned.push(...batch.filter((row) => row.client_id === target.clientId));
+    if (batch.length < PAGE) break;
+    if (page === MAX_PAGES - 1) capped = true;
   }
   const rows = returned
     .filter((row) => row.client_id === target.clientId)

@@ -57,8 +57,9 @@ test.beforeAll(async () => {
     throw new Error('Requires the selected disposable local database.');
   const { registrationFixture, checked } =
     await import('../integration/registration-links-fixture');
+  const { publishDraft } = await import('../integration/publish-draft');
   fixture = await registrationFixture();
-  const draft = checked(
+  checked(
     await fixture.woA.client.rpc('branding_draft_save', {
       workspace_id: fixture.wsA.id,
       expected_revision: 0,
@@ -69,16 +70,12 @@ test.beforeAll(async () => {
       },
     }),
   );
-  checked(
-    await fixture.woA.client.rpc('branding_publish', {
-      workspace_id: fixture.wsA.id,
-      expected_revision: draft,
-    }),
-  );
+  const published = await publishDraft(fixture.woA.client, fixture.wsA.id);
+  checked(published);
   checked(
     await fixture.woA.client.rpc('branding_draft_save', {
       workspace_id: fixture.wsA.id,
-      expected_revision: draft,
+      expected_revision: published.revision,
       fields: {
         name: { ar: 'مسودة النادي', en: 'Unpublished Draft' },
         color: '#8B5CF6',

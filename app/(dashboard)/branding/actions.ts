@@ -13,7 +13,7 @@ import { createSessionClient } from '../../../lib/supabase/server';
 
 /*
  * Keeps a person's own draft of the brand and answers instead of redirecting. Publishing has its own places: the
- * workspace owner's Settings (app/(app)/settings/actions.ts) and Studio Appearance (app/(app)/po-look.ts).
+ * workspace owner's Settings (app/(app)/settings/look-actions.ts) and Studio Appearance (app/(app)/po-look.ts).
  */
 export type BrandingDraftActionResult =
   | { ok: true; status: 'saved'; revision: number }

@@ -126,6 +126,8 @@ export type LabInit = {
   clientName: string;
   userId: string;
   base: string;
+  /** Where the client is, when the address there keeps more than the workspace. */
+  home?: string;
   /** Names this one answer of the server, so the same answer shown again by the browser's Back is known. */
   stamp?: string;
   planId: string | null;

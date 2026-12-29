@@ -86,83 +86,11 @@
   font-weight: 500;
 }
 
-.attention,
 .timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.attention {
-  display: grid;
-  gap: 2px;
-}
-.attention li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: var(--type-subheadline-size);
-  transition: background-color 140ms;
-}
-.attention li:hover {
-  background: var(--fill-4);
-}
-.attnIcon {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  place-items: center;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--tint) 10%, transparent);
-  color: var(--tint-text);
-}
-.attnIcon[data-tone='warning'] {
-  background: color-mix(in srgb, var(--sys-orange) 14%, transparent);
-  color: var(--sys-orange-text);
-}
-.attnIcon[data-tone='danger'] {
-  background: color-mix(in srgb, var(--sys-red) 10%, transparent);
-  color: var(--sys-red-text);
-}
-.attnText {
-  min-width: 0;
-  flex: 1;
-  font-weight: 550;
-}
-.attnAction {
-  position: relative;
-  display: inline-flex;
-  height: 28px;
-  flex: none;
-  align-items: center;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--fill-4);
-  color: var(--label);
-  font-size: 0.8125rem;
-  font-weight: 550;
-  text-decoration: none;
-  transition:
-    background-color 140ms,
-    transform 140ms;
-}
-/* D02-006: 44px hit area without changing the 28px visual (2.5.8 / HIG). */
-.attnAction::after {
-  content: '';
-  position: absolute;
-  inset-block: -8px;
-  inset-inline: -4px;
-  min-inline-size: 44px;
-}
-.attnAction:hover {
-  background: var(--fill-3);
-}
-.attnAction:active {
-  transform: scale(0.98);
-}
-.attnAction:focus-visible,
 .tile:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -369,8 +297,7 @@ a.tile:active {
   background: var(--sys-red);
 }
 @media (prefers-reduced-motion: reduce) {
-  a.tile,
-  .attention a {
+  a.tile {
     transition: none;
   }
 }

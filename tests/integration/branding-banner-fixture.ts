@@ -10,6 +10,7 @@ import {
   issue,
 } from './registration-links-fixture';
 import { credential } from './branding-security-fixture';
+import { publishDraft } from './publish-draft';
 
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
@@ -228,10 +229,7 @@ export async function createPublishedBannerFixture(
   });
   if (saved.error || saved.data !== 2)
     throw new Error('Published banner metadata save failed');
-  const published = await fixture.woA.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const published = await publishDraft(fixture.woA.client, fixture.wsA.id);
   if (published.error) throw new Error('Validated banner publication failed');
   const opened = await fixture.actors.anon.client.rpc(
     'registration_link_open',
@@ -249,6 +247,8 @@ export async function createPublishedBannerFixture(
   return {
     ...fixture,
     token: token.token,
+    /** The owner's draft after publishing. */
+    revision: published.revision,
     renderHandle: opened.data.render_handle as string,
     stagingPath,
     validatedPath,

@@ -462,7 +462,8 @@
     color-mix(in oklab, var(--b) 82%, var(--a))
   );
   color: var(--on);
-  overflow: hidden;
+  /* Clip, not hidden: a hidden box still scrolls when the keyboard lands on something in it, and then cuts its own words. */
+  overflow: clip;
   box-shadow: 0 18px 30px -28px var(--b);
   view-transition-name: cx-sky;
 }
@@ -2443,7 +2444,11 @@
 }
 .pg-rows ol {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* two columns only while each has room for a whole reading and its pencil (368px) */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(368px, 50% - 7px)), 1fr)
+  );
   gap: 6px 14px;
 }
 .pg-rows li {
@@ -2775,6 +2780,10 @@
   color: #fff;
   font: var(--t-badge);
   white-space: nowrap;
+}
+/* Close to the end the days hang from the handle inwards, or the card would cut them. */
+.rb-pull[data-edge] b {
+  inset-inline-end: 12px;
 }
 .rb-ends {
   position: relative;
@@ -3935,9 +3944,10 @@ button.rv-week:active > svg {
   display: grid;
   justify-items: center;
 }
+/* The desk stays where it is while the notes pass by, so it has to fit above a keyboard: the portrait gives way first, then empty lines. */
 .nw-desk > .face {
-  --w: 178px;
-  margin-block-end: -30px;
+  --w: clamp(0px, calc(100dvh - var(--kb, 0px) - 400px), 178px);
+  margin-block-end: calc(var(--w) * -30 / 178);
   transition: transform 420ms var(--ease);
 }
 .nw-desk:is(:focus-within, [data-has]) > .face {
@@ -3959,16 +3969,16 @@ button.rv-week:active > svg {
   border-radius: 26px;
   background: linear-gradient(
     180deg,
-    oklch(0.958 0.035 var(--h)),
-    oklch(0.985 0.012 var(--h))
+    oklch(from var(--hc) 0.958 min(0.035, c) h),
+    oklch(from var(--hc) 0.985 min(0.012, c) h)
   );
-  box-shadow: 0 26px 40px -30px oklch(0.5 0.1 var(--h));
+  box-shadow: 0 26px 40px -30px oklch(from var(--hc) 0.5 min(0.1, c) h);
 }
 [data-theme='dark'] .nw-sheet {
   background: linear-gradient(
     180deg,
-    oklch(0.36 0.05 var(--h)),
-    oklch(0.29 0.035 var(--h))
+    oklch(from var(--hc) 0.36 min(0.05, c) h),
+    oklch(from var(--hc) 0.29 min(0.035, c) h)
   );
 }
 .nw-sheet label {
@@ -3977,9 +3987,9 @@ button.rv-week:active > svg {
 }
 .nw-sheet textarea {
   inline-size: 100%;
-  min-block-size: 112px;
+  min-block-size: clamp(64px, calc(100dvh - var(--kb, 0px) - 270px), 112px);
   field-sizing: content;
-  max-block-size: 380px;
+  max-block-size: clamp(64px, calc(100dvh - var(--kb, 0px) - 430px), 380px);
   padding: 0;
   border: 0;
   background: none;
@@ -4092,10 +4102,10 @@ button.rv-week:active > svg {
   font: var(--t-card);
 }
 .nw-people [aria-pressed='true'] {
-  background: oklch(0.93 0.045 var(--h));
+  background: oklch(from var(--hc) 0.93 min(0.045, c) h);
 }
 [data-theme='dark'] .nw-people [aria-pressed='true'] {
-  background: oklch(0.38 0.05 var(--h));
+  background: oklch(from var(--hc) 0.38 min(0.05, c) h);
 }
 .nw-people[data-some] button:not([aria-pressed='true']) {
   opacity: 0.62;
@@ -4159,16 +4169,16 @@ button.rv-week:active > svg {
   border-radius: 24px;
   background: linear-gradient(
     180deg,
-    oklch(0.945 0.042 var(--h)),
-    oklch(0.982 0.014 var(--h))
+    oklch(from var(--hc) 0.945 min(0.042, c) h),
+    oklch(from var(--hc) 0.982 min(0.014, c) h)
   );
-  box-shadow: 0 22px 34px -30px oklch(0.45 0.1 var(--h));
+  box-shadow: 0 22px 34px -30px oklch(from var(--hc) 0.45 min(0.1, c) h);
 }
 [data-theme='dark'] .nw-cols li {
   background: linear-gradient(
     180deg,
-    oklch(0.37 0.052 var(--h)),
-    oklch(0.295 0.034 var(--h))
+    oklch(from var(--hc) 0.37 min(0.052, c) h),
+    oklch(from var(--hc) 0.295 min(0.034, c) h)
   );
 }
 .nw-cols li > .face {
@@ -4255,11 +4265,11 @@ button.rv-week:active > svg {
 }
 .nw-pinned[aria-pressed='true'] {
   opacity: 1;
-  color: oklch(0.45 0.13 var(--h)) !important;
+  color: oklch(from var(--hc) 0.45 min(0.13, c) h) !important;
   transform: rotate(18deg);
 }
 [data-theme='dark'] .nw-pinned[aria-pressed='true'] {
-  color: oklch(0.85 0.09 var(--h)) !important;
+  color: oklch(from var(--hc) 0.85 min(0.09, c) h) !important;
 }
 .nw-cols li:is(:hover, :focus-within) .nw-pinned {
   opacity: 1;
@@ -4298,16 +4308,20 @@ button.rv-week:active > svg {
 .nw-open {
   position: fixed;
   z-index: var(--z-modal, 60);
-  inset: 0;
+  inset: 0 0 var(--kb, 0px);
   margin: auto;
   block-size: fit-content;
-  max-block-size: calc(100dvh - 180px);
+  /* Room for the portrait above it. Over a keyboard the note itself comes first. */
+  max-block-size: max(
+    calc(100dvh - var(--kb, 0px) - 180px),
+    min(calc(100dvh - var(--kb, 0px) - 32px), 320px)
+  );
   inline-size: min(620px, calc(100vw - 32px));
   border-radius: 30px;
   background: linear-gradient(
     180deg,
-    oklch(0.94 0.046 var(--h)),
-    oklch(0.985 0.012 var(--h))
+    oklch(from var(--hc) 0.94 min(0.046, c) h),
+    oklch(from var(--hc) 0.985 min(0.012, c) h)
   );
   color: var(--label);
   outline: 0;
@@ -4317,8 +4331,8 @@ button.rv-week:active > svg {
 [data-theme='dark'] .nw-open {
   background: linear-gradient(
     180deg,
-    oklch(0.38 0.055 var(--h)),
-    oklch(0.29 0.034 var(--h))
+    oklch(from var(--hc) 0.38 min(0.055, c) h),
+    oklch(from var(--hc) 0.29 min(0.034, c) h)
   );
 }
 .nw-open:lang(ar) {
@@ -4331,10 +4345,22 @@ button.rv-week:active > svg {
   inset-block-end: calc(100% - 24px);
   clip-path: inset(-20px -20px 24px);
 }
+/* On a short screen the words give way, never the buttons under them. */
 .nw-in {
-  display: grid;
+  display: flex;
+  max-block-size: inherit;
+  flex-direction: column;
   gap: 18px;
   padding: 24px 28px;
+}
+.nw-in > * {
+  flex: none;
+}
+.nw-in > :is(.nw-full, textarea) {
+  flex: 0 1 auto;
+}
+.nw-in > .nw-full {
+  min-block-size: 0;
 }
 .nw-in header {
   display: flex;
@@ -4360,9 +4386,9 @@ button.rv-week:active > svg {
 }
 .nw-in textarea {
   inline-size: 100%;
-  min-block-size: 150px;
+  min-block-size: clamp(64px, calc(100dvh - var(--kb, 0px) - 250px), 150px);
   field-sizing: content;
-  max-block-size: calc(100dvh - 400px);
+  max-block-size: calc(100dvh - var(--kb, 0px) - 400px);
   padding: 14px 16px;
   margin-inline: -16px;
   box-sizing: content-box;
@@ -5019,6 +5045,12 @@ html[data-travel='back']::view-transition-new(cx-sky) {
     gap: 24px;
   }
 }
+/* beside the sidebar a term's dates and its way to Payments need the whole card */
+@media (max-width: 1239px) {
+  .in2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 1023px) {
   .hills {
     grid-template-columns: repeat(min(3, var(--n)), minmax(0, 1fr));
@@ -5510,7 +5542,11 @@ html[data-travel='back']::view-transition-new(cx-sky) {
     min-block-size: 44px;
   }
   .nw-open {
-    inset-block: auto 16px;
+    inset-block: auto calc(16px + var(--kb, 0px));
+    max-block-size: calc(100dvh - var(--kb, 0px) - 32px);
+  }
+  .nw-in > :is(.nw-full, textarea) {
+    max-block-size: none;
   }
   .cx:not([data-tab='overview']) .who-goal {
     display: none;

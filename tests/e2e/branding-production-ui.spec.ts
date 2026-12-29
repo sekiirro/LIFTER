@@ -1,10 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { getMessages } from '../../lib/i18n';
 import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
@@ -81,48 +80,24 @@ for (const locale of ['ar', 'en'] as const) {
         );
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        const brandPreview = page.locator('[data-brand-preview]');
-        await expect(brandPreview).toBeVisible();
+        const stage = page.locator('.st-look-stage');
+        await expect(page.locator('.st-swatches')).toBeVisible();
+        // What is live and nothing else: no draft, no bar, no change to publish.
+        await expect(stage.locator('.st-live')).toBeVisible();
+        await expect(stage.locator('.st-live[data-new]')).toHaveCount(0);
+        await expect(page.locator('.st-dock')).toHaveCount(0);
+        // Corners, background and the sign-in page stay with the platform.
+        await expect(page.locator('.st-shapes')).toHaveCount(0);
         await expect(
-          page.getByLabel(getMessages(locale)['branding.bannerAltArabic']),
-        ).toBeVisible();
-        await expect(
-          page.getByLabel(getMessages(locale)['branding.bannerAltEnglish']),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('group', {
-            name: getMessages(locale)['branding.bannerAltLegend'],
-          }),
-        ).toBeVisible();
-        await expect(page.locator('[data-upload-card="logo"]')).toBeVisible();
-        await expect(page.locator('[data-upload-card="banner"]')).toBeVisible();
+          page.locator(
+            '.st-look-side [role="tab"], .st-look-side > .st-seg button',
+          ),
+        ).toHaveCount(2);
         await expect(
           page.getByRole('button', { name: /history|restore/i }),
         ).toHaveCount(0);
-        await expect(page.locator('[data-current-published]')).toBeVisible();
-        const portalPreview = brandPreview.locator(
-          '[data-preview-mode="light"]',
-        );
-        await expect(
-          portalPreview.getByText(getMessages(locale)['s93.set.previewPortal']),
-        ).toBeVisible();
-        await expect(
-          portalPreview.getByText(
-            getMessages(locale)['s93.set.previewPortalNote'],
-          ),
-        ).toBeVisible();
-        await expect(
-          portalPreview.locator('button, a, form, input'),
-        ).toHaveCount(0);
-        await expect(portalPreview).toContainText(
-          getMessages(locale)['s93.set.previewPortalNote'],
-        );
-        const noMotion = await brandPreview.evaluate((root) =>
-          root
-            .getAnimations({ subtree: true })
-            .every((animation) => animation.playState !== 'running'),
-        );
-        expect(noMotion).toBe(true);
+        // The preview is a picture of the page, not a second one to use.
+        await expect(stage.locator('.st-app form')).toHaveCount(0);
         const controls = await page
           .locator('button, input, select')
           .evaluateAll((items) =>
@@ -159,18 +134,12 @@ for (const locale of ['ar', 'en'] as const) {
             2,
           ),
         );
-        const brand = await brandPreview
-          .locator('[data-preview-mode="light"]')
-          .evaluate((element) => ({
-            fill: getComputedStyle(element)
-              .getPropertyValue('--pv-fill')
-              .trim(),
-            text: getComputedStyle(element)
-              .getPropertyValue('--pv-text')
-              .trim(),
-          }));
-        expect(brand.fill).not.toBe('');
-        expect(brand.text).not.toBe('');
+        const drawn = await stage
+          .locator('.st-app')
+          .evaluate((element) =>
+            getComputedStyle(element).getPropertyValue('--st-b').trim(),
+          );
+        expect(drawn).not.toBe('');
         await page.keyboard.press('Tab');
         await expect(page.locator(':focus-visible')).toHaveCount(1);
         await axe(page);
@@ -227,235 +196,134 @@ for (const locale of ['ar', 'en'] as const) {
   }
 }
 
-test('branding editor accepts one locale name and explains when both are blank', async ({
+const open = async (page: Page, workspace: { id: string }) => {
+  await authenticate(page, fixtures.editor, 'en', 'light');
+  await page.goto(`/settings?workspace=${workspace.id}`);
+  await expect(page.locator('.st-swatches')).toBeVisible();
+};
+const side = (page: Page, tab: 0 | 1) =>
+  page.locator('.st-look-side > .st-seg button').nth(tab).click();
+const names = (page: Page) => page.locator('[data-pair="name"] input');
+const words = (page: Page) => page.locator('[data-pair="alt"] input');
+const publish = (page: Page) =>
+  page.locator('.st-dock button[data-main]').click();
+const kept = (page: Page) =>
+  expect(page.locator('.st-dock')).toContainText(
+    /Draft saved|Only you see it/,
+    {
+      timeout: 15000,
+    },
+  );
+const out = (page: Page) =>
+  expect(page.locator('.st-dock-done')).toBeVisible({ timeout: 15000 });
+
+test('one name is enough, and with neither the workspace keeps its own', async ({
   page,
 }) => {
   const workspace = fixtures.editor.workspaces[2]!;
-  await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/settings?workspace=${workspace.id}`);
-  const arabic = page.getByLabel(getMessages('en')['branding.nameArabic']);
-  const english = page.getByLabel(getMessages('en')['branding.nameEnglish']);
-  await expect(arabic).toHaveJSProperty('required', false);
-  await expect(english).toHaveJSProperty('required', false);
+  await open(page, workspace);
+  await side(page, 1);
+  await names(page).nth(1).fill('');
+  await names(page).nth(0).fill('English only brand');
+  await publish(page);
+  await out(page);
+  await page.reload();
+  await side(page, 1);
+  await expect(names(page).nth(0)).toHaveValue('English only brand');
 
-  await arabic.fill('');
-  await english.fill('English only brand');
-  await page
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    page.locator('[data-toast-save-bar] [role="status"]'),
-  ).toContainText(getMessages('en')['settings.toastSuccess']);
-  await expect(english).toHaveValue('English only brand');
-
-  await arabic.fill('');
-  await english.fill('');
-  await page
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    page.locator('main [data-alert-notification="true"]'),
-  ).toContainText(getMessages('en')['s93.set.nameRequired']);
+  await names(page).nth(0).fill('');
+  await publish(page);
+  await out(page);
+  await page.reload();
+  await side(page, 1);
+  await expect(names(page).nth(0)).toHaveValue(workspace.name);
 });
 
-test('T033: caller-JWT editor saves by revision and publishes current draft only', async ({
+test('T033: a draft is private and comes back, and somebody else’s newer version is never written over unasked', async ({
   page,
 }) => {
   const workspace = fixtures.editor.workspaces[3]!;
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/settings?workspace=${workspace.id}`);
-  const english = page.getByLabel(getMessages('en')['branding.nameEnglish']);
-  await english.fill('Saved Draft');
-  await page
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    page.locator('[data-toast-save-bar] [role="status"]'),
-  ).toContainText(getMessages('en')['settings.toastSuccess']);
-  await expect(english).toHaveValue('Saved Draft');
-  await expect(page.locator('[data-current-published]')).toContainText(
-    'Draft 4',
-  );
-  await page
-    .getByRole('button', { name: getMessages('en')['s93.set.publish'] })
-    .click();
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', {
-      name: getMessages('en')['s93.set.publishConfirm'],
-    })
-    .click();
-  await expect(page.locator('[data-current-published]')).toContainText(
-    'Saved Draft',
-  );
+  const { sql } = await import('../integration/harness');
+  const db = sql();
+  try {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await open(page, workspace);
+    await side(page, 1);
+    await names(page).nth(0).fill('Saved Draft');
+    await kept(page);
+    const live = async () =>
+      (
+        await db<{ name: string }[]>`
+          select v.fields#>>'{name,en}' as name from app_private.branding_current_publications c
+          join app_private.branding_published_versions v on v.workspace_id = c.workspace_id and v.id = c.version_id
+          where c.workspace_id = ${workspace.id}`
+      )[0]?.name;
+    expect(await live()).toBe('Draft 4');
+    await page.reload();
+    await side(page, 1);
+    await expect(names(page).nth(0)).toHaveValue('Saved Draft');
 
-  const concurrentEditor = await page.context().newPage();
-  await concurrentEditor.goto(`/settings?workspace=${workspace.id}`);
-  const concurrentName = concurrentEditor.getByLabel(
-    getMessages('en')['branding.nameEnglish'],
-  );
-  await concurrentName.fill('Concurrent revision wins');
-  await concurrentEditor
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    concurrentEditor.locator('[data-toast-save-bar] [role="status"]'),
-  ).toContainText(getMessages('en')['settings.toastSuccess']);
-
-  await english.fill('Stale revision must not overwrite');
-  await page
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    page.locator('main [data-alert-notification="true"]'),
-  ).toContainText(getMessages('en')['branding.staleRevision']);
-  await page.reload();
-  await expect(english).toHaveValue('Concurrent revision wins');
-  await concurrentEditor.close();
+    // The platform publishes another name while this page is open.
+    await db`select app_private.look_write(${workspace.id}, null, '{"nameEn":"Published meanwhile"}')`;
+    await publish(page);
+    const question = page.locator('.st-clash');
+    await expect(question).toContainText(/LIFTER\W* published another/);
+    expect(await live()).toBe('Published meanwhile');
+    await question.locator('label').nth(1).click();
+    await publish(page);
+    await out(page);
+    expect(await live()).toBe('Saved Draft');
+  } finally {
+    await db.end();
+  }
 });
 
-test('T-u1/T-u2/T-u4: owner uploads logo and banner, saves alt fallback, blocks publish without alt, and preserves prior asset on invalid upload', async ({
+test('T-u1/T-u2/T-u4: owner puts a logo and a banner, the banner needs words, and a broken file changes nothing', async ({
   page,
 }) => {
   const workspace = fixtures.editor.workspaces[4]!;
-  const pngBuffer = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-    'base64',
-  );
+  const image = await readFile('public/client-portal/strength.webp');
+  const file = page.locator('.st-frame input[type=file]');
   await page.setViewportSize({ width: 1280, height: 900 });
-  await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/settings?workspace=${workspace.id}`);
+  await open(page, workspace);
+  await side(page, 1);
+  await file.setInputFiles({
+    name: 'logo.webp',
+    mimeType: 'image/webp',
+    buffer: image,
+  });
+  await expect(page.locator('.st-dock')).toBeVisible();
+  await publish(page);
+  await out(page);
 
-  const logoCard = page.locator('[data-upload-card="logo"]');
-  const logoChooser = page.waitForEvent('filechooser');
-  await logoCard
-    .getByRole('button', { name: getMessages('en')['branding.chooseImage'] })
-    .click();
-  await (
-    await logoChooser
-  ).setFiles({
-    name: 'logo.png',
-    mimeType: 'image/png',
-    buffer: pngBuffer,
+  await page.locator('.st-tiles button').nth(1).click();
+  await file.setInputFiles({
+    name: 'banner.webp',
+    mimeType: 'image/webp',
+    buffer: image,
   });
-  await expect(logoCard).toHaveAttribute('data-upload-state', 'attached', {
-    timeout: 15000,
-  });
-  await expect(
-    logoCard.locator('[data-upload-thumbnail="logo"]'),
-  ).toBeVisible();
+  await expect(page.locator('.st-dock')).toBeVisible();
+  // Without words it is not sent: the page goes to the missing field.
+  await publish(page);
+  await expect(words(page).nth(0)).toBeFocused();
+  await words(page).nth(1).fill('وصف الغلاف');
+  await page.locator('.st-sure input').check();
 
-  const bannerCard = page.locator('[data-upload-card="banner"]');
-  await bannerCard.getByRole('checkbox').check();
-  const bannerChooser = page.waitForEvent('filechooser');
-  await bannerCard
-    .getByRole('button', { name: getMessages('en')['branding.chooseImage'] })
-    .click();
-  await (
-    await bannerChooser
-  ).setFiles({
-    name: 'banner.png',
-    mimeType: 'image/png',
-    buffer: pngBuffer,
-  });
-  await expect(bannerCard).toHaveAttribute('data-upload-state', 'attached', {
-    timeout: 15000,
-  });
-  const bannerThumbnail = bannerCard.locator(
-    '[data-upload-thumbnail="banner"]',
-  );
-  await expect(bannerThumbnail).toBeVisible();
-  const initialBannerMarkup = await bannerThumbnail.evaluate(
-    (element) => element.innerHTML,
-  );
-
-  // Invalid replacement preserves the currently attached banner thumbnail.
-  const invalidBannerChooser = page.waitForEvent('filechooser');
-  await bannerCard
-    .getByRole('button', { name: getMessages('en')['branding.replaceImage'] })
-    .click();
-  await (
-    await invalidBannerChooser
-  ).setFiles({
+  // A broken file leaves the chosen picture where it was.
+  await file.setInputFiles({
     name: 'bad.png',
     mimeType: 'image/png',
     buffer: Buffer.from('not-a-valid-png'),
   });
-  await expect(bannerCard).toHaveAttribute('data-upload-state', 'error', {
-    timeout: 15000,
-  });
-  await expect(bannerThumbnail).toHaveJSProperty(
-    'innerHTML',
-    initialBannerMarkup,
-  );
+  await expect(page.locator('.st-frame-bad')).toBeVisible();
+  await expect(page.locator('.st-frame img').first()).toBeVisible();
+  await publish(page);
+  await out(page);
 
-  // Publishing with an attached banner and empty alt text in both locales fails.
-  await page
-    .getByRole('button', { name: getMessages('en')['s93.set.publish'] })
-    .click();
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', {
-      name: getMessages('en')['s93.set.publishConfirm'],
-    })
-    .click();
-  await expect(
-    page.locator('main [data-alert-notification="true"]'),
-  ).toContainText(getMessages('en')['branding.invalidFields']);
-
-  // Saving single-locale Arabic alt text persists and falls back on reload.
-  await page
-    .getByLabel(getMessages('en')['branding.bannerAltArabic'])
-    .fill('وصف الغلاف');
-  await page
-    .getByLabel(getMessages('en')['branding.bannerAltEnglish'])
-    .fill('');
-  await page
-    .getByRole('button', { name: getMessages('en')['settings.toastSave'] })
-    .click();
-  await expect(
-    page.locator('[data-toast-save-bar] [role="status"]'),
-  ).toContainText(getMessages('en')['settings.toastSuccess']);
+  // One language of words is enough: the other one says the same.
   await page.reload();
-  await expect(
-    page.getByLabel(getMessages('en')['branding.bannerAltArabic']),
-  ).toHaveValue('وصف الغلاف');
-  await expect(
-    page.getByLabel(getMessages('en')['branding.bannerAltEnglish']),
-  ).toHaveValue('وصف الغلاف');
-  await expect(
-    page.locator('[data-upload-card="logo"] [data-upload-thumbnail="logo"]'),
-  ).toBeVisible();
-  await expect(
-    page.locator(
-      '[data-upload-card="banner"] [data-upload-thumbnail="banner"]',
-    ),
-  ).toBeVisible();
-
-  // Publishing succeeds once required alt text is present.
-  await page
-    .getByRole('button', { name: getMessages('en')['s93.set.publish'] })
-    .click();
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', {
-      name: getMessages('en')['s93.set.publishConfirm'],
-    })
-    .click();
-
-  // Removing logo detaches it from the draft.
-  await page
-    .locator('[data-upload-card="logo"]')
-    .getByRole('button', { name: getMessages('en')['branding.removeImage'] })
-    .click();
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: getMessages('en')['branding.removeImage'] })
-    .click();
-  await expect(page.locator('[data-upload-card="logo"]')).toHaveAttribute(
-    'data-upload-state',
-    'idle',
-    { timeout: 15000 },
-  );
+  await side(page, 1);
+  await page.locator('.st-tiles button').nth(1).click();
+  await expect(words(page).nth(1)).toHaveValue('وصف الغلاف');
+  await expect(words(page).nth(0)).toHaveValue('وصف الغلاف');
 });

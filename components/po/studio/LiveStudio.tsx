@@ -10,7 +10,7 @@ import { useTyping } from '../settings/useTyping';
 import { Glances } from './Glance';
 import { Failed, Skeleton } from './states';
 import { liveLook } from './live-look';
-import type { LookPort } from './look-port';
+import type { StudioLookPort } from './look-port';
 import { StudioProvider, useStudioFrame } from './store';
 import { Year } from './Year';
 import './studio.css';
@@ -32,7 +32,7 @@ export function LiveStudio({
   first: Promise<StudioModel | null>;
   /** Where the plan books are kept, when it is not the server. */
   books?: BooksPort;
-  look?: LookPort;
+  look?: StudioLookPort;
 }) {
   const [port] = useState(() => books ?? livePort(id));
   const [own] = useState(() => look ?? liveLook(id));

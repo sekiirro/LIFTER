@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { sql, twoWorkspaceFixture } from './harness';
+import { publishing } from './publish-draft';
 
 const db = sql();
+const publish = publishing(db);
 let fixture: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
 
 function fields(name: string) {
@@ -32,12 +34,7 @@ it('serializes concurrent publication and emits exactly one event for a changed 
   expect(saved.error).toBeNull();
 
   const results = await Promise.all(
-    [1, 2].map(() =>
-      fixture.po.client.rpc('branding_publish', {
-        workspace_id: fixture.wsA.id,
-        expected_revision: 1,
-      }),
-    ),
+    [1, 2].map(() => publish(fixture.po.client, fixture.wsA.id)),
   );
   expect(results.map(({ error }) => error)).toEqual([null, null]);
   expect(results[0]?.data).toBe(results[1]?.data);
@@ -64,29 +61,28 @@ it('serializes concurrent publication and emits exactly one event for a changed 
   expect(details).toEqual({ sequence: 1 });
 });
 
-it('rejects stale publication and leaves no version or audit event', async () => {
+it('asks first when somebody else published the same part, and leaves no version or audit event', async () => {
   await fixture.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
     expected_revision: 0,
-    fields: fields('Revision one'),
+    fields: fields('Mine'),
   });
-  await fixture.po.client.rpc('branding_draft_save', {
+  await fixture.woA.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-    fields: fields('Revision two'),
+    expected_revision: 0,
+    fields: fields('Theirs'),
   });
+  const theirs = await publish(fixture.woA.client, fixture.wsA.id);
+  expect(theirs.error).toBeNull();
 
-  const stale = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
-  expect(stale.error?.code).toBe('40001');
+  const mine = await publish(fixture.po.client, fixture.wsA.id);
+  expect(mine.status).toBe('clash');
   expect(
-    await db`select 1 from app_private.branding_published_versions where workspace_id=${fixture.wsA.id}`,
-  ).toHaveLength(0);
+    await db`select id from app_private.branding_published_versions where workspace_id=${fixture.wsA.id}`,
+  ).toEqual([{ id: theirs.data }]);
   expect(
     await db`select 1 from public.audit_events where workspace_id=${fixture.wsA.id} and action='branding.published'`,
-  ).toHaveLength(0);
+  ).toHaveLength(1);
 });
 
 it('does not append an audit event for an unchanged publication', async () => {
@@ -95,18 +91,12 @@ it('does not append an audit event for an unchanged publication', async () => {
     expected_revision: 0,
     fields: fields('Unchanged'),
   });
-  const first = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const first = await publish(fixture.po.client, fixture.wsA.id);
   expect(first.error).toBeNull();
   const before =
     await db`select id from public.audit_events where workspace_id=${fixture.wsA.id} and action='branding.published'`;
 
-  const unchanged = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const unchanged = await publish(fixture.po.client, fixture.wsA.id);
 
   expect(unchanged.error).toBeNull();
   expect(unchanged.data).toBe(first.data);
@@ -121,21 +111,15 @@ it('retains only the current version after a text-only republish', async () => {
     expected_revision: 0,
     fields: fields('Text publication one'),
   });
-  const first = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const first = await publish(fixture.po.client, fixture.wsA.id);
   expect(first.error).toBeNull();
 
   await fixture.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 1,
+    expected_revision: first.revision,
     fields: fields('Text publication two'),
   });
-  const second = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const second = await publish(fixture.po.client, fixture.wsA.id);
   expect(second.error).toBeNull();
 
   const versions = await db<{ id: string; sequence: string }[]>`
@@ -164,10 +148,7 @@ it('keeps superseded versions with assets and removes orphaned assetless version
     expected_revision: 0,
     fields: fields('Asset-backed publication'),
   });
-  const first = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const first = await publish(fixture.po.client, fixture.wsA.id);
   expect(first.error).toBeNull();
 
   await db`
@@ -190,13 +171,10 @@ it('keeps superseded versions with assets and removes orphaned assetless version
 
   await fixture.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 1,
+    expected_revision: first.revision,
     fields: fields('New current publication'),
   });
-  const second = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const second = await publish(fixture.po.client, fixture.wsA.id);
   expect(second.error).toBeNull();
 
   const versions = await db<{ id: string }[]>`
@@ -231,15 +209,12 @@ it('removes a superseded version when its logo is still used by the current vers
       touched=touched||'{"img:logo":0}'
     where workspace_id=${fixture.wsA.id}
   `;
-  const first = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const first = await publish(fixture.po.client, fixture.wsA.id);
   expect(first.error).toBeNull();
 
   await fixture.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 1,
+    expected_revision: first.revision,
     fields: fields('Renamed logo publication'),
   });
   await db`
@@ -248,10 +223,7 @@ it('removes a superseded version when its logo is still used by the current vers
       touched=touched||'{"img:logo":0}'
     where workspace_id=${fixture.wsA.id}
   `;
-  const current = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const current = await publish(fixture.po.client, fixture.wsA.id);
   expect(current.error).toBeNull();
 
   expect(
@@ -277,10 +249,7 @@ it('allows publication when the workspace has only an expired GC claim', async (
   await db`insert into app_private.branding_gc_claims(workspace_id,bucket_id,object_name,lease_until)
     values(${fixture.wsA.id},'branding-validated',${`${fixture.wsA.id}/validated/logo/${'a'.repeat(64)}.png`},statement_timestamp()-interval '1 second')`;
 
-  const result = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const result = await publish(fixture.po.client, fixture.wsA.id);
 
   expect(result.error).toBeNull();
   expect(result.data).toBeTruthy();
@@ -296,10 +265,7 @@ it('rejects a banner publication without usable alternate text', async () => {
     jsonb_build_object('bucket','branding-validated'::text,'object',${`${fixture.wsA.id}/validated/banner/${'b'.repeat(64)}.png`}::text,
       'content_type','image/png'::text,'byte_size',32)) where workspace_id=${fixture.wsA.id}`;
 
-  const result = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const result = await publish(fixture.po.client, fixture.wsA.id);
 
   expect(result.error?.code).toBe('22023');
   expect(
@@ -320,10 +286,7 @@ it('copies a single banner alt locale into the published fallback locale', async
     jsonb_build_object('bucket','branding-validated'::text,'object',${`${fixture.wsA.id}/validated/banner/${'c'.repeat(64)}.png`}::text,
       'content_type','image/png'::text,'byte_size',32)) where workspace_id=${fixture.wsA.id}`;
 
-  const result = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const result = await publish(fixture.po.client, fixture.wsA.id);
   expect(result.error).toBeNull();
   const published = await db<
     { fields: { bannerAlt: { ar: string; en: string } } }[]
@@ -350,10 +313,7 @@ it('rolls back the version, current pointer, and event when audit insertion fail
     `create trigger ${failTrigger} before insert on public.audit_events for each row execute function app_private.${failFunction}()`,
   );
   try {
-    const failed = await fixture.po.client.rpc('branding_publish', {
-      workspace_id: fixture.wsA.id,
-      expected_revision: 1,
-    });
+    const failed = await publish(fixture.po.client, fixture.wsA.id);
     expect(failed.error).not.toBeNull();
     expect(
       await db`select 1 from app_private.branding_published_versions where workspace_id=${fixture.wsA.id}`,

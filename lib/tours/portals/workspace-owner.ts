@@ -37,7 +37,7 @@ export const workspaceOwner: PortalTours = {
     {
       path: '/reports',
       preview: '/showcase/wo/reports',
-      name: n('Reports', 'التقارير'),
+      name: n('Money', 'الفلوس'),
       keeps: ['wo-reports-title', 'wo-reports-tabs', 'wo-reports-table'],
     },
   ],
@@ -76,12 +76,14 @@ export const workspaceOwner: PortalTours = {
       holdsActions: true,
     },
     'wo-payments-filter': {
-      name: n('Money pages switch', 'التنقل بين صفحات الفلوس'),
+      name: n('Find a payment', 'البحث في المدفوعات'),
     },
-    'wo-reports-title': { name: n('Reports heading', 'عنوان التقارير') },
-    'wo-reports-tabs': { name: n('Report tabs', 'تابات التقارير') },
+    'wo-reports-title': { name: n('Money heading', 'عنوان الفلوس') },
+    'wo-reports-tabs': {
+      name: n('Month, packages or days', 'الشهر أو الباقات أو الأيام'),
+    },
     'wo-reports-table': {
-      name: n('The whole Reports page', 'صفحة التقارير كلها'),
+      name: n('What explains the month', 'تفاصيل الشهر'),
     },
 
     'wo-workspace': {

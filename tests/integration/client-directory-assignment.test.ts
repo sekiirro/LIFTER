@@ -512,7 +512,7 @@ describe('F22 directory new check-ins (T036)', () => {
   it('mutation kill: dropping the 7-day predicate counts 8-day-old submissions and fails', async () => {
     const signature =
       'public.staff_client_directory(uuid,text,text,text,integer,integer,text)';
-    const from = "and s.submitted_at >= now() - interval '7 days'";
+    const from = "and s.submitted_at >= sampled - interval '7 days'";
     await probe(async (tx: TransactionSql) => {
       await tx`set local session_replication_role = replica`;
       const checkinPolicyId = '11111111-2222-4333-8444-555555555561';
@@ -576,7 +576,8 @@ describe('F22 directory new check-ins (T036)', () => {
   it('mutation kill: dropping the workspace predicate leaks foreign submissions and fails isolation', async () => {
     const signature =
       'public.staff_client_directory(uuid,text,text,text,integer,integer,text)';
-    const from = 'where s.workspace_id = c.workspace_id';
+    const from =
+      'where s.workspace_id = p_workspace_id and a.client_id in (select id from page_ids)';
     await probe(async (tx: TransactionSql) => {
       await tx`set local session_replication_role = replica`;
       const foreignPolicyId = '11111111-2222-4333-8444-555555555571';
@@ -622,7 +623,9 @@ describe('F22 directory new check-ins (T036)', () => {
         await tx`select pg_get_functiondef(${signature}::regprocedure) as def`;
       const def = d!.def as string;
       expect(def.split(from).length - 1).toBe(1);
-      await tx.unsafe(def.replace(from, 'where true'));
+      await tx.unsafe(
+        def.replace(from, 'where a.client_id in (select id from page_ids)'),
+      );
 
       await asUser(tx, p.fixture.trainerA.userId, async (inner) => {
         const [row] = await inner`select public.staff_client_directory(

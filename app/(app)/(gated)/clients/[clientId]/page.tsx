@@ -1,7 +1,4 @@
 import '../../../../../components/ds/ds.css';
-import { FromList } from '../../../../../components/client-record/FromList';
-import { loadClientFilterOptions } from '../../../../../lib/client-directory/filter-options';
-import { backToList } from '../../../../../lib/client-directory/list-address';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -37,7 +34,6 @@ import {
   loadCheckinForms,
   loadClientPlanSummaries,
   loadClientRecord,
-  loadOwnerRecord,
 } from '../../../../../lib/client-record/load';
 import {
   buildSeries,
@@ -287,10 +283,6 @@ export default async function ClientDetailsPage({
   const m = getMessages(locale);
   const isOwner =
     actor.role === 'workspace_owner' || actor.role === 'platform_owner';
-  // Trainer Portal (T5-2): trainers coach every authorized workspace client (Decision A), so they
-  // get Check-ins and the Labs like owners; owner-only data (trainer identities, approvals) stays owner-only.
-  const isTrainer = actor.role === 'trainer';
-  const canCoach = isOwner || isTrainer;
   const query = await searchParams;
   const { workspaceId } = clientContext;
   // D01-002: the client's own (already authorized) workspace wins over a stale shell selection.
@@ -302,10 +294,11 @@ export default async function ClientDetailsPage({
     );
     if (href) redirect(href);
   }
-  if (actor.role === 'platform_owner')
+  if (isOwner)
     return (
       <FilePage
         session={session}
+        actor={actor}
         ws={workspaceId}
         id={clientId}
         query={query ?? {}}
@@ -313,6 +306,8 @@ export default async function ClientDetailsPage({
         label={m['clientNotes.loading']}
       />
     );
+  // From here on it is a trainer's file. Trainer Portal (T5-2): they coach every authorized workspace client (Decision A).
+  const isTrainer = actor.role === 'trainer';
 
   const labSkeleton = (workout: boolean) =>
     workout ? (
@@ -342,12 +337,10 @@ export default async function ClientDetailsPage({
   }
 
   const requested = resolveRecordTab(query?.tab);
-  // S01 / R5: Coaching staff preserve direct Progress access alongside Overview & Notes;
-  // Check-ins and Nutrition/Workout Labs remain Workspace Owner scoped.
   const tab: RecordTab =
-    requested === 'subscription' && !canCoach
+    requested === 'subscription' && !isTrainer
       ? 'overview'
-      : canCoach ||
+      : isTrainer ||
           requested === 'overview' ||
           requested === 'notes' ||
           requested === 'progress'
@@ -355,57 +348,32 @@ export default async function ClientDetailsPage({
         : 'notes';
 
   const sortSpec = parseSortParam(query?.sort, query?.dir);
-  /* The owner's list travels with the client and comes back as it went (W02-B-list, CONTRACT.md). */
-  const list =
-    isOwner && typeof query?.list === 'string' ? query.list.slice(0, 4000) : '';
   const hrefOpts: RecordHrefOptions = {
     workspaceId,
     ...(sortSpec.explicit
       ? { sort: sortSpec.field, dir: sortSpec.direction }
       : {}),
-    ...(list ? { list } : {}),
   };
 
   const needsProgress =
     tab === 'progress' ||
     tab === 'overview' ||
-    (canCoach && tab === 'checkins');
+    (isTrainer && tab === 'checkins');
 
   const [record, progress, checkins, goal, notes, plans] = await Promise.all([
-    isOwner
-      ? loadOwnerRecord(
-          session,
-          actor,
-          workspaceId,
-          clientId,
-          list,
-          async () => {
-            const packs = await loadClientFilterOptions({ workspaceId });
-            return packs.status === 'ok'
-              ? Object.fromEntries(
-                  packs.packages.map((g) => [g.key, g.versionIds]),
-                )
-              : {};
-          },
-        )
-      : loadClientRecord(session, actor, workspaceId, clientId, 12, {
+    loadClientRecord(session, actor, workspaceId, clientId, 12, {
           field: sortSpec.field,
           direction: sortSpec.direction,
         }),
     needsProgress
       ? readStaffClientProgress(clientContext)
       : Promise.resolve(null),
-    canCoach && (tab === 'checkins' || tab === 'overview')
-      ? loadClientCheckins(
-          session,
-          clientContext,
-          undefined,
-          isTrainer ? 'trainer' : 'owner',
-        )
+    isTrainer && tab === 'checkins'
+      ? loadClientCheckins(session, clientContext)
       : Promise.resolve(null),
     readClientGoal(actor, workspaceId, clientId),
     tab === 'notes' ? readClientNotes(clientContext) : Promise.resolve(null),
-    canCoach && tab === 'overview'
+    isTrainer && tab === 'overview'
       ? loadClientPlanSummaries(session, clientContext)
       : Promise.resolve(null),
   ]);
@@ -439,7 +407,7 @@ export default async function ClientDetailsPage({
     { id: 'overview', label: m['s92.rec.tab.overview'] },
     { id: 'notes', label: m['clientNotes.tab'] },
     { id: 'progress', label: m['progress.title'] },
-    ...(canCoach
+    ...(isTrainer
       ? [
           { id: 'checkins' as const, label: m['s92.rec.tab.checkins'] },
           {
@@ -449,7 +417,7 @@ export default async function ClientDetailsPage({
           { id: 'workout' as const, label: m['staff.clientDetails.workout'] },
         ]
       : []),
-    ...(canCoach
+    ...(isTrainer
       ? [
           {
             id: 'subscription' as const,
@@ -496,7 +464,6 @@ export default async function ClientDetailsPage({
           goal,
           workspaceId,
           clientId,
-          isOwner,
           trainerDisplay: isTrainer
             ? trainerSelfLabel(
                 record.row.responsibleTrainerName,
@@ -526,15 +493,11 @@ export default async function ClientDetailsPage({
 
   const inLab = tab === 'nutrition' || tab === 'workout';
   const header = (
-    <>
-      {isOwner && <FromList client={clientId} />}
       <ClientHeader
         key={`head-${clientId}`}
         rtl={locale === 'ar'}
         back={{
-          href: isOwner
-            ? backToList(list, workspaceId, clientId)
-            : `/clients?workspace=${encodeURIComponent(workspaceId)}`,
+          href: `/clients?workspace=${encodeURIComponent(workspaceId)}`,
           label: m['s92.rec.back'],
         }}
         name={
@@ -549,16 +512,6 @@ export default async function ClientDetailsPage({
             <Pill status={lifecycleStatusKey(lifecycle)}>
               {m[`s92.rec.status.${lifecycle}` as keyof Messages]}
             </Pill>
-          ) : null
-        }
-        action={
-          isOwner && lifecycle === 'pending_approval' ? (
-            <Link
-              href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}&from=client`}
-              className="inline-flex min-h-[var(--hit-min)] items-center rounded-lg bg-tint-fill px-4 text-subheadline font-semibold text-on-tint no-underline focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {m['registrationApproval.review']}
-            </Link>
           ) : null
         }
         card={details}
@@ -592,7 +545,6 @@ export default async function ClientDetailsPage({
           />
         }
       />
-    </>
   );
 
   let body: React.ReactNode;
@@ -641,11 +593,10 @@ export default async function ClientDetailsPage({
         />
       </ToastProvider>
     );
-  } else if (tab === 'subscription' && canCoach) {
+  } else if (tab === 'subscription' && isTrainer) {
     body = (
       <Suspense fallback={<RecordSkeleton label={m['clientNotes.loading']} />}>
         <TrainerSubscriptionTab
-          audience={isTrainer ? 'trainer' : 'owner'}
           workspaceId={workspaceId}
           clientId={clientId}
           locale={locale}
@@ -697,7 +648,6 @@ export default async function ClientDetailsPage({
         locale={locale}
         clientId={clientId}
         hrefOpts={hrefOpts}
-        isOwner={isOwner}
         subscription={
           row
             ? {
@@ -711,7 +661,6 @@ export default async function ClientDetailsPage({
               }
             : null
         }
-        trainerMissing={!!row && !row.responsibleTrainerName}
         trainerName={
           isTrainer
             ? trainerSelfLabel(
@@ -732,9 +681,7 @@ export default async function ClientDetailsPage({
             : null
         }
         nearGoalText={near && near.status === 'answered' ? near.text : null}
-        goalMissing={goal?.status === 'ok' && !goal.goalType}
         plans={plans}
-        checkins={checkins?.status === 'ok' ? checkins.rows : null}
         measurements={okProgress?.measurements ?? null}
         activity={
           okProgress
@@ -839,7 +786,6 @@ function buildGroups({
   goal,
   workspaceId,
   clientId,
-  isOwner,
   trainerDisplay,
 }: {
   m: Messages;
@@ -852,11 +798,10 @@ function buildGroups({
   goal: GoalResult | null;
   workspaceId: string;
   clientId: string;
-  isOwner: boolean;
   /** Trainer view: self → You, other → anonymous (Decision A). undefined = unchanged. */
   trainerDisplay?: string | null;
 }): RailGroup[] {
-  const { row, clientCode } = record;
+  const { row } = record;
   const none = m['s92.rec.none'];
   const dateFmt = isolatedDateFormat(
     new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
@@ -1033,19 +978,6 @@ function buildGroups({
       id: 'system',
       title: m['s92.rec.group.system'],
       rows: [
-        ...(isOwner
-          ? [
-              {
-                key: 'code',
-                label: m['s92.rec.f.code'],
-                value: clientCode ? <bdi dir="ltr">{clientCode}</bdi> : none,
-                muted: !clientCode,
-                copy: clientCode
-                  ? copy(clientCode, m['s92.rec.f.code'])
-                  : undefined,
-              },
-            ]
-          : []),
         {
           key: 'joined',
           label: m['s92.rec.f.joined'],

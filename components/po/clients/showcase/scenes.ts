@@ -4,11 +4,18 @@ export const SCENES = [
   'failed',
   'flaky',
   'empty',
+  'lost',
+  'lostno',
+  'blind',
+  'meanwhile',
+  'refused',
   'long',
 ] as const;
 /**
  * day: the usual one. slow: every answer takes 2.5 s. failed: the list can't be read. flaky: the first page is there and later
- * answers fail until Retry. empty: a gym opened yesterday. long: the longest states, package and coach names on the first page.
+ * answers fail until Retry. empty: a gym opened yesterday. For a client's file: lost = it was done and the answer never came, lostno = it
+ * never arrived, blind = done, no answer, and the next look fails too, meanwhile = a colleague was faster, refused = the server fails.
+ * long: the longest states, package and coach names on the first page.
  */
 export type Scene = (typeof SCENES)[number];
 export const isScene = (x: string): x is Scene =>
@@ -17,6 +24,7 @@ export const isScene = (x: string): x is Scene =>
 export const READERS = [
   'po',
   'orange',
+  'ember',
   'blue',
   'plain',
   'green',
@@ -29,6 +37,8 @@ export const isReader = (x: string): x is Reader =>
   (READERS as readonly string[]).includes(x);
 export const COLOUR: Record<Exclude<Reader, 'po'>, string | undefined> = {
   orange: '#E4572E',
+  /* The same orange on the small gym, where every state of a client has its own person. */
+  ember: '#E4572E',
   blue: '#0071E3',
   plain: undefined,
   green: '#1F7A4D',

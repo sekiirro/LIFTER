@@ -67,6 +67,19 @@ const file = () =>
     weeks: [],
     events: [],
     refund: null,
+    past: {
+      terms: 0,
+      count: at.rev + 1,
+      since: '2026-12-01',
+      money: [],
+      pays: 0,
+      reviews: 0,
+      ice: [],
+      readings: null,
+    },
+    metrics: [],
+    asked: [],
+    from: null,
     terms: Array.from({ length: at.rev + 1 }, (_, i) => ({
       id: `t${i}`,
       how: i ? 'renewal' : 'first',
@@ -94,19 +107,15 @@ const file = () =>
       ],
     },
   }) as unknown as Client;
-vi.mock('../../../app/(app)/po-clients', () => ({
+vi.mock('../../../app/(app)/client-file-actions', () => ({
   /* Not pressed here. */
   ...Object.fromEntries(
-    'addNote addReading clientAnswers correctReading dropDowngrade dropNote editNote olderNotes pinNote moveToSmaller smallerPackages recoveryLink reviewCheckin searchNotes setCoach setGoal setIntake'
+    'addNote addReading clientAnswers correctReading editNote olderNotes olderReadings olderTerms pinNote recoveryLink reviewCheckin searchNotes setGoal setIntake'
       .split(' ')
       .map((x) => [`${x}Action`, vi.fn()]),
   ),
   readClientAction: async () => file(),
   freezeClientAction: async (_: unknown, __: unknown, ask: Ask) => {
-    at.keys.push(ask.key);
-    throw new Error('no answer');
-  },
-  planDowngradeAction: async (_: unknown, ask: Ask) => {
     at.keys.push(ask.key);
     throw new Error('no answer');
   },
@@ -136,6 +145,17 @@ vi.mock('../../../app/(app)/po-clients', () => ({
     if (wrong === 'answer lost') throw new Error('no answer');
     if (wrong === 'database silent') return { ok: false, why: 'failed' };
     return { ok: true };
+  },
+}));
+vi.mock('../../../app/(app)/po-clients', () => ({
+  ...Object.fromEntries(
+    'dropDowngrade dropNote moveToSmaller setCoach smallerPackages'
+      .split(' ')
+      .map((x) => [`${x}Action`, vi.fn()]),
+  ),
+  planDowngradeAction: async (_: unknown, ask: Ask) => {
+    at.keys.push(ask.key);
+    throw new Error('no answer');
   },
 }));
 
@@ -347,13 +367,20 @@ describe('the tick for the received money, in the real window', () => {
     await go();
     expect(at.written).toMatchObject([{ offer: 'gold', revision: 1 }]);
   });
-  it('stays after a lost answer: the second press repeats the first', async () => {
+  it('after a lost answer the file is asked: what was written closes the window, and nothing is left to press', async () => {
     at.trouble = ['answer lost'];
     await go();
     expect(at.written).toHaveLength(1);
+    expect(tick()).toBeNull();
+    expect(now().told).toContain('Renewal recorded: Gold');
+  });
+  it('stays when it was never written, and the same press is sent again', async () => {
+    at.trouble = ['never arrived'];
+    await go();
+    expect(at.written).toHaveLength(0);
     expect(tick().checked).toBe(true);
     await go();
-    expect(at.written).toHaveLength(1);
+    expect(at.written).toMatchObject([{ offer: 'gold', revision: 0 }]);
     expect(tick()).toBeNull();
   });
 });
@@ -362,11 +389,11 @@ it.each([
   [
     'an agreed smaller package',
     () =>
-      now().port.planDowngrade({
+      now().port.less!.plan({
         id: 'gold',
         minor: 100,
         cur: 'EGP',
-      } as Parameters<File['port']['planDowngrade']>[0]),
+      } as Parameters<NonNullable<File['port']['less']>['plan']>[0]),
   ],
 ])(
   '%s repeats its key for one subscription and takes a new one for the next',

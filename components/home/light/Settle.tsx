@@ -24,7 +24,26 @@ type Trouble = Exclude<Answer, 'done' | 'already'>;
 /** How long the controls take to go. */
 const CLEAR = 120;
 
-export function Settle({ i, d }: { i: Item; d: Decide }) {
+/** The part of the page's decisions that one opened row needs. Another page can hand over the same. */
+export type Settling = Pick<
+  Decide,
+  'days' | 'choose' | 'sending' | 'setSending' | 'finish' | 'renew'
+> & {
+  day: { today: string; gym: { id: string } };
+  kept: Pick<Decide['kept'], 'unheard' | 'keyFor' | 'leave'>;
+  port: Pick<Decide['port'], 'record' | 'approve' | 'look'>;
+};
+
+export function Settle({
+  i,
+  d,
+  mark,
+}: {
+  i: Item;
+  d: Settling;
+  /** What `since` is, when it isn't the day the money was due. */
+  mark?: string;
+}) {
   const { t, to } = useLight();
   const say = useDates();
   const ask = useId();
@@ -130,7 +149,7 @@ export function Settle({ i, d }: { i: Item; d: Decide }) {
         }}
         today={today}
         marked={since}
-        mark={pay ? t.due : t.asked}
+        mark={mark ?? (pay ? t.due : t.asked)}
         label={pay ? t.when : t.whenReg}
         about={
           <>

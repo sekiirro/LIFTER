@@ -7,17 +7,15 @@
 import { revalidatePath } from 'next/cache';
 import type {
   LookAnswer,
-  Other,
   PartChange,
 } from '../../components/po/studio/look-port';
 import { uploadThemeAsset } from '../../lib/platform-owner/assets.server';
 import {
   lookClient,
-  peopleNamed,
+  publishLook,
   readLook,
   readLooks,
 } from '../../lib/platform-owner/look.server';
-import { changesToSend } from '../../lib/platform-owner/look-parts';
 import { THEME_ASSET_SLOTS } from '../../lib/platform-owner/themes';
 import { isUuid } from '../../lib/registration-links/validation';
 import { uploadBrandingAsset } from '../(dashboard)/branding/upload-actions';
@@ -83,49 +81,23 @@ export async function uploadLookPictureAction(
   }
 }
 
-type RawOther = { part?: unknown; by?: unknown; at?: unknown };
 export async function publishLookPartsAction(
   id: string,
   changes: PartChange[],
   seen: Readonly<Record<string, number>>,
 ): Promise<LookAnswer> {
-  const failed = { status: 'failed' } as const;
-  const ask = isUuid(id) ? changesToSend(changes, seen) : null;
-  if (!ask) return failed;
-  try {
-    const client = await lookClient();
-    if (!client) return failed;
-    const { data, error } = await client.rpc('po_workspace_look_change', {
-      p_workspace_id: id,
-      p_changes: ask.changes,
-      p_seen: ask.seen,
-    });
-    const got = data as {
-      status?: unknown;
-      kept?: RawOther[];
-      parts?: RawOther[];
-    } | null;
-    if (error || !got) return failed;
-    const others = async (list: RawOther[] | undefined): Promise<Other[]> => {
-      const known = (list ?? []).filter((o) => typeof o.part === 'string');
-      const nameOf = await peopleNamed(client, [
-        ...new Set(
-          known.flatMap((o) => (typeof o.by === 'string' ? [o.by] : [])),
-        ),
-      ]);
-      return known.map((o) => ({
-        part: o.part as string,
-        name: nameOf(String(o.by)),
-        at: String(o.at),
-      }));
-    };
-    if (got.status === 'clash')
-      return { status: 'clash', parts: await others(got.parts) };
-    if (got.status !== 'ok') return failed;
+  const client = await lookClient().catch(() => null);
+  if (!client) return { status: 'failed' };
+  const answer = await publishLook(
+    client,
+    'po_workspace_look_change',
+    id,
+    changes,
+    seen,
+  );
+  if (answer.status === 'ok') {
     revalidatePath('/settings');
     revalidatePath('/branding');
-    return { status: 'ok', kept: await others(got.kept) };
-  } catch {
-    return failed;
   }
+  return answer;
 }

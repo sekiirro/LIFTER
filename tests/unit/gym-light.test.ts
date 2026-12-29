@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, type Hex } from '../../lib/design/color';
+import {
+  brandTextGrounds,
+  contrastRatio,
+  deriveBrand,
+  type Hex,
+} from '../../lib/design/color';
 import { deriveGymLight, gymPageCss } from '../../lib/design/gym-light';
 import { modes } from '../../lib/design/tokens';
 import { THEME_PRESETS } from '../../lib/platform-owner/themes';
@@ -31,6 +36,8 @@ describe('one colour, seen as light', () => {
         expect(contrastRatio(v.text, on)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(text as Hex, on)).toBeGreaterThanOrEqual(7);
       }
+      for (const on of brandTextGrounds(deriveBrand(color)[mode].fill, mode))
+        expect(contrastRatio(v.text, on)).toBeGreaterThanOrEqual(4.5);
       for (const mark of [v.data, ...v.ramp.slice(2)])
         for (const on of [bg, card] as Hex[])
           expect(contrastRatio(mark, on)).toBeGreaterThanOrEqual(3);

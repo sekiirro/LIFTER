@@ -1,0 +1,391 @@
+/* ---- what isn't in: one bar, three materials, and the people of the part that is chosen */
+.ow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ow > header {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.ow .ow-total {
+  font: 700 44px/50px var(--font-sans);
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.ow .ow-total small {
+  font: 600 17px/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.ow-parts {
+  display: grid;
+  gap: 0;
+}
+.ow-bar {
+  display: flex;
+  gap: 4px;
+  block-size: 42px;
+}
+.ow-bar button {
+  position: relative;
+  flex: var(--part) 1 0;
+  min-inline-size: 5px;
+  transition:
+    opacity var(--gym-quick) var(--gym-ease),
+    scale 260ms var(--gym-settle);
+  transform-origin: 50% 100%;
+}
+.ow-bar button::before {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline: 0;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--label);
+  opacity: 0;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+  content: '';
+}
+.ow-bar [data-k='late']::before {
+  background: var(--sys-red-text);
+}
+.ow-bar button[data-on]::before {
+  opacity: 1;
+}
+.ow-bar button::after {
+  position: absolute;
+  inset: -6px -2px;
+  content: '';
+}
+.ow-bar [data-k='late'] {
+  border-radius: 2px;
+  background: var(--sys-red-text);
+}
+/* Near is dense, far is thin. The edge inside is a week from now. */
+.ow-bar [data-k='coming'] {
+  border-radius: 3px;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--gym-data) 86%, var(--bg-grouped)),
+    color-mix(in srgb, var(--gym-data) 20%, var(--bg-grouped))
+  );
+}
+:root[dir='ltr'] .ow-bar [data-k='coming'] {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--gym-data) 86%, var(--bg-grouped)),
+    color-mix(in srgb, var(--gym-data) 20%, var(--bg-grouped))
+  );
+}
+.ow-bar [data-k='coming'] i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-end: 2px solid var(--bg-grouped);
+}
+.ow-bar [data-k='undated'] {
+  border: 1.5px dashed color-mix(in srgb, var(--label) 46%, transparent);
+  border-radius: 3px var(--radius-lg) var(--radius-lg) 3px;
+}
+:root[dir='rtl'] .ow-bar [data-k='undated'] {
+  border-radius: var(--radius-lg) 3px 3px var(--radius-lg);
+}
+.ow-parts[data-at] .ow-bar button:not([data-on]) {
+  opacity: 0.62;
+}
+.ow-bar button[data-on] {
+  scale: 1 1.06;
+}
+.ow-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 4px;
+  margin-inline: -10px;
+}
+.ow-tabs button {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  margin-block-start: 10px;
+  padding: 6px 10px 7px;
+  border-radius: var(--radius-lg);
+  background: var(--quiet);
+  box-shadow: inset 0 0 0 1px transparent;
+  text-align: start;
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+/* The same three materials as in the bar, so nothing has to be guessed. */
+.ow-tabs i {
+  inline-size: 13px;
+  block-size: 13px;
+  border-radius: 3px;
+}
+.ow-tabs [data-k='late'] i {
+  background: var(--sys-red-text);
+}
+.ow-tabs [data-k='coming'] i {
+  background: color-mix(in srgb, var(--gym-data) 72%, var(--bg-grouped));
+}
+.ow-tabs [data-k='undated'] i {
+  border: 1.5px dashed color-mix(in srgb, var(--label) 60%, transparent);
+}
+.ow-tabs button:hover {
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+}
+/* The chosen part stands on the list it opens. */
+.ow-tabs [aria-selected='true'] {
+  background: color-mix(in srgb, var(--label) 3%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 34%, transparent);
+}
+.ow-tabs button:not([aria-selected='true'], [data-on]) b {
+  opacity: 0.72;
+}
+.ow-tabs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.ow-tabs [aria-selected='true'] span {
+  color: var(--label);
+}
+.ow-tabs [data-k='late'] span,
+.ow-tabs [data-k='late'] b {
+  color: var(--sys-red-text);
+}
+.ow-tabs b {
+  font: 700 21px/27px var(--font-sans);
+}
+.ow-list {
+  display: grid;
+  gap: 2px;
+}
+/* Only an answer to a choice moves. On arrival, whoever is late stands there with the figure. */
+.ow-list[data-chosen] {
+  animation: ow-come 240ms var(--gym-settle);
+}
+@keyframes ow-come {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.ow-list ul {
+  display: grid;
+  margin-inline: -10px;
+}
+.ow-soon {
+  display: flex;
+  gap: 22px;
+  padding-block: 2px 6px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ow-soon b {
+  color: var(--label);
+  font: 650 15px/22px var(--font-sans);
+}
+.ow-one > button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 62px;
+  align-items: center;
+  column-gap: 12px;
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 3px 10px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    scale 150ms ease-out;
+}
+.ow-one > button:hover {
+  background: var(--quiet);
+}
+.ow-one > button:active {
+  scale: 0.985;
+}
+.ow-when {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--quiet);
+  color: var(--soft);
+}
+.ow-when b {
+  color: var(--label);
+  font: 700 18px/19px var(--font-sans);
+}
+.ow-when small {
+  overflow: hidden;
+  max-inline-size: 42px;
+  color: inherit;
+  font: 500 11px/13px var(--font-sans);
+  text-overflow: ellipsis;
+}
+/* The longer it waits, the fuller its red. */
+.ow-when[data-k='late'] {
+  background: color-mix(
+    in srgb,
+    var(--sys-red-text) calc(9% + var(--old) * 9%),
+    var(--card)
+  );
+  color: var(--sys-red-text);
+}
+.ow-when[data-k='late'] b {
+  color: var(--sys-red-text);
+}
+.ow-when[data-k='coming'] {
+  background: var(--gym-wash);
+}
+.ow-when[data-k='undated'] {
+  border: 1.5px dashed color-mix(in srgb, var(--label) 30%, transparent);
+  background: none;
+}
+.ow-who {
+  display: grid;
+  min-inline-size: 0;
+}
+.ow-who b {
+  font: var(--t-name);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.ow-who small {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.ow-sum b {
+  font: 700 18px/24px var(--font-sans);
+}
+.ow-act {
+  display: grid;
+  place-items: center;
+  min-block-size: 34px;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-wash-strong);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--gym-data) 55%, transparent);
+  color: var(--gym-text);
+  font: var(--t-link);
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+[data-first] .ow-act {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.ow-one > button:hover .ow-act {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.ow-all {
+  gap: 4px;
+  justify-self: start;
+  min-block-size: 32px;
+}
+:root[dir='ltr'] .ow-all svg {
+  scale: -1 1;
+}
+.ow-none {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-block: 18px;
+}
+.ow-none i {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-block-end: 8px;
+  border-radius: 50%;
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.ow-none b {
+  font: var(--t-name);
+}
+.ow-none p {
+  color: var(--soft);
+}
+/* A laptop: the amount and its parts on one side, the people on the other. */
+[data-mid] .ow {
+  display: grid;
+  grid-template: 'sum who' auto 'bar who' 1fr / minmax(0, 0.9fr) minmax(
+      0,
+      1.1fr
+    );
+  gap: 12px 44px;
+  padding: 8px 36px 0;
+}
+[data-mid] .ow-list {
+  grid-area: who;
+}
+[data-small] .ow {
+  padding: 8px 18px 0;
+}
+[data-small] .ow > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+[data-small] .ow .ow-total {
+  font: 700 28px/34px var(--font-sans);
+}
+[data-small] .ow-one > button {
+  min-block-size: 60px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow-list[data-chosen] {
+    animation: none;
+  }
+  .ow-bar button,
+  .ow-one > button,
+  .ow-bar button::before {
+    transition: none;
+  }
+  .ow-bar button[data-on] {
+    scale: 1;
+  }
+}
+
+.mn[data-room~='300'] .ow-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mn[data-room~='300'] .ow-tabs button {
+  padding-inline: 6px;
+}
+.mn[data-room~='300'] .ow-tabs span {
+  gap: 4px;
+  font: 400 12px/20px var(--font-sans);
+}
+.mn[data-room~='300'] .ow-tabs i {
+  inline-size: 9px;
+  block-size: 9px;
+}
+.mn[data-room~='300'] .ow-tabs b {
+  font-size: 17px;
+}
+/* Another currency stands under the pounds and is never part of them. */
+.ow-also {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.ow-also bdi {
+  color: var(--label);
+  font-weight: 650;
+}
+[data-small] .ow > header {
+  flex-wrap: wrap;
+}
+[data-small] .ow-also {
+  flex-basis: 100%;
+  text-align: end;
+}

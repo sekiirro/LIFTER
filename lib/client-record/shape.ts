@@ -33,8 +33,6 @@ export type RecordHrefOptions = {
   workspaceId?: string;
   sort?: string;
   dir?: string;
-  /** An owner's list as an address, carried as it came. */
-  list?: string;
 };
 
 /** Stable deep link used by the Clients table Actions menu (Check-ins: `?tab=checkins`). */
@@ -48,7 +46,6 @@ export function recordHref(
   if (opts?.workspaceId) params.set('workspace', opts.workspaceId);
   if (opts?.sort) params.set('sort', opts.sort);
   if (opts?.dir) params.set('dir', opts.dir);
-  if (opts?.list) params.set('list', opts.list);
   const qs = params.toString();
   return qs ? `/clients/${clientId}?${qs}` : `/clients/${clientId}`;
 }

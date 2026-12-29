@@ -104,6 +104,18 @@ const poFinancePrivate = [
   'po_step_key',
   'seed_upgrade_rate',
 ];
+// A gym owner's Money and Payments (20270330002000, 20270330002100). money_lines and upgrade_options are read by both owners.
+const ownerMoneyPrivate = [
+  'money_lines',
+  'money_open',
+  'upgrade_options',
+  'wo_money_allowed',
+  'wo_money_needle',
+  'wo_money_open_rows',
+  'wo_money_open_shown',
+  'wo_money_rows',
+  'wo_pack_label',
+];
 // The Platform Owner's Packages page.
 const poPackagesPrivate = [
   'po_package_people',
@@ -129,6 +141,13 @@ const poClientsPrivate = [
   'owns_client_list',
   'client_terms',
   'client_weeks',
+  // One client file for both owners (20270330011000).
+  'client_file_core',
+  'client_readings',
+  'client_readings_start',
+  'client_term_facts',
+  'client_terms_from',
+  'client_weeks_for',
   'po_client_list',
   'po_client_question',
   'po_client_question_problem',
@@ -151,6 +170,10 @@ const poWorkspacesPrivate = [
   'look_versions',
   'look_lock',
   'look_write',
+  'look_read',
+  'look_change',
+  'look_by',
+  'look_own_parts',
   'po_put_owner',
   'po_put_packages',
   'po_put_rate',
@@ -396,13 +419,12 @@ const brandingPrivate = [
   'branding_gc_claim',
   'branding_gc_finalize',
   'branding_gc_lock_object',
-  'branding_publish',
-  'branding_publish_mine',
   'branding_part_from',
   'branding_draft_mine',
   'branding_touch',
   'branding_draft_open',
-  'branding_draft_take',
+  'look_keep',
+  'look_picture_read_allowed',
   'branding_render_handles_cleanup',
   'branding_asset_context',
   'branding_staging_upload_allowed',
@@ -420,6 +442,8 @@ const brandingFunctionOwners: Record<string, string> = {
   // S65-R42: terminalize deletes the staged storage row, which no role policy
   // grants, so postgres owns it; authorization mirrors the upload RPCs.
   branding_upload_terminalize: 'postgres',
+  // Asks about the person and the published parts, like the other look functions.
+  look_picture_read_allowed: 'postgres',
 };
 const assignmentPrivate = [
   // TP-PO-1 (TP-BG-07) notice helpers: trigger-only, no API role executes them.
@@ -799,6 +823,7 @@ describe('tenancy security catalog (T007)', () => {
           ...poClientsPrivate,
           ...poSharingPrivate,
           ...poFinancePrivate,
+          ...ownerMoneyPrivate,
           ...planBooksPrivate,
           ...foodLibraryPrivate,
           'f17_has_authoritative_submitted_intake',
@@ -1048,6 +1073,9 @@ describe('tenancy security catalog (T007)', () => {
       const expectedDefiner = ![
         // Union of F15/F16 and client-notes intentionally invoker-mode functions.
         ...planBooksInvoker,
+        // Words only, no data.
+        'wo_money_needle',
+        'wo_pack_label',
         'f23_checkin_reminders_run',
         'f23_weekly_checkin_run',
         'f23_weekly_checkin_schedule_activate',
@@ -1181,6 +1209,7 @@ describe('tenancy security catalog (T007)', () => {
         'release_write_ok',
         // Only turn one shape of a look into another.
         'look_branding_parts',
+        'look_own_parts',
         'branding_part_from',
         // Only turns one word into another.
         'food_weighing_of',
@@ -1341,7 +1370,8 @@ describe('tenancy security catalog (T007)', () => {
         poPackagesPrivate.includes(row.proname) ||
         poClientsPrivate.includes(row.proname) ||
         poSharingPrivate.includes(row.proname) ||
-        poFinancePrivate.includes(row.proname)
+        poFinancePrivate.includes(row.proname) ||
+        ownerMoneyPrivate.includes(row.proname)
       ) {
         expect(row.authenticated_execute, row.proname).toBe(false);
         expect(row.service_role_execute, row.proname).toBe(false);
@@ -1398,10 +1428,9 @@ describe('tenancy security catalog (T007)', () => {
           'branding_draft_save',
           'branding_asset_attach',
           'branding_asset_detach',
-          'branding_publish',
-          'branding_publish_mine',
           'branding_draft_open',
-          'branding_draft_take',
+          'look_keep',
+          'look_picture_read_allowed',
           'branding_current_read',
           'branding_draft_read',
           'branding_draft_asset_read_allowed',

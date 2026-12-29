@@ -1,28 +1,21 @@
 /*
- * Overview: what needs attention, the current plans, latest measurements and recent activity.
+ * Overview: the current plans, latest measurements and recent activity.
  * Server component; every value comes from reads the record page already holds.
  */
 import { isolatedDateFormat } from '../../lib/i18n/isolated-date';
 import Link from 'next/link';
 import {
   Circle,
-  Clock,
   CreditCard,
   Dumbbell,
-  Hourglass,
-  Inbox,
   Leaf,
-  Pencil,
   UserRound,
-  XCircle,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ClientPlanSummary } from '../../lib/client-record/load';
 import {
   buildSeries,
-  checkinReview,
   recordHref,
-  type CheckinRow,
   type RecordHrefOptions,
 } from '../../lib/client-record/shape';
 import type { getMessages } from '../../lib/i18n';
@@ -47,15 +40,11 @@ export function Overview({
   locale,
   clientId,
   hrefOpts,
-  isOwner,
   subscription,
-  trainerMissing,
   trainerName,
   goalLabel,
   nearGoalText,
-  goalMissing,
   plans,
-  checkins,
   measurements,
   activity,
   details,
@@ -64,16 +53,12 @@ export function Overview({
   locale: 'en' | 'ar';
   clientId: string;
   hrefOpts: RecordHrefOptions;
-  isOwner: boolean;
   subscription: Subscription | null;
-  trainerMissing: boolean;
   trainerName: string | null;
   goalLabel: string | null;
   nearGoalText: string | null;
-  goalMissing: boolean;
   /** null: unavailable or not permitted. */
   plans: ClientPlanSummary[] | null;
-  checkins: readonly CheckinRow[] | null;
   measurements: readonly ProgressMeasurement[] | null;
   activity:
     | (Pick<TimelineEvent, 'eventType' | 'planKind'> & {
@@ -102,71 +87,11 @@ export function Overview({
     locale,
   );
 
-  const items: {
-    id: string;
-    text: string;
-    tone: 'danger' | 'warning' | 'info';
-    href?: string;
-  }[] = [];
   const phrase = subscription?.phrase;
-  if (phrase && phrase.tone !== 'quiet')
-    items.push({
-      id: 'expiry',
-      tone: phrase.tone,
-      text: m['s100.cl.att.expired'].replace('{d}', phrase.text),
-    });
-  const count = (n: number, key: 'review' | 'late' | 'missed') => {
-    if (!n) return;
-    items.push({
-      id: key,
-      tone: key === 'review' ? 'info' : key === 'late' ? 'danger' : 'warning',
-      text: m[`s100.cl.att.${key}`].replace('{n}', String(n)),
-      href: href('checkins'),
-    });
-  };
-  if (checkins) {
-    count(checkins.filter((r) => checkinReview(r) === 'late').length, 'late');
-    count(
-      checkins.filter((r) => checkinReview(r) === 'pending').length,
-      'review',
-    );
-    count(
-      checkins.filter((r) => r.formStatus === 'Client Overdue').length,
-      'missed',
-    );
-  }
   const planKinds = [
     ['nutrition', 'nutritionPlan', 'nutrition'],
     ['workout', 'trainingPlan', 'training'],
   ] as const;
-  if (plans)
-    for (const [kind, , word] of planKinds) {
-      const plan = plans.find((p) => p.kind === kind);
-      const name = m[`s100.cl.${word}`];
-      if (!plan)
-        items.push({
-          id: `noplan-${kind}`,
-          tone: 'info',
-          text: m['s100.cl.att.noPlan'].replace('{kind}', name),
-          href: href(kind),
-        });
-      else if (plan.revision === null || plan.draftAhead)
-        items.push({
-          id: `draft-${kind}`,
-          tone: 'info',
-          text: m['s100.cl.att.draft'].replace('{kind}', name),
-          href: href(kind),
-        });
-    }
-  if (trainerMissing)
-    items.push({
-      id: 'trainer',
-      tone: 'info',
-      text: m['s100.cl.att.noTrainer'],
-    });
-  if (goalMissing)
-    items.push({ id: 'goal', tone: 'info', text: m['s100.cl.att.noGoal'] });
-
   const total = subscription?.totalDays ?? null;
   const left =
     subscription?.remainingSeconds != null
@@ -189,56 +114,10 @@ export function Overview({
       trainingPlan.title?.ar ||
       m['s100.cl.untitled']
     : null;
-  const iconFor = (id: string) =>
-    id === 'expiry'
-      ? Clock
-      : id === 'review'
-        ? Inbox
-        : id === 'late'
-          ? Hourglass
-          : id === 'missed'
-            ? XCircle
-            : id.startsWith('draft')
-              ? Pencil
-              : id === 'trainer' || id === 'goal'
-                ? UserRound
-                : Leaf;
-
   return (
     <div className={styles.root}>
       <div className={styles.grid}>
         <div className={styles.main}>
-          {isOwner && (
-            <section aria-labelledby="ov-attention" className={styles.card}>
-              <h2 id="ov-attention" className={styles.cardTitle}>
-                {m['s100.cl.attention']}
-                {items.length > 0 && <small>{items.length}</small>}
-              </h2>
-              {items.length === 0 ? (
-                <p className={styles.muted}>{m['s100.cl.allClear']}</p>
-              ) : (
-                <ul className={styles.attention}>
-                  {items.map((item) => {
-                    const Icon = iconFor(item.id);
-                    return (
-                      <li key={item.id}>
-                        <span className={styles.attnIcon} data-tone={item.tone}>
-                          <Icon size={16} aria-hidden />
-                        </span>
-                        <span className={styles.attnText}>{item.text}</span>
-                        {item.href && (
-                          <Link href={item.href} className={styles.attnAction}>
-                            {m['s100.cl.open']}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          )}
-
           {subscription && (
             <section
               aria-label={m['s100.cl.subscription']}

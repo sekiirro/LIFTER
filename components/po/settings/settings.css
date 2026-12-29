@@ -65,14 +65,15 @@
 html:has(main.ps) {
   scrollbar-gutter: stable;
 }
-.ps :where(h1, h2, p, ul, li, fieldset, legend, figure) {
+/* The look editor inside brings its own type. */
+.ps :where(h1, h2, p, ul, li, fieldset, legend, figure):where(:not(.st *)) {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
   list-style: none;
 }
-.ps bdi {
+.ps bdi:where(:not(.st *)) {
   font-family:
     'SF Pro',
     'SF Arabic',
@@ -89,12 +90,12 @@ html:has(main.ps) {
   outline: var(--focus-width) solid var(--ring);
   outline-offset: 2px;
 }
-.ps small {
+.ps small:where(:not(.st *)) {
   color: var(--soft);
   font: var(--t-help);
   text-wrap: pretty;
 }
-.ps [data-bad] {
+.ps [data-bad]:where(:not(.st *)) {
   color: var(--sys-red-text);
 }
 
@@ -175,13 +176,73 @@ html:has(main.ps) {
 .ps-both > section > header p {
   color: var(--soft);
 }
-.ps legend {
+.ps legend:where(:not(.st *)) {
   margin-block-end: 10px;
   font: var(--t-label);
 }
 
+/* ---- the owner of one workspace: its look leads, at full width */
+.ps[data-first='look'] .ps-both {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+}
+.ps[data-first='look'] .ps-you {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5.4fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 24px 48px;
+  align-items: start;
+}
+.ps[data-first='look'] .ps-you > header {
+  grid-column: 1 / -1;
+}
+.ps[data-first='look'] .ps-you > .ps-day {
+  grid-area: 2 / 1 / span 2;
+}
+.ps-studio {
+  max-inline-size: none;
+  padding: 0;
+}
+/* Coloured words stand on the workspace's own tinted page here: the frame's words for that (CONTRACT v3.0, 5). */
+.ps[data-first='look'] {
+  --tint-text: var(--gym-text, #0071e3);
+}
+/* Light enough for them, in every colour. */
+.ps[data-first='look'] .ps-jump {
+  background: var(--gym-wash, transparent);
+}
+/* The scene of day and night in the workspace's own light. Without a frame that has one it stays Riptide. */
+.ps[data-first='look'] {
+  --rt-ice: color-mix(in oklab, var(--gym-lit, #3ea3e1) 20%, white);
+  --rt-sky: var(--gym-lit, #3ea3e1);
+  --rt-blue: var(--gym-mid, #2475c4);
+  --rt-deep: var(--gym-deep, #1a5cac);
+}
+.ps-stage-bone {
+  min-block-size: 640px;
+  place-items: center;
+}
+.ps-stage-bone i {
+  inline-size: 258px;
+  block-size: 506px;
+  border-radius: 38px;
+  background: var(--sunk);
+}
+.ps-side-bone i {
+  block-size: 44px;
+  border-radius: var(--radius-xl);
+  background: var(--sunk);
+}
+.ps-side-bone i:nth-child(2) {
+  block-size: 140px;
+}
+.ps-side-bone i:nth-child(3) {
+  inline-size: 60%;
+}
+
 /* ---- light or dark */
+/* The little windows switch theme, and with it every colour name. This one keeps the page's own. */
 .ps-scene {
+  --own: var(--tint-fill);
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -309,7 +370,7 @@ html:has(main.ps) {
   block-size: 14px;
   margin-block-end: 5px;
   border-radius: 4px;
-  background: var(--tint-fill);
+  background: var(--own);
 }
 .ps-tiny-menu b {
   block-size: 5px;
@@ -322,7 +383,7 @@ html:has(main.ps) {
   block-size: 14px;
   margin: -4px 0;
   border-radius: 5px;
-  background: var(--tint-fill);
+  background: var(--own);
 }
 .ps-tiny-page {
   display: grid;
@@ -339,7 +400,7 @@ html:has(main.ps) {
   inline-size: 20px;
   block-size: 20px;
   border-radius: 6px;
-  background: var(--tint-fill);
+  background: var(--own);
 }
 .ps-tiny-page > span:first-child b {
   inline-size: 44%;
@@ -553,6 +614,61 @@ html:has(main.ps) {
 }
 .ps-row-top b {
   font: var(--t-card);
+}
+/* Words that open something, inside a sentence. */
+.ps-more {
+  position: relative;
+  border-radius: 4px;
+  color: var(--tint-text);
+  font: var(--t-go);
+  white-space: nowrap;
+}
+.ps-more::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+.ps-switch {
+  position: relative;
+  flex: none;
+  inline-size: 51px;
+  block-size: 31px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--label) 22%, transparent);
+  transition: background-color 180ms ease-out;
+}
+.ps-switch::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.ps-switch i {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 27px;
+  block-size: 27px;
+  border-radius: 99px;
+  background: white;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 8%),
+    0 2px 6px rgb(0 0 0 / 20%);
+  transition: translate 220ms var(--in);
+}
+.ps-switch[aria-checked='true'] {
+  background: var(--tint-fill);
+}
+.ps-switch[aria-checked='true'] i {
+  translate: 20px;
+}
+.ps-switch[aria-checked='true']:dir(rtl) i {
+  translate: -20px;
+}
+/* A phone has no keys to press. */
+@media (hover: none) and (pointer: coarse) and (max-width: 767px) {
+  .ps-keys {
+    display: none;
+  }
 }
 .ps-fold {
   display: grid;
@@ -1140,7 +1256,20 @@ html:has(main.ps) {
     font: var(--t-go);
     text-decoration: none;
   }
-  #ps-looks {
+  .ps[data-first='look'] .ps-you {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ps[data-first='look'] .ps-you > * {
+    grid-area: auto;
+  }
+  .ps[data-first='look'] .ps-both {
+    max-inline-size: none;
+  }
+  .ps[data-first='look'] .ps-you {
+    inline-size: 100%;
+    max-inline-size: 800px;
+  }
+  :is(#ps-looks, #ps-you) {
     scroll-margin-block-start: 80px;
   }
   .ps-both {
@@ -1149,6 +1278,13 @@ html:has(main.ps) {
   }
 }
 @media (max-width: 1023px) {
+  .ps-wide {
+    display: none;
+  }
+  /* This frame has only its tabs at the foot, no card above them. */
+  .ps[data-first='look'] {
+    --st-foot: 84px;
+  }
   /* What the keyboard or a link brings into view stops clear of the shell's header and its floating card and tabs. */
   html:has(main.ps) {
     scroll-padding-block: 76px calc(152px + env(safe-area-inset-bottom));
@@ -1200,6 +1336,25 @@ html:has(main.ps) {
   }
   .ps-both > section {
     gap: 18px;
+  }
+  /* The look is what this page is for: it starts as high as it can. */
+  .ps[data-first='look'] {
+    gap: 16px;
+  }
+  .ps[data-first='look'] .ps-top p > :not(:first-child) {
+    display: none;
+  }
+  .ps[data-first='look'] .ps-sign {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--radius-xl);
+  }
+  .ps[data-first='look'] .ps-sign svg {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .ps[data-first='look'] .ps-all {
+    gap: 12px;
   }
   /* A long address stays on one line. */
   .ps-top p {
