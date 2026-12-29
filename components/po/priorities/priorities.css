@@ -2486,6 +2486,9 @@
   border-radius: 50%;
   background: var(--gym-data, var(--tint-fill));
 }
+.ln-news:disabled {
+  opacity: 0.5;
+}
 .ln-news:active {
   scale: 0.97;
 }

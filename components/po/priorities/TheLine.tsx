@@ -534,26 +534,29 @@ export function TheLine() {
               }
             />
           ) : null}
-          <Segments<By>
-            quiet
-            label={t.by}
-            value={by}
-            onChange={setBy}
-            options={[
-              {
-                value: 'kind',
-                label: t.byKind,
-                hint: t.byKind,
-                icon: <ListOrdered size={18} aria-hidden />,
-              },
-              {
-                value: 'place',
-                label: t.byPlace,
-                hint: t.byPlace,
-                icon: <plan.byIcon size={18} aria-hidden />,
-              },
-            ]}
-          />
+          {/* One kind has nothing to be gathered by. */}
+          {kinds.length > 1 ? (
+            <Segments<By>
+              quiet
+              label={t.by}
+              value={by}
+              onChange={setBy}
+              options={[
+                {
+                  value: 'kind',
+                  label: t.byKind,
+                  hint: t.byKind,
+                  icon: <ListOrdered size={18} aria-hidden />,
+                },
+                {
+                  value: 'place',
+                  label: t.byPlace,
+                  hint: t.byPlace,
+                  icon: <plan.byIcon size={18} aria-hidden />,
+                },
+              ]}
+            />
+          ) : null}
         </div>
       ) : null}
       <Only />
@@ -1190,9 +1193,9 @@ export function Bones({ plan }: { plan: LinePlan }) {
 /** The line is cut: we cannot see what is waiting. Says what is safe before asking for anything. */
 function Lost() {
   const { t } = useLine();
-  const { busy, retry } = usePriorities();
+  const { busy, retry, remember } = usePriorities();
   return (
-    <main className="ln">
+    <main className="ln" data-gym={remember || undefined}>
       <header className="ln-head">
         <Mark waits={[0.4, 0.4, 0.4]} />
         <div>

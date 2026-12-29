@@ -44,6 +44,27 @@ const arSay: Say = {
     c(n, 'اشتراك واحد خلص', 'اشتراكين خلصوا', 'اشتراكات خلصت', 'اشتراك خلصوا'),
 };
 
+/** What ended, by kind: a name alone would not say, and Arabic needs a word that fits everybody. */
+const DONE_EN: Partial<Record<Kind, string>> = {
+  registration: 'registration is settled',
+  overdue: 'payment is settled',
+  checkin: 'check-in is answered',
+  plan: 'first plan is delivered',
+  swap: 'food swap is settled',
+  unsent: 'check-in is in',
+  ending: 'subscription has changed',
+  ended: 'subscription has changed',
+};
+const DONE_AR: Partial<Record<Kind, readonly [string, string]>> = {
+  registration: ['تسجيل', 'خلص'],
+  overdue: ['دفعة', 'خلصت'],
+  checkin: ['متابعة', 'اترد عليها'],
+  plan: ['أول خطة لـ', 'اتسلّمت'],
+  swap: ['طلب', 'خلص'],
+  unsent: ['متابعة', 'اتبعتت'],
+  ending: ['اشتراك', 'اتغيّر'],
+  ended: ['اشتراك', 'اتغيّر'],
+};
 const more = {
   en: {
     you: 'Needs you',
@@ -74,7 +95,8 @@ const more = {
     asked: (d: string) => `Asked ${d}`,
     signed: (d: string) => `Signed up ${d}`,
     halves: { workout: 'Workout', nutrition: 'Nutrition' },
-    settled: (who: string) => `\u2068${who}\u2069 is settled`,
+    settled: (who: string, kind: Kind) =>
+      `\u2068${who}\u2069’s ${DONE_EN[kind] ?? 'work is settled'}`,
     out: 'delivered',
     not: 'not yet',
     unsentWhy:
@@ -150,7 +172,10 @@ const more = {
     asked: (d: string) => `اتطلب ${d}`,
     signed: (d: string) => `سجّل ${d}`,
     halves: { workout: 'التمرين', nutrition: 'الأكل' },
-    settled: (who: string) => `موضوع \u2068${who}\u2069 خلص`,
+    settled: (who: string, kind: Kind) => {
+      const [what, done] = DONE_AR[kind] ?? ['شغل', 'خلص'];
+      return `${what} \u2068${who}\u2069 ${done}`;
+    },
     out: 'اتسلّم',
     not: 'لسه',
     unsentWhy: 'الدور على العملاء: لسه ما بعتوش متابعة الأسبوع ده.',
@@ -195,7 +220,7 @@ const more = {
       'مستنيين من أقل من يوم',
     ],
     agesPick: 'كل واحد مستني من قد إيه. اضغط على جزء تشوف عملاءه.',
-    since: (d: string) => `مستني من ${d}`,
+    since: (d: string) => `من ${d}`,
     insteadOf: (food: string) => `بدل \u2068${food}\u2069`,
     today: 'النهارده',
     endsPick: 'مواعيد الانتهاء. اضغط على يوم تشوف عملاءه.',
@@ -295,7 +320,7 @@ const words: Record<'en' | 'ar', LineCopy> = {
       registration: 'مفيش حد مستني الموافقة',
       overdue: 'مفيش دفعات متأخرة',
       checkin: 'كل المتابعات اترد عليها',
-      plan: 'كل أول خطة اتسلّمت',
+      plan: 'كل العملاء استلموا أول خطة',
       swap: 'مفيش طلبات تغيير أكل',
       unsent: '',
       ending: 'مفيش اشتراكات بتخلص الأسبوع ده',

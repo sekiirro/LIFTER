@@ -272,7 +272,10 @@ export function OwnerBoard({
           id: Date.now(),
           item: was ?? EMPTY,
           n: 1,
-          says: w.settled(from.name),
+          says: w.settled(
+            from.name,
+            (from.key.split(':')[0] ?? 'checkin') as Item['kind'],
+          ),
         });
         return;
       }
@@ -428,7 +431,9 @@ export function OwnerBoard({
       failed: findFailed,
     },
     news: {
-      n: board?.fresh ?? 0,
+      /* While a name is looked for, only of what was found. */
+      n:
+        (narrow.search && !findFailed && view ? view.board : board)?.fresh ?? 0,
       on: narrow.fresh,
       set: (fresh) => change({ fresh }),
     },

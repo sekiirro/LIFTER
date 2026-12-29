@@ -266,8 +266,8 @@
   color: var(--label);
 }
 .ln-half > span[aria-hidden] {
-  color: var(--soft);
   font: var(--t-meta);
+  font-weight: 650;
 }
 .ln-half[data-out] {
   color: var(--sys-green-text);
@@ -523,6 +523,7 @@
 }
 
 .ln-note.ln-well {
+  padding: 9px 14px;
   margin-block-end: 12px;
   background: color-mix(in srgb, var(--sys-green-text) 10%, transparent);
   color: var(--label);
@@ -555,8 +556,8 @@
   font: var(--t-meta);
 }
 
-/* Somebody who comes back finds the card as it was. Nothing plays twice. */
-[data-there]
+/* Somebody who comes back finds the card as it was, and one that is leaving stays as it is. Nothing plays twice. */
+:is([data-there], .ln-was)
   :is(
     .ln-spread-days > span,
     .ln-week button i,
@@ -571,19 +572,37 @@
   }
 }
 /* Seven Arabic day names beside each other. */
-@media (max-width: 400px) {
+@media (max-width: 374px) {
   .ln-week {
     column-gap: 2px;
   }
   .ln-week :is(small, > p) {
-    font-size: 11px;
-    letter-spacing: 0;
+    font-size: 11.5px;
   }
 }
 
 /* A gym may choose any colour. On a card or on its own tint, small words in it lean towards the text colour until they can be read. */
-.ln-text.ln-own,
 .ln-only > .ln-text,
 .ln[data-gym] .ln-fact-go:not([data-other]) {
   color: color-mix(in oklab, var(--tint-text) 74%, var(--label));
+}
+
+.ln-dialog[data-moving] .ln-go-line:hover {
+  background: none;
+}
+/* Two currencies are two amounts, not one long one. */
+.ln-owed p:has(> bdi + bdi) {
+  font: var(--t-ask);
+  font-weight: 700;
+}
+
+/* The way to the whole list is quieter than the work, and never the colour of an alarm. */
+.ln-text.ln-own {
+  color: var(--label);
+}
+.ln[data-gym] > .ln-lost-board > .ln-cutline {
+  display: none;
+}
+.ln[data-gym] > .ln-lost-board {
+  padding-block: 64px;
 }

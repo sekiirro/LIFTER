@@ -127,7 +127,10 @@ export function samplePort(
       asOf: now,
       rows,
       coaches: [...all.coaches.values()],
-      fresh: all.items.reduce((n, i) => n + (cut(i, full)?.fresh ?? 0), 0),
+      fresh: all.items.reduce(
+        (n, i) => n + (cut(i, { ...full, search: q.search })?.fresh ?? 0),
+        0,
+      ),
       ...(q.item ? { asked: where ?? null } : {}),
     };
   };

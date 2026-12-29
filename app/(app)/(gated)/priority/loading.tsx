@@ -1,4 +1,4 @@
-import { PrioritiesSkeleton } from '../../../../components/priorities/PrioritiesView';
+import { OwnerBones } from '../../../../components/po/priorities/OwnerPriorities';
 import { PoBones } from '../../../../components/po/priorities/PoBones';
 import { TpPageSkeleton } from '../../../../components/tp/shell/TpPageSkeleton';
 import { getCachedActor } from '../../../../lib/auth/actor';
@@ -7,9 +7,5 @@ import { getCachedActor } from '../../../../lib/auth/actor';
 export default async function Loading() {
   const actor = await getCachedActor();
   if (actor?.role === 'platform_owner') return <PoBones />;
-  return actor?.role === 'trainer' ? (
-    <TpPageSkeleton />
-  ) : (
-    <PrioritiesSkeleton />
-  );
+  return actor?.role === 'trainer' ? <TpPageSkeleton /> : <OwnerBones />;
 }

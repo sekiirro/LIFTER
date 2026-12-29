@@ -356,8 +356,18 @@ export function Unroll({
     mover.current ??= new Mover<Window>(shut, ['y', 'l', 'r', 'h']);
     if (still || (atOnce.current && !step)) mover.current.jump(open, parts());
     else {
-      if (step) fadeIn(panel.current!, 200);
-      void mover.current.go(open, step ? MOVE : OPEN, parts());
+      /* One set of words at a time: the old ones are gone before the new ones come. */
+      if (step)
+        panel.current!.animate(
+          { opacity: [0, 0, 1] },
+          { duration: 220, easing: 'ease-out' },
+        );
+      /* A pointer that only happens to be in the way chooses nothing. */
+      const d = dialog.current!;
+      d.dataset.moving = '';
+      void mover.current
+        .go(open, step ? MOVE : OPEN, parts())
+        .then((arrived) => arrived && delete d.dataset.moving);
     }
   }, [item.key, item.kind, settle, lift, origin, reveal, parts, still]);
   useEffect(
@@ -491,7 +501,7 @@ export function Unroll({
       if (s) s.scrollTop = scroll;
       copy.animate(
         { opacity: [1, 0] },
-        { duration: 140, easing: 'ease-out', fill: 'forwards' },
+        { duration: 100, easing: 'ease-out', fill: 'forwards' },
       ).onfinish = () => copy.remove();
     }
     onStep(by);

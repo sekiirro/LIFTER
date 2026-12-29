@@ -562,7 +562,9 @@ function Money({
             under={<bdi>{r.detail}</bdi>}
             end={
               <>
-                <bdi>{moneyText(r.minor, r.currency, locale)}</bdi>
+                {r.currency ? (
+                  <bdi>{moneyText(r.minor, r.currency, locale)}</bdi>
+                ) : null}
                 <span
                   data-old={
                     (item.kind === 'overdue' && r.days >= 30) || undefined
@@ -690,7 +692,7 @@ function Settled({ item }: { item: Item }) {
   return (
     <p className="ln-note ln-well" role="status">
       <CircleCheck size={18} aria-hidden />
-      <span>{w.settled(back.settled)}</span>
+      <span>{w.settled(back.settled, item.kind)}</span>
     </p>
   );
 }

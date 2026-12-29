@@ -36,11 +36,12 @@ export function Find({
   if (!find) return null;
   return (
     <div className="ln-find">
-      {news && (news.n || news.on) ? (
+      {news && (news.n || news.on || find.text) ? (
         <button
           type="button"
           className="ln-news"
           aria-pressed={news.on}
+          disabled={!news.n && !news.on}
           onClick={() => news.set(!news.on)}
         >
           {news.on ? <X size={14} aria-hidden /> : <i aria-hidden />}

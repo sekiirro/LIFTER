@@ -42,6 +42,7 @@ export default async function PrioritiesShowcase({
       ) : (
         <OwnerFixtures
           kind={who as OwnerCase}
+          quiet={scene === 'quiet'}
           base={`/showcase/priorities/${who}/${scene}`}
         >
           {children}
