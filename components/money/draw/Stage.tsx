@@ -66,9 +66,9 @@ function Waiting({ w, money, cut }: Pick<Props, 'w' | 'money' | 'cut'>) {
   const all = sumsOf(money.month);
   const gym = whole(all.gym);
   return (
-    <div className="mn-wait">
-      <div className="mn-wait-in">
-        <div className="mn-wait-card">
+    <div className="mn-first">
+      <div className="mn-first-in">
+        <div className="mn-first-card">
           {cut === 'whole' ? (
             <>
               <div className="mn-say" data-k="gym">

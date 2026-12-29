@@ -234,26 +234,26 @@
   position: relative;
 }
 /* The first paint, until the width is known: a container query here costs nothing, for it is gone before anything moves. */
-.mn-wait {
+.mn-first {
   container-type: inline-size;
 }
-.mn-wait-in {
+.mn-first-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(372px, 25cqi);
   gap: 28px;
 }
-.mn-wait-card {
+.mn-first-card {
   position: relative;
   block-size: 486px;
   border-radius: var(--radius-3xl);
   background: var(--card);
   box-shadow: var(--lift);
 }
-.mn-wait-card .mn-say {
+.mn-first-card .mn-say {
   inset-block-start: 134px;
   inset-inline-start: 36px;
 }
-.mn-wait-card > i {
+.mn-first-card > i {
   position: absolute;
   inset-block-start: 292px;
   inset-inline: 36px 86px;
@@ -266,7 +266,7 @@
     var(--gym-lit)
   );
 }
-:root[dir='rtl'] .mn-wait-card > i {
+:root[dir='rtl'] .mn-first-card > i {
   background: linear-gradient(
     to left,
     var(--gym-deep) 25%,
@@ -275,47 +275,47 @@
   );
 }
 @container (width < 1300px) {
-  .mn-wait-in {
+  .mn-first-in {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .mn-wait .mn-out {
+  .mn-first .mn-out {
     min-block-size: 250px;
     padding: 8px 36px 0;
   }
 }
 @container (width < 940px) {
-  .mn-wait-in {
+  .mn-first-in {
     gap: 14px;
   }
-  .mn-wait .mn-out {
+  .mn-first .mn-out {
     min-block-size: 430px;
     padding: 8px 18px 0;
   }
-  .mn-wait .mn-out > header {
+  .mn-first .mn-out > header {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .mn-wait .ow-total {
+  .mn-first .ow-total {
     font: 700 28px/34px var(--font-sans);
   }
-  .mn-wait-card {
+  .mn-first-card {
     block-size: 432px;
   }
-  .mn-wait-card .mn-say {
+  .mn-first-card .mn-say {
     inset-block-start: 66px;
     inset-inline-start: 18px;
   }
-  .mn-wait-card .mn-say[data-k='gym'] > b {
+  .mn-first-card .mn-say[data-k='gym'] > b {
     font: 700 min(58px, calc((100cqi - 84px) / (var(--digits) * 0.48))) / 60px
       var(--font-sans);
     letter-spacing: -1px;
   }
-  .mn-wait-card .mn-say[data-k='gym'] > b small {
+  .mn-first-card .mn-say[data-k='gym'] > b small {
     font-size: 20px;
   }
-  .mn-wait-card > i {
+  .mn-first-card > i {
     inset-block-start: 196px;
     inset-inline: 18px;
     block-size: 54px;
