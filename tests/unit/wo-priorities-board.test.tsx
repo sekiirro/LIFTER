@@ -222,13 +222,16 @@ const board = (names: string[], more: Partial<Board> = {}): Board => ({
     : [],
   ...more,
 });
-let page: Priorities;
+const seen = { page: null as unknown as Priorities };
+const keep = (now: Priorities) => {
+  seen.page = now;
+};
 const Look = () => {
-  page = usePriorities();
+  keep(usePriorities());
   return null;
 };
 const names = () =>
-  page.items.flatMap((i) =>
+  seen.page.items.flatMap((i) =>
     'people' in i && i.kind !== 'smaller' ? i.people.map((p) => p.name) : [],
   );
 const calm = () =>
@@ -278,8 +281,8 @@ describe('the board of a gym’s owner', () => {
         new Promise((r) => (wait[search] = r)),
     );
     await show(board(['Mariam', 'Omar']));
-    await act(async () => page.find!.set('mar'));
-    await act(async () => page.find!.set('omar'));
+    await act(async () => seen.page.find!.set('mar'));
+    await act(async () => seen.page.find!.set('omar'));
     await act(async () => wait.omar!(board(['Omar'])));
     await act(async () => wait.mar!(board(['Mariam'])));
     expect(names()).toEqual(['Omar']);
@@ -289,57 +292,57 @@ describe('the board of a gym’s owner', () => {
   it('never shows the old rows as the answer to a search that failed', async () => {
     port.board.mockResolvedValue(null);
     await show(board(['Mariam']));
-    await act(async () => page.find!.set('zara'));
+    await act(async () => seen.page.find!.set('zara'));
     await calm();
-    expect(page.find!.failed).toBe(true);
+    expect(seen.page.find!.failed).toBe(true);
     expect(names()).toEqual([]);
-    await act(async () => page.find!.set(''));
+    await act(async () => seen.page.find!.set(''));
     expect(names()).toEqual(['Mariam']);
   });
 
   it('reads a card without settling anybody, and only once it is saved', async () => {
     port.read.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     await show(board(['Mariam', 'Omar']));
-    await act(async () => page.seen('checkin:you'));
+    await act(async () => seen.page.seen('checkin:you'));
     await calm();
-    expect(page.news!.n).toBe(2);
-    await act(async () => page.seen('checkin:you'));
+    expect(seen.page.news!.n).toBe(2);
+    await act(async () => seen.page.seen('checkin:you'));
     await calm();
     expect(port.read).toHaveBeenLastCalledWith([
       'review:Mariam',
       'review:Omar',
     ]);
-    expect(page.news!.n).toBe(0);
+    expect(seen.page.news!.n).toBe(0);
     expect(names()).toEqual(['Mariam', 'Omar']);
   });
 
   it('says so when it can’t be read, and keeps what is known when a refresh fails', async () => {
     port.board.mockResolvedValue(null);
     await show(null);
-    expect(page.status).toBe('failed');
+    expect(seen.page.status).toBe('failed');
     port.board.mockResolvedValue(board(['Mariam']));
-    await act(async () => page.retry());
+    await act(async () => seen.page.retry());
     await calm();
-    expect(page.status).toBe('ready');
+    expect(seen.page.status).toBe('ready');
     port.board.mockResolvedValue(null);
-    await act(async () => page.retry());
+    await act(async () => seen.page.retry());
     await calm();
-    expect(page.stale).toBe(true);
+    expect(seen.page.stale).toBe(true);
     expect(names()).toEqual(['Mariam']);
   });
 
   it('comes back to the same person, or to the next one when they were settled', async () => {
     await show(board(['Mariam', 'Omar', 'Salma']));
-    const row = page.items[0]!;
+    const row = seen.page.items[0]!;
     await act(async () =>
-      page.leave!(row, { id: 'Omar', name: 'Omar' } as never),
+      seen.page.leave!(row, { id: 'Omar', name: 'Omar' } as never),
     );
     await act(() => root.unmount());
     window.dispatchEvent(new PopStateEvent('popstate'));
     root = createRoot(document.createElement('div'));
     port.board.mockResolvedValue(board(['Mariam', 'Salma']));
     await show(board(['Mariam', 'Salma']));
-    expect(page.back).toEqual({
+    expect(seen.page.back).toEqual({
       key: 'checkin:you',
       id: 'Salma',
       settled: 'Omar',
@@ -353,7 +356,7 @@ describe('the board of a gym’s owner', () => {
     expect(port.board).toHaveBeenCalledWith(
       expect.objectContaining({ item: 'approval:x' }),
     );
-    expect(page.last?.alone).toBe(true);
-    expect(page.back ?? null).toBeNull();
+    expect(seen.page.last?.alone).toBe(true);
+    expect(seen.page.back ?? null).toBeNull();
   });
 });
