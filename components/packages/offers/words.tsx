@@ -67,21 +67,11 @@ const ar = {
   link: 'اعمل رابط',
   linkFor: (n: string, d: string, p: string) => `اعمل رابط ${n}، ${d}، ${p}`,
   gets: 'اللي بياخده العميل',
-  getsBoth: 'نفس الكلام في الاتنين',
   only: { ar: 'مكتوب بالعربي بس', en: 'مكتوب بالإنجليزي بس' },
   more: 'اقرا الباقي',
   less: 'اقفل',
   share: 'نصيب LIFTER',
   shareOwn: 'من السعر، ومش للعميل',
-  against: 'قصاد',
-  season: (last: string | null, today: string) =>
-    !last
-      ? 'عرض'
-      : last === today
-        ? 'آخر يوم النهارده'
-        : `لحد ${day.ar.format(new Date(last))}`,
-  offer: (last: string | null, today: string): string =>
-    !last ? 'عرض' : `عرض ${ar.season(last, today)}`,
   pick: (o: Offer) =>
     `${o.name}، ${arLength(o.days)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
@@ -108,15 +98,10 @@ const ar = {
         : `آخر يوم للشرا ${day.ar.format(new Date(last))}`,
   choose: 'كل الباقات',
   notSold: 'مش متاحة',
-  hasOffer: 'عرض',
   inBoth: 'في الباقتين',
   swap: 'خلّي الرابط للتانية',
   close: 'اقفل',
   shareTitle: 'نصيب LIFTER من البيعة',
-  shareFrom: (p: string) => `من ${p}`,
-  start: 'البداية',
-  extra: (d: string) => `${d} زيادة`,
-  shot: 'المدة في السعر الشهري',
 };
 const en: typeof ar = {
   title: 'Packages',
@@ -129,25 +114,11 @@ const en: typeof ar = {
   link: 'Create a link',
   linkFor: (n, d, p) => `Create a link for ${n}, ${d}, ${p}`,
   gets: 'What the client gets',
-  getsBoth: 'The same in both',
   only: { ar: 'Written in Arabic only', en: 'Written in English only' },
   more: 'Read the rest',
   less: 'Close',
   share: 'LIFTER’s share',
   shareOwn: 'Part of the price, not for clients',
-  against: 'against',
-  season: (last, today) =>
-    !last
-      ? 'Seasonal'
-      : last === today
-        ? 'Last day today'
-        : `until ${day.en.format(new Date(last))}`,
-  offer: (last, today) =>
-    !last
-      ? 'Seasonal'
-      : last === today
-        ? 'Offer, last day today'
-        : `Offer ${en.season(last, today)}`,
   pick: (o) => `${o.name}, ${enLength(o.days)}, ${money(o.minor, o.currency)}`,
   empty: 'No packages on sale yet',
   emptyWhy:
@@ -174,15 +145,10 @@ const en: typeof ar = {
         : `Buy by ${day.en.format(new Date(last))}`,
   choose: 'All packages',
   notSold: 'Not sold',
-  hasOffer: 'offer',
   inBoth: 'In both',
   swap: 'Link the other one',
   close: 'Close',
   shareTitle: 'LIFTER’s share of the sale',
-  shareFrom: (p) => `of ${p}`,
-  start: 'Start',
-  extra: (d) => `${d} more`,
-  shot: 'Length by monthly price',
 };
 export type Words = typeof ar;
 export const wordsFor = (l: Locale): Words => (l === 'ar' ? ar : en);
