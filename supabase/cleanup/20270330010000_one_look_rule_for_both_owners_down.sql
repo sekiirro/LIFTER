@@ -1,4 +1,4 @@
--- Undo of 20270330007000: both platform functions exactly as they were (20270322000000), everything new taken away. Drafts stay.
+-- Undo of 20270330010000: both platform functions exactly as they were (20270322000000), everything new taken away. Drafts stay.
 begin;
 drop policy branding_owner_published_asset_read on storage.objects;
 drop function public.workspace_look_keep(uuid, jsonb, jsonb), public.workspace_look_change(uuid, jsonb, jsonb), public.workspace_look_open(uuid);
@@ -86,6 +86,6 @@ begin
   return jsonb_build_object('status', 'ok', 'kept', coalesce(kept, '[]'::jsonb));
 end $function$;
 drop function app_private.look_by(uuid, uuid, uuid), app_private.look_own_parts(), app_private.look_change(uuid, uuid, jsonb, jsonb), app_private.look_read(uuid, uuid);
-delete from supabase_migrations.schema_migrations where version = '20270330007000';
+delete from supabase_migrations.schema_migrations where version = '20270330010000';
 notify pgrst, 'reload schema';
 commit;
