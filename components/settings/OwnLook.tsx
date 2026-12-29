@@ -122,7 +122,7 @@ export function OwnLook({
         ));
       /* It is out, and what is out can't be read: better nothing than the old look called live. */
       if (!read && answer === 'ok') {
-        known.current = null;
+        setGot(null);
         setDraft(undefined);
         setStatus('failed');
       }
@@ -134,6 +134,7 @@ export function OwnLook({
     },
     [port, take, onPublished, refresh],
   );
+  const latest = useCallback(() => known.current!.look, []);
   const desk = useMemo<Desk | null>(
     () =>
       got && {
@@ -143,12 +144,12 @@ export function OwnLook({
         kept: got.kept,
         port,
         commit,
-        latest: () => (known.current ?? got).look,
+        latest,
         draft,
         setDraft,
         can,
       },
-    [got, ws, port, commit, draft],
+    [got, ws, port, commit, latest, draft],
   );
   if (status === 'failed')
     return (
@@ -159,6 +160,7 @@ export function OwnLook({
           type="button"
           className="ps-btn"
           onClick={() => {
+            known.current = null;
             setStatus('loading');
             void take(port.read());
           }}
@@ -169,7 +171,7 @@ export function OwnLook({
     );
   return (
     <div className="st ps-studio">
-      {desk ? (
+      {got ? (
         <DeskContext.Provider value={desk}>
           <LookEditor />
         </DeskContext.Provider>

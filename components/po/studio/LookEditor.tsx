@@ -26,6 +26,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from 'react';
@@ -192,6 +193,17 @@ function askedFor(): Mode {
   const asked = new URLSearchParams(window.location.search).get('look');
   return asked === 'images' || asked === 'signin' ? asked : 'style';
 }
+const TIGHT = '(max-width: 1240px)';
+const useTight = () =>
+  useSyncExternalStore(
+    (f) => {
+      const q = matchMedia(TIGHT);
+      q.addEventListener('change', f);
+      return () => q.removeEventListener('change', f);
+    },
+    () => matchMedia(TIGHT).matches,
+    () => false,
+  );
 const always = () => true;
 /** Kept a moment after the last change, not at every step of a drag. */
 const KEEP_AFTER = 900;
@@ -205,6 +217,8 @@ export function LookEditor() {
   const m = more(locale).look;
   const x = lookWords(locale);
   const compact = useCompactViewport();
+  /* Five screens beside each other, where the picture and the choices share a small window. */
+  const tight = useTight();
   const saved = useMemo(() => draftOf(look), [look]);
   const draft = (desk.draft as Draft | undefined) ?? saved;
   const setDraft = (next: Draft | null) => desk.setDraft(next ?? undefined);
@@ -630,7 +644,7 @@ export function LookEditor() {
               text:
                 id === 'staff'
                   ? x.staff
-                  : id === 'home' && compact
+                  : id === 'home' && tight
                     ? x.app
                     : m.screens[id],
             }))}
@@ -1234,7 +1248,7 @@ function Stage({
   const [ref, width] = useWidth<HTMLDivElement>();
   const [w0, h0] = SIZE[wide ? 'wide' : 'phone'];
   const scale = crop
-    ? Math.min(0.52, (width - 24) / w0)
+    ? Math.min(0.52, (width - 136) / w0)
     : Math.min(1, 494 / h0, (width - 8) / w0);
   const edge = wide ? 1 : 6;
   const b = deriveBrand(inkOf(look))[theme];
