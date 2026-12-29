@@ -1,16 +1,28 @@
 /** A list of people as the owner has it, and what the product would say about each row. */
 import type { LinkOffer } from '../../lib/registration-links/list-model';
-import { faultOf, latin, national, NOBODY, type Person } from './model';
+import { parseSchedule } from '../../lib/registration-links/validation';
+import {
+  faultOf,
+  latin,
+  national,
+  NOBODY,
+  passwordFits,
+  telegramFits,
+  usernameFits,
+  type Person,
+} from './model';
 import {
   broken,
   COLS,
   dayFrom,
+  extras,
   hasHead,
   match,
   orderOf,
   packageFor,
   table,
   type Col,
+  type Extra,
   type Map5,
   type Order,
 } from './read';
@@ -25,6 +37,7 @@ export type Sheet = {
   /** The number of the first person's line in the file. */
   first: number;
   map: Map5;
+  more: Partial<Record<Extra, number>>;
   /** null: the file never says which number is the day. */
   order: Order | null;
   /** What the owner said these words mean, for every row that uses them. */
@@ -55,6 +68,7 @@ export function open(file: string, text: string): Sheet | Refused {
     rows,
     first: titled ? 2 : 1,
     map,
+    more: titled ? extras(head) : {},
     order:
       map.birth === null
         ? 'dmy'
@@ -75,6 +89,12 @@ export type Judged = {
   /** `of`: the line this row shares it with. */
   issues: { col: Col; issue: Issue; of?: number }[];
   repeatOf: number | null;
+  /** The password the sheet brought, when it can be used. */
+  password: string | null;
+  /** How it is paid, when the sheet says so and it adds up. */
+  parts: ReturnType<typeof parseSchedule> | null;
+  /** The sheet brought a sign-in or Telegram that can't be used: a new one is made. */
+  odd: boolean;
 };
 const said = (w: string) => latin(w).trim().toLowerCase();
 /** A name as it sounds: the letters people write either way count as one. */
@@ -91,6 +111,8 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
   const phones = new Map<string, One>(),
     mails = new Map<string, One>();
   const known = new Map<string, LinkOffer | null>();
+  const names = new Set<string>(),
+    grams = new Set<string>();
   return s.rows.map((_, i) => {
     const birth = cell(s, i, 'birth');
     const person: Person = {
@@ -100,6 +122,25 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
       email: cell(s, i, 'email'),
       birth: dayFrom(birth, s.order ?? 'dmy') ?? '',
     };
+    const also = (k: Extra) =>
+      s.more[k] === undefined ? '' : (s.rows[i]![s.more[k]!] ?? '').trim();
+    const user = also('username').normalize('NFKC').toLowerCase(),
+      gram = also('telegram').replace(/^@/, ''),
+      pass = also('password');
+    const userOk = usernameFits(user) && !names.has(user),
+      gramOk = telegramFits(gram) && !grams.has(gram.toLowerCase());
+    if (userOk) {
+      person.username = user;
+      names.add(user);
+    }
+    if (gramOk) {
+      person.telegram = gram;
+      grams.add(gram.toLowerCase());
+    }
+    const odd =
+      (!!user && !userOk) ||
+      (!!gram && !gramOk) ||
+      (!!pass && !passwordFits(pass));
     const words = cell(s, i, 'package');
     if (!known.has(words)) {
       const own = s.means[said(words)];
@@ -128,6 +169,17 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
           issue: col === 'birth' && f === 'missing' && birth ? 'format' : f,
         });
     }
+    /* A package chosen here is paid at once: the payments in the sheet were for what stood there before. */
+    const plan = s.edits[i]?.package === undefined ? also('parts') : '';
+    let parts: Judged['parts'] = null;
+    if (plan && offer) {
+      try {
+        parts = parseSchedule(JSON.parse(plan), offer.priceMinor);
+      } catch {
+        parts = undefined;
+      }
+      if (parts === undefined) issues.push({ col: 'package', issue: 'parts' });
+    }
     const row = i + s.first;
     let repeatOf: number | null = null;
     const n = national(person.country, person.phone, '20'),
@@ -148,7 +200,17 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
         mails.set(m, { row, name });
       }
     }
-    return { i, row, person, offer, issues, repeatOf };
+    return {
+      i,
+      row,
+      person,
+      offer,
+      issues,
+      repeatOf,
+      password: pass && passwordFits(pass) ? pass : null,
+      parts,
+      odd,
+    };
   });
 }
 /** What is worth settling first: one answer, many rows. */

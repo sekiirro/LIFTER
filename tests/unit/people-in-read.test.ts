@@ -203,4 +203,44 @@ describe('a sheet', async () => {
     expect(typeof open('a.csv', note(room))).toBe('object');
     expect(open('a.csv', note(room + 1))).toBe('big');
   });
+
+  it('still reads the file the product asked for until now', () => {
+    const o = OFFERS.find(
+      (x) => x.nameEn === 'Plus' && x.durationMonths === 3,
+    )!;
+    const half = (BigInt(o.priceMinor) / 2n).toString();
+    const plan = (a: string) =>
+      `"${JSON.stringify([
+        { seq: 1, amountMinor: a, dueOffsetDays: 0 },
+        { seq: 2, amountMinor: half, dueOffsetDays: 30 },
+      ]).replaceAll('"', '""')}"`;
+    const s = open(
+      'clients-template.csv',
+      [
+        'packageVersionId,name,dateOfBirth,username,telegramUsername,email,phone,password,installments',
+        `${o.versionId},منى محمد السيد,1998-04-13,mona.m,@mona_m,mona@example.com,01002345678,Mona-2026x,${plan(half)}`,
+        `${o.versionId},سارة محمد السيد,1998-04-13,س,,sara@example.com,01002345679,1,${plan('1')}`,
+      ].join('\n'),
+    );
+    if (typeof s === 'string') throw new Error(s);
+    const [a, b] = judge(s, OFFERS);
+    expect(a!.issues).toEqual([]);
+    expect([a!.person.username, a!.person.telegram, a!.password]).toEqual([
+      'mona.m',
+      'mona_m',
+      'Mona-2026x',
+    ]);
+    expect(a!.parts).toHaveLength(2);
+    expect(b!.odd).toBe(true);
+    expect(b!.issues).toEqual([{ col: 'package', issue: 'parts' }]);
+    const again = judge(
+      {
+        ...s,
+        means: { [`#${o.versionId}`.toLowerCase()]: o.versionId },
+        edits: { 1: { package: `#${o.versionId}` } },
+      },
+      OFFERS,
+    )[1]!;
+    expect([again.issues, again.parts]).toEqual([[], null]);
+  });
 });

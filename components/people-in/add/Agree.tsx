@@ -140,6 +140,19 @@ export function Agree({
   const list = shelf.name ? shelf.of(shelf.name) : [];
   const price = (o: LinkOffer) => amountText(o.priceMinor, o.currency);
   const cur = (list[0] ?? shelf.of(shelf.names[0] ?? '')[0])?.currency ?? '';
+  /** The least one pays for it, said before anything is chosen. */
+  const least = (n: string) => {
+    const own = shelf.of(n);
+    const low = own.reduce((x, y) =>
+      BigInt(y.priceMinor) < BigInt(x.priceMinor) ? y : x,
+    );
+    return (
+      <>
+        {own.length > 1 ? `${t.from} ` : ''}
+        <bdi dir="ltr">{price(low)}</bdi>
+      </>
+    );
+  };
   const change = (fn: () => void) => morph(home.current, fn);
   /* More payments than there is room for: the page goes along to them. */
   const paying = (fn: () => void) => {
@@ -211,6 +224,7 @@ export function Agree({
                       onChange={() => change(() => shelf.setName(n))}
                     />
                     <bdi>{n}</bdi>
+                    <small>{least(n)}</small>
                   </label>
                 ))}
                 <Ring on={shelf.name} />
@@ -236,20 +250,7 @@ export function Agree({
                       own.length > 1
                         ? t.m.span(lengthOf(a, l), lengthOf(z, l))
                         : lengthOf(a, l),
-                    end: (
-                      <em>
-                        {own.length > 1 ? `${t.from} ` : ''}
-                        <bdi dir="ltr">
-                          {price(
-                            own.reduce((x, y) =>
-                              BigInt(y.priceMinor) < BigInt(x.priceMinor)
-                                ? y
-                                : x,
-                            ),
-                          )}
-                        </bdi>
-                      </em>
-                    ),
+                    end: <em>{least(n)}</em>,
                   };
                 })}
                 onPick={(n) => change(() => shelf.setName(n))}

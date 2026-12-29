@@ -520,6 +520,37 @@ html:has(dialog.ad[open]) {
 .ad-rail [data-done] .ad-dot path {
   stroke-dashoffset: 0;
 }
+/* The steps are over: one sentence in their place, with their light in front of it. */
+.ad-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+}
+.ad-done b {
+  font: var(--t-name);
+}
+.ad-seal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow:
+    var(--lip),
+    0 0 14px color-mix(in srgb, var(--tint-fill) 32%, transparent);
+  color: var(--on-lit);
+}
+.ad-seal .ad-tick {
+  margin: 0;
+  opacity: 1;
+}
+.ad-seal .ad-tick path {
+  stroke-dashoffset: 0;
+  animation: ad-tick 300ms var(--out) 420ms backwards;
+}
 .ad-mover {
   position: absolute;
   inset-block-start: 0;
@@ -948,13 +979,17 @@ html:has(dialog.ad[open]) {
 }
 .ad-packs label {
   display: grid;
-  place-items: center;
-  min-block-size: 48px;
+  place-content: center;
+  min-block-size: 64px;
   padding-inline: 8px;
   color: var(--soft);
   font: var(--t-num);
   text-align: center;
   transition: color 180ms ease;
+}
+.ad-packs small {
+  color: var(--soft);
+  font: var(--t-help);
 }
 .ad-packs label:has(:checked) {
   color: var(--label);
@@ -1020,11 +1055,7 @@ html:has(dialog.ad[open]) {
 }
 /* The room the lengths will take: choosing a package doesn't make the modal jump. */
 .ad-later {
-  display: grid;
-  place-items: center;
   min-block-size: 68px;
-  border-radius: var(--radius-xl);
-  box-shadow: inset 0 0 0 1px var(--hair);
   color: var(--soft);
 }
 #ad-panel-client .ad-scroll {
@@ -1246,6 +1277,23 @@ html:has(dialog.ad[open]) {
   min-block-size: 2lh;
   color: var(--soft);
   font: var(--t-help);
+}
+
+.ad-way {
+  position: relative;
+  display: block;
+  inline-size: fit-content;
+  color: var(--word);
+  font-weight: 600;
+}
+.ad-way::before {
+  content: '';
+  position: absolute;
+  inset: -10px -8px;
+}
+.ad-way:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ------------------------------------------------- the last line, and action */
@@ -1621,6 +1669,10 @@ html:has(dialog.ad[open]) {
   background: linear-gradient(var(--line), var(--line)) no-repeat 0 100% / 100%
     2px;
   box-shadow: none;
+}
+.ad-odd {
+  color: var(--soft);
+  font: var(--t-help);
 }
 .ad-quest {
   display: flex;
@@ -2023,6 +2075,13 @@ html:has(dialog.ad[open]) {
   }
   .ad-moments span {
     min-block-size: 0;
+  }
+  /* The three moments below it are seen without a finger. */
+  .ad-lit {
+    padding: 10px 18px 14px;
+  }
+  .ad-lit > strong {
+    padding-block-start: 4px;
   }
   .ad-moments i {
     grid-row: span 2;

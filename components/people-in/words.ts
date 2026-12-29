@@ -3,7 +3,7 @@ import type { Locale } from '../../lib/design/preferences';
 import type { Fact, Fault } from './model';
 import type { Col } from './read';
 
-export type Issue = Fault | 'broken' | 'unknown' | 'shared';
+export type Issue = Fault | 'broken' | 'unknown' | 'shared' | 'parts';
 const en = {
   close: 'Close',
   namePlace: 'Full name',
@@ -35,14 +35,14 @@ const en = {
       missing: 'Write the mobile number',
       short: 'The number is short. An Egyptian mobile has 11 digits',
       format: 'This isn’t a mobile number in this country',
-      taken: 'This number is already on another LIFTER account',
-      here: 'This number belongs to someone already in this gym',
+      taken: 'On another LIFTER account. Use another number',
+      here: 'Someone in this gym has it. Use another number',
     },
     email: {
       missing: 'Write the email',
       format: 'Write it as name@example.com',
-      taken: 'This email is already on another LIFTER account',
-      here: 'This email belongs to someone already in this gym',
+      taken: 'On another LIFTER account. Use another email',
+      here: 'Someone in this gym has it. Use another email',
     },
     birth: {
       missing: 'Write the day, month and year',
@@ -60,7 +60,7 @@ const en = {
   comma: ', ',
   add: (n: string) => `Add ${n}`,
   adding: (n: string) => `Adding ${n}`,
-  waiting: (n: string) => `${n} is waiting for your approval`,
+  waiting: (n: string) => `${n}’s request is waiting for you`,
   copySign: 'Copy the sign-in',
   copied: 'Copied',
   addAnother: 'Add someone else',
@@ -89,6 +89,7 @@ const en = {
     broken: 'letters are broken',
     unknown: 'unknown package',
     shared: 'used in another row',
+    parts: 'payments don’t add up',
     username: 'username',
     password: 'password',
   } as Record<Issue, string>,
@@ -196,6 +197,9 @@ const en = {
     tryAnother: 'Choose another file',
     other: 'Another file',
     kept: 'The sheet you had is still here.',
+    inParts: (n: number) => `in ${n} payments`,
+    odd: (n: number) =>
+      `${n === 1 ? '1 row has' : `${n} rows have`} a username, password or Telegram that can’t be used. A new sign-in is made, and Telegram stays empty.`,
     all: 'All',
     ready2: 'Ready',
     need2: 'Need you',
@@ -260,14 +264,14 @@ const ar: Words = {
       missing: 'اكتب رقم الموبايل',
       short: 'الرقم ناقص. الموبايل المصري 11 رقم',
       format: 'ده مش رقم موبايل في الدولة دي',
-      taken: 'الرقم ده على حساب تاني في LIFTER',
-      here: 'الرقم ده لحد موجود في الجيم',
+      taken: 'على حساب تاني في LIFTER. اكتب رقم غيره',
+      here: 'لحد موجود في الجيم. اكتب رقم غيره',
     },
     email: {
       missing: 'اكتب الإيميل',
       format: 'اكتبه زي name@example.com',
-      taken: 'الإيميل ده على حساب تاني في LIFTER',
-      here: 'الإيميل ده لحد موجود في الجيم',
+      taken: 'على حساب تاني في LIFTER. اكتب إيميل غيره',
+      here: 'لحد موجود في الجيم. اكتب إيميل غيره',
     },
     birth: {
       missing: 'اكتب اليوم والشهر والسنة',
@@ -285,7 +289,7 @@ const ar: Words = {
   comma: '، ',
   add: (n) => `ضيف ${n}`,
   adding: (n) => `بنضيف ${n}`,
-  waiting: (n) => `${n} في انتظار موافقتك`,
+  waiting: (n) => `طلب ${n} مستني موافقتك`,
   copySign: 'انسخ بيانات الدخول',
   copied: 'اتنسخت',
   addAnother: 'ضيف حد تاني',
@@ -314,6 +318,7 @@ const ar: Words = {
     broken: 'الحروف مكسّرة',
     unknown: 'مش من باقاتك',
     shared: 'مكتوب في صف تاني',
+    parts: 'الدفعات مش مظبوطة',
     username: 'اسم المستخدم',
     password: 'كلمة السر',
   },
@@ -420,6 +425,9 @@ const ar: Words = {
     tryAnother: 'اختار ملف تاني',
     other: 'ملف تاني',
     kept: 'الشيت اللي معاك لسه زي ما هو.',
+    inParts: (n: number) => (n === 2 ? 'على دفعتين' : `على ${n} دفعات`),
+    odd: (n: number) =>
+      `${n === 1 ? 'صف واحد فيه' : n === 2 ? 'صفين فيهم' : `${n} ${n <= 10 ? 'صفوف' : 'صف'} فيهم`} اسم مستخدم أو كلمة سر أو تيليجرام مش مظبوط. هنعمل بيانات دخول جديدة، والتيليجرام هيتساب فاضي.`,
     all: 'الكل',
     ready2: 'جاهزين',
     need2: 'محتاجينك',

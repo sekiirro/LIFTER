@@ -103,6 +103,12 @@ function plainly(s: Sheet, j: Judged, c: Col, l: Locale): ReactNode {
         {lengthOf(j.offer, l)}
         <small className="ad-cost">
           <Money minor={j.offer.priceMinor} currency={j.offer.currency} />
+          {j.parts ? (
+            <span>
+              {wordsFor(l).comma}
+              {wordsFor(l).m.inParts(j.parts.length)}
+            </span>
+          ) : null}
         </small>
       </span>
     ) : (
@@ -202,6 +208,7 @@ export function SheetTab({
   const good = all.filter((j) => !j.issues.length && j.repeatOf === null);
   const need = all.filter((j) => j.issues.length);
   const same = all.filter((j) => j.repeatOf !== null);
+  const odd = all.filter((j) => j.odd).length;
   const started = run.name !== 'idle';
   const busy = run.name === 'going' || run.name === 'checking';
 
@@ -302,7 +309,8 @@ export function SheetTab({
         .filter((j) => !done.has(j.i) && !out.has(j.i));
       if (!part.length) continue;
       for (const j of part)
-        if (!words.current.has(j.i)) words.current.set(j.i, newPassword());
+        if (!words.current.has(j.i))
+          words.current.set(j.i, j.password ?? newPassword());
       const answer = await many
         .save(
           part,
@@ -559,6 +567,13 @@ export function SheetTab({
         <strong role="status">{t.m.results(num(ins.size))}</strong>
         <Moments
           at={1}
+          way={
+            got ? null : (
+              <a className="ad-way" href={many.waiting}>
+                {t.openWaiting}
+              </a>
+            )
+          }
           of={[
             [t.m.saved, t.m.savedSub],
             [t.m.waitsYou, t.m.thenSub],
@@ -681,6 +696,7 @@ export function SheetTab({
             <Ring on={`${which}${counts.map((x) => x[1]).join()}`} />
           </div>
         )}
+        {!started && odd ? <p className="ad-odd">{t.m.odd(odd)}</p> : null}
         {!started && ask?.day ? (
           <div className="ad-quest">
             <p>
@@ -930,7 +946,7 @@ export function SheetTab({
               onClick={() =>
                 give(
                   'clients.csv',
-                  '\uFEFFname,mobile,email,birthday,package\r\nمريم عادل السيد,01001234567,mariam@example.com,1998-04-03,Plus 3 months\r\n',
+                  '\uFEFFname,mobile,email,birthday,package,username,password,telegram,installments\r\nمريم عادل السيد,01001234567,mariam@example.com,1998-04-03,Plus 3 months,,,,\r\n',
                 )
               }
             >

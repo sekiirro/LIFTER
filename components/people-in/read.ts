@@ -113,6 +113,20 @@ const LOOKS: Partial<Record<Col, (v: string) => boolean>> = {
   birth: (v) => /^\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(v),
   name: (v) => /^[\p{L}\s.'-]+$/u.test(v) && v.trim().split(/\s+/).length > 1,
 };
+/** Columns a sheet may also bring. Without them a sign-in is made and the whole price is one payment. */
+export type Extra = 'username' | 'password' | 'telegram' | 'parts';
+const MORE: Record<Extra, RegExp> = {
+  username: /^user ?name$|[اإ]سم ?(ال)?مستخدم/i,
+  password: /password|كلم[ةه] ?(ال)?(سر|مرور)|باسورد/i,
+  telegram: /tele?gram|تي?لي?جرام/i,
+  parts: /instal?lments?|دفعات|[أا]قساط/i,
+};
+export const extras = (head: readonly string[]) =>
+  Object.fromEntries(
+    (Object.keys(MORE) as Extra[])
+      .map((k) => [k, head.findIndex((h) => MORE[k].test(h.trim()))] as const)
+      .filter(([, i]) => i >= 0),
+  ) as Partial<Record<Extra, number>>;
 export type Map5 = Record<Col, number | null>;
 /** By the heading first, then by what stands in the column. */
 export function match(
@@ -126,7 +140,8 @@ export function match(
     birth: null,
     package: null,
   } as Map5;
-  const used = new Set<number>();
+  /* What the sheet brings besides is never taken for a name or a number. */
+  const used = new Set<number>(Object.values(extras(head)));
   for (const c of COLS) {
     const i = head.findIndex((h, k) => !used.has(k) && HEAD[c].test(h.trim()));
     if (i >= 0) {
@@ -181,6 +196,9 @@ export function packageFor(
   text: string,
   offers: readonly LinkOffer[],
 ): LinkOffer | null {
+  const id = text.trim().toLowerCase();
+  const known = offers.find((o) => o.versionId.toLowerCase() === id);
+  if (known) return known;
   const s = plain(text);
   if (!s) return null;
   const whole = offers.filter(

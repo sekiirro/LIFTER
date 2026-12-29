@@ -108,7 +108,8 @@ function Rail({
   l,
 }: {
   at: number;
-  done: boolean;
+  /** What is said in the place of the steps once they are over. */
+  done: string | null;
   go: (to: number) => void;
   l: Locale;
 }) {
@@ -116,6 +117,7 @@ function Rail({
   const nav = useRef<HTMLElement>(null);
   const mover = useRef<HTMLElement>(null);
   const was = useRef(at);
+  const last = useRef<DOMRect | null>(null);
   /* The light walks along the line to where one is now, from wherever it has got to. */
   useLayoutEffect(() => {
     const el = mover.current!,
@@ -142,6 +144,52 @@ function Rail({
     );
     run.onfinish = () => delete rail.dataset.gliding;
   }, [at]);
+  /* Saved: the steps are over. Their light goes to the head of the line and says what has become of it. */
+  useLayoutEffect(() => {
+    const rail = nav.current!;
+    if (!done) {
+      last.current =
+        rail.querySelector('[data-on] .ad-dot')?.getBoundingClientRect() ??
+        null;
+      return;
+    }
+    const el = rail.querySelector<HTMLElement>('.ad-seal'),
+      from = last.current;
+    if (!el || !from || calm()) return;
+    const to = el.getBoundingClientRect();
+    play(
+      el,
+      [
+        {
+          transform: `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px)`,
+        },
+        { transform: 'none' },
+      ],
+      { duration: 560, easing: GLIDE },
+    );
+    play(
+      rail.querySelector('.ad-done b')!,
+      [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }],
+      { duration: 560, easing: 'ease-out' },
+    );
+  });
+  if (done)
+    return (
+      <div
+        ref={nav as RefObject<HTMLDivElement>}
+        className="ad-rail"
+        data-at={at}
+      >
+        <p className="ad-done">
+          <span className="ad-seal" aria-hidden>
+            <svg className="ad-tick" viewBox="0 0 16 16" width={18}>
+              <path d="M3 8.500l3.300 3.300L13 4.800" pathLength={1} />
+            </svg>
+          </span>
+          <b>{done}</b>
+        </p>
+      </div>
+    );
   return (
     <nav
       ref={nav}
@@ -153,13 +201,12 @@ function Rail({
         {t.m.steps.map((s, i) => (
           <li
             key={s}
-            data-done={i < at || done || undefined}
+            data-done={i < at || undefined}
             data-on={i === at || undefined}
           >
             <button
               type="button"
               aria-current={i === at ? 'step' : undefined}
-              disabled={done}
               onClick={() => go(i)}
             >
               <span className="ad-dot" aria-hidden>
@@ -733,6 +780,13 @@ export function Manual({
       </section>
       <Moments
         at={saved ? 1 : 0}
+        way={
+          signs ? (
+            <a className="ad-way" href={port.approval(state.id)}>
+              {t.openWaiting}
+            </a>
+          ) : null
+        }
         of={[
           saved ? [t.m.saved, t.m.savedSub] : [t.m.now, t.m.nowSub],
           [saved ? t.m.waitsYou : t.m.then, t.m.thenSub],
@@ -750,7 +804,7 @@ export function Manual({
       aria-labelledby="ad-tab-client"
       hidden={!active}
     >
-      <Rail at={step} done={saved} go={go} l={l} />
+      <Rail at={step} done={saved ? t.waiting(first) : null} go={go} l={l} />
       <div className="ad-scroll">
         <div className={active ? 'ad-now' : undefined}>
           {step === 0 ? one : step === 1 ? two : three}

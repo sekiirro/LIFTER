@@ -167,6 +167,15 @@ export function turn(
   /* What travels is not also seen leaving. */
   for (const x of home.querySelectorAll<HTMLElement>('.lrs-ghost [data-carry]'))
     if (next.has(x.dataset.carry!)) x.style.visibility = 'hidden';
+  /* The last line of a page that is only just arriving waits with it. */
+  if (wide)
+    for (const el of home.querySelectorAll(
+      '.ad-method:not([hidden]) > .ad-foot > *',
+    ))
+      play(el, [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], {
+        duration: ms,
+        easing: 'ease-out',
+      });
   /* Two pages of words are never read through each other: one is nearly gone before the other is seen. */
   for (const part of [now, rail()])
     if (part) {
@@ -264,15 +273,38 @@ export function unfold(
   const parts = home.querySelectorAll<HTMLElement>(
     ':scope > :is(.ad-head, .ad-body, .ad-light)',
   );
-  /* What is inside comes when the surface has nearly arrived, and is gone before it leaves. */
-  for (const part of parts)
+  /* What is inside is there early, and goes as the surface closes over it. */
+  for (const part of parts) {
+    /* It is seen only through the surface that is opening, so nothing stands in the air beside it. */
+    const p = part.getBoundingClientRect();
+    const through = (x: DOMRect, round: string) =>
+      `inset(${x.top - p.top}px ${p.right - x.right}px ${p.bottom - x.bottom}px ${x.left - p.left}px round ${round})`;
+    const shut = through(seen, small.borderRadius),
+      wide = through(full, radius);
     play(
       part,
       into
-        ? [{ opacity: 0 }, { opacity: 0, offset: 0.52 }, { opacity: 1 }]
-        : [{ opacity: 1 }, { opacity: 0 }],
-      { duration: into ? ms : 70, fill: 'both', easing: 'ease-out' },
+        ? [{ clipPath: shut }, { clipPath: wide }]
+        : [{ clipPath: wide }, { clipPath: shut }],
+      { duration: ms, delay: into ? 0 : 50, easing: GLIDE, fill: 'both' },
     );
+    play(
+      part,
+      into
+        ? [
+            { opacity: 0 },
+            { opacity: 0, offset: 0.14 },
+            { opacity: 1, offset: 0.6 },
+            { opacity: 1 },
+          ]
+        : [{ opacity: 1 }, { opacity: 0 }],
+      {
+        duration: into ? ms : 50 + ms * 0.45,
+        fill: 'both',
+        easing: 'ease-out',
+      },
+    );
+  }
   const run = play(plate, into ? [small, large] : [large, small], {
     duration: ms,
     delay: into ? 0 : 50,

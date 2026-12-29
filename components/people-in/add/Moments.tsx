@@ -1,5 +1,5 @@
 import { Hourglass } from 'lucide-react';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { calm } from '../../po/links/logic';
 import { play } from '../../po/links/motion';
 import { GLIDE } from './motion';
@@ -8,9 +8,12 @@ import { GLIDE } from './motion';
 export function Moments({
   at,
   of,
+  way,
 }: {
   at: 0 | 1;
   of: readonly (readonly [string, string])[];
+  /** The way to what waits, while the main action is something else. */
+  way?: ReactNode;
 }) {
   const list = useRef<HTMLOListElement>(null);
   const was = useRef(at);
@@ -59,7 +62,10 @@ export function Moments({
             ) : null}
           </i>
           <b>{what}</b>
-          <span>{more}</span>
+          <span>
+            {more}
+            {i === at ? way : null}
+          </span>
         </li>
       ))}
     </ol>

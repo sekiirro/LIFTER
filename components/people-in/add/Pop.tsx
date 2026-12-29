@@ -60,7 +60,12 @@ export function Pop({
         h = el.scrollHeight,
         up = under < Math.min(h, 260) && over > under;
       el.style.maxHeight = `${Math.min(430, up ? over : under)}px`;
-      el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, rtl ? r.right - w : r.left))}px`;
+      /* It begins where its button begins; where that would hang out of the modal, it ends where the button ends. */
+      const box = a.closest('.ad')?.getBoundingClientRect(),
+        first = rtl ? r.right - w : r.left,
+        other = rtl ? r.left : r.right - w,
+        out = box && (first < box.left + 8 || first + w > box.right - 8);
+      el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, out ? other : first))}px`;
       el.style.top = up ? 'auto' : `${r.bottom + 6}px`;
       el.style.bottom = up ? `${innerHeight - r.top + 6}px` : 'auto';
       return up;
