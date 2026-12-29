@@ -14,7 +14,6 @@ import {
   MessageCircleReply,
   ReceiptText,
   Repeat2,
-  Send,
   UserRoundPlus,
   UsersRound,
 } from 'lucide-react';
@@ -46,7 +45,6 @@ export const planFor = (coaches: ReadonlyMap<string, Coach>): LinePlan => ({
     'plan',
     'swap',
     'ending',
-    'unsent',
     'ended',
   ],
   chips: ['registration', 'overdue', 'checkin', 'plan', 'swap', 'ending'],
@@ -56,7 +54,6 @@ export const planFor = (coaches: ReadonlyMap<string, Coach>): LinePlan => ({
     checkin: MessageCircleReply,
     plan: ClipboardList,
     swap: Repeat2,
-    unsent: Send,
     ending: AlarmClock,
     ended: CalendarX2,
   },
@@ -120,7 +117,7 @@ export const planFor = (coaches: ReadonlyMap<string, Coach>): LinePlan => ({
   bell: (kind) =>
     kind === 'registration' || kind === 'swap'
       ? 'decide'
-      : kind === 'checkin' || kind === 'plan' || kind === 'unsent'
+      : kind === 'checkin' || kind === 'plan'
         ? 'late'
         : 'subs',
   usePlace: (i) => {

@@ -38,7 +38,7 @@ function row(
   };
 }
 
-function sessionClient() {
+function sessionClient(checkins: unknown[] = []) {
   const query = {
     select: () => query,
     eq: () => query,
@@ -46,7 +46,7 @@ function sessionClient() {
     limit: async () => ({ data: [], error: null }),
   };
   return {
-    rpc: async () => ({ data: [], error: null }),
+    rpc: async () => ({ data: checkins, error: null }),
     from: () => query,
   };
 }
@@ -85,5 +85,46 @@ describe('loadTrainerToday — initial plan delivery (TP-BG-11)', () => {
     });
     expect(byClient.get('b')?.href).toContain('tab=nutrition');
     expect(byClient.get('c')?.plan).toEqual({ workout: true, nutrition: true });
+  });
+
+  it('a week nobody sent waits for the client until its deadline, then it is history', async () => {
+    const week = (
+      id: string,
+      form: string,
+      followup: string | null = null,
+    ) => ({
+      assignment_id: id,
+      client_id: 'a',
+      client_name: 'Client a',
+      responsible_trainer_id: actor.userId,
+      form_status: form,
+      followup_status: followup,
+      followup_due_at: followup ? '2026-12-14T08:00:00.000Z' : null,
+      submitted_at: followup ? '2026-12-13T08:00:00.000Z' : null,
+      scheduled_at: '2026-12-10T08:00:00.000Z',
+    });
+    mocks.directory.mockResolvedValue({
+      status: 'ok',
+      rows: [
+        { ...row('a', null, null), urgencyKind: null, urgencyDueAt: null },
+      ],
+    });
+    mocks.session.mockResolvedValue(
+      sessionClient([
+        week('missed', 'Client Overdue'),
+        week('open', 'Awaiting Client'),
+        week('sent', 'Submitted', 'Late'),
+      ]),
+    );
+    const data = await loadTrainerToday(
+      actor,
+      WS,
+      'Coach',
+      Date.parse('2026-12-14T09:00:00Z'),
+    );
+    expect(data?.items.map((i) => i.id).sort()).toEqual([
+      'awaiting:open',
+      'followup:sent',
+    ]);
   });
 });

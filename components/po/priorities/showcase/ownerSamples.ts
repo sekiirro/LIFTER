@@ -100,7 +100,7 @@ export function sampleFor(
     return out;
   };
   const work = (
-    kind: 'checkin' | 'plan' | 'swap' | 'unsent' | 'ended',
+    kind: 'checkin' | 'plan' | 'swap' | 'ended',
     who: string,
     waits: readonly number[],
     each: (i: number) => Partial<Person> = () => ({}),
@@ -109,7 +109,6 @@ export function sampleFor(
       checkin: 'checkins',
       plan: 'workout',
       swap: 'nutrition',
-      unsent: 'checkins',
       ended: 'subscription',
     }[kind];
     return {
@@ -229,9 +228,6 @@ export function sampleFor(
       work('checkin', 'c3', [1.9]),
       work('plan', 'c3', [0.9], half),
       ending([2, 5, 3, 4, 3, 4, 2]),
-      work('unsent', 'client', [2.4, 2.4, 1.4, 1.4, 1.4, 0.4, 0.4], (i) => ({
-        coach: i === 3 ? undefined : TEAM[i % 4],
-      })),
       work('ended', 'client', [4.4, 2.4, 1.4]),
     ],
   };

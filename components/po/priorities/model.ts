@@ -48,8 +48,6 @@ export type Person = {
   currency?: string;
   /** Named by an address and standing further down than the first few: shown in its place, never counted as a page. */
   pinned?: boolean;
-  /** Whose client it is, where the row itself does not say so. */
-  coach?: string;
   fresh?: boolean;
 };
 /** A payment or a registration as one line of a card, and back. */
@@ -82,7 +80,7 @@ export const rowOf = (p: Person, now: number): Row => ({
 /** Whose turn it is. */
 export type Hands = 'you' | 'coach' | 'client';
 /** Work with people in it. `n` counts everybody, `people` is a bounded first part, oldest first. */
-export type WorkKind = 'checkin' | 'plan' | 'swap' | 'unsent' | 'ended';
+export type WorkKind = 'checkin' | 'plan' | 'swap' | 'ended';
 /** Seven days, today first. `last` is the last day somebody still has. */
 export type LastDay = { day: string; left: number; urgent: boolean; n: number };
 type Base = {
