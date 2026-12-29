@@ -40,6 +40,13 @@
   color: color-mix(in srgb, var(--label) 76%, transparent);
   font: var(--t-compact);
 }
+/* Beside the phone, in the corner: it takes no room, so the stage keeps its height from screen to screen. */
+.st-look-stage > footer:has([data-note]) {
+  position: absolute;
+  inset-block-end: 16px;
+  inset-inline-start: 14px;
+  max-inline-size: 150px;
+}
 @media (max-width: 1023px) {
   /* A phone has the same sentence above the picture, and no room for it twice. */
   .st-look-stage > footer:has([data-note]) {
@@ -1428,6 +1435,7 @@
   /* The picture is placed in its own frame below, so the preview gives the screen back. */
   .st-look:not([data-edit='style']) .st-look-stage {
     position: relative;
+    inset-block-start: auto;
   }
 }
 
