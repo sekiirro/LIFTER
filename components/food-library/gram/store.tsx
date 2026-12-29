@@ -35,7 +35,7 @@ import {
 import type { LibraryDesk } from '../../../lib/food-library/record';
 
 export type Locale = 'ar' | 'en';
-export type Shelf = 'all' | 'estimated' | 'team' | 'hidden' | 'mine';
+export type Shelf = 'all' | 'estimated' | 'team' | 'hidden' | 'mine' | 'ours';
 export type Setup = {
   locale: Locale;
   role: 'platform_owner' | 'workspace_owner' | 'trainer';
@@ -99,13 +99,19 @@ export const MOST_BESIDE = 4;
 export function gather(
   catalogue: LibraryFood[],
   desk: LibraryDesk | null,
+  /** On one gym's page: foods nobody checked are shown only once it is known whose they are. */
+  gym = false,
 ): LibraryFood[] {
   const team = new Map((desk?.team ?? []).map((row) => [row.food.id, row]));
   const mine = new Set(desk?.mine ?? []);
+  const ours = new Set(desk?.ours ?? []);
+  const elsewhere = new Set(desk?.elsewhere ?? []);
   const seen = new Set<string>();
   const out: LibraryFood[] = [];
   for (const food of catalogue) {
     seen.add(food.id);
+    if (elsewhere.has(food.id) || (gym && !desk && food.slug === null))
+      continue;
     const row = team.get(food.id);
     out.push({
       ...(row ? { ...food, ...row.food } : food),
@@ -120,6 +126,7 @@ export function gather(
           }
         : {}),
       ...(row?.mine || mine.has(food.id) ? { mine: true as const } : {}),
+      ...(ours.has(food.id) ? { ours: true as const } : {}),
     });
   }
   for (const row of desk?.team ?? [])
@@ -133,6 +140,7 @@ export function gather(
           workspace: row.workspace,
         },
         ...(row.mine ? { mine: true as const } : {}),
+        ...(ours.has(row.food.id) ? { ours: true as const } : {}),
       });
   for (const food of desk?.hidden ?? []) out.push({ ...food, hidden: true });
   return out;
@@ -259,7 +267,9 @@ const onShelf = (food: LibraryFood, shelf: Shelf) =>
           ? Boolean(food.team)
           : shelf === 'mine'
             ? food.mine === true
-            : true);
+            : shelf === 'ours'
+              ? food.ours === true
+              : true);
 export const shelfCounts = remember((foods: LibraryFood[]) => {
   const count = (shelf: Shelf) =>
     foods.filter((food) => onShelf(food, shelf)).length;
@@ -269,6 +279,7 @@ export const shelfCounts = remember((foods: LibraryFood[]) => {
     team: count('team'),
     hidden: count('hidden'),
     mine: count('mine'),
+    ours: count('ours'),
   };
 });
 const shelfIndex = remember((foods: LibraryFood[], shelf: Shelf) =>

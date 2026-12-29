@@ -258,7 +258,7 @@
   padding-inline: 8px;
   border-radius: 10px;
   font: var(--t-go) !important;
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
 }
 @media (hover: hover) {
   .fr-ar-in li button:hover {
@@ -341,7 +341,7 @@
   padding: 5px 14px 5px 7px;
   border-radius: var(--radius-capsule);
   font: var(--t-go) !important;
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
   background: color-mix(in oklab, var(--tint-fill) 10%, var(--card));
   --face-edge: color-mix(in oklab, var(--tint-fill) 10%, var(--card));
   transition: background-color 150ms ease;

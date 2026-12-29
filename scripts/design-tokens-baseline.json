@@ -1,24 +1,12 @@
 {
   "version": 1,
-  "count": 193,
+  "count": 191,
   "violations": [
     {
       "file": "app/(client)/welcome/page.tsx",
       "line": 65,
       "rule": "hex-color",
       "match": "#7C3AED"
-    },
-    {
-      "file": "app/(dev)/showcase/catalog/page.tsx",
-      "line": 395,
-      "rule": "hex-color",
-      "match": "#2563EB"
-    },
-    {
-      "file": "app/(dev)/showcase/catalog-foods/page.tsx",
-      "line": 63,
-      "rule": "hex-color",
-      "match": "#2563EB"
     },
     {
       "file": "app/(dev)/showcase/f14-banner/page.tsx",

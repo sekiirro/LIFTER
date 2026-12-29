@@ -1,6 +1,7 @@
 /** The studio's facts the way the database keeps them, and the way a coach reads them. Pure, no I/O. */
 import type { StaffFormDraft } from '../forms/staff-contracts';
 import type { FormAnswerSet } from '../forms/types';
+import { housed, lostIn, refused } from './check';
 import { addDays, type Day } from './dates';
 import type { DeliveryClient, Moment, Rule } from './delivery';
 import type { StudioForm } from './model';
@@ -52,7 +53,6 @@ export type StudioFacts = {
   today: Day;
   firstFormId: string | null;
   forms: StoredForm[];
-  clients: StoredClient[];
   /** The workspace uses weekly check-ins at all. */
   checkins: boolean;
   checkinHeldBy: string | null;
@@ -71,9 +71,20 @@ export type StoredReply = {
   answeredOn?: Day;
   answers: FormAnswerSet;
   age?: number;
+  /** Named only: its answers come when the client is opened. */
+  brief?: boolean;
 };
+/** How many clients stand where, on one form. Counted by the database, never from what was sent. */
+export type Tally = { total: number } & Record<EntryState, number>;
 export type StudioReplies = {
   replies: StoredReply[];
+  /** The names that belong to these replies. */
+  people: Record<string, string>;
+  /** Unread replies of each form. Not told when only one client was asked about. */
+  fresh?: Record<string, number>;
+  /** Only for a whole form: everybody on it, and where the next page starts. */
+  tally?: Tally;
+  next?: number | null;
   versions: ({ formId: string; version: number } & Pick<
     StaffFormDraft,
     'sections' | 'questions'
@@ -191,11 +202,13 @@ export function formOf(
     : stored
       ? ruleOf(stored, facts.today)
       : null;
+  const live = s.liveVersion
+    ? draftOf(s.id, s.liveVersion, s.live ?? s.draft)
+    : null;
   return {
-    draft: draftOf(s.id, s.revision, s.draft),
-    live: s.liveVersion
-      ? draftOf(s.id, s.liveVersion, s.live ?? s.draft)
-      : null,
+    draft: housed(draftOf(s.id, s.revision, s.draft)),
+    live,
+    ...(live && refused(live) ? { shut: true, lost: lostIn(live) } : {}),
     publishedOn: s.publishedOn ?? null,
     editedOn: s.editedOn,
     rule,

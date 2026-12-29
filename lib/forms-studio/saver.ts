@@ -168,6 +168,13 @@ export function createSaver(port: SaverPort) {
       const most = Math.max(0, SAVE_WAIT_MOST - (Date.now() - s.firstAt));
       s.timer = setTimeout(() => void run(draft.id), Math.min(wait, most));
     },
+    /** The server holds something else than what is shown, though nobody wrote: all of it goes with the next request. */
+    whole(draft: StaffFormDraft) {
+      const s = slots.get(draft.id);
+      if (!s) return;
+      s.want = draft;
+      s.saved = null;
+    },
     flush: (id: string) => run(id),
     flushAll: () => Promise.all([...slots.keys()].map((id) => run(id))),
     /** The server moved this form on by another way: it was published, or brought back. */

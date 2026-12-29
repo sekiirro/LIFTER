@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { fold } from '../../../lib/exercise-catalog/search';
 import type { Exercise } from '../../../lib/exercise-catalog/types';
 import {
   NUMBER_FIELDS,
@@ -93,7 +94,7 @@ export function Numbers({ e }: { e: Exercise }) {
                   e={e}
                   field={f}
                   big
-                  label={`${t[f]}, ${nameOf(e, locale)}. ${t.hint[f]}`}
+                  label={`${t[f]}${t.comma}${nameOf(e, locale)}. ${t.hint[f]}`}
                 />
                 <span className="xlb-unit">{unitOf(f, mine, t)}</span>
               </span>
@@ -105,7 +106,10 @@ export function Numbers({ e }: { e: Exercise }) {
               >
                 <i aria-hidden="true" />
                 <span>{t.add[f]}</span>
-                <span className="xlb-sr">, {t.unknown}</span>
+                <span className="xlb-sr">
+                  {t.comma}
+                  {t.unknown}
+                </span>
               </button>
             )}
             {ours && (
@@ -171,7 +175,7 @@ function SeenIn({ e }: { e: Exercise }) {
         r[5].length ? `RIR ${r[5].join(' / ')}` : null,
       ]
         .filter(Boolean)
-        .join(', ') || t.unclear
+        .join(t.comma) || t.unclear
     );
   };
   return (
@@ -249,6 +253,15 @@ export function Record({
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
+  /** Two exercises under one name cannot be told apart in a plan. */
+  const taken = (v: string) => {
+    const said = fold(v);
+    const other = open.find(
+      (x) =>
+        x.key !== e.key && [x.en, x.ar].some((n) => !!n && fold(n) === said),
+    );
+    return other ? t.nameTaken(nameOf(other, locale)) : null;
+  };
   const canShape = port.owns && !workspace ? true : !!e.workspace;
   const walk = useMemo(
     () =>
@@ -473,7 +486,9 @@ export function Record({
         {walk.length > 1 && (
           <div className="xlb-siblings">
             <span>
-              {movement}, {t.place(at + 1, walk.length)}
+              {movement}
+              {t.comma}
+              {t.place(at + 1, walk.length)}
             </span>
             <button
               type="button"
@@ -514,6 +529,7 @@ export function Record({
                 label={t.englishName}
                 empty={t.englishName}
                 lang="en"
+                check={taken}
                 onSave={(v) => v && put({ en: v })}
               />
               <Line
@@ -521,6 +537,7 @@ export function Record({
                 label={t.arabicName}
                 empty={t.noArabic}
                 lang="ar"
+                check={taken}
                 onSave={(v) => put({ ar: v || null })}
               />
               <button

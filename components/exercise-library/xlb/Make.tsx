@@ -313,10 +313,13 @@ export function Make({
   /* A nickname that is taken may still be meant for another exercise. A name that is taken may not. */
   const same =
     d.same[0] && (d.taken || different !== d.same[0].key) ? d.same[0] : null;
-  const twin =
-    !same && d.repeats[0] && different !== d.repeats[0].key
-      ? d.repeats[0]
-      : null;
+  /* The Arabic name is read by itself: a new English one must not hide that it is there already. */
+  const inArabic = useMemo(
+    () => (en.trim() && ar.trim() ? everything.describe(ar).same[0] : null),
+    [everything, en, ar],
+  );
+  const alike = inArabic ?? d.repeats[0];
+  const twin = !same && alike && different !== alike.key ? alike : null;
   const missing = [
     !en.trim() && t.needs.name,
     !is && t.needs.movement,

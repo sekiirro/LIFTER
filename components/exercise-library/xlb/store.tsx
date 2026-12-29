@@ -46,6 +46,7 @@ export type Place = {
   muscle: Muscle | null;
   equipment: Equipment | null;
   video: VideoKind | null;
+  /** Only what this gym added itself. */ ours: boolean;
   open: string | null;
   view: View;
   /** The one column a phone shows. */ column: NumberField;
@@ -242,6 +243,7 @@ function useStore(port: LibraryPort, locale: Locale) {
       q: live ?? inAddress,
       open: params.get('exercise'),
       video: VIDEO_KINDS.includes(video) ? video : null,
+      ours: !!workspace && params.get('from') === 'gym',
       column: NUMBER_FIELDS.includes(params.get('column') as NumberField)
         ? (params.get('column') as NumberField)
         : 'rest',
@@ -258,8 +260,15 @@ function useStore(port: LibraryPort, locale: Locale) {
   }, [params, live, inAddress, port.owns, workspace]);
   /** What the list may show, and the search that looks only there. */
   const listed = useMemo(
-    () => (place.video ? open.filter((e) => isVideo(e, place.video!)) : open),
-    [open, place.video, isVideo],
+    () =>
+      place.video || place.ours
+        ? open.filter(
+            (e) =>
+              (!place.ours || e.workspace !== null) &&
+              (!place.video || isVideo(e, place.video)),
+          )
+        : open,
+    [open, place.video, place.ours, isVideo],
   );
   const listedIndex = useMemo(
     () =>
@@ -292,6 +301,7 @@ function useStore(port: LibraryPort, locale: Locale) {
       if ('muscle' in next) put('muscle', next.muscle ?? null);
       if ('equipment' in next) put('equipment', next.equipment ?? null);
       if ('video' in next) put('video', next.video ?? null);
+      if ('ours' in next) put('from', next.ours ? 'gym' : null);
       if ('open' in next) put('exercise', next.open ?? null);
       if ('column' in next)
         put('column', next.column === 'rest' ? null : (next.column ?? null));

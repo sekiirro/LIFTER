@@ -693,7 +693,7 @@ describe('forms and their history', () => {
 describe('replies', () => {
   it('audits inside the statement that reads the answers, without copying an answer into the log', async () => {
     const [reader] =
-      await db`select prosrc as body from pg_catalog.pg_proc where oid = 'public.read_form_replies(uuid,uuid)'::regprocedure`;
+      await db`select prosrc as body from pg_catalog.pg_proc where oid = 'public.read_form_replies(uuid,uuid,uuid,integer)'::regprocedure`;
     const body = reader!.body as string;
     const audit = body.slice(
       body.indexOf('insert into public.audit_events'),
@@ -790,6 +790,111 @@ describe('replies', () => {
         ),
         '22023',
       );
+    });
+  });
+
+  it('counts what waits to be read exactly, tells one client from the page, and answers no other gym', async () => {
+    await withFormsPolicyF13Fixtures(async (tx, f, scenarios) => {
+      const formId = await form(tx, f.wsA.id, await terms(tx));
+      const clients = [
+        scenarios.recurringActive.clientId,
+        scenarios.missedRenewal.clientId,
+      ];
+      await sending(
+        tx,
+        f.woA.userId,
+        f.wsA.id,
+        formId,
+        'manual',
+        { client_deadline_days: 3 },
+        { clients },
+      );
+      type Page = {
+        status: string;
+        replies: {
+          id: string;
+          clientId: string;
+          state: string;
+          brief?: boolean;
+        }[];
+        people: Record<string, string>;
+        fresh: Record<string, number>;
+        tally?: Record<string, number>;
+        next?: number | null;
+      };
+      const ask = (
+        who: string,
+        workspaceId: string,
+        o: { form?: string; client?: string; from?: number } = {},
+      ) =>
+        as(tx, who, async (sp) => {
+          const [row] =
+            await sp`select public.read_form_replies(${workspaceId}, ${o.form ?? null}, ${o.client ?? null}, ${o.from ?? 0}) as result`;
+          return row!.result as Page;
+        });
+      await call(tx, f.woA.userId, 'send_form_now', f.wsA.id, formId);
+      const first = (
+        await tx`select id from public.form_assignments where form_id = ${formId} and client_id = ${clients[0]!}`
+      )[0]!.id as string;
+      await answer(tx, f, clients[0]!, first, { q1: 'One' });
+      // The next one is out before anybody read the first.
+      await call(tx, f.woA.userId, 'send_form_now', f.wsA.id, formId);
+
+      const page = await ask(f.woA.userId, f.wsA.id, { form: formId });
+      expect(page.tally).toEqual({
+        total: 2,
+        new: 1,
+        missed: 0,
+        waiting: 1,
+        seen: 0,
+      });
+      expect(page.fresh).toEqual({ [formId]: 1 });
+      expect(page.next).toBeNull();
+      expect(Object.keys(page.people).sort()).toEqual([...clients].sort());
+      expect((await ask(f.woA.userId, f.wsA.id)).fresh[formId]).toBe(1);
+
+      const one = await ask(f.woA.userId, f.wsA.id, {
+        form: formId,
+        client: clients[0]!,
+      });
+      expect(one).not.toHaveProperty('tally');
+      expect(new Set(one.replies.map((r) => r.clientId))).toEqual(
+        new Set([clients[0]]),
+      );
+      expect(
+        (await ask(f.woA.userId, f.wsA.id, { form: formId, from: 100 }))
+          .replies,
+      ).toEqual([]);
+
+      await as(
+        tx,
+        f.woA.userId,
+        (sp) =>
+          sp`select public.mark_form_replies_read(${f.wsA.id}, ${[first]}::uuid[], true)`,
+      );
+      expect(
+        (await ask(f.woA.userId, f.wsA.id, { form: formId })).tally,
+      ).toMatchObject({ new: 0, waiting: 2 });
+
+      expect(
+        await ask(f.trainerB.userId, f.wsA.id, {
+          form: formId,
+          client: clients[0]!,
+        }),
+      ).toEqual({ status: 'not_found' });
+      // Another gym's name on somebody else's form finds nothing of it.
+      expect(
+        (await ask(f.trainerB.userId, f.wsB.id, { form: formId })).replies,
+      ).toEqual([]);
+      const list = (who: string) =>
+        as(tx, who, async (sp) => {
+          const [row] =
+            await sp`select public.read_forms_studio_clients(${f.wsA.id}) as result`;
+          return row!.result as { status: string; clients?: unknown[] };
+        });
+      const whole = await read(tx, f.woA.userId, f.wsA.id);
+      expect((await list(f.woA.userId)).clients).toEqual(whole.clients);
+      expect(await list(f.trainerB.userId)).toEqual({ status: 'not_found' });
     });
   });
 });

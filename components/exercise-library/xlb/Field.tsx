@@ -57,7 +57,12 @@ export const Field = forwardRef<
   }, []);
 
   const starting =
-    focused && !text && !place.muscle && !place.equipment && !place.video;
+    focused &&
+    !text &&
+    !place.muscle &&
+    !place.equipment &&
+    !place.video &&
+    !place.ours;
   const onKey = (k: KeyboardEvent<HTMLInputElement>) => {
     if (k.key === 'Escape') {
       if (text) type('');
