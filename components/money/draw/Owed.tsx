@@ -197,6 +197,24 @@ export function Entry({
           </b>
           <small>
             <span>{t.part(...o.part)}</span>
+            {line ? (
+              <span className="pa-part" aria-hidden>
+                <span>
+                  {Array.from({ length: o.part[1] }, (_, i) => (
+                    <i
+                      key={i}
+                      data-is={
+                        i + 1 < o.part[0]
+                          ? 'paid'
+                          : i + 1 === o.part[0]
+                            ? 'now'
+                            : undefined
+                      }
+                    />
+                  ))}
+                </span>
+              </span>
+            ) : null}
             {pack && !line ? <bdi dir="ltr">{pack}</bdi> : null}
           </small>
           <span className="mn-sr">{whenSaid(w, o)}</span>
@@ -206,22 +224,6 @@ export function Entry({
             <bdi className="ow-pack" dir="ltr">
               {pack}
             </bdi>
-            <span className="pa-part ow-far" aria-hidden>
-              <span>
-                {Array.from({ length: o.part[1] }, (_, i) => (
-                  <i
-                    key={i}
-                    data-is={
-                      i + 1 < o.part[0]
-                        ? 'paid'
-                        : i + 1 === o.part[0]
-                          ? 'now'
-                          : undefined
-                    }
-                  />
-                ))}
-              </span>
-            </span>
           </>
         ) : null}
         <span className="ow-sum" dir="ltr">

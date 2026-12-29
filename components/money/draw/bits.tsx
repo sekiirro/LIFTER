@@ -40,7 +40,7 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 /** The widths the styles know. An attribute, not a container query: those are asked again for the whole page at every change. */
-const ROOMS = [1160, 940, 760, 620];
+const ROOMS = [1160, 940, 760, 620, 300];
 export function useRoom() {
   const ref = useRef<HTMLElement>(null);
   useIso(() => {
@@ -227,10 +227,13 @@ export function Marker({ at }: { at: string }) {
 }
 
 /**
- * What lies below the screen changes after the movement on the screen has ended, so a slow phone does one thing at a time. As soon
- * as any of it is in sight it is never behind.
+ * The card under the drawing changes hands when the pieces above have come apart enough to be recognized, not at the press. Below
+ * the screen it waits until the movement has ended, so a slow phone does one thing at a time. Everything else it is told at once.
  */
-export function useBelow<T>(now: T) {
+export function useBelow<T extends { cut: string }>(
+  now: T,
+  hold: (from: string, to: string) => number,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(true);
   const [late, setLate] = useState(now);
@@ -241,9 +244,11 @@ export function useBelow<T>(now: T) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const same = late.cut === now.cut;
+  const ms = !seen ? 700 : same ? 0 : hold(late.cut, now.cut);
   useEffect(() => {
-    const wait = setTimeout(() => setLate(now), 900);
+    const wait = setTimeout(() => setLate(now), ms);
     return () => clearTimeout(wait);
-  }, [now]);
-  return [ref, seen ? now : late] as const;
+  }, [now, ms]);
+  return [ref, seen && same ? now : late] as const;
 }

@@ -422,6 +422,11 @@
 .mn-measures {
   transition: opacity 200ms var(--gym-ease);
 }
+/* Coming back, they wait until the columns under them are gone. */
+.mn-measures:not([aria-hidden='true']),
+.mn-unrated:not([data-hide]) {
+  transition-delay: 220ms;
+}
 .mn-measures[aria-hidden='true'] {
   opacity: 0;
 }

@@ -95,6 +95,7 @@
 }
 .lo-two dt {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 10px;
 }
@@ -102,6 +103,7 @@
 .lo-ruler {
   --day: 5px;
   position: relative;
+  flex: none;
   inline-size: calc(var(--all) * var(--day));
   block-size: 9px;
   background: repeating-linear-gradient(
@@ -183,7 +185,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline: calc(var(--name) + var(--gap) + 10px)
-    calc(var(--sum) + var(--gap) + 10px);
+    calc(var(--sum) + var(--gap) * 2 + 25px);
   pointer-events: none;
 }
 .lo-ends span {
@@ -227,7 +229,7 @@
 .lo-steps button[data-row] {
   position: relative;
   display: grid;
-  grid-template-columns: var(--name) minmax(0, 1fr) var(--sum);
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--sum) 15px;
   align-items: center;
   gap: var(--gap);
   inline-size: 100%;
@@ -254,6 +256,14 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   transition: color var(--gym-quick) var(--gym-ease);
+}
+.lo-steps button[data-row] > svg {
+  color: var(--soft);
+  opacity: 0.55;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+}
+.lo-steps [data-on] button[data-row] > svg {
+  opacity: 1;
 }
 .lo-track {
   position: relative;
@@ -379,7 +389,7 @@
   margin-inline: -8px;
 }
 .mn[data-room~='620'] .lo-steps button[data-row] {
-  grid-template: 'name sum' 26px 'track track' 18px / 1fr auto;
+  grid-template: 'name sum go' 26px 'track track track' 18px / 1fr auto 15px;
   gap: 0 12px;
   min-block-size: 54px;
   padding: 6px 8px;
@@ -433,7 +443,7 @@
 /* The payments follow the pieces: from the side the choice moved to, a little from above, one after another. */
 .lo-more .pa-list > li,
 .lo-more .pa-all {
-  animation: lo-come 380ms calc(130ms + var(--n, 0) * 42ms) var(--ease)
+  animation: lo-come 380ms calc(110ms + var(--n, 0) * 42ms) var(--ease)
     backwards;
 }
 .lo-more .pa-list[data-same] > li {
@@ -484,4 +494,28 @@
   .lo-ends {
     animation: none;
   }
+}
+
+.mn[data-room~='620'] .lo-ruler {
+  --day: 3.4px;
+}
+/* The payments fill the card: every row has the same share of its height. */
+.lo-more .pa {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  block-size: 100%;
+}
+.lo-more .pa-list {
+  grid-auto-rows: minmax(92px, auto);
+  align-items: stretch;
+}
+.lo-more .pa-list > li:not([data-open]) > .pa-row {
+  block-size: 100%;
+}
+.lo-more .pa-list > li {
+  border-radius: var(--radius-xl);
+}
+.mn[data-room~='760'] .lo-more .pa-list {
+  grid-auto-rows: auto;
 }

@@ -124,7 +124,7 @@ export function UpgradeView({
       ) : done && o ? (
         <div className="cl-seal">
           <i aria-hidden>
-            <Check size={30} strokeWidth={3} />
+            <Check size={18} strokeWidth={3.2} />
           </i>
           <h3>
             <bdi>{t.upGot(plan.client)}</bdi>

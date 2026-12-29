@@ -163,6 +163,7 @@ const ar = {
   noPlan: 'ما قدرناش نفتح خطة الدفع',
   noPlanSay: 'مفيش حاجة اتغيّرت. جرّب تاني.',
   mistake: 'لو سجّلت دفعة غلط، كلّم LIFTER يصلّحها.',
+  noUndo: 'بعد التسجيل مش هتقدر تلغيها من هنا.',
   /* upgrade */
   upTitle: 'هينقل على أنهي باقة؟',
   upNow: (d: string) => `معاه دلوقتي، ودفع فيها \u2066${d}\u2069`,
@@ -351,6 +352,7 @@ const en: typeof ar = {
   noPlan: 'The payment plan didn’t open',
   noPlanSay: 'Nothing has changed. Try again.',
   mistake: 'Recorded something by mistake? LIFTER can correct it.',
+  noUndo: 'Once recorded, you can’t undo it here.',
   upTitle: 'Which package next?',
   upNow: (d) => `Current package, ${d} paid`,
   upPays: 'Pays now',

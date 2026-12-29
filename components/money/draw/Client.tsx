@@ -328,6 +328,7 @@ function Body({
                       d={d}
                       mark={s.due ? undefined : t.began}
                     />
+                    <p className="cl-warn">{t.noUndo}</p>
                   </div>
                 </LightContext>
               ) : null}
@@ -363,7 +364,7 @@ function Receipt({ w, plan, got }: { w: Words; plan: Plan; got: Got }) {
     <div className="cl-got">
       <div className="cl-seal">
         <i aria-hidden>
-          <Check size={30} strokeWidth={3} />
+          <Check size={18} strokeWidth={3.2} />
         </i>
         <h3 ref={head} tabIndex={-1}>
           {got.already ? t.gotAlready : t.gotIt}

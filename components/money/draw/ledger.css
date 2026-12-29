@@ -176,7 +176,7 @@
 }
 .le-rows .ow-one > button {
   grid-template-columns:
-    44px minmax(180px, 1.1fr) minmax(200px, 1fr) 110px 110px
+    44px minmax(180px, 1.1fr) minmax(200px, 1fr) 110px
     74px;
   column-gap: 20px;
   min-block-size: 62px;
@@ -314,9 +314,6 @@
 .mn[data-room~='760'] .le-rows .ow-pack {
   grid-area: pack;
   font: var(--t-meta);
-}
-.mn[data-room~='760'] .le-rows .ow-far {
-  display: none;
 }
 .mn[data-room~='760'] .le-rows .ow-sum {
   grid-area: sum;

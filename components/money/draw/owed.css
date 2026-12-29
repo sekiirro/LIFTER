@@ -106,9 +106,11 @@
   position: relative;
   display: grid;
   justify-items: start;
-  margin-block-start: 8px;
-  padding: 4px 10px 6px;
+  margin-block-start: 10px;
+  padding: 6px 10px 7px;
   border-radius: var(--radius-lg);
+  background: var(--quiet);
+  box-shadow: inset 0 0 0 1px transparent;
   text-align: start;
   transition: background-color var(--gym-quick) var(--gym-ease);
 }
@@ -128,7 +130,12 @@
   border: 1.5px dashed color-mix(in srgb, var(--label) 60%, transparent);
 }
 .ow-tabs button:hover {
-  background: var(--quiet);
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+}
+/* The chosen part stands on the list it opens. */
+.ow-tabs [aria-selected='true'] {
+  background: color-mix(in srgb, var(--label) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 26%, transparent);
 }
 .ow-tabs button:not([aria-selected='true'], [data-on]) b {
   opacity: 0.72;
@@ -260,6 +267,8 @@
   min-block-size: 34px;
   border-radius: var(--radius-capsule);
   background: var(--gym-wash-strong);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--gym-data) 55%, transparent);
   color: var(--gym-text);
   font: var(--t-link);
   transition: background-color var(--gym-quick) var(--gym-ease);
@@ -341,4 +350,22 @@
   .ow-bar button[data-on] {
     scale: 1;
   }
+}
+
+.mn[data-room~='300'] .ow-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mn[data-room~='300'] .ow-tabs button {
+  padding-inline: 6px;
+}
+.mn[data-room~='300'] .ow-tabs span {
+  gap: 4px;
+  font: 400 12px/20px var(--font-sans);
+}
+.mn[data-room~='300'] .ow-tabs i {
+  inline-size: 9px;
+  block-size: 9px;
+}
+.mn[data-room~='300'] .ow-tabs b {
+  font-size: 17px;
 }

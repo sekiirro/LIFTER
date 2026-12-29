@@ -5,6 +5,7 @@
  * beside it. By package the body comes apart along that same cut; by day it stands up. No piece ever gets larger or smaller, and
  * the card below tells the same piece in words.
  */
+import { useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useNumberedOptions } from '../../po/deck/pageKeys';
 import { useBook } from '../book';
@@ -18,9 +19,22 @@ import { Stage } from './Stage';
 
 export const CUTS = ['whole', 'packs', 'days'] as const;
 
+/** When the pieces of each change are far enough apart, in thousandths of a second. */
+const HOLDS: Record<string, number> = {
+  'whole>packs': 50,
+  'whole>days': 190,
+  'packs>days': 330,
+  'days>packs': 330,
+  'packs>whole': 70,
+  'days>whole': 70,
+};
+const HOLD = (from: string, to: string) => HOLDS[`${from}>${to}`] ?? 0;
+const NEVER = () => 0;
+
 export function Length() {
   const w = useWords();
   const room = useRoom();
+  const still = useReducedMotion();
   const { t } = w;
   const { money } = useBook();
   const { month } = money;
@@ -72,7 +86,7 @@ export function Length() {
     () => ({ money, cut, at: shown, best, pay }),
     [money, cut, shown, best, pay],
   );
-  const [below, low] = useBelow(now);
+  const [below, low] = useBelow(now, still ? NEVER : HOLD);
   return (
     <main className="mn" data-cut={cut} ref={room}>
       <Head
@@ -107,7 +121,16 @@ export function Length() {
           setOver={setOver}
           pick={pick}
           pay={low.pay}
-          setPay={(id) => put({ pay: id, at: shown }, 'replace')}
+          setPay={(id) =>
+            put(
+              {
+                pay: id,
+                at: low.at,
+                cut: low.cut === 'whole' ? null : low.cut,
+              },
+              'replace',
+            )
+          }
           goPack={(id) => {
             setOver(null);
             put({ cut: 'packs', at: id, pay: null }, 'replace');

@@ -395,6 +395,12 @@ button.cl-row:hover {
 .cl-settle .hm-set > a.hm-link {
   display: none;
 }
+.cl-warn {
+  margin: -4px 14px 0;
+  padding-block-end: 14px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
 .cl-foot {
   display: flex;
   flex-wrap: wrap;
@@ -434,21 +440,22 @@ button.cl-row:hover {
 }
 .cl-seal {
   display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding-block: 10px 4px;
-  text-align: center;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+}
+.cl-seal > :not(i, h3) {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 .cl-seal > i {
   display: grid;
   place-items: center;
-  inline-size: 68px;
-  block-size: 68px;
-  margin-block-end: 12px;
+  inline-size: 32px;
+  block-size: 32px;
   border-radius: 50%;
   background: var(--tint-fill);
   color: var(--on-tint);
-  box-shadow: 0 0 60px 6px color-mix(in srgb, var(--gym-data) 38%, transparent);
   animation: cl-seal 420ms var(--gym-settle);
 }
 @keyframes cl-seal {
@@ -467,9 +474,12 @@ button.cl-row:hover {
 }
 .cl-seal .cl-big {
   color: var(--label);
-  font: 700 44px/52px var(--font-sans);
+  margin-block-start: 10px;
+  font: 700 60px/66px var(--font-sans);
+  letter-spacing: -1px;
 }
 .cl-big small {
+  letter-spacing: 0;
   font: 600 17px/1 var(--font-sans);
 }
 .cl-seal .mn-do {

@@ -249,7 +249,11 @@ function reader(
           !seen.has(`moved${plan.id}`)
           ? {
               ...u,
-              offers: u.offers.map((o) => ({ ...o, add: o.add - 10000 })),
+              offers: u.offers.map((o) => ({
+                ...o,
+                price: o.price - 10000,
+                add: o.add - 10000,
+              })),
             }
           : u;
       }),

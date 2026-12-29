@@ -5,7 +5,13 @@
  * one package now and then, one day and a usual day. Only what stands on them changes. Beside it: what the difference is made of,
  * or the payments behind the piece.
  */
-import { CalendarDays, Package, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronLeft,
+  Package,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   useEffect,
@@ -461,6 +467,12 @@ function Steps({
                 </em>
               </span>
               <b dir="ltr">{signed(p.by)}</b>
+              <ChevronLeft
+                size={15}
+                strokeWidth={2.4}
+                className="mn-back"
+                aria-hidden
+              />
               <span className="mn-sr">
                 {t.packMoved(
                   `${was} ${whole(p.was)}`,
