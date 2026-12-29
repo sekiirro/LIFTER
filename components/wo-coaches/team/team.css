@@ -50,6 +50,21 @@
 .t1-body .ptr-pk-cut {
   clip-path: inset(-60% -20% 0);
 }
+/* Until the drawings arrive a person stands there as a shape, not as a hole. */
+.t1-body .ptr-pk-duck:empty::before,
+.t1-body .ptr-pk-duck:empty::after {
+  position: absolute;
+  inset: 20% 30% auto;
+  aspect-ratio: 0.82;
+  border-radius: 50%;
+  background: var(--fill-3);
+  content: '';
+}
+.t1-body .ptr-pk-duck:empty::after {
+  inset: 66% 8% 0;
+  aspect-ratio: auto;
+  border-radius: 45% 45% 0 0;
+}
 .t1-people button:hover .ptr-pk {
   opacity: 0.85;
 }
@@ -62,6 +77,8 @@
   inset: -34% -62% -24%;
   background: var(--gym-halo);
   opacity: 0;
+  /* It reaches over the neighbours, so it must never take their press. */
+  pointer-events: none;
   transition: opacity 260ms var(--gym-ease);
 }
 .t1-people button[aria-pressed='true'] .t1-light {
