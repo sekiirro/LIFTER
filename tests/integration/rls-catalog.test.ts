@@ -141,7 +141,7 @@ const poClientsPrivate = [
   'owns_client_list',
   'client_terms',
   'client_weeks',
-  // One client file for both owners (20270330006000).
+  // One client file for both owners (20270330011000).
   'client_file_core',
   'client_readings',
   'client_readings_start',
