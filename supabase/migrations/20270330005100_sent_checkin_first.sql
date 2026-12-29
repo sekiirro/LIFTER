@@ -8,7 +8,7 @@
 CREATE FUNCTION app_private.unsent_checkins(p_workspace_id uuid, p_at timestamptz)
 RETURNS TABLE(client_id uuid, assignment_id uuid, due_at timestamptz)
 LANGUAGE sql
-STABLE
+STABLE SECURITY DEFINER
 SET search_path TO ''
 AS $function$
   select a.client_id, a.id, a.client_deadline_at
