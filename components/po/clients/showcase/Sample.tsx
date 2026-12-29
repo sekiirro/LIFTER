@@ -76,8 +76,9 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
       return {
         status: 'ok',
         total,
-        cursors,
         page,
+        start: page ? cursors[page - 1]! : null,
+        after: cursors[page] ?? null,
         rows: pageOf(all, {
           ...q,
           page: {

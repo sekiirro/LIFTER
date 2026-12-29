@@ -10,6 +10,7 @@ import {
   readListFacts,
   readListPlace,
 } from '../../lib/client-directory/owner-list.server';
+import { countsFrom, startsFrom } from '../../lib/client-directory/page-starts';
 import { loadOwnerRecord } from '../../lib/client-record/load';
 import {
   answer,
@@ -44,6 +45,8 @@ const reply = (client: string | null, page: number | null) => {
     ...place,
     me: place.me && { ...place.me, code: 'ABCD2345' },
     page: at,
+    start: at ? place.cursors[at - 1] : null,
+    after: place.cursors[at] ?? null,
     clients: pageOf(people, {
       ...q,
       page: { limit: 15, cursor: [null, ...place.cursors][at]! },
@@ -137,5 +140,30 @@ describe("a gym owner's client, in the list they came from", () => {
     });
     expect(got.status === 'ok' && got.row.clientId).toBe(people[i]!.id);
     expect(s.rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('where the pages begin', () => {
+  it('knows this page and the next, keeps what it knew, and leaves the rest open', () => {
+    const at = startsFrom(
+      { total: 1200, page: 5, start: 'five', after: 'six' },
+      [null, 'one', 'two'],
+    );
+    expect(at).toHaveLength(80);
+    expect(at.slice(0, 8)).toEqual([
+      null,
+      'one',
+      'two',
+      undefined,
+      undefined,
+      'five',
+      'six',
+      undefined,
+    ]);
+    expect(startsFrom({ total: 0, page: 0, start: null, after: null })).toEqual(
+      [null],
+    );
+    expect(countsFrom(31)).toEqual([15, 15, 1]);
+    expect(countsFrom(0)).toEqual([0]);
   });
 });

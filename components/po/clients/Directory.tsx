@@ -38,8 +38,9 @@ export type ListStart = {
   rows: ClientDirectoryRow[];
   page: number;
   total: number;
-  cursors: (string | null)[];
-  counts: number[];
+  /** Where this page begins and the next one. */
+  start: string | null;
+  after: string | null;
   facts: RowFacts | null;
   /** Somebody who was open and is no longer in this list. */
   gone: Gone | null;
@@ -237,8 +238,8 @@ export function Directory({
             rows: x.rows,
             page: x.page,
             total: x.total,
-            cursors: x.cursors,
-            counts: x.counts,
+            start: x.start,
+            after: x.after,
             gone: null,
             facts: start.facts
               ? {
@@ -448,8 +449,9 @@ export function Directory({
                 tokens: shownAddress.tokens,
                 filters: shownAddress.filters,
                 page: list.page,
-                cursors: list.cursors,
-                counts: list.counts,
+                total: list.total,
+                start: list.start,
+                after: list.after,
               }}
               expiringHours={shownAddress.within}
               sort={shownAddress.sort}

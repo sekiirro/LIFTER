@@ -30,10 +30,15 @@ export type PlaceInList = {
   me: { name: string; life: string; code?: string | null } | null;
   prev: Neighbour | null;
   next: Neighbour | null;
-  /** Where every page after the first begins. */
+  /** Where every page after the first begins. Only when no page was asked for. */
   cursors: string[];
   /** The page that was opened with it, when one was asked for. */
-  opened?: { page: number; rows: ClientDirectoryRow[] };
+  opened?: {
+    page: number;
+    start: string | null;
+    after: string | null;
+    rows: ClientDirectoryRow[];
+  };
 };
 export type ListQuestion = {
   searchTokens: unknown;
@@ -107,6 +112,8 @@ export function placeFrom(data: Raw | null): PlaceInList | null {
     if (rows.some((r) => !r)) return null;
     opened = {
       page: Number(d.page) || 0,
+      start: str(d.start),
+      after: str(d.after),
       rows: rows as ClientDirectoryRow[],
     };
   }

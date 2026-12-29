@@ -15,7 +15,6 @@ import {
   readListPlace,
 } from '../../../lib/client-directory/owner-list.server';
 import { getClientTablePreferences } from '../../../lib/client-directory/preferences';
-import { CLIENTS_PAGE_SIZE } from '../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../lib/client-directory/table-filters';
 import { loadClientTrainerFacets } from '../../../lib/client-directory/trainer-facets';
 import { isUuid } from '../../../lib/client-notes/validation';
@@ -61,19 +60,11 @@ async function openList(
     address.page,
   );
   if (!place?.opened) return null;
-  const { rows, page } = place.opened,
-    cursors = [null, ...place.cursors];
+  const { rows } = place.opened;
   return {
-    rows,
-    page,
+    ...place.opened,
     total: place.total,
     gone: goneFrom(address, place, ws),
-    cursors,
-    counts: cursors.map((_, i) =>
-      i < cursors.length - 1
-        ? CLIENTS_PAGE_SIZE
-        : Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-    ),
     facts: await readListFacts(
       client,
       actor,

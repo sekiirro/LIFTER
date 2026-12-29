@@ -32,9 +32,13 @@ begin
       from public.clients c where c.id = p_client and c.deletion_state = 'active' and (p_workspace_id is null or c.workspace_id = p_workspace_id)),
     'prev', (select jsonb_build_object('id', l.id, 'ws', l.workspace_id, 'name', l.name) from l, me where l.n = me.n - 1),
     'next', (select jsonb_build_object('id', l.id, 'ws', l.workspace_id, 'name', l.name) from l, me where l.n = me.n + 1),
-    'cursors', coalesce((select jsonb_agg(rtrim(translate(replace(encode(convert_to(jsonb_build_object('id', l.id, 'key', l.sort_key)::text, 'UTF8'), 'base64'), E'\n', ''), '+/', '-_'), '=') order by l.n)
-      from l where l.n % size = 0 and l.n < (select total from all_of) and l.n <= size * 700), '[]'::jsonb))
-    || coalesce((select jsonb_build_object('page', o.page, 'clients', coalesce((select jsonb_agg(jsonb_build_object(
+    -- Every page's start, for somebody who asks for the place alone. With a page only its own start and the next one's: ten thousand
+    -- people have 667 pages, and nobody stands on more than one.
+    'cursors', case when p_page is not null then '[]'::jsonb else coalesce((select jsonb_agg(rtrim(translate(replace(encode(convert_to(jsonb_build_object('id', l.id, 'key', l.sort_key)::text, 'UTF8'), 'base64'), E'\n', ''), '+/', '-_'), '=') order by l.n)
+      from l where l.n % size = 0 and l.n < (select total from all_of) and l.n <= size * 700), '[]'::jsonb) end)
+    || coalesce((select jsonb_build_object('page', o.page,
+      'start', (select rtrim(translate(replace(encode(convert_to(jsonb_build_object('id', l.id, 'key', l.sort_key)::text, 'UTF8'), 'base64'), E'\n', ''), '+/', '-_'), '=') from l where l.n = o.page * size),
+      'after', (select rtrim(translate(replace(encode(convert_to(jsonb_build_object('id', l.id, 'key', l.sort_key)::text, 'UTF8'), 'base64'), E'\n', ''), '+/', '-_'), '=') from l where l.n = (o.page + 1) * size and l.n < (select total from all_of)), 'clients', coalesce((select jsonb_agg(jsonb_build_object(
       'clientId',l.id,
       'workspaceId',l.workspace_id,
       'workspaceName',l.workspace_name,

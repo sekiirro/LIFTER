@@ -51,7 +51,7 @@ export async function loadClientsDirectoryAction(input: unknown) {
   return loadClientDirectoryV2(client, actor, input);
 }
 
-/** A question of an owner's list, answered at once: how many, where the pages begin, and the page asked for. One pass, one call. */
+/** A question of an owner's list, answered at once: how many, and the page asked for. One pass, one call. */
 export async function openClientsAction(
   input: unknown,
   page: number,
@@ -59,8 +59,9 @@ export async function openClientsAction(
   | {
       status: 'ok';
       total: number;
-      cursors: string[];
       page: number;
+      start: string | null;
+      after: string | null;
       rows: ClientDirectoryRow[];
     }
   | { status: 'not_permitted' | 'unavailable' }
@@ -87,9 +88,7 @@ export async function openClientsAction(
     ? {
         status: 'ok',
         total: place.total,
-        cursors: place.cursors,
-        page: place.opened.page,
-        rows: place.opened.rows,
+        ...place.opened,
       }
     : { status: 'unavailable' };
 }

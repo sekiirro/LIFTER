@@ -78,10 +78,8 @@ export function readList(
       page: at,
       total: place.total,
       gone: goneFrom(address, place, ws?.id ?? null),
-      cursors,
-      counts: cursors.map((_, i) =>
-        Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-      ),
+      start: cursors[at] ?? null,
+      after: cursors[at + 1] ?? null,
       facts: factsOf(
         gyms,
         page.rows.map((r) => r.clientId),

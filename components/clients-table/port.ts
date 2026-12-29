@@ -32,7 +32,7 @@ export type ListPort = {
   };
   /** One page of the list. */
   page: typeof loadClientsDirectoryAction;
-  /** A new question: how many it finds, where each page begins and one page of it, in one answer. */
+  /** A new question: how many it finds and one page of the answer, together. */
   open: typeof openClientsAction;
   /** What the rows on the screen draw. */
   facts: typeof clientRowsAction;

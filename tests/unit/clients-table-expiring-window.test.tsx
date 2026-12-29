@@ -3,8 +3,22 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-vi.mock('../../app/(app)/clients/actions', () => ({}));
-vi.mock('../../app/(app)/po-clients', () => ({}));
+const action = vi.hoisted(() => () => null);
+vi.mock('../../app/(app)/clients/actions', () => ({
+  clientRowsAction: action,
+  exportSelectedClientsAction: action,
+  loadClientFilterOptionsAction: action,
+  loadClientTrainerFacetsAction: action,
+  loadClientsDirectoryAction: action,
+  openClientsAction: action,
+  reassignClientTrainerAction: action,
+  resetClientTablePreferencesAction: action,
+  saveClientTablePreferencesAction: action,
+}));
+vi.mock('../../app/(app)/po-clients', () => ({
+  clientsCsvAction: action,
+  countClientsAction: action,
+}));
 
 import { GYM, SERVER } from '../../components/clients-table/port';
 import { readListAddress } from '../../lib/client-directory/list-address';

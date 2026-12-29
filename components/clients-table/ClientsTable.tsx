@@ -78,6 +78,11 @@ import {
   type StatusFilter,
 } from '../../lib/client-directory/table-filters';
 import {
+  countsFrom,
+  startsFrom,
+  type PageStarts,
+} from '../../lib/client-directory/page-starts';
+import {
   COLUMN_IDS,
   GRID_GAP,
   PINNED_COLUMN,
@@ -142,8 +147,9 @@ export type ListShown = {
   address: ListAddress;
   rows: ClientDirectoryRow[];
   page: number;
-  cursors: (string | null)[];
-  counts: number[];
+  /** Where this page begins and the next one, to turn from here. */
+  start: string | null;
+  after: string | null;
   total: number;
   /** This question has no answer: nothing here is a result. */
   failed: boolean;
@@ -161,8 +167,9 @@ export type ClientsTableProps = {
   initialLook?: ClientTablePreferencesShape;
   /** The list as its address described it: search, filters and the page it was left on. `rows` is that page. */
   start?: Omit<ListAddress, 'sort'> & {
-    cursors: (string | null)[];
-    counts: number[];
+    total: number;
+    start: string | null;
+    after: string | null;
   };
   /** Tells who is on the screen now, so their drawings can be read together. */
   onRows?: (ids: string[]) => void;
@@ -1254,11 +1261,11 @@ export function ClientsTable({
     rowsRef.current = rows;
   }, [rows]);
   const [pageIndex, setPageIndex] = useState(start?.page ?? 0);
-  const [pageCursors, setPageCursors] = useState<(string | null)[]>(() =>
-    start ? start.cursors : initialCursor ? [null, initialCursor] : [null],
+  const [pageCursors, setPageCursors] = useState<PageStarts>(() =>
+    start ? startsFrom(start) : initialCursor ? [null, initialCursor] : [null],
   );
-  const [pageCounts, setPageCounts] = useState<number[]>(
-    () => start?.counts ?? [initialRows.length],
+  const [pageCounts, setPageCounts] = useState<number[]>(() =>
+    start ? countsFrom(start.total) : [initialRows.length],
   );
   const [hasMoreBeyond, setHasMoreBeyond] = useState<boolean>(
     start ? false : Boolean(initialCursor),
@@ -1526,7 +1533,7 @@ export function ClientsTable({
     setHasMoreBeyond(false);
     try {
       const question = request(null);
-      /* The owners' list is told once where all its pages begin; the trainer's looks ahead page by page. */
+      /* The owners' list knows at once how many pages there are; the trainer's looks ahead page by page. */
       const opened = look === 'po' ? await port.open(question, 0) : null,
         place = opened?.status === 'ok' ? opened : null,
         result = !opened
@@ -1535,7 +1542,7 @@ export function ClientsTable({
             ? {
                 status: opened.status,
                 rows: opened.rows,
-                nextCursor: opened.cursors[0] ?? null,
+                nextCursor: opened.after,
               }
             : { status: opened.status };
       if (mine !== seq.current) return;
@@ -1544,19 +1551,13 @@ export function ClientsTable({
         setPhase('error');
         return;
       }
-      const nextCursors = place
-        ? [null, ...place.cursors]
-        : result.nextCursor
-          ? [null, result.nextCursor]
-          : [null];
-      const nextCounts = place
-        ? nextCursors.map((_, i) =>
-            Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-          )
-        : [result.rows.length];
+      const nextCursors: (string | null)[] = result.nextCursor
+        ? [null, result.nextCursor]
+        : [null];
+      const nextCounts = place ? countsFrom(place.total) : [result.rows.length];
       setRows(result.rows);
       setPageIndex(0);
-      setPageCursors(nextCursors);
+      setPageCursors(place ? startsFrom(place) : nextCursors);
       setPageCounts(nextCounts);
       setHasMoreBeyond(!place && Boolean(result.nextCursor));
       setPhase('idle');
@@ -1603,7 +1604,7 @@ export function ClientsTable({
       if (preview) return;
       if (phase === 'loading' || targetIndex === pageIndex) return;
       if (targetIndex < 0 || targetIndex >= pageCursors.length) return;
-      const targetCursor = pageCursors[targetIndex] ?? null;
+      const targetCursor = pageCursors[targetIndex];
       const queryMine = seq.current;
       const pageMine = ++pageSeq.current;
       const lose = () => {
@@ -1616,6 +1617,21 @@ export function ClientsTable({
       setPhase('loading');
       setLostPage(null);
       try {
+        /* A page nobody stood beside yet is asked for by its number, and says where it begins. */
+        if (targetCursor === undefined) {
+          const far = await port.open(request(null), targetIndex);
+          if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
+          if (far.status !== 'ok') {
+            lose();
+            return;
+          }
+          setRows(far.rows);
+          setPageIndex(far.page);
+          setPageCursors((prev) => startsFrom(far, prev));
+          setPageCounts(countsFrom(far.total));
+          setPhase('idle');
+          return;
+        }
         const result = await port.page(request(targetCursor));
         if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
         if (result.status !== 'ok') {
@@ -1698,8 +1714,7 @@ export function ClientsTable({
       place?.status !== 'ok'
     )
       return;
-    const cursors = [null, ...place.cursors],
-      fresh = place.rows,
+    const fresh = place.rows,
       at = place.page;
     const marked = document.querySelector<HTMLElement>('.ct-po [data-back]'),
       id = marked?.dataset.clientId,
@@ -1707,12 +1722,8 @@ export function ClientsTable({
     const left = n >= 0 && !fresh.some((x) => x.clientId === id);
     setRows(fresh);
     setPageIndex(at);
-    setPageCursors(cursors);
-    setPageCounts(
-      cursors.map((_, i) =>
-        Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-      ),
-    );
+    setPageCursors(startsFrom(place));
+    setPageCounts(countsFrom(place.total));
     if (left) {
       setGone({ id: id!, name: displayName(was[n]!) });
       landAt.current = n;
@@ -1942,8 +1953,8 @@ export function ClientsTable({
       address,
       rows,
       page: pageIndex,
-      cursors: pageCursors,
-      counts: pageCounts,
+      start: pageCursors[pageIndex] ?? null,
+      after: pageCursors[pageIndex + 1] ?? null,
       total: pageCounts.reduce((sum, n) => sum + (n ?? 0), 0),
       gone,
     });
