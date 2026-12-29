@@ -23,15 +23,18 @@ export async function ClientPlans({
   selected,
   locale,
   clientName = '',
+  carry = '',
 }: {
   target: { workspaceId: string; clientId: string };
   kind: 'workout' | 'nutrition';
   selected?: string;
   locale: 'en' | 'ar';
   clientName?: string;
+  /** What an owner's address keeps while they are in a Lab: their list, or that they came from Priorities. Begins with &. */
+  carry?: string;
 }) {
   const m = getMessages(locale);
-  const base = `/clients/${target.clientId}?tab=${kind}&workspace=${encodeURIComponent(target.workspaceId)}`;
+  const base = `/clients/${target.clientId}?tab=${kind}&workspace=${encodeURIComponent(target.workspaceId)}${carry}`;
   const session = await createSessionClient();
   const planList = await session
     ?.from('plan_roots')
@@ -64,7 +67,7 @@ export async function ClientPlans({
         /* One lab for one client. Changing plans inside it does not come back here. */
         key={`${target.clientId}:${locale}`}
         locale={locale}
-        home={`/clients/${target.clientId}?tab=overview&workspace=${encodeURIComponent(target.workspaceId)}`}
+        home={`/clients/${target.clientId}?tab=overview&workspace=${encodeURIComponent(target.workspaceId)}${carry}`}
         init={{
           workspaceId: target.workspaceId,
           clientId: target.clientId,
@@ -200,6 +203,7 @@ export async function ClientPlans({
         clientName,
         userId: actor?.userId ?? 'anonymous',
         base,
+        home: `/clients/${target.clientId}?workspace=${encodeURIComponent(target.workspaceId)}${carry}`,
         stamp: crypto.randomUUID(),
         profile: (await profile) ?? undefined,
         planId: planId ?? null,

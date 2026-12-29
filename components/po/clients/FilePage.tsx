@@ -131,6 +131,7 @@ export async function FilePage({
               selected={typeof query.plan === 'string' ? query.plan : undefined}
               locale={locale}
               clientName={name}
+              carry={`${list ? `&list=${encodeURIComponent(list)}` : ''}${from ? `&from=${from}` : ''}`}
             />
           </Suspense>
         </div>
