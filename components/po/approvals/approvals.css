@@ -41,7 +41,7 @@
 }
 /* The Latin stack has no Arabic face, so a client's Arabic name would fall back to whatever the computer has. */
 /* Arabic letters are joined. The tight spacing of the English around a name would push them into each other. */
-:is(.ap, .ap-pop, .ap-dialog) bdi:dir(rtl) {
+:is(.ap, .ap-pop, .ap-dialog) bdi[lang='ar'] {
   letter-spacing: 0;
 }
 :is(.ap, .ap-pop, .ap-dialog):not(:lang(ar)) bdi {

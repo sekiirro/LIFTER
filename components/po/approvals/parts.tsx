@@ -25,6 +25,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent as KeyEvent,
   type ReactNode,
   type RefObject,
@@ -100,6 +101,19 @@ export function Amount({
 }
 
 /** A whole sentence with things in it. Each thing keeps its own direction. */
+/** What somebody is called, or anything else a person typed. An Arabic one says it is Arabic, also between English words:
+    it is read out as Arabic then, and its joined letters keep their own spacing. */
+export function Name({
+  children,
+  ...rest
+}: { children: string } & Omit<ComponentProps<'bdi'>, 'children'>) {
+  return (
+    <bdi lang={/[\u0600-\u06FF]/.test(children) ? 'ar' : undefined} {...rest}>
+      {children}
+    </bdi>
+  );
+}
+
 export function Say({
   text,
   with: things,
@@ -113,7 +127,7 @@ export function Say({
       <Fragment key={i}>
         {k && k in things ? (
           typeof things[k] === 'string' ? (
-            <bdi>{things[k]}</bdi>
+            <Name>{things[k] as string}</Name>
           ) : (
             things[k]
           )
@@ -775,7 +789,7 @@ function Filters({ queue }: { queue: Queue }) {
                 { key: '', text: t.all },
                 ...(list?.packages ?? []).map((p) => ({
                   key: p,
-                  text: <bdi>{p}</bdi>,
+                  text: <Name>{p}</Name>,
                 })),
               ],
               (pkg) => ask({ pkg }),
@@ -893,7 +907,7 @@ export function About({
     <p className="ap-about">
       <Face id={item.id} name={item.name} />
       <span>
-        <bdi>{item.name}</bdi>
+        <Name>{item.name}</Name>
       </span>
       <Amount {...due} />
     </p>

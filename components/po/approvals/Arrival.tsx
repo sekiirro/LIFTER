@@ -49,6 +49,7 @@ import {
   useWords,
   Wait,
   whenText,
+  Name,
 } from './parts';
 import { Stamp } from './Hold';
 import { Review } from './Review';
@@ -505,11 +506,11 @@ function Line({
         <span className="ar-person">
           <Face id={item.id} name={item.name} />
           <span className="ar-who" data-twin={(twin && !open) || undefined}>
-            <bdi data-name id={`t-${item.id}`}>
+            <Name data-name id={`t-${item.id}`}>
               {item.name}
-            </bdi>
+            </Name>
             <small className="ar-with">
-              <bdi>{item.pkg}</bdi>
+              <Name>{item.pkg}</Name>
               {pending ? <Wait at={item.signup} /> : null}
             </small>
             {sub ? (
@@ -519,7 +520,7 @@ function Line({
             ) : null}
           </span>
         </span>
-        <bdi className="ar-pkg">{item.pkg}</bdi>
+        <Name className="ar-pkg">{item.pkg}</Name>
         <span className="ar-pay">
           <span className="ar-num" data-pay>
             <Amount minor={item.minor} currency={item.currency} />

@@ -69,6 +69,7 @@ import {
   waitedDays,
   waitText,
   whenText,
+  Name,
 } from '../approvals/parts';
 import { Recheck, Unheard } from '../approvals/Recheck';
 import { useApprovals, useReview, type Outcome } from '../approvals/store';
@@ -390,7 +391,7 @@ function Who({
       />
       <div>
         <h1 ref={heading} tabIndex={-1}>
-          <bdi>{name}</bdi>
+          <Name>{name}</Name>
         </h1>
         <p>
           <span className="rv-long">
@@ -452,8 +453,7 @@ function Person({
               tab: 'approved',
               receipt: o.receipt.day,
               decided: today,
-              subscription:
-                o.receipt.subscription ?? now.subscription ?? 'new',
+              subscription: o.receipt.subscription ?? now.subscription ?? 'new',
               dues: null,
             }
           : { ...now, tab: 'rejected', decided: today };
@@ -612,7 +612,7 @@ function Facts({
     <section className="rv-facts" aria-labelledby="rv-agreed">
       <h2 id="rv-agreed">{c.agreed}</h2>
       <p className="rv-pkg">
-        <bdi>{d.pkg}</bdi>
+        <Name>{d.pkg}</Name>
       </p>
       <p className="rv-total">
         <Say
@@ -1198,7 +1198,7 @@ function Sheet({
                       </button>
                     </>
                   ) : coach.state === 'assigned' ? (
-                    <bdi>{coach.name}</bdi>
+                    <Name>{coach.name}</Name>
                   ) : coach.state === 'none' ? (
                     <>
                       {c.coachNone}{' '}
@@ -1500,7 +1500,7 @@ function Statement({
             amount: <b>{amountText(due.minor, due.currency)}</b>,
             name: (
               <b>
-                <bdi>{item.name}</bdi>
+                <Name>{item.name}</Name>
               </b>
             ),
             when: <b>{whenText(day, locale, true)}</b>,

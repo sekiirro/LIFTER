@@ -46,6 +46,7 @@ import {
   whenText,
   About,
   DueNow,
+  Name,
 } from './parts';
 import { Hold, HoldSays, type HoldHandle, type HoldNote } from './Hold';
 import { Journey } from './Journey';
@@ -437,7 +438,7 @@ export function Review({
                       ),
                       name: (
                         <b>
-                          <bdi>{item.name}</bdi>
+                          <Name>{item.name}</Name>
                         </b>
                       ),
                       when: <b>{whenText(day, locale, true)}</b>,
