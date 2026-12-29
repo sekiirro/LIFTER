@@ -860,7 +860,7 @@ function Against({
   if (!month.before)
     return (
       <p className="mn-against" data-hide={hide || undefined}>
-        {t.firstMonth}
+        {month.cells.length ? t.firstMonth : t.quiet}
       </p>
     );
   const by = net - month.before.total;

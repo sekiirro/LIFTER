@@ -35,6 +35,7 @@ export type FirstMoney = { today: string; month: Month; open: Open };
 type Totals = Record<string, { net: number; paid: number }>;
 const MONTH = /^20\d\d-(0[1-9]|1[0-2])$/;
 const PAGE = 20;
+const REACH = 24;
 /** How long the held button shows its end (Settle), and a little more. */
 const SEAL = 900;
 
@@ -92,7 +93,11 @@ export function LiveMoney({
   const [turn, setTurn] = useState(0);
   const now = got?.today.slice(0, 7) ?? '';
   const param = useSearchParams().get('month');
-  const asked = param && MONTH.test(param) && param <= now ? param : now;
+  /* As far back as the server answers; an older link is this month, as on the first load. */
+  const asked =
+    param && MONTH.test(param) && param <= now && param >= shift(now, -REACH)
+      ? param
+      : now;
 
   /* An answer counts only while its question is still the last one. */
   const latest = useRef('');

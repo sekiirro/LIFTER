@@ -119,7 +119,11 @@ export function Low({
       const by = one ? one.by : total - (before?.total ?? 0);
       return {
         icon: by < 0 ? TrendingDown : TrendingUp,
-        title: before ? t.why(total >= before.total, was) : t.firstMonth,
+        title: before
+          ? t.why(total >= before.total, was)
+          : month.cells.length
+            ? t.firstMonth
+            : t.quiet,
         name: one ? <bdi dir="ltr">{one.name}</bdi> : undefined,
         lead: before ? signed(by) : whole(total),
         tone: by < 0 ? 'plain' : undefined,
