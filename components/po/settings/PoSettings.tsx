@@ -1,12 +1,13 @@
 'use client';
 
 /**
- * Settings of the Platform Owner, read by who feels the change: first what is only yours, then what a whole workspace
- * sees. Nothing here has a Save button. A workspace's look is seen here and changed in one place, Studio Appearance.
+ * Settings, read by who feels the change: what is only yours, and what a whole workspace sees. Nothing that is yours has
+ * a Save button. The Platform Owner starts with their own and finds every workspace's look beside it; the owner of one
+ * workspace starts with its look, which is what they come for.
  */
 import { ArrowDown } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   serializePreferenceCookie,
   THEME_COOKIE,
@@ -22,7 +23,7 @@ import { Looks } from './Looks';
 import { Password } from './Password';
 import type { SettingsPort } from './port';
 import { useTyping } from './useTyping';
-import { settingsWords } from './words';
+import { settingsWords, type SettingsWords } from './words';
 import './settings.css';
 
 const NIGHT = '(prefers-color-scheme: dark)';
@@ -50,9 +51,25 @@ const useChoice = () =>
     () => 'light',
   );
 
-export function PoSettings({ port }: { port: SettingsPort }) {
+type Around = {
+  w: SettingsWords;
+  locale: Locale;
+  theme: 'light' | 'dark';
+  deck: NonNullable<ReturnType<typeof useDeckContext>>;
+};
+export function Settings({
+  port,
+  first = 'you',
+  children,
+}: {
+  port: Pick<SettingsPort, 'changePassword'>;
+  /** What the page opens with. The other part follows, and a phone gets a way straight to it. */
+  first?: 'you' | 'look';
+  /** The part a whole workspace sees. */
+  children: (around: Around) => ReactNode;
+}) {
   const deck = useDeckContext();
-  if (!deck) throw new Error('Settings outside the platform shell');
+  if (!deck) throw new Error('Settings outside its shell');
   const locale = deck.locale as Locale;
   const w = settingsWords(locale);
   const handing = useRef(0);
@@ -81,9 +98,108 @@ export function PoSettings({ port }: { port: SettingsPort }) {
     };
     handing.current = window.setTimeout(give, theme !== device ? 700 : 0);
   };
+  const own = first === 'look';
+  const jump = (to: 'you' | 'looks') => (
+    <a className="ps-jump" href={`#ps-${to}`}>
+      {to === 'you' ? w.you : own ? w.look : w.looks}
+      <ArrowDown size={16} aria-hidden />
+    </a>
+  );
+  const you = (
+    <section key="you" className="ps-you" aria-labelledby="ps-you">
+      <header>
+        <h2 id="ps-you">{w.you}</h2>
+        {own ? null : jump('looks')}
+        <p>{w.youWhy}</p>
+      </header>
+      <Daylight value={choice} device={device} w={w} onPick={pickTheme} />
+      <fieldset className="ps-tongue">
+        <legend>{w.language}</legend>
+        <div>
+          {(['en', 'ar'] as const).map((l) => (
+            <label key={l} lang={l} dir={l === 'ar' ? 'rtl' : 'ltr'}>
+              <input
+                type="radio"
+                name="ps-locale"
+                checked={locale === l}
+                onChange={() => setLocale(l)}
+              />
+              <b>{l === 'ar' ? 'العربية' : 'English'}</b>
+              <small>{w.langs[l]}</small>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="ps-account">
+        <Password port={port} w={w} locale={locale} recovery="/auth/recovery" />
+        <div className="ps-row ps-keys">
+          <div className="ps-row-top">
+            <span>
+              <b id="ps-keys">{w.keys}</b>
+              <small>
+                {w.keysWhy}{' '}
+                <button
+                  type="button"
+                  className="ps-more"
+                  onClick={() => deck.setHelp(true)}
+                >
+                  {w.keysAll}
+                </button>
+              </small>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              className="ps-switch"
+              aria-checked={deck.single}
+              aria-labelledby="ps-keys"
+              onClick={() => deck.setSingle(!deck.single)}
+            >
+              <i aria-hidden />
+            </button>
+          </div>
+        </div>
+        <div className="ps-row">
+          <div className="ps-row-top">
+            <span>
+              <b>{w.out}</b>
+              <small
+                role={leaving === 'failed' ? 'alert' : undefined}
+                data-bad={leaving === 'failed' || undefined}
+              >
+                {leaving === 'failed' ? w.outFailed : w.outWhy}
+              </small>
+            </span>
+            <button
+              type="button"
+              className="ps-btn"
+              data-leave
+              aria-disabled={leaving === 'busy' || undefined}
+              onClick={out}
+            >
+              {leaving === 'busy' ? w.outBusy : w.out}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+  const looks = (
+    <section key="looks" className="ps-all" aria-labelledby="ps-looks">
+      <header>
+        <h2 id="ps-looks">{own ? w.look : w.looks}</h2>
+        {own ? jump('you') : null}
+        <p>
+          {own ? w.lookWhy : w.looksWhy}
+          {own ? <span className="ps-wide"> {w.lookLifter}</span> : null}
+        </p>
+      </header>
+      {children({ w, locale, theme, deck })}
+    </section>
+  );
   return (
     <MotionConfig reducedMotion="user">
-      <main className="ps">
+      <main className="ps" data-first={first}>
         <header className="ps-top">
           <span className="ps-sign" aria-hidden>
             <svg viewBox="0 0 56 56" width="56" height="56">
@@ -98,90 +214,32 @@ export function PoSettings({ port }: { port: SettingsPort }) {
               {deck.profile.email ? (
                 <bdi dir="ltr">{deck.profile.email}</bdi>
               ) : null}
-              <span>{w.role}</span>
+              <span>{own ? w.owner : w.role}</span>
             </p>
           </div>
         </header>
-        <div className="ps-both">
-          <section aria-labelledby="ps-you">
-            <header>
-              <h2 id="ps-you">{w.you}</h2>
-              <a className="ps-jump" href="#ps-looks">
-                {w.looks}
-                <ArrowDown size={16} aria-hidden />
-              </a>
-              <p>{w.youWhy}</p>
-            </header>
-            <Daylight value={choice} device={device} w={w} onPick={pickTheme} />
-            <fieldset className="ps-tongue">
-              <legend>{w.language}</legend>
-              <div>
-                {(['en', 'ar'] as const).map((l) => (
-                  <label key={l} lang={l} dir={l === 'ar' ? 'rtl' : 'ltr'}>
-                    <input
-                      type="radio"
-                      name="ps-locale"
-                      checked={locale === l}
-                      onChange={() => setLocale(l)}
-                    />
-                    <b>{l === 'ar' ? 'العربية' : 'English'}</b>
-                    <small>{w.langs[l]}</small>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="ps-account">
-              <Password
-                port={port}
-                w={w}
-                locale={locale}
-                recovery="/auth/recovery"
-              />
-              <div className="ps-row">
-                <div className="ps-row-top">
-                  <span>
-                    <b>{w.out}</b>
-                    <small
-                      role={leaving === 'failed' ? 'alert' : undefined}
-                      data-bad={leaving === 'failed' || undefined}
-                    >
-                      {leaving === 'failed' ? w.outFailed : w.outWhy}
-                    </small>
-                  </span>
-                  <button
-                    type="button"
-                    className="ps-btn"
-                    data-leave
-                    aria-disabled={leaving === 'busy' || undefined}
-                    onClick={out}
-                  >
-                    {leaving === 'busy' ? w.outBusy : w.out}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-          <section aria-labelledby="ps-looks">
-            <header>
-              <h2 id="ps-looks">{w.looks}</h2>
-              <p>{w.looksWhy}</p>
-            </header>
-            <Looks
-              port={port}
-              here={deck.ws?.id ?? null}
-              keys={deck.single}
-              w={w}
-              locale={locale}
-              theme={theme}
-              editHref={(id) => deck.href({ key: 'look', ws: id })}
-              newHref={deck.href({
-                key: 'workspaces',
-                href: '/workspaces?new=1',
-              })}
-            />
-          </section>
-        </div>
+        <div className="ps-both">{own ? [looks, you] : [you, looks]}</div>
       </main>
     </MotionConfig>
+  );
+}
+
+/** The Platform Owner's: every workspace's look is seen here and changed in one place, Studio Appearance. */
+export function PoSettings({ port }: { port: SettingsPort }) {
+  return (
+    <Settings port={port}>
+      {({ w, locale, theme, deck }) => (
+        <Looks
+          port={port}
+          here={deck.ws?.id ?? null}
+          keys={deck.single}
+          w={w}
+          locale={locale}
+          theme={theme}
+          editHref={(id) => deck.href({ key: 'look', ws: id })}
+          newHref={deck.href({ key: 'workspaces', href: '/workspaces?new=1' })}
+        />
+      )}
+    </Settings>
   );
 }

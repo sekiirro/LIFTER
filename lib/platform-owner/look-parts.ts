@@ -9,6 +9,13 @@ const PLACES = new Set([
   'banner',
   ...THEME_ASSET_SLOTS.map((s) => s.id),
 ]);
+/** What the owner of a workspace may change of its look. The rest is LIFTER's, and the database checks it again. */
+export const OWN_PARTS: ReadonlySet<string> = new Set([
+  'colour',
+  ...TEXTS,
+  'img:logo',
+  'img:banner',
+]);
 const isVersion = (v: unknown): v is number =>
   Number.isSafeInteger(v) && (v as number) >= 0;
 

@@ -111,10 +111,8 @@ test.beforeAll(async () => {
     },
   });
   if (brandDraft.error) throw new Error(brandDraft.error.message);
-  const brandPublish = await fixture.woA.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const { publishDraft } = await import('../integration/publish-draft');
+  const brandPublish = await publishDraft(fixture.woA.client, fixture.wsA.id);
   if (brandPublish.error) throw new Error(brandPublish.error.message);
   const created = await fixture.po.client.rpc('catalog_create_exercise', {
     p_operation_key: randomUUID(),

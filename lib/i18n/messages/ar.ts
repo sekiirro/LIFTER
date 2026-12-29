@@ -594,23 +594,9 @@ export const ar = {
   'branding.uploadDimensionSuffix':
     ' بكسل. أبقِ العناصر المهمة داخل هامش آمن واسع في الوسط؛ ويُحدد عرض اللافتة على سطح المكتب بنسبة تقارب ',
   'branding.uploadGuidanceSuffix': '.',
-  'branding.nameArabic': 'اسم مساحة العمل بالعربية',
-  'branding.nameEnglish': 'اسم مساحة العمل بالإنجليزية',
-  'branding.invalidFields':
-    'بعض بيانات العلامة التجارية غير صالحة. راجع القيم وحاول مرة أخرى.',
   'branding.bannerAltArabic': 'وصف اللافتة بالعربية',
-  'branding.bannerAltEnglish': 'وصف اللافتة بالإنجليزية',
-  'branding.colorField': 'لون العلامة',
-  'branding.clash.title': '{who} نشر تغيير وإنت بتعدّل',
-  'branding.clash.why':
-    'إنتوا الاتنين غيّرتوا نفس الحاجة. لسه مفيش حاجة من عندك اتنشرت. اختار الناس تشوف إيه.',
   'branding.clash.live': 'المنشور دلوقتي',
   'branding.clash.mine': 'بتاعك',
-  'branding.clash.go': 'انشر الاختيار',
-  'branding.clash.took': 'مفيش حاجة اتغيّرت. المنشور زي ما هو.',
-  'branding.clash.colour': 'اللون',
-  'branding.clash.logo': 'اللوجو',
-  'branding.clash.banner': 'البانر',
   'branding.staleRevision':
     'تغيّرت هذه المسودة في مكان آخر. أعد تحميل أحدث مسودة قبل المتابعة.',
   'branding.showcaseNotice':
@@ -1412,7 +1398,6 @@ export const ar = {
   'branding.uploadingImage': 'جارٍ رفع الصورة…',
   'branding.removingImage': 'جارٍ إزالة الصورة…',
   'branding.imageAttached': 'تم إرفاق الصورة بالمسودة.',
-  'branding.imageRemoved': 'تمت إزالة الصورة من المسودة.',
   'branding.identityOnlyConfirm':
     'أؤكد أن صورة الغلاف تحتوي على محتوى الهوية فقط، دون أسعار أو بيانات اتصال أو دعوات لاتخاذ إجراء أو روابط.',
   'branding.identityOnlyRequired': 'أكد محتوى الغلاف قبل الرفع.',
@@ -1650,25 +1635,11 @@ export const ar = {
   // S88 Lane 3: Settings
   'settings.title': 'الإعدادات',
   'settings.navLabel': 'أقسام الإعدادات',
-  'settings.group.branding': 'مساحة العمل والهوية',
   'settings.group.preferences': 'التفضيلات',
   'settings.group.account': 'الحساب',
-  'settings.item.identity': 'هوية مساحة العمل',
-  'settings.item.assets': 'اللوجو والبانر',
   'settings.item.themeLocale': 'المظهر واللغة',
-  'settings.item.session': 'الحساب والجلسة',
-  'settings.publishedSuccess': 'تم نشر الهوية.',
-  'settings.toastInitial': 'فيه تعديلات مش محفوظة في الهوية',
-  'settings.toastLoading': 'بنحفظ المسودة…',
-  'settings.toastSuccess': 'المسودة اتحفظت',
-  'settings.toastError': 'مقدرناش نحفظ المسودة. حدّث الصفحة وحاول تاني.',
-  'settings.toastReset': 'تراجع',
-  'settings.toastSave': 'حفظ',
-  'settings.revisionLabel': 'نسخة المسودة',
-  'settings.publishedRevisionLabel': 'النسخة المنشورة',
   'settings.noWorkspace': 'مفيش مساحة عمل متاحة للإعدادات.',
   'settings.accountRole': 'الدور',
-  'settings.accountRoleWo': 'مالك مساحة العمل',
   'settings.accountEmail': 'الإيميل المسجّل',
   // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
   'wo.ops.greeting': 'أهلاً يا {name}',

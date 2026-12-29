@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { sql, twoWorkspaceFixture } from './harness';
+import { publishDraft } from './publish-draft';
 
 const db = sql();
 let fixture: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
@@ -23,10 +24,7 @@ it('returns only the current published identity to an active workspace member', 
     },
   });
   expect(saved.error).toBeNull();
-  const published = await fixture.woA.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const published = await publishDraft(fixture.woA.client, fixture.wsA.id);
   expect(published.error).toBeNull();
 
   const visibleToSales = await fixture.salesA.client.rpc(

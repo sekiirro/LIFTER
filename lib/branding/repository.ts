@@ -1,12 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   BrandingServiceError,
-  type BrandingClashPart,
   type BrandingDraft,
   type BrandingDraftAsset,
   type BrandingRepository,
-  type BrandingVersion,
-  type PublishRepositoryResult,
 } from './service';
 import {
   fromPersistedBrandingFields,
@@ -87,28 +84,6 @@ function asDraft(result: ReadResult): BrandingDraft | null {
   };
 }
 
-function asVersion(
-  workspaceId: string,
-  value: ReadResult['current_publication'],
-): BrandingVersion | null {
-  return value
-    ? {
-        workspaceId,
-        sequence: value.sequence,
-        fields: fromPersistedBrandingFields(value.fields),
-      }
-    : null;
-}
-
-function clashParts(value: unknown): BrandingClashPart[] {
-  if (!Array.isArray(value)) throw new Error('Invalid branding clash');
-  return value.map((v: Record<string, unknown>) => ({
-    part: String(v.part),
-    by: typeof v.by === 'string' ? v.by : null,
-    at: String(v.at),
-  }));
-}
-
 function throwRpcError(error: { code?: string; message: string }): never {
   if (error.code === '40001') {
     throw new BrandingServiceError('Draft revision is stale', 'stale_revision');
@@ -140,22 +115,6 @@ export function createSupabaseBrandingRepository(
     async getDraft(workspaceId) {
       return asDraft(await read(workspaceId));
     },
-    async openDraft(workspaceId) {
-      const { data, error } = await client.rpc('branding_draft_open', {
-        p_workspace_id: workspaceId,
-      });
-      if (error) throwRpcError(error);
-      return asDraft(readResult(data));
-    },
-    async takePublished(workspaceId, expectedRevision, parts) {
-      const { data, error } = await client.rpc('branding_draft_take', {
-        p_workspace_id: workspaceId,
-        p_expected_revision: expectedRevision,
-        p_parts: [...parts],
-      });
-      if (error) throwRpcError(error);
-      return asDraft(readResult(data));
-    },
     async compareAndSetDraft(
       workspaceId,
       expectedRevision,
@@ -174,43 +133,6 @@ export function createSupabaseBrandingRepository(
           'stale_revision',
         );
       return asDraft(result);
-    },
-    async getCurrentPublication(workspaceId) {
-      return asVersion(
-        workspaceId,
-        (await read(workspaceId)).current_publication,
-      );
-    },
-    async publishDraftCAS(
-      workspaceId,
-      expectedRevision,
-      _fields,
-      over = [],
-    ): Promise<PublishRepositoryResult> {
-      const before = await read(workspaceId);
-      if (before.revision !== expectedRevision) return { status: 'stale' };
-      const { data, error } = await client.rpc('branding_draft_publish', {
-        p_workspace_id: workspaceId,
-        p_expected_revision: expectedRevision,
-        p_over: [...over],
-      });
-      if (error?.code === '40001') return { status: 'stale' };
-      if (error) throwRpcError(error);
-      const answer = data as { status?: unknown; parts?: unknown } | null;
-      if (answer?.status === 'clash')
-        return { status: 'clash', parts: clashParts(answer.parts) };
-      if (answer?.status !== 'ok')
-        throw new Error('Invalid branding publish response');
-      const current = asVersion(
-        workspaceId,
-        (await read(workspaceId)).current_publication,
-      );
-      if (!current)
-        throw new Error('Branding publication missing after publish');
-      const previous = asVersion(workspaceId, before.current_publication);
-      return previous && previous.sequence === current.sequence
-        ? { status: 'unchanged', current }
-        : { status: 'published', current };
     },
   };
 }

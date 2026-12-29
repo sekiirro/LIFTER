@@ -726,12 +726,6 @@ export const guardedFunctions = [
     name: 'app_private.f15_alert_schedule_deactivate',
   },
   {
-    identity: 'app_private.branding_publish(uuid,bigint)',
-    migration: '20270322000000_workspace_look_one_state.sql',
-    name: 'app_private.branding_publish',
-    owner: 'branding_definer',
-  },
-  {
     identity: 'app_private.branding_asset_attach(uuid,bigint)',
     migration: '20270322000000_workspace_look_one_state.sql',
     name: 'app_private.branding_asset_attach',
