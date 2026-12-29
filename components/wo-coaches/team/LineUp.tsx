@@ -127,6 +127,7 @@ function Line({
   open: (i: Item) => void;
 }) {
   const settle = useSettle();
+  const { t } = useDesk();
   const Icon = ICON[i.kind];
   return (
     <motion.li
@@ -144,7 +145,16 @@ function Line({
           <bdi>{i.name}</bdi>
           {i.handle ? <small dir="ltr">{i.handle}</small> : null}
         </span>
-        {kind ? <Icon size={18} strokeWidth={2} aria-hidden /> : null}
+        {kind ? (
+          <Icon
+            size={18}
+            strokeWidth={2}
+            role="img"
+            aria-label={t.kind[i.kind]}
+          >
+            <title>{t.kind[i.kind]}</title>
+          </Icon>
+        ) : null}
       </button>
     </motion.li>
   );

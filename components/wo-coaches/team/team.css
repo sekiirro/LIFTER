@@ -255,8 +255,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  justify-content: center;
+  inline-size: 100%;
   min-block-size: 44px;
-  margin-inline-start: 14px;
 }
 .tl-more[aria-expanded='true'] svg {
   rotate: 180deg;

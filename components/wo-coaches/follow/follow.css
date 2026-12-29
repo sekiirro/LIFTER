@@ -185,6 +185,20 @@
   color: var(--soft);
   font: var(--t-meta);
 }
+/* A lane is narrow: the receipt keeps each of its two parts on one line. */
+.la-in .ec-receipt {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font: var(--t-link);
+}
+.la-in .ec-receipt b,
+.la-in .ec-receipt .ec-do {
+  white-space: nowrap;
+}
+.la-in .ec-receipt .ec-do {
+  padding-inline: 18px;
+  font: var(--t-link);
+}
 .la-in {
   display: grid;
   gap: 18px;

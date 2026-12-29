@@ -217,6 +217,9 @@
 .ar-step [aria-disabled='true'] {
   opacity: 0.4;
 }
+.ar-q {
+  display: none;
+}
 .ar-tabs {
   display: flex;
   border-radius: var(--radius-capsule);
@@ -532,6 +535,12 @@
   }
   .ar-say:not(:has(p)) {
     display: none;
+  }
+  .ar-q {
+    display: block;
+    flex: 1;
+    font: var(--t-link);
+    text-align: center;
   }
   .ar-bar {
     gap: 6px;

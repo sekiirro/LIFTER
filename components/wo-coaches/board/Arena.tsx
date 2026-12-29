@@ -129,6 +129,11 @@ export function Arena() {
                     ))}
                   </span>
                 ) : null}
+                {me.n && !(concept && me.name) ? (
+                  <b className="ar-q" aria-hidden>
+                    {t.whyPlace(me.n)}
+                  </b>
+                ) : null}
                 <span className="ar-step">
                   <button
                     type="button"
