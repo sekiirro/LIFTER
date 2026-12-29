@@ -255,17 +255,19 @@ begin
     with typed as materialized (
       -- Foods with no catalogue row: typed in by somebody. The same people see them as before.
       select f.id, f.created_by, f.created_at, f.origin_workspace_id,
-        owner or p_workspace_id is null or f.origin_workspace_id = p_workspace_id as here
+        -- Here: from the open gym, or without one from any gym this person still works in.
+        owner or f.origin_workspace_id is null or case when p_workspace_id is null
+          then f.origin_workspace_id = any(gyms) else f.origin_workspace_id = p_workspace_id end as here
       from public.foods f left join public.food_catalogue_details d on d.food_id = f.id
       where d.food_id is null and f.lifecycle_state = 'active'
         and (owner or f.created_by = me or f.origin_workspace_id = any(gyms))
     )
     select pg_catalog.jsonb_build_object(
-      -- The owner also learns who and where from.
+      -- The owner also learns who and where from. Without an open gym everybody is told which of their gyms it is from.
       'team', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
           'food', app_private.food_library_entry(t.id), 'at', t.created_at, 'mine', t.created_by = me,
           'by', case when owner then (select p.display_name from public.staff_profiles p where p.user_id = t.created_by) end,
-          'workspace', case when owner then (select w.name from public.workspaces w where w.id = t.origin_workspace_id) end
+          'workspace', case when owner or p_workspace_id is null then (select w.name from public.workspaces w where w.id = t.origin_workspace_id) end
         ) order by t.created_at desc) from typed t where t.here), '[]'::jsonb),
       'hidden', case when owner then coalesce((
         select pg_catalog.jsonb_agg(app_private.food_library_entry(d.food_id) order by d.slug)
@@ -275,7 +277,8 @@ begin
       'mine', case when owner then '[]'::jsonb else coalesce((
         select pg_catalog.jsonb_agg(f.id) from public.foods f left join public.food_catalogue_details d on d.food_id = f.id
         where f.created_by = me and f.lifecycle_state = 'active' and d.trust is distinct from 'hidden'
-          and (d.food_id is not null or p_workspace_id is null or f.origin_workspace_id = p_workspace_id)), '[]'::jsonb) end,
+          and (d.food_id is not null or f.origin_workspace_id is null or case when p_workspace_id is null
+            then f.origin_workspace_id = any(gyms) else f.origin_workspace_id = p_workspace_id end)), '[]'::jsonb) end,
       -- What this gym put into the library, also after it was checked and everybody got it.
       'ours', case when owner or p_workspace_id is null then '[]'::jsonb else coalesce((
         select pg_catalog.jsonb_agg(f.id) from public.foods f left join public.food_catalogue_details d on d.food_id = f.id
