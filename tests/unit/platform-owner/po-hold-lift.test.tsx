@@ -80,6 +80,18 @@ describe('lifting the finger after a hold', () => {
     expect(pressed).toHaveBeenCalledTimes(1);
     b.remove();
   });
+  it('lets a new press through at once', async () => {
+    await act(async () =>
+      host.querySelector('button')!.dispatchEvent(pointer('pointerdown')),
+    );
+    const { b, pressed } = other();
+    b.dispatchEvent(pointer('pointerup'));
+    b.dispatchEvent(pointer('pointerdown', 9));
+    b.dispatchEvent(pointer('pointerup', 9));
+    b.click();
+    expect(pressed).toHaveBeenCalledTimes(1);
+    b.remove();
+  });
   it('has nothing to say about another finger, or about a press that began elsewhere', async () => {
     const { b, pressed } = other();
     b.dispatchEvent(pointer('pointerup'));

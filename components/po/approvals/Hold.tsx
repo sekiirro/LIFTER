@@ -78,14 +78,18 @@ function onlyHere(button: HTMLElement, pointer: number) {
     e.preventDefault();
     e.stopImmediatePropagation();
   };
-  const done = () => window.removeEventListener('click', swallow, true);
+  const done = () => {
+    window.removeEventListener('click', swallow, true);
+    window.removeEventListener('pointerdown', done, true);
+  };
   const lifted = (e: PointerEvent) => {
     if (e.pointerId !== pointer) return;
     window.removeEventListener('pointerup', lifted, true);
     window.removeEventListener('pointercancel', lifted, true);
     if (e.type === 'pointercancel') return;
-    /* The press of this lift comes right behind it. Anything later is a press of its own. */
+    /* The press of this lift comes right behind it. Whatever goes down after it, or comes later, is a press of its own. */
     window.addEventListener('click', swallow, true);
+    window.addEventListener('pointerdown', done, true);
     window.setTimeout(done, 80);
   };
   window.addEventListener('pointerup', lifted, true);
