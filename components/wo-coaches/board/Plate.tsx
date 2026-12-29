@@ -16,14 +16,16 @@ export function Plate({
         <circle cx="100" cy="100" r="88" className="pl-face" />
         {blank ? null : (
           <>
-            {[-90, 30, 150].map((a) => (
-              <path
-                key={a}
-                d="M68 29a78 78 0 0 1 64 0"
-                className="pl-slot"
-                transform={`rotate(${a + 90} 100 100)`}
-              />
-            ))}
+            <g className="pl-roll">
+              {[0, 120, 240].map((a) => (
+                <path
+                  key={a}
+                  d="M68 29a78 78 0 0 1 64 0"
+                  className="pl-slot"
+                  transform={`rotate(${a} 100 100)`}
+                />
+              ))}
+            </g>
             <circle cx="100" cy="100" r="54" className="pl-hub" />
             <text
               x="100"

@@ -49,6 +49,12 @@ const fold = (x: string) =>
     .replace(/ى/g, 'ي');
 const FOLD = { gridTemplateRows: '0fr', opacity: 0 };
 const OPEN = { gridTemplateRows: '1fr', opacity: 1 };
+const LEAVE = {
+  leave: (swap: boolean) => ({
+    ...FOLD,
+    ...(swap ? { transition: { duration: 0 } } : {}),
+  }),
+};
 
 export function Lanes() {
   const q = useQueue();
@@ -84,8 +90,11 @@ export function Lanes() {
     return mine.find((x) => x.hours <= i.hours) ?? mine[0];
   };
   const [quick, setQuick] = useState(false);
+  /** The next one takes the place of the one that was answered, at once: the eye stays where it was reading. */
+  const [swap, setSwap] = useState<string | null>(null);
   const toggle = (i: Item, force?: boolean, letter?: boolean) => {
     setQuick(!!letter);
+    setSwap(null);
     const shut = !force && read[i.coach] === i.id;
     setRead((r) => {
       const to = { ...r, [i.coach]: i.id };
@@ -117,7 +126,9 @@ export function Lanes() {
   );
   const after = useCallback((i: Item) => {
     const n = now.current.nextOf(i);
-    if (n) now.current.toggle(n, true);
+    if (!n) return;
+    now.current.toggle(n, true);
+    setSwap(n.id);
   }, []);
   if (!order.length)
     return (
@@ -252,6 +263,7 @@ export function Lanes() {
               shown={view === id}
               last={!!on && on.id === read[id]}
               quick={quick}
+              swap={swap}
               press={press}
               after={after}
               next={nextOf}
@@ -298,6 +310,7 @@ function Lane({
   shown,
   last,
   quick,
+  swap,
   press,
   after,
   next,
@@ -313,6 +326,7 @@ function Lane({
   shown: boolean;
   last: boolean;
   quick: boolean;
+  swap: string | null;
   press: (i: Item, force?: boolean) => void;
   after: (i: Item) => void;
   next: (i: Item) => Item | undefined;
@@ -362,8 +376,8 @@ function Lane({
         ) : null}
       </header>
       <ul>
-        <AnimatePresence initial={false}>
-          {rows.map((i) => {
+        <AnimatePresence initial={false} custom={!!swap && swap === read}>
+          {rows.map((i, n) => {
             const lit = i.id === read;
             return (
               <Row
@@ -375,6 +389,8 @@ function Lane({
                 last={lit && last}
                 soon={i === soon}
                 quick={lit && quick}
+                swap={lit && i.id === swap}
+                oldest={!n}
                 done={d.acts[i.id] === 'done'}
                 line={i === line && rows[0] !== line}
                 part={i.hours / max}
@@ -414,6 +430,8 @@ const Row = memo(function Row({
   last,
   soon,
   quick,
+  swap,
+  oldest,
   done,
   line,
   part,
@@ -428,6 +446,8 @@ const Row = memo(function Row({
   last: boolean;
   soon: boolean;
   quick: boolean;
+  swap: boolean;
+  oldest: boolean;
   done: boolean;
   line: boolean;
   part: number;
@@ -444,9 +464,11 @@ const Row = memo(function Row({
       data-last={last || undefined}
       data-late={isLate(i) || undefined}
       data-soon={soon || undefined}
+      data-oldest={oldest || undefined}
+      variants={LEAVE}
       initial={FOLD}
       animate={OPEN}
-      exit={FOLD}
+      exit="leave"
       transition={settle}
     >
       <div>
@@ -477,8 +499,11 @@ const Row = memo(function Row({
           {lit ? (
             <motion.div
               className="la-open"
-              initial={FOLD}
-              animate={OPEN}
+              /* In somebody's place the room is already there: only what is written changes. */
+              initial={
+                swap ? { gridTemplateRows: '1fr', opacity: 0, y: 14 } : FOLD
+              }
+              animate={{ ...OPEN, y: 0 }}
               exit={FOLD}
               transition={settle}
             >

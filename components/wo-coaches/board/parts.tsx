@@ -59,12 +59,21 @@ export function Top({
               key={x.id}
               type="button"
               aria-pressed={x === m}
+              aria-label={monthName(x.month, l)}
               onClick={() => choose(x.month)}
             >
               {x === m ? (
                 <motion.i layoutId="lb-month" transition={settle} />
               ) : null}
-              <span>{monthName(x.month, l)}</span>
+              <span>
+                {/* A phone has no room for four long English months. */}
+                <span className="lb-long">{monthName(x.month, l)}</span>
+                <span className="lb-short" aria-hidden>
+                  {l === 'ar'
+                    ? monthName(x.month, l)
+                    : monthName(x.month, l).slice(0, 3)}
+                </span>
+              </span>
             </button>
           ))}
         </span>
@@ -220,10 +229,11 @@ export function Out({ m }: { m: Month }) {
   const { t } = useDesk();
   const settle = useSettle();
   const [open, setOpen] = useState<string | null>(null);
+  const foot = useRef<HTMLElement>(null);
   const n = m.out.reduce((a, x) => a + x.count, 0);
   if (!n && !m.hidden) return null;
   return (
-    <section className="lo">
+    <section ref={foot} className="lo">
       {n ? (
         <h2>
           {t.outT}
@@ -255,6 +265,18 @@ export function Out({ m }: { m: Month }) {
                       animate={{ gridTemplateRows: '1fr', opacity: 1 }}
                       exit={{ gridTemplateRows: '0fr', opacity: 0 }}
                       transition={settle}
+                      /* Opened at the foot of the page, it is brought into sight. */
+                      onAnimationComplete={() => {
+                        const el = foot.current;
+                        if (
+                          el &&
+                          el.getBoundingClientRect().bottom > innerHeight - 84
+                        )
+                          el.scrollIntoView({
+                            block: 'end',
+                            behavior: settle.duration === 0 ? 'auto' : 'smooth',
+                          });
+                      }}
                     >
                       <p>
                         {x.names?.map((name) => (

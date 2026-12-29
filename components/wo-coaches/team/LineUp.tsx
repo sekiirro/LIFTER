@@ -17,7 +17,7 @@ import { motion } from 'motion/react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Peep } from '../../po/people/Peep';
 import { KINDS, type Item, type Kind } from '../data';
-import { Empty, Face, Head, useDesk, useSettle } from '../kit';
+import { dayText, Empty, Face, Head, useDesk, useSettle } from '../kit';
 import { firstOf } from '../words';
 import { useOpen, useSeats, type Seat } from './pick';
 import './team.css';
@@ -169,7 +169,7 @@ function Line({
   kind?: boolean;
   open: (i: Item) => void;
 }) {
-  const { t } = useDesk();
+  const { t, l } = useDesk();
   const Icon = ICON[i.kind];
   return (
     <li
@@ -182,6 +182,9 @@ function Line({
           <bdi>{i.name}</bdi>
           {i.handle ? <small dir="ltr">{i.handle}</small> : null}
         </span>
+        <time className="tl-day">
+          {t.since} {dayText(i.hours, l, false)}
+        </time>
         {kind ? (
           <Icon
             size={18}
@@ -224,7 +227,13 @@ function Oldest({
   const rows = whole === id ? list : list.slice(0, 10);
   return (
     <>
-      <div className="tl-kinds" role="group" aria-label={firstOf(s.c.name)}>
+      {/* Measured from this row, so the mark never travels because the sentence above changed its height. */}
+      <motion.div
+        layoutRoot
+        className="tl-kinds"
+        role="group"
+        aria-label={firstOf(s.c.name)}
+      >
         {tabs.map((k) => {
           const mine = s.items.filter((i) => k === 'all' || i.kind === k);
           const Icon = ICON[k];
@@ -249,7 +258,7 @@ function Oldest({
             </button>
           );
         })}
-      </div>
+      </motion.div>
       <div className="tl-list">
         {rows.length ? (
           <h3>

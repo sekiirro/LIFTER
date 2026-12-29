@@ -173,6 +173,9 @@
   background: color-mix(in srgb, var(--label) 30%, transparent);
 }
 .la-lane li[data-late] strong > i {
+  background: color-mix(in srgb, var(--gym-data) 42%, transparent);
+}
+.la-lane li[data-late]:is([data-oldest], [data-lit]) strong > i {
   background: var(--gym-data);
 }
 .la-lane li > div > button {
@@ -201,7 +204,11 @@
   font: var(--t-link);
   white-space: nowrap;
 }
+/* One voice per lane: the oldest one speaks in the gym's colour, the others only say their age. */
 .la-lane li[data-late] strong {
+  color: var(--label);
+}
+.la-lane li[data-late]:is([data-oldest], [data-lit]) strong {
   color: var(--gym-text);
 }
 /* How much stands here, before any name: a lane that stops at nine must not look like one of nine. */

@@ -101,7 +101,7 @@ const AR = {
   spread: (n: number) => `شوف الـ${n} كلهم`,
   gather: 'ارجع للمتابعة',
   openIt: (who: string) => `افتح متابعة ${iso(who)}`,
-  since: 'مستنية من',
+  since: 'من',
   over: (n: number) => `${n} عدّت 24 ساعة`,
   onTime: 'كلها في ميعادها',
   hiddenRow: 'مركز من غير اسم',
@@ -222,6 +222,9 @@ const AR = {
     kept: 'الاسم كان ظاهر الشهر اللي قبله',
   } as Record<Rule, string>,
   onlyOne: 'الاسم الوحيد في ترتيب الشهر ده',
+  /** Who stands before whom, and what decided it, in one line. */
+  because: (a: string, b: string, how: Rule) =>
+    `${iso(a)} قبل ${iso(b)}: ${how === 'score' ? AR.won.score : `نفس النتيجة، بس ${AR.won[how]}`}`,
   notSaid: 'السبب مش متاح هنا',
   noOne: 'مفيش مركز بعده',
   topOne: 'أول الشهر',
@@ -308,7 +311,7 @@ const EN: Words = {
   spread: (n) => `See all ${n}`,
   gather: 'Back to the check-in',
   openIt: (who) => `Open ${iso(who)}’s check-in`,
-  since: 'Waiting for',
+  since: 'since',
   over: (n) => `${n} over 24 hours`,
   onTime: 'All within 24 hours',
   hiddenRow: 'A place without a name',
@@ -409,6 +412,8 @@ const EN: Words = {
     kept: 'Was already public the month before',
   },
   onlyOne: 'The only name in this month’s order',
+  because: (a, b, how) =>
+    `${iso(a)} is before ${iso(b)}: ${how === 'score' ? 'higher result this month' : `same result, but ${EN.won[how].charAt(0).toLowerCase()}${EN.won[how].slice(1)}`}`,
   notSaid: 'The reason isn’t available here',
   noOne: 'No place after this one',
   topOne: 'First this month',

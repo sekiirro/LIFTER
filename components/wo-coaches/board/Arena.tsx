@@ -35,6 +35,8 @@ export function Arena() {
   const [glad, setGlad] = useState<string | null>(null);
   /** How often the person in the middle was pressed again: a tie is then shown once more. */
   const [turn, setTurn] = useState(0);
+  const above = at > 0 ? rows[at - 1] : undefined;
+  const below = at >= 0 ? rows[at + 1] : undefined;
   const weight = concept && chapter === 'weight' && !!me?.name;
   /* Letters are pressed many times in a row: what they ask for is simply there. */
   const [quick, setQuick] = useState(false);
@@ -94,18 +96,8 @@ export function Arena() {
     if (!go) return;
     const all = room.current!;
     if (!go.copy) {
-      const one = all.querySelector<HTMLElement>(`[data-one='${go.key}']`);
       const body = stageBody(all, go.key);
-      if (!one || !body) return;
-      /* Where they will stand, not where their block is now. */
-      const stage = one.offsetParent!.getBoundingClientRect();
-      const b = new DOMRect(
-        stage.left + Number(one.dataset.x) + body.offsetLeft,
-        stage.top + Number(one.dataset.y) + body.offsetTop,
-        body.offsetWidth,
-        body.offsetHeight,
-      );
-      fly(body.cloneNode(true) as HTMLElement, all, go.a, b, body, true);
+      if (body) fly(body.cloneNode(true) as HTMLElement, all, go.a, body, true);
       return;
     }
     const row = all.querySelector<HTMLElement>(`[data-row='${go.key}']`);
@@ -116,8 +108,7 @@ export function Arena() {
     if (!face || !list) return;
     const b = face.getBoundingClientRect();
     if (b.top < list.top - 8 || b.bottom > list.bottom + 8) return;
-    /* The copy keeps the size it has on the stage and shrinks on the way: its end is the row. */
-    fly(go.copy, all, go.a, b, face);
+    fly(go.copy, all, go.a, face);
   }, [key, fly]);
   useEffect(() => {
     const el = left.current!;
@@ -243,6 +234,16 @@ export function Arena() {
           {me && !weight ? (
             <div className="ar-say">
               <h2>{me.n ? t.whyPlace(me.n) : t.hiddenRow}</h2>
+              {me.name && (above?.how || (me.how && below)) ? (
+                <ul className="ar-because">
+                  {above?.how ? (
+                    <li>{t.because(above.name!, me.name, above.how)}</li>
+                  ) : null}
+                  {me.how && below ? (
+                    <li>{t.because(me.name, below.name!, me.how)}</li>
+                  ) : null}
+                </ul>
+              ) : null}
               {!me.name ? (
                 <p>{t.hiddenWhy}</p>
               ) : at === rows.length - 1 ? (
@@ -389,18 +390,21 @@ function Floor({
   /* Equal results stand level for a moment, then what decided lifts one of them a step. Pressing again shows it again. */
   const tieBelow = at >= 0 && rows[at]!.how && rows[at]!.how !== 'score';
   const tieAbove = at > 0 && rows[at - 1]!.how && rows[at - 1]!.how !== 'score';
-  const [level, setLevel] = useState<string | null>(null);
   const scene = `${at}:${turn}`;
   const still = settle.duration === 0;
+  const tied = !still && !!(tieBelow || tieAbove);
+  const [level, setLevel] = useState<string | null>(null);
+  const [last, setLast] = useState(scene);
+  if (scene !== last) {
+    /* Known from the first frame, so whoever arrives lands where the block really stands. */
+    setLast(scene);
+    setLevel(tied ? scene : null);
+  }
   useEffect(() => {
-    if (still || !(tieBelow || tieAbove)) return;
-    const a = setTimeout(() => setLevel(scene), 0);
-    const b = setTimeout(() => setLevel(null), 950);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [scene, tieBelow, tieAbove, still]);
+    if (level === null) return;
+    const x = setTimeout(() => setLevel(null), 950);
+    return () => clearTimeout(x);
+  }, [level]);
   const even = level === scene;
   const [w, h] = size ?? [0, 0];
   const phone = w < 560;
@@ -471,7 +475,7 @@ function Floor({
                         ? order
                         : /* The first place comes back once the third has crossed the middle. */
                           part === 'podium' && row === rows[0]
-                          ? 0.16
+                          ? 0.12
                           : part === 'me'
                             ? 0
                             : 0.05,
