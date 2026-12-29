@@ -114,7 +114,11 @@ export function nearest(
  * Words in the colour stand on more than white: on the grey page behind the cards, and on the gym's own tinted chips.
  * The chip is its fill thinned over the card, as strong as any page makes it.
  */
-const PAGE = { light: '#F0F0F2', dark: '#0A0A0B' } as const; // --workspace-canvas in app/globals.css
+/** The page behind the cards: --workspace-canvas in app/globals.css, then the tones of SURFACE_TINT. */
+export const PAGES = {
+  light: ['#F0F0F2', '#F6F3EE', '#EEF3F8'],
+  dark: ['#0A0A0B', '#0D0B09', '#070A0E'],
+} as const;
 const CHIP = { light: 0.15, dark: 0.26 } as const;
 const THIN = 0.14;
 function thinned(top: Hex, under: Hex, much: number): Hex {
@@ -131,13 +135,11 @@ function thinned(top: Hex, under: Hex, much: number): Hex {
 /** Everything a gym's coloured words are read on: the page, a card, and its chip on either. */
 export function brandTextGrounds(fill: Hex, mode: 'light' | 'dark'): Hex[] {
   const { bg, card } = modes[mode];
-  const page = PAGE[mode];
   return [
     bg,
     card,
-    page,
     thinned(fill, card, CHIP[mode]),
-    thinned(fill, page, THIN),
+    ...PAGES[mode].flatMap((page) => [page, thinned(fill, page, THIN)]),
   ];
 }
 
