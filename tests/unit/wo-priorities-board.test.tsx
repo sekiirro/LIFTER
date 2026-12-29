@@ -316,6 +316,19 @@ describe('the board of a gym’s owner', () => {
     expect(names()).toEqual(['Mariam', 'Omar']);
   });
 
+  it('stays unopened, without an error, when the connection drops while it is saved', async () => {
+    const lost: unknown[] = [];
+    const caught = (e: unknown) => void lost.push(e);
+    process.on('unhandledRejection', caught);
+    port.read.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await show(board(['Mariam', 'Omar']));
+    await act(async () => seen.page.seen('checkin:you'));
+    await calm();
+    process.off('unhandledRejection', caught);
+    expect(lost).toEqual([]);
+    expect(seen.page.news!.n).toBe(2);
+  });
+
   it('says so when it can’t be read, and keeps what is known when a refresh fails', async () => {
     port.board.mockResolvedValue(null);
     await show(null);
