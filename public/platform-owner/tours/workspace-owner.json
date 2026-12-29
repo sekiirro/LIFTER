@@ -126,8 +126,8 @@
     },
     "/clients": {
       "desktop": {
-        "v": "6fafc6cb",
-        "h": { "en": 1371, "ar": 1595 },
+        "v": "224f2863",
+        "h": { "en": 1371, "ar": 1596 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
           "wo-nav-home": [12, 160, 264, 32],
@@ -174,13 +174,13 @@
           "wo-nav-settings": [1004, 798, 264, 32],
           "wo-search": [215, 8, 340, 40],
           "wo-notifications": [167, 8, 40, 40],
-          "wo-clients-title": [0, 56, 992, 1539],
+          "wo-clients-title": [0, 56, 992, 1540],
           "wo-clients-search": [32, 160, 928, 52],
-          "wo-clients-table": [32, 224, 928, 1207]
+          "wo-clients-table": [32, 224, 928, 1208]
         }
       },
       "phone": {
-        "v": "a3a2da4b",
+        "v": "d1deefd6",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {
