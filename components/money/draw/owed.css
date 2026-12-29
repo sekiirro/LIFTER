@@ -162,6 +162,9 @@
 .ow-list {
   display: grid;
   gap: 2px;
+}
+/* Only an answer to a choice moves. On arrival, whoever is late stands there with the figure. */
+.ow-list[data-chosen] {
   animation: ow-come 240ms var(--gym-settle);
 }
 @keyframes ow-come {
@@ -340,7 +343,7 @@
   min-block-size: 60px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ow-list {
+  .ow-list[data-chosen] {
     animation: none;
   }
   .ow-bar button,

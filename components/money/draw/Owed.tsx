@@ -286,6 +286,7 @@ export function Outstanding({
       <Parts w={w} money={money} at={kind} choose={setAt} />
       <div
         className="ow-list"
+        data-chosen={at ?? undefined}
         role="tabpanel"
         aria-labelledby={`ow-${kind}`}
         key={kind}

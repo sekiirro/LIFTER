@@ -1,7 +1,7 @@
 'use client';
 
 /** The drawing itself: the lit body on its panel, the outlines beside it, and the words that stand on their pieces. */
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Hourglass } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import {
   useCallback,
@@ -12,10 +12,10 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { sumsOf, type Money, type Owed } from '../model';
+import { openTotal, sumsOf, type Money, type Owed } from '../model';
 import { amount, whole, type Words } from '../words';
 import { Outstanding } from './Owed';
-import { Marker, useIso, useWidth } from './bits';
+import { Marker, Sign, useIso, useWidth } from './bits';
 import {
   Bodies,
   planOf,
@@ -52,8 +52,51 @@ export function Stage(p: Props) {
   const size: Size = W < 940 ? 'small' : W < 1300 ? 'mid' : 'wide';
   return (
     <section className="mn-stage" ref={host}>
-      {W ? <Drawing {...p} W={W} size={size} key={size} /> : null}
+      {W ? (
+        <Drawing {...p} W={W} size={size} key={size} />
+      ) : (
+        <Waiting w={p.w} money={p.money} cut={p.cut} />
+      )}
     </section>
+  );
+}
+/** Before the width is known: the same places and the same two figures, so nothing under them moves when the drawing comes. */
+function Waiting({ w, money, cut }: Pick<Props, 'w' | 'money' | 'cut'>) {
+  const { t } = w;
+  const all = sumsOf(money.month);
+  const gym = whole(all.gym);
+  return (
+    <div className="mn-wait">
+      <div className="mn-wait-in">
+        <div className="mn-wait-card">
+          {cut === 'whole' ? (
+            <>
+              <div className="mn-say" data-k="gym">
+                <span>{t.gym}</span>
+                <b
+                  dir="ltr"
+                  style={{ '--digits': gym.length } as CSSProperties}
+                >
+                  {gym}
+                  <small> EGP</small>
+                </b>
+                <em>{t.before}</em>
+              </div>
+              {all.paid ? <i aria-hidden /> : null}
+            </>
+          ) : null}
+        </div>
+        <section className="mn-out ow">
+          <header>
+            <Sign icon={Hourglass}>{t.out}</Sign>
+            <b className="ow-total" dir="ltr">
+              {whole(openTotal(money.open))}
+              <small> EGP</small>
+            </b>
+          </header>
+        </section>
+      </div>
+    </div>
   );
 }
 

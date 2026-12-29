@@ -233,6 +233,94 @@
 .mn-stage {
   position: relative;
 }
+/* The first paint, until the width is known: a container query here costs nothing, for it is gone before anything moves. */
+.mn-wait {
+  container-type: inline-size;
+}
+.mn-wait-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(372px, 25cqi);
+  gap: 28px;
+}
+.mn-wait-card {
+  position: relative;
+  block-size: 486px;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.mn-wait-card .mn-say {
+  inset-block-start: 134px;
+  inset-inline-start: 36px;
+}
+.mn-wait-card > i {
+  position: absolute;
+  inset-block-start: 292px;
+  inset-inline: 36px 86px;
+  block-size: 64px;
+  border-radius: 8px;
+  background: linear-gradient(
+    to right,
+    var(--gym-deep) 25%,
+    var(--gym-mid) 83%,
+    var(--gym-lit)
+  );
+}
+:root[dir='rtl'] .mn-wait-card > i {
+  background: linear-gradient(
+    to left,
+    var(--gym-deep) 25%,
+    var(--gym-mid) 83%,
+    var(--gym-lit)
+  );
+}
+@container (width < 1300px) {
+  .mn-wait-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .mn-wait .mn-out {
+    min-block-size: 250px;
+    padding: 8px 36px 0;
+  }
+}
+@container (width < 940px) {
+  .mn-wait-in {
+    gap: 14px;
+  }
+  .mn-wait .mn-out {
+    min-block-size: 430px;
+    padding: 8px 18px 0;
+  }
+  .mn-wait .mn-out > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mn-wait .ow-total {
+    font: 700 28px/34px var(--font-sans);
+  }
+  .mn-wait-card {
+    block-size: 432px;
+  }
+  .mn-wait-card .mn-say {
+    inset-block-start: 66px;
+    inset-inline-start: 18px;
+  }
+  .mn-wait-card .mn-say[data-k='gym'] > b {
+    font: 700 min(58px, calc((100cqi - 84px) / (var(--digits) * 0.48))) / 60px
+      var(--font-sans);
+    letter-spacing: -1px;
+  }
+  .mn-wait-card .mn-say[data-k='gym'] > b small {
+    font-size: 20px;
+  }
+  .mn-wait-card > i {
+    inset-block-start: 196px;
+    inset-inline: 18px;
+    block-size: 54px;
+  }
+}
 .mn-both {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
