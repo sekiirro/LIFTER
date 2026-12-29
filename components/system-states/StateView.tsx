@@ -200,7 +200,11 @@ export function StateView({
       <div className="sy-stage">
         <div className="sy-words">
           <h1 tabIndex={-1}>
-            {named ? <bdi className="sy-gym">{stopped}</bdi> : null}
+            {named ? (
+              <span className="sy-gym">
+                <bdi>{stopped}</bdi>
+              </span>
+            ) : null}
             {named && !times ? w.stopped : title}
           </h1>
           <p>{say.body}</p>
