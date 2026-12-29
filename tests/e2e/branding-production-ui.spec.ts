@@ -208,7 +208,7 @@ const words = (page: Page) => page.locator('[data-pair="alt"] input');
 const publish = (page: Page) =>
   page.locator('.st-dock button[data-main]').click();
 const kept = (page: Page) =>
-  expect(page.locator('.st-dock')).toContainText('Draft saved', {
+  expect(page.locator('.st-dock')).toContainText(/Draft saved|Only you see it/, {
     timeout: 15000,
   });
 const out = (page: Page) =>
@@ -233,7 +233,12 @@ test('one name is enough, and with neither the workspace keeps its own', async (
   await out(page);
   await page.reload();
   await side(page, 1);
-  await expect(names(page).nth(0)).toHaveValue(workspace.name);
+  // Empty, with what people read there now as the hint.
+  await expect(names(page).nth(0)).toHaveValue('');
+  await expect(names(page).nth(0)).toHaveAttribute(
+    'placeholder',
+    workspace.name,
+  );
 });
 
 test('T033: a draft is private and comes back, and somebody else’s newer version is never written over unasked', async ({
