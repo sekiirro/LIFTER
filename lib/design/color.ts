@@ -1,4 +1,4 @@
-import { modes } from './tokens';
+import { lifterAccent, modes } from './tokens';
 
 export type Hex = `#${string}`;
 export type ModeBrand = {
@@ -110,6 +110,39 @@ export function nearest(
   return best;
 }
 
+/*
+ * Words in the colour stand on more than white: on the grey page behind the cards, and on the gym's own tinted chips.
+ * The chip is its fill thinned over the card, as strong as any page makes it.
+ */
+/** The page behind the cards: --workspace-canvas in app/globals.css, then the tones of SURFACE_TINT. */
+export const PAGES = {
+  light: ['#F0F0F2', '#F6F3EE', '#EEF3F8'],
+  dark: ['#0A0A0B', '#0D0B09', '#070A0E'],
+} as const;
+const CHIP = { light: 0.15, dark: 0.26 } as const;
+const THIN = 0.14;
+function thinned(top: Hex, under: Hex, much: number): Hex {
+  const at = (hex: Hex, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) =>
+      Math.round(at(top, i) * much + at(under, i) * (1 - much))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase()}`;
+}
+/** Everything a gym's coloured words are read on: the page, a card, and its chip on either. */
+export function brandTextGrounds(fill: Hex, mode: 'light' | 'dark'): Hex[] {
+  const { bg, card } = modes[mode];
+  return [
+    bg,
+    card,
+    thinned(fill, card, CHIP[mode]),
+    ...PAGES[mode].flatMap((page) => [page, thinned(fill, page, THIN)]),
+  ];
+}
+
 export function deriveBrand(input: string | null | undefined): BrandVariants {
   const source =
     typeof input === 'string'
@@ -135,16 +168,18 @@ export function deriveBrand(input: string | null | undefined): BrandVariants {
     const fillHover =
       hoverCandidates.find(passesHover) ??
       nearest(shifted(direction * 0.12), passesHover).hex;
+    const grounds = brandTextGrounds(chosen.hex, mode);
     return {
       fill: chosen.hex,
       onFill: chosen.onFill,
       fillHover,
-      text: nearest(
-        source,
-        (hex) =>
-          contrastRatio(hex, surface.bg) >= 4.5 &&
-          contrastRatio(hex, surface.card) >= 4.5,
-      ).hex,
+      /* LIFTER's own blue already has its words in both themes. */
+      text:
+        source === DEFAULT_BRAND
+          ? lifterAccent[mode]
+          : nearest(source, (hex) =>
+              grounds.every((on) => contrastRatio(hex, on) >= 4.5),
+            ).hex,
       ring: nearest(
         source,
         (hex) =>

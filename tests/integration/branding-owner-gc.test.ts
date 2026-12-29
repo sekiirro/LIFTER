@@ -6,8 +6,10 @@ import {
   runBrandingGc,
 } from '../../workers/cron/src/branding-gc';
 import { brandingValidatedObjectName } from '../../lib/branding/object-path';
+import { publishing } from './publish-draft';
 
 const db = sql();
+const publish = publishing(db);
 let fixture: Awaited<ReturnType<typeof brandingFixture>>;
 let mutationOriginal:
   { definition: string; md5: string; identity: string } | undefined;
@@ -47,7 +49,7 @@ beforeAll(async () => {
   const mutation = process.env.BRANDING_GC_MUTATION;
   if (!mutation) return;
   const signatures = {
-    publish: 'app_private.branding_publish(uuid,bigint)',
+    publish: 'app_private.look_write(uuid,uuid,jsonb,text)',
     attach: 'app_private.branding_asset_attach(uuid,bigint)',
     finalize: 'app_private.branding_gc_finalize(uuid)',
   } as const;
@@ -62,8 +64,8 @@ beforeAll(async () => {
   mutationOriginal = { ...row, identity: signature };
   const replacements: Record<string, [RegExp, string]> = {
     publish: [
-      /if exists\(select 1 from app_private\.branding_gc_claims g\s+where g\.workspace_id=d\.workspace_id(?:\s+and g\.lease_until\s*>\s*statement_timestamp\(\))?\)\s*then\s*raise exception using errcode='40001',message='branding_deletion_in_progress';\s*end if;/,
-      "if false then raise exception using errcode='40001',message='branding_deletion_in_progress'; end if;",
+      /if exists \(select 1 from app_private\.branding_gc_claims g where g\.workspace_id = p_workspace_id and g\.lease_until > statement_timestamp\(\)\) then/,
+      'if false then',
     ],
     attach: [
       /if exists\(select 1 from app_private\.branding_gc_claims g where g\.bucket_id=u\.validated_bucket\s*and g\.object_name=u\.validated_object\) then\s*raise exception using errcode='40001',message='branding_deletion_in_progress';\s*end if;/,
@@ -182,11 +184,6 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   });
   expect(saved.error).toBeNull();
   expect(saved.data).toBe(1);
-  const stale = await f.woA.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 0,
-  });
-  expect(stale.error).toBeTruthy();
   const second = await f.woA.client.rpc('branding_upload_begin', {
     workspace_id: fixture.wsA.id,
     role: 'logo',
@@ -215,10 +212,7 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   });
   expect(attached.error).toBeNull();
   expect(attached.data).toBe(2);
-  const published = await f.woA.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const published = await publish(f.woA.client, fixture.wsA.id);
   expect(published.error).toBeNull();
   expect(published.data).toBeTruthy();
   const publishedAssets =
@@ -248,10 +242,7 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
     },
   });
   expect(updated.error).toBeNull();
-  const replacement = await f.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const replacement = await publish(f.po.client, fixture.wsA.id);
   expect(replacement.error).toBeNull();
   const proxy = await credential(db, 'branding_proxy');
   const oldRead = await proxy.client.rpc('registration_brand_asset_resolve', {
@@ -318,16 +309,11 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   expect((oldReadAfterDelete.data as { status: string }).status).toBe(
     'invalid',
   );
-  await denied(() =>
-    f.salesA.client.rpc('branding_publish', {
-      workspace_id: fixture.wsA.id,
-      expected_revision: 2,
-    }),
-  );
+  await denied(() => publish(f.salesA.client, fixture.wsA.id));
   const revokedUpload = await f.woA.client.rpc('branding_upload_begin', {
     workspace_id: fixture.wsA.id,
     role: 'banner',
-    expected_revision: 2,
+    expected_revision: published.revision,
   });
   expect(revokedUpload.error).toBeNull();
   const revokedId = revokedUpload.data as string;
@@ -343,12 +329,7 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   await db`update public.workspace_memberships set revoked_at=now(), revoked_by=${f.po.userId}
     where workspace_id=${fixture.wsA.id} and user_id=${f.woA.userId}`;
   await denied(() => begin(f.woA, fixture.wsA.id));
-  await denied(() =>
-    f.woA.client.rpc('branding_publish', {
-      workspace_id: fixture.wsA.id,
-      expected_revision: 3,
-    }),
-  );
+  await denied(() => publish(f.woA.client, fixture.wsA.id));
   await denied(() =>
     f.woA.client.rpc('branding_asset_attach', {
       upload_id: revokedId,
@@ -438,12 +419,7 @@ it('T050 claims only unreferenced assets, blocks new references, and requires a 
       expected_revision: 0,
     }),
   );
-  await denied(() =>
-    fixture.actors.woB.client.rpc('branding_publish', {
-      workspace_id: workspaceId,
-      expected_revision: 1,
-    }),
-  );
+  await denied(() => publish(fixture.actors.woB.client, workspaceId));
   await denied(
     () =>
       db`select app_private.branding_gc_finalize(${crypto.randomUUID()}::uuid)`,
@@ -457,12 +433,7 @@ it('T050 claims only unreferenced assets, blocks new references, and requires a 
   expect(Date.parse(retryClaim!.lease_until as string)).toBeGreaterThan(
     Date.now(),
   );
-  await denied(() =>
-    fixture.actors.woB.client.rpc('branding_publish', {
-      workspace_id: workspaceId,
-      expected_revision: 1,
-    }),
-  );
+  await denied(() => publish(fixture.actors.woB.client, workspaceId));
   const removed = await admin()
     .storage.from('branding-validated')
     .remove([objectName]);

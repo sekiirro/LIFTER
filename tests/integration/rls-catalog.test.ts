@@ -170,6 +170,10 @@ const poWorkspacesPrivate = [
   'look_versions',
   'look_lock',
   'look_write',
+  'look_read',
+  'look_change',
+  'look_by',
+  'look_own_parts',
   'po_put_owner',
   'po_put_packages',
   'po_put_rate',
@@ -415,13 +419,12 @@ const brandingPrivate = [
   'branding_gc_claim',
   'branding_gc_finalize',
   'branding_gc_lock_object',
-  'branding_publish',
-  'branding_publish_mine',
   'branding_part_from',
   'branding_draft_mine',
   'branding_touch',
   'branding_draft_open',
-  'branding_draft_take',
+  'look_keep',
+  'look_picture_read_allowed',
   'branding_render_handles_cleanup',
   'branding_asset_context',
   'branding_staging_upload_allowed',
@@ -439,6 +442,8 @@ const brandingFunctionOwners: Record<string, string> = {
   // S65-R42: terminalize deletes the staged storage row, which no role policy
   // grants, so postgres owns it; authorization mirrors the upload RPCs.
   branding_upload_terminalize: 'postgres',
+  // Asks about the person and the published parts, like the other look functions.
+  look_picture_read_allowed: 'postgres',
 };
 const assignmentPrivate = [
   // TP-PO-1 (TP-BG-07) notice helpers: trigger-only, no API role executes them.
@@ -1204,6 +1209,7 @@ describe('tenancy security catalog (T007)', () => {
         'release_write_ok',
         // Only turn one shape of a look into another.
         'look_branding_parts',
+        'look_own_parts',
         'branding_part_from',
         // Only turns one word into another.
         'food_weighing_of',
@@ -1422,10 +1428,9 @@ describe('tenancy security catalog (T007)', () => {
           'branding_draft_save',
           'branding_asset_attach',
           'branding_asset_detach',
-          'branding_publish',
-          'branding_publish_mine',
           'branding_draft_open',
-          'branding_draft_take',
+          'look_keep',
+          'look_picture_read_allowed',
           'branding_current_read',
           'branding_draft_read',
           'branding_draft_asset_read_allowed',

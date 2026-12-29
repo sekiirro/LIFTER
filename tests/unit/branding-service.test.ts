@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createBrandingService,
   type BrandingRepository,
-  type BrandingVersion,
 } from '../../lib/branding/service';
 import type { NormalizedBrandingDraft } from '../../lib/branding/validation';
 
@@ -20,15 +19,11 @@ function setup() {
   };
   const repository: BrandingRepository = {
     getDraft: vi.fn().mockResolvedValue(draft),
-    openDraft: vi.fn().mockResolvedValue(draft),
-    takePublished: vi.fn().mockResolvedValue(draft),
     compareAndSetDraft: vi.fn().mockResolvedValue({
       ...draft,
       revision: 4,
       fields,
     }),
-    getCurrentPublication: vi.fn().mockResolvedValue(null),
-    publishDraftCAS: vi.fn(),
   };
   const authorize = vi.fn().mockReturnValue(true);
   return {
@@ -162,211 +157,8 @@ describe('branding service pure repository contract', () => {
     ).rejects.toMatchObject({ code: 'stale_revision' });
   });
 
-  it('delegates unique sequencing and current-only replacement to atomic repository publication', async () => {
-    const { service, repository } = setup();
-    const published: BrandingVersion = {
-      workspaceId: 'workspace-a',
-      sequence: 12,
-      fields,
-    };
-    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
-      status: 'published',
-      current: published,
-    });
-
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 3,
-      }),
-    ).resolves.toEqual({ status: 'published', version: published });
-    expect(repository.publishDraftCAS).toHaveBeenCalledWith(
-      'workspace-a',
-      3,
-      fields,
-    );
-  });
-
-  it('hands a clash back as it is, and passes on what the person chose to replace', async () => {
-    const { service, repository } = setup();
-    const parts = [{ part: 'colour', by: 'po', at: '2026-12-27T10:00:00Z' }];
-    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
-      status: 'clash',
-      parts,
-    });
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 3,
-        over: ['nameEn'],
-      }),
-    ).resolves.toEqual({ status: 'clash', parts });
-    expect(repository.publishDraftCAS).toHaveBeenCalledWith(
-      'workspace-a',
-      3,
-      fields,
-      ['nameEn'],
-    );
-  });
-
-  it('returns unchanged for the current snapshot and exposes no restore API', async () => {
-    const { service, repository } = setup();
-    const current: BrandingVersion = {
-      workspaceId: 'workspace-a',
-      sequence: 11,
-      fields,
-    };
-    vi.mocked(repository.getCurrentPublication).mockResolvedValue(current);
-    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
-      status: 'unchanged',
-      current,
-    });
-
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 3,
-      }),
-    ).resolves.toEqual({ status: 'unchanged', version: current });
-    expect(repository.publishDraftCAS).toHaveBeenCalledWith(
-      'workspace-a',
-      3,
-      fields,
-    );
-    expect(service).not.toHaveProperty('restore');
-    expect(service).not.toHaveProperty('rollback');
-    expect(Object.keys(service).sort()).toEqual([
-      'publishDraft',
-      'saveDraft',
-      'takePublished',
-    ]);
-  });
-
-  it('delegates unchanged detection to the atomic repository for asset-only changes', async () => {
-    const { service, repository } = setup();
-    const current: BrandingVersion = {
-      workspaceId: 'workspace-a',
-      sequence: 11,
-      fields,
-    };
-    const published: BrandingVersion = {
-      workspaceId: 'workspace-a',
-      sequence: 12,
-      fields,
-    };
-    vi.mocked(repository.getCurrentPublication).mockResolvedValue(current);
-    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
-      status: 'published',
-      current: published,
-    });
-
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 3,
-      }),
-    ).resolves.toEqual({ status: 'published', version: published });
-    expect(repository.publishDraftCAS).toHaveBeenCalledWith(
-      'workspace-a',
-      3,
-      fields,
-    );
-  });
-
-  it('preserves an atomic repository no-op when a concurrent publish made the draft current', async () => {
-    const { service, repository } = setup();
-    const current: BrandingVersion = {
-      workspaceId: 'workspace-a',
-      sequence: 12,
-      fields,
-    };
-    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
-      status: 'unchanged',
-      current,
-    });
-
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 3,
-      }),
-    ).resolves.toEqual({ status: 'unchanged', version: current });
-  });
-
-  it('rejects publish when the submitted revision is stale', async () => {
-    const { service, repository } = setup();
-    vi.mocked(repository.getDraft).mockResolvedValue({
-      workspaceId: 'workspace-a',
-      revision: 5,
-      fields,
-    });
-
-    await expect(
-      service.publishDraft({
-        actor,
-        workspaceId: 'workspace-a',
-        expectedRevision: 4,
-      }),
-    ).rejects.toMatchObject({ code: 'stale_revision' });
-    expect(repository.publishDraftCAS).not.toHaveBeenCalled();
-  });
-
-  it('uses independent workspace keys when the repository allocates version sequences', async () => {
-    const { service, repository } = setup();
-    const nextByWorkspace = new Map<string, number>();
-    const currentByWorkspace = new Map<string, BrandingVersion>();
-    let workspaceAReads = 0;
-    vi.mocked(repository.publishDraftCAS).mockImplementation(
-      async (workspaceId, _revision, normalizedFields) => {
-        const sequence = (nextByWorkspace.get(workspaceId) ?? 0) + 1;
-        nextByWorkspace.set(workspaceId, sequence);
-        const current = { workspaceId, sequence, fields: normalizedFields };
-        currentByWorkspace.set(workspaceId, current);
-        return {
-          status: 'published',
-          current,
-        };
-      },
-    );
-    vi.mocked(repository.getDraft).mockImplementation(async (workspaceId) => {
-      const draftFields =
-        workspaceId === 'workspace-a' && workspaceAReads++ > 0
-          ? { ...fields, color: '#ABCDEF' as const }
-          : fields;
-      return { workspaceId, revision: 3, fields: draftFields };
-    });
-    vi.mocked(repository.getCurrentPublication).mockImplementation(
-      async (workspaceId) => currentByWorkspace.get(workspaceId) ?? null,
-    );
-
-    const first = await service.publishDraft({
-      actor,
-      workspaceId: 'workspace-a',
-      expectedRevision: 3,
-    });
-    const second = await service.publishDraft({
-      actor,
-      workspaceId: 'workspace-b',
-      expectedRevision: 3,
-    });
-    const third = await service.publishDraft({
-      actor,
-      workspaceId: 'workspace-a',
-      expectedRevision: 3,
-    });
-
-    expect(first).toMatchObject({ version: { sequence: 1 } });
-    expect(second).toMatchObject({ version: { sequence: 1 } });
-    expect(third).toMatchObject({ version: { sequence: 2 } });
-    expect(Object.keys(third).sort()).toEqual(['status', 'version']);
-    expect(currentByWorkspace.size).toBe(2);
-    if (third.status === 'clash') throw new Error('nobody else published');
-    expect(currentByWorkspace.get('workspace-a')).toEqual(third.version);
-    expect(repository).not.toHaveProperty('getPublicationHistory');
+  it('only keeps drafts: publishing belongs to the look, for both owners', () => {
+    const { service } = setup();
+    expect(Object.keys(service)).toEqual(['saveDraft']);
   });
 });

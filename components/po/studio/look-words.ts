@@ -45,12 +45,13 @@ const reach = (l: Locale, all: string) => (name: string, parts: string[]) => {
 const reachShort = (l: Locale, all: string) => (parts: string[]) => {
   const on = new Set(parts.flatMap(reaches));
   if (on.size >= 4) return all;
-  return list(
+  const said = list(
     l,
     (Object.keys(PLACES[l]) as Place[])
       .filter((p) => on.has(p))
       .map((p) => PLACES[l][p]),
   );
+  return said.charAt(0).toUpperCase() + said.slice(1);
 };
 
 const EN: Record<string, string> = {
@@ -73,6 +74,8 @@ const AR: Record<string, string> = {
   altEn: 'وصف البانر',
   altAr: 'وصف البانر',
 };
+/** The browser says how long ago in formal Arabic; the rest of the sentence is how people here speak. */
+const since = (when: string) => when.replace(/^قبل /, 'من ');
 const enPart = (p: string) =>
   p.startsWith('img:') ? (p === 'img:logo' ? 'logo' : 'picture') : EN[p]!;
 const arPart = (p: string) =>
@@ -80,12 +83,38 @@ const arPart = (p: string) =>
 
 const en = {
   staff: 'Team',
+  /** The client app, where five screens stand beside each other on a phone. */
+  app: 'App',
+  /** The same two states where there is room for one word. */
+  short: { live: 'Live', mine: 'Draft' },
   modes: { images: 'Name, pictures', signin: 'Sign-in' },
   part: { name: 'Name', alt: 'Banner words' },
   partOf: enPart,
+  chip: {
+    colour: 'Colour',
+    corners: 'Corners',
+    tone: 'Background',
+    signin: 'Sign-in page',
+    nameEn: 'English name',
+    nameAr: 'Arabic name',
+    altEn: 'Banner words, English',
+    altAr: 'Banner words, Arabic',
+  } as Record<string, string>,
+  changes: 'Not published yet',
+  putBack: (part: string) => `Take back: ${part}`,
+  keptWhy: 'Draft saved, only you see it',
+  keptShort: 'Only you see it',
+  notOut: 'Not published. Your changes are still here.',
+  notKept: 'Draft not saved yet. Keep this page open.',
+  peek: 'Show what’s live',
+  lifterHere: 'LIFTER sets the picture',
+  nameAndPictures: 'Name and pictures',
+  reset: 'Back to LIFTER’s look',
+  lifters:
+    'LIFTER sets the corners, the background, the sign-in page and the waiting pictures.',
   by: (who: string, when: string) => `Published by ${iso(who)}, ${when}`,
-  reach: reach('en', 'everything its team and clients see'),
-  reachShort: reachShort('en', 'its team and clients'),
+  reach: reach('en', 'its team and clients'),
+  reachShort: reachShort('en', 'Team and clients'),
   /** After ours is out: what somebody else published meanwhile is still there. */
   kept: (who: string, parts: string[]) =>
     `Published. ${iso(who)} also changed the ${list('en', parts.map(enPart))} while this was open, and that is live too.`,
@@ -126,11 +155,34 @@ const en = {
 type LookWords = typeof en;
 const ar: LookWords = {
   staff: 'الفريق',
+  app: 'التطبيق',
+  short: { live: 'منشور', mine: 'مسودة' },
   modes: { images: 'الاسم والصور', signin: 'الدخول' },
   part: { name: 'الاسم', alt: 'وصف البانر' },
   partOf: arPart,
-  by: (who, when) => `آخر نشر: ${iso(who)}، ${when}`,
-  reach: reach('ar', 'كل اللي الفريق والعملاء بيشوفوه'),
+  chip: {
+    colour: 'اللون',
+    corners: 'الحواف',
+    tone: 'الخلفية',
+    signin: 'صفحة الدخول',
+    nameEn: 'الاسم الإنجليزي',
+    nameAr: 'الاسم العربي',
+    altEn: 'وصف البانر بالإنجليزي',
+    altAr: 'وصف البانر بالعربي',
+  },
+  changes: 'لسه ما اتنشرش',
+  putBack: (part) => `رجّع ${part} زي ما كان`,
+  keptWhy: 'مسودة محفوظة ليك بس',
+  keptShort: 'محدش شايفه غيرك',
+  notOut: 'ما اتنشرش. تغييراتك لسه موجودة.',
+  notKept: 'المسودة لسه ما اتحفظتش. سيب الصفحة مفتوحة.',
+  peek: 'اعرض المنشور دلوقتي',
+  lifterHere: 'الصورة بتحددها LIFTER',
+  nameAndPictures: 'الاسم والصور',
+  reset: 'رجوع لشكل LIFTER',
+  lifters: 'الحواف والخلفية وصفحة الدخول وصور الانتظار بتحددها LIFTER.',
+  by: (who, when) => `آخر نشر: ${iso(who)}، ${since(when)}`,
+  reach: reach('ar', 'الفريق والعملاء'),
   reachShort: reachShort('ar', 'الفريق والعملاء'),
   kept: (who, parts) =>
     `اتنشر. ${iso(who)} كمان غيّر ${list('ar', parts.map(arPart))} والصفحة مفتوحة، والتغيير ده شغال برضه.`,
@@ -159,7 +211,7 @@ const ar: LookWords = {
   clash: {
     first: 'اختار واحد الأول.',
     ask: (who, part, when) =>
-      `${iso(who)} نشر تغيير في ${part} ${when}. الناس تشوف أنهي واحد؟`,
+      `${iso(who)} نشر تغيير في ${part} ${since(when)}. الناس تشوف أنهي واحد؟`,
     live: 'شغال دلوقتي',
     mine: 'اختيارك، لسه ما اتنشرش',
     blank: 'من غير كلام',

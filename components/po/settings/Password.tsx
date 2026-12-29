@@ -73,7 +73,7 @@ export function Password({
   locale,
   recovery,
 }: {
-  port: SettingsPort;
+  port: Pick<SettingsPort, 'changePassword'>;
   w: SettingsWords;
   locale: Locale;
   recovery: string;
