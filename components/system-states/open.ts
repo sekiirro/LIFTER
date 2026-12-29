@@ -97,7 +97,7 @@ export function open({ way, copy, box, hole }: Opening) {
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.5))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
     if (strip) strip.style.opacity = String(ROLL(part(t, 0, 0.34)));
-    const said = String(1 - part(t, 0.26, 0.5));
+    const said = String(1 - part(t, 0.18, 0.4));
     for (const x of words) x.style.opacity = said;
     const p = part(t, 0.36, 1);
     copy.style.transform = `scale(${1 + 2.6 * NEAR(p)})`;
