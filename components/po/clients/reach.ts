@@ -26,7 +26,7 @@ export function room(): { top: number; bottom: number } {
     bottom: Math.min(seen, ...low) - 12,
   };
 }
-export function bring(el: Element | null | undefined) {
+export function bring(el: Element | null | undefined, slack = 1) {
   if (!el) return;
   const r = el.getBoundingClientRect(),
     { top, bottom } = room(),
@@ -37,7 +37,7 @@ export function bring(el: Element | null | undefined) {
         : r.top < top
           ? Math.max(r.top - top, r.bottom - bottom)
           : 0;
-  if (Math.abs(by) < 1) return;
+  if (Math.abs(by) < slack) return;
   window.scrollBy({
     top: by,
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -55,13 +55,14 @@ export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
     if (!on) return;
     const now = () => bring(ref.current),
       soon = requestAnimationFrame(now);
-    /* Once more when what was opened, and the frame's own bars, have come to rest. */
-    let late = window.setTimeout(now, 380);
+    /* Looked at once more when what was opened, and the frame's own bars, have come to rest: the few pixels of an opening are no reason to move again. */
+    const rest = () => bring(ref.current, 14);
+    let late = window.setTimeout(rest, 380);
     const typed = () => {
       if (!ref.current?.contains(document.activeElement)) return;
       now();
       clearTimeout(late);
-      late = window.setTimeout(now, 380);
+      late = window.setTimeout(rest, 380);
     };
     /* Whoever scrolls by hand meanwhile has decided where they want to be. */
     const moved = () => clearTimeout(late);
