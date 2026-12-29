@@ -21,6 +21,7 @@ import {
   type Receipt,
   type Sum,
   type Tab,
+  type Ways,
 } from '../../../lib/platform-owner/registration-approvals';
 import { cairoIso } from '../../approvals/inbox/format';
 
@@ -35,15 +36,6 @@ export type Approval = {
   confirmed: true;
   /** They were rejected before, and this takes that back. */
   again: boolean;
-};
-/** What this reader can do about something that stands in the way. Whoever can't is told who can. */
-export type Ways = {
-  /** Start a suspended workspace again. */
-  resume: boolean;
-  /** Make room for more clients. */
-  seats: boolean;
-  /** Correct a payment that is on record. */
-  correct: boolean;
 };
 /** Everything the page asks of the server. `null` always means "could not be read", never "nothing there". */
 export type ApprovalsPort = {
@@ -74,10 +66,12 @@ export type Flight = {
 export class Stories {
   private known = new Map<string, { story: Detail; at: number }>();
   private asked = new Map<string, Promise<Detail | null>>();
-  /** Which request already went out for a decision. It outlives the card, so coming back sends the same one. */
-  readonly sent = new Map<string, string>();
   readonly flights = new Map<string, Flight>();
-  constructor(private port: ApprovalsPort) {}
+  constructor(
+    private port: ApprovalsPort,
+    /** Which request already went out for a decision. It outlives the card, and on real data the page: the same one goes again. */
+    readonly sent: Map<string, string> = new Map(),
+  ) {}
   learn(stories: readonly Detail[]) {
     const at = Date.now();
     for (const story of stories) this.known.set(story.id, { story, at });

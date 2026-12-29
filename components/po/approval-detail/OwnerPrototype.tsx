@@ -11,7 +11,10 @@ import {
   type ReactNode,
 } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
-import { queryFrom } from '../../../lib/platform-owner/registration-approvals';
+import {
+  queryFrom,
+  WAYS,
+} from '../../../lib/platform-owner/registration-approvals';
 import { ApprovalsContext } from '../approvals/store';
 import { useDeckContext } from '../deck/context';
 import { finishOf } from '../deck/core';
@@ -25,9 +28,6 @@ import { sampleServer, SCENES, type Log, type Scene } from './sample';
 import { visitTo } from './visit';
 import './prototype.css';
 
-/** A gym owner decides, and leaves the rest to LIFTER. */
-const NONE = { resume: false, seats: false, correct: false };
-
 function stage(kind: OwnerCase, scene: Scene) {
   const gyms = gymsFor(kind).map((w, i) => ({
     ...w,
@@ -35,7 +35,7 @@ function stage(kind: OwnerCase, scene: Scene) {
     ...(scene === 'suspended' && !i ? { status: 'suspended' as const } : {}),
   }));
   const servers = new Map(
-    gyms.map((w, i) => [w.id, sampleServer(scene, !!i, NONE)]),
+    gyms.map((w, i) => [w.id, sampleServer(scene, !!i, WAYS.workspace_owner)]),
   );
   const known = new Map([...servers].map(([id, s]) => [id, visitTo(s)]));
   const decisions = () => {

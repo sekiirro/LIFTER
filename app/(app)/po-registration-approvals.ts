@@ -6,6 +6,7 @@
  */
 import { getActor } from '../../lib/auth/actor';
 import {
+  decider,
   isQuery,
   type Query,
   type Receipt,
@@ -40,10 +41,12 @@ export async function readClientRoomAction(ws: string) {
 }
 
 /** `who`: the account the page was opened with. A decision is never recorded in another one's name. */
-async function refused(who: string) {
+async function refused(who: string, ws: string) {
   const actor = await getActor();
-  if (!actor || actor.deleted || actor.role !== 'platform_owner')
-    return { status: 'not_permitted' as const };
+  if (!actor || !decider(actor, ws))
+    return actor && actor.userId !== who
+      ? { status: 'switched' as const }
+      : { status: 'not_permitted' as const };
   return actor.userId === who ? null : { status: 'switched' as const };
 }
 
@@ -61,7 +64,7 @@ export async function approveRegistrationForAction(
     again: boolean;
   },
 ): Promise<Answer<Receipt>> {
-  const no = await refused(who);
+  const no = await refused(who, ws);
   if (no) return no;
   const got = await executeRegistrationApprovalAction(
     a?.again === true ? 'reconsider' : 'approve',
@@ -105,7 +108,7 @@ export async function rejectRegistrationForAction(
   id: string,
   key: string,
 ): Promise<Answer<{ id: string }>> {
-  const no = await refused(who);
+  const no = await refused(who, ws);
   if (no) return no;
   const got = await executeRegistrationApprovalAction('reject', {
     workspaceId: ws,

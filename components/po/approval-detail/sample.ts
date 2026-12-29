@@ -5,15 +5,17 @@
 import { cairoIso, shiftDay } from '../../approvals/inbox/format';
 import {
   PAGE,
+  WAYS,
   type Detail,
   type Item,
   type Part,
   type Query,
   type Reading,
   type Receipt,
+  type Ways,
 } from '../../../lib/platform-owner/registration-approvals';
 import type { DeckWorkspace } from '../deck/core';
-import type { Approval, Ways } from '../approvals/store';
+import type { Approval } from '../approvals/store';
 import type { ReviewPort } from './visit';
 
 export const SCENES = [
@@ -256,7 +258,7 @@ export function sampleServer(
   scene: Scene,
   /** Another gym of the same owner has other people. */
   branch = false,
-  ways: Ways = { resume: true, seats: true, correct: true },
+  ways: Ways = WAYS.platform_owner,
 ): ReviewPort & { log: Log; waiting: () => Detail[] } {
   const all = branch ? others() : people(scene);
   const sent = new Map<string, Receipt>();

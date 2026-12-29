@@ -13,11 +13,13 @@ import {
   approveRegistrationForAction,
   readRegistrationAction,
   readRegistrationsAction,
+  readReviewAboutAction,
   rejectRegistrationForAction,
 } from '../../../app/(app)/po-registration-approvals';
 import { queryFrom } from '../../../lib/platform-owner/registration-approvals';
 
 const ws = '00000000-0000-4000-8000-000000000001';
+const other = '00000000-0000-4000-8000-000000000009';
 const id = '00000000-0000-4000-8000-000000000002';
 const key = '00000000-0000-4000-8000-000000000003';
 const who = '00000000-0000-4000-8000-00000000000a';
@@ -47,33 +49,71 @@ describe('what the Registration approvals page may ask', () => {
     m.actor.mockResolvedValue({
       userId: who,
       role: 'platform_owner',
+      activeWorkspaceIds: [],
       deleted: false,
     });
   });
 
   it.each([
     [null],
-    [{ role: 'workspace_owner', deleted: false }],
-    [{ role: 'trainer', deleted: false }],
-    [{ role: 'platform_owner', deleted: true }],
-  ])('answers nobody but the Platform Owner: %j', async (actor) => {
-    m.actor.mockResolvedValue(actor);
-    expect(await readRegistrationsAction(ws, query)).toBeNull();
-    expect(await readRegistrationAction(ws, id)).toBeNull();
-    expect(await approveRegistrationForAction(who, ws, approval)).toEqual({
-      status: 'not_permitted',
+    [{ role: 'workspace_owner', activeWorkspaceIds: [] }],
+    [{ role: 'workspace_owner', activeWorkspaceIds: [other] }],
+    [{ role: 'trainer', activeWorkspaceIds: [ws] }],
+    [{ role: 'sales', activeWorkspaceIds: [ws] }],
+    [{ role: 'platform_owner', activeWorkspaceIds: [], deleted: true }],
+  ])(
+    'answers nobody who doesn’t decide in this workspace: %j',
+    async (actor) => {
+      m.actor.mockResolvedValue(actor && { userId: who, ...actor });
+      expect(await readRegistrationsAction(ws, query)).toBeNull();
+      expect(await readRegistrationAction(ws, id)).toBeNull();
+      expect(await approveRegistrationForAction(who, ws, approval)).toEqual({
+        status: 'not_permitted',
+      });
+      expect(await rejectRegistrationForAction(who, ws, id, key)).toEqual({
+        status: 'not_permitted',
+      });
+      expect(m.rpc).not.toHaveBeenCalled();
+      expect(m.run).not.toHaveBeenCalled();
+    },
+  );
+
+  it('lets whoever owns this gym read and decide, and asks their own question about the person', async () => {
+    m.actor.mockResolvedValue({
+      userId: who,
+      role: 'workspace_owner',
+      activeWorkspaceIds: [ws],
     });
-    expect(await rejectRegistrationForAction(who, ws, id, key)).toEqual({
-      status: 'not_permitted',
+    m.rpc.mockResolvedValue({
+      data: { status: 'ok', twins: [], coach_state: null, coach_name: null },
+      error: null,
     });
-    expect(m.rpc).not.toHaveBeenCalled();
-    expect(m.run).not.toHaveBeenCalled();
+    expect(await readReviewAboutAction(ws, id)).toEqual({
+      twins: [],
+      coach: null,
+    });
+    expect(m.rpc).toHaveBeenLastCalledWith('wo_registration_review', {
+      p_workspace_id: ws,
+      p_client_id: id,
+    });
+    m.run.mockResolvedValue({ status: 'ok', receipt });
+    expect(await approveRegistrationForAction(who, ws, approval)).toMatchObject(
+      { status: 'ok' },
+    );
+    m.actor.mockResolvedValue({
+      userId: who,
+      role: 'platform_owner',
+      activeWorkspaceIds: [],
+    });
+    await readReviewAboutAction(ws, id);
+    expect(m.rpc.mock.lastCall![0]).toBe('registration_review_context');
   });
 
   it('records nothing in the name of an account that signed in after the page was opened', async () => {
     m.actor.mockResolvedValue({
       userId: '00000000-0000-4000-8000-00000000000b',
       role: 'platform_owner',
+      activeWorkspaceIds: [],
       deleted: false,
     });
     expect(await approveRegistrationForAction(who, ws, approval)).toEqual({

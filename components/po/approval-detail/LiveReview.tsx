@@ -3,7 +3,10 @@
 /** The review on real data. The person is read by the server; moving on to others happens here, without leaving the page. */
 import { usePathname } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
-import type { Detail } from '../../../lib/platform-owner/registration-approvals';
+import type {
+  Detail,
+  Ways,
+} from '../../../lib/platform-owner/registration-approvals';
 import { queryFrom } from '../../../lib/platform-owner/registration-approvals';
 import { ApprovalsContext } from '../approvals/store';
 import { useDeckPage } from '../deck/context';
@@ -13,10 +16,13 @@ import { Sure } from './Return';
 
 export function LiveReview({
   who,
+  ways,
   ws,
   story,
 }: {
   who: string;
+  /** What this account can do besides deciding. */
+  ways: Ways;
   ws: string;
   /** null: it could not be read. */
   story: Detail | null;
@@ -24,7 +30,7 @@ export function LiveReview({
   const { refresh } = useDeckPage();
   const tell = useCallback(() => void refresh(), [refresh]);
   const [visit] = useState(() => {
-    const visit = liveVisit(who, ws);
+    const visit = liveVisit(who, ws, ways);
     if (story) visit.stories.learn([story]);
     return visit;
   });

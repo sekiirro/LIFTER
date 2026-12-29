@@ -7,6 +7,7 @@ import {
   queryFrom,
   type Query,
   type Reading,
+  type Ways,
 } from '../../../lib/platform-owner/registration-approvals';
 import { useDeckPage } from '../deck/context';
 import { Arrival } from './Arrival';
@@ -19,6 +20,7 @@ const shown = new WeakSet<Promise<Reading | null>>();
 
 export function LiveApprovals({
   who,
+  ways,
   ws,
   query,
   find,
@@ -26,6 +28,8 @@ export function LiveApprovals({
 }: {
   /** The account the server made this page for. */
   who: string;
+  /** What this account can do besides deciding. */
+  ways: Ways;
   ws: string;
   query: Query;
   /** Someone the address asked for when the page was made. */
@@ -38,7 +42,7 @@ export function LiveApprovals({
   /* Going back restores the page as the server first made it, but the address as it was left. The address is right. */
   const [page] = useState(() => {
     const here = queryFrom((key) => params.get(key));
-    const visit = liveVisit(who, ws);
+    const visit = liveVisit(who, ws, ways);
     return {
       ws,
       port: visit.port,
