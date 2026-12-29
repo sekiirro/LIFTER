@@ -26,7 +26,7 @@ import {
   setGoalAction,
   setIntakeAction,
 } from '../../../app/(app)/po-clients';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
 import { FileProvider, LangProvider, type File } from './kit';

@@ -44,7 +44,10 @@ export function ClientsEmptyState({
       }).format(n),
     [locale],
   );
-  const columns = CLIENT_COLUMNS.filter((column) => column.id !== 'client');
+  const columns = CLIENT_COLUMNS.filter(
+    /* One gym is empty here, so no column says which. */
+    (column) => column.id !== 'client' && column.id !== 'workspace',
+  );
   return (
     <section
       className="ct-empty"

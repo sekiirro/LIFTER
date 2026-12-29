@@ -1,13 +1,14 @@
 'use client';
 
 /** In a Lab the client's own header folds into the bar above it. Nothing of this page's styles reaches the Labs. */
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import { backToList } from '../../../lib/client-directory/list-address';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { CompactClientHeader } from '../../client-record/CompactClientHeader';
 import { StatusPill, type StatusKey } from '../../ds/StatusPill';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { sayIn } from './kit';
 import type { Life } from './model';
-import { fileHref, lifeWords, listHref, sectionNames, TABS } from './Record';
+import { fileHref, lifeWords, sectionNames, TABS } from './Record';
 
 const TONE: Record<string, StatusKey> = {
   pending_approval: 'pending',
@@ -44,7 +45,7 @@ export function LabHead({
   return (
     <CompactClientHeader
       rtl={locale === 'ar'}
-      back={{ href: listHref(list, ws), label: t('Clients', 'العملاء') }}
+      back={{ href: backToList(list, ws, id), label: t('Clients', 'العملاء') }}
       name={name}
       status={
         <StatusPill status={TONE[life] ?? 'awaitingActivation'}>

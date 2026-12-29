@@ -14,6 +14,8 @@ export type ListLook = {
   face?: (row: ClientDirectoryRow, size: number) => ReactNode;
   leave?: (row: Element | null, go: () => void) => void;
   po: boolean;
+  /** Clients of more than one gym stand here, so a row says which. */
+  many: boolean;
   /** Names on this page that more than one person has. */
   twins: ReadonlySet<string>;
   client: (
@@ -25,6 +27,7 @@ export type ListLook = {
 };
 export const PLAIN: ListLook = {
   po: false,
+  many: false,
   twins: new Set(),
   client: (id, _ws, target = 'overview') => rowActionHref(id, target),
   workspace: (id) => `/clients?workspace=${id}`,

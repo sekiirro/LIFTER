@@ -46,7 +46,8 @@ export function rowsFrom(raw: Raw): RowFacts | null {
         type = str(line.type);
       let pic: RowPicture | null = null;
       if (r.term) {
-        const t = termFrom(rec(r.term)),
+        /* A gym's owner is sent no prices with the list, and the drawing needs none. */
+        const t = termFrom({ price: 0, cur: '-', ...rec(r.term) }),
           ice = (Array.isArray(r.ice) ? r.ice : []).map(
             (i): [string, number] => [
               String((i as unknown[])[0]),

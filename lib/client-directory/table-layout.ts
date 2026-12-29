@@ -233,6 +233,47 @@ export function resolveColumns(
   });
 }
 
+/** The narrowest a first look still reads at. The styles lower these on a small laptop (`--fit-*`, by the list's own width). */
+const FIT_WIDTH: Record<ClientsColumnId, number> = {
+  client: 256,
+  workspace: 130,
+  status: 102,
+  package: 140,
+  trainer: 140,
+  expiry: 270,
+  urgency: 156,
+  joined: 88,
+};
+
+/** Columns still at the first look's width give way together on a smaller screen. One the person sized stays as sized. */
+export function fitColumns(
+  columns: readonly ResolvedColumn[],
+  first: ClientTablePreferencesShape,
+): ResolvedColumn[] {
+  const own = new Map(first.columns.map((c) => [c.id, c.width]));
+  return columns.map((column) => {
+    const least = FIT_WIDTH[column.id];
+    return own.get(PREF_ID[column.id]) === column.width && least < column.width
+      ? {
+          ...column,
+          track: `minmax(var(--fit-${column.id}, ${least}px), ${column.width}px)`,
+          min: least,
+        }
+      : column;
+  });
+}
+
+/** The first look's grid: what is over goes to the row's own actions, at its end. */
+export function fitTemplate(
+  columns: readonly ResolvedColumn[],
+  actions: boolean,
+): string {
+  return [
+    ...columns.map((column) => column.track),
+    actions ? 'minmax(var(--fit-actions, 92px), 1fr)' : 'minmax(0, 1fr)',
+  ].join(' ');
+}
+
 /** Template for the grid: when no column is fluid a trailing spacer absorbs the free space. */
 export function gridTemplate(columns: readonly ResolvedColumn[]): string {
   const tracks = columns.map((column) => column.track);

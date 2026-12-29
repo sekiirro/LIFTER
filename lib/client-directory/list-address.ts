@@ -24,6 +24,8 @@ export type ListAddress = {
   page: number;
   /** How many hours before the end count as ending soon, when it is not the list's own 72. */
   within?: number;
+  /** The client somebody comes back from. The list opens where they stand today; it is never written back. */
+  at?: string;
 };
 const KEY: Record<keyof FilterState, string> = {
   workspaceIds: 'in',
@@ -69,7 +71,9 @@ export function readListAddress(q: Query): ListAddress {
   for (const c of FILTER_CATEGORIES) filters[c] = all(q[KEY[c]]).slice(0, 100);
   /* Another page's link: one state as that page counts it, or one coach. */
   const state = all(q.state)[0],
-    coach = all(q.trainer)[0];
+    coach = all(q.trainer)[0],
+    at = all(q.at)[0];
+  if (!filters.status!.length) filters.status = all(q.status).slice(0, 10);
   if (state && Object.hasOwn(STATE, state))
     filters.status = STATE[state as ClientState];
   if (all(q.coach)[0] === 'none') filters.trainerIds = [TRAINER_UNASSIGNED];
@@ -90,6 +94,7 @@ export function readListAddress(q: Query): ListAddress {
     ...(Number.isSafeInteger(within) && within > 0 && within <= 8760
       ? { within }
       : {}),
+    ...(at && isUuid(at) ? { at } : {}),
   };
 }
 /** Writes it over what is there: `workspace` and anything else stay. */
@@ -106,6 +111,9 @@ export function writeListAddress(
     'dir',
     'within',
     'state',
+    'status',
+    'package',
+    'at',
     'coach',
     'trainer',
     ...Object.values(KEY),
@@ -121,4 +129,11 @@ export function writeListAddress(
   if (a.within) on.set('within', String(a.within));
   if (a.page > 0) on.set('page', String(a.page + 1));
   return on;
+}
+
+/** The way back from a client: the list they were opened from, and who was on the screen last. */
+export function backToList(list: string, workspaceId: string, client: string) {
+  const q = new URLSearchParams(list || { workspace: workspaceId });
+  q.set('at', client);
+  return `/clients?${q}`;
 }

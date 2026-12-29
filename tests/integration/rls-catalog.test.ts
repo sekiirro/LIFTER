@@ -124,6 +124,9 @@ const poSharingPrivate = [
 // The Platform Owner's Clients pages.
 const poClientsPrivate = [
   'client_entitlements',
+  'client_list_facts',
+  'client_list_place',
+  'owns_client_list',
   'client_terms',
   'client_weeks',
   'po_client_list',
