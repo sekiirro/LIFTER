@@ -205,13 +205,16 @@ html[dir='rtl']::view-transition-old(nx-sheet),
 html[dir='rtl']::view-transition-new(nx-sheet) {
   object-position: right top;
 }
-/* The old drawing leaves before the new one arrives, so no number is ever read twice. */
-::view-transition-old(nx-sheet),
-::view-transition-old(nx-solo) {
-  animation: nx-out 90ms ease both;
+/* The new drawing stands there from the first frame: no number is read twice, and the sheet is never seen empty. */
+::view-transition-old(nx-sheet) {
+  animation: none;
+  opacity: 0;
 }
 ::view-transition-new(nx-sheet) {
-  animation: nx-in 160ms ease 40ms both;
+  animation: none;
+}
+::view-transition-old(nx-solo) {
+  animation: nx-out 90ms ease both;
 }
 ::view-transition-new(nx-solo) {
   animation: nx-drop 260ms var(--ease, ease) 80ms both;

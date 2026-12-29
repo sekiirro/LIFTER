@@ -3238,8 +3238,8 @@ html[data-ec-focus] .dk-stage::before {
     justify-self: start;
   }
 }
-/* In and out, the sheet is one object that grows into the room the panels leave. The old drawing leaves before the new
-   one arrives, so no number is read twice. */
+/* In and out, the sheet is one object that grows into the room the panels leave. The new drawing stands in it from
+   the first frame: no number is read twice, and the sheet is never seen empty. */
 html[data-ec-morph] .ec-pane[data-pane='page'] {
   view-transition-name: ec-sheet;
 }
@@ -3262,10 +3262,11 @@ html[dir='rtl']::view-transition-new(ec-sheet) {
   object-position: right top;
 }
 ::view-transition-old(ec-sheet) {
-  animation: ec-morph-out 90ms ease both;
+  animation: none;
+  opacity: 0;
 }
 ::view-transition-new(ec-sheet) {
-  animation: ec-morph-in 160ms ease 40ms both;
+  animation: none;
 }
 html[data-ec-morph]::view-transition-old(root) {
   animation: ec-morph-out 130ms ease both;
