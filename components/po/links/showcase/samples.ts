@@ -76,13 +76,7 @@ const links = (n: number): Link[] =>
       valid_until: iso(made + 24 * H),
       opened_at: i % 2 || used ? iso(made + 0.4 * H) : null,
       consumed_at: used ? iso(made + 0.9 * H) : null,
-      status: used
-        ? 'consumed'
-        : over
-          ? 'expired'
-          : i % 2
-            ? 'opened'
-            : 'valid',
+      status: used ? 'consumed' : over ? 'expired' : i % 2 ? 'opened' : 'valid',
       note: i === 1 ? 'صاحبة سلمى، كلمتني على الواتساب' : null,
       by: 'Mona Nabil',
       client: used
@@ -145,7 +139,9 @@ export function pageFor(scene: string, q: LinksQuery): LinksPage {
     currencies: ['EGP', 'USD'],
     durations: [30, 90, 180, 360],
     facets: {
-      payment: count((l) => (l.installments.length ? 'installments' : 'single')),
+      payment: count((l) =>
+        l.installments.length ? 'installments' : 'single',
+      ),
       market: count((l) => l.market ?? ''),
       currency: count((l) => l.currency),
       duration: count((l) => String(l.duration_days)),

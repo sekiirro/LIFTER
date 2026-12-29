@@ -9,7 +9,13 @@ export const num = (minor: number) =>
 const ltr = (s: string) => `\u2066${s}\u2069`;
 export const money = (minor: number, currency: string) =>
   ltr(`${num(minor)} ${currency}`);
-export function Money({ minor, currency }: { minor: number; currency: string }) {
+export function Money({
+  minor,
+  currency,
+}: {
+  minor: number;
+  currency: string;
+}) {
   return (
     <bdi className="of-money" dir="ltr">
       {num(minor)} <small>{currency}</small>
@@ -40,11 +46,7 @@ const arLength = (days: number) => {
         : `${n} شهر`;
 };
 const enLength = (days: number) =>
-  days % 30
-    ? `${days} days`
-    : days === 30
-      ? '1 month'
-      : `${days / 30} months`;
+  days % 30 ? `${days} days` : days === 30 ? '1 month' : `${days / 30} months`;
 
 const ar = {
   title: 'الباقات',
@@ -106,7 +108,8 @@ const en: typeof ar = {
         : `until ${day.en.format(new Date(last))}`,
   pick: (o) => `${o.name}, ${enLength(o.days)}, ${money(o.minor, o.currency)}`,
   empty: 'No packages on sale yet',
-  emptyWhy: 'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
+  emptyWhy:
+    'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
   start: 'Start',
   extra: (d) => `${d} more`,
   shot: 'Length by monthly price',
@@ -122,15 +125,16 @@ export function spoken(d: Diff, l: Locale): ReactNode {
   const n = (o: Offer) => <bdi>{o.name}</bdi>;
   if (l === 'ar') {
     const way = (x: number) => (x > 0 ? 'أغلى' : 'أرخص');
-    const who = d.sameLevel && !d.sameLength && !!d.of.season === !!d.than.season
-      ? t.the(d.of.days)
-      : d.sameLength
-        ? n(d.of)
-        : (
-            <>
-              {n(d.of)} {t.length(d.of.days)}
-            </>
-          );
+    const who =
+      d.sameLevel && !d.sameLength && !!d.of.season === !!d.than.season ? (
+        t.the(d.of.days)
+      ) : d.sameLength ? (
+        n(d.of)
+      ) : (
+        <>
+          {n(d.of)} {t.length(d.of.days)}
+        </>
+      );
     const month =
       d.month === 0 ? (
         <>ونفس السعر في الشهر</>
@@ -142,7 +146,12 @@ export function spoken(d: Diff, l: Locale): ReactNode {
           {way(d.month)} بـ {m(d.month)} في الشهر
         </>
       );
-    if (!d.total) return <>{who} بنفس السعر بالظبط، {month}.</>;
+    if (!d.total)
+      return (
+        <>
+          {who} بنفس السعر بالظبط، {month}.
+        </>
+      );
     return (
       <>
         {who} {way(d.total)} بـ {m(d.total)}
@@ -163,7 +172,11 @@ export function spoken(d: Diff, l: Locale): ReactNode {
       </>
     );
   if (!d.total)
-    return <>{who}: the same total, {m(d.month)} {way(d.month)} a month.</>;
+    return (
+      <>
+        {who}: the same total, {m(d.month)} {way(d.month)} a month.
+      </>
+    );
   return (
     <>
       {who} {d.sameLevel && !d.sameLength ? 'cost' : 'costs'} {m(d.total)}{' '}

@@ -19,7 +19,6 @@ export function Runs({
   const t = wordsFor(l);
   const { a, b, diff, offers, levels, lengths, take, hold } = desk;
   const rail = useRef<HTMLDivElement>(null);
-  const on = useRef(false);
   if (!a) return null;
   const wide = Math.max(...lengths);
   const w = (n: number): CSSProperties => ({ ['--w' as string]: n / wide });
@@ -47,11 +46,9 @@ export function Runs({
       <div className="of-bar" style={w(o.days)}>
         <i
           onPointerDown={(e) => {
-            on.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
-          onPointerMove={(e) => on.current && pull(o, go, e)}
-          onPointerUp={() => (on.current = false)}
+          onPointerMove={(e) => !!e.buttons && pull(o, go, e)}
         />
       </div>
     </div>

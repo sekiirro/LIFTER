@@ -70,8 +70,7 @@ export type Diff = {
 };
 /** The longer one is spoken about; at one length, the higher level; at one level, the seasonal one. */
 export function differ(a: Offer, b: Offer): Diff {
-  const rank = (o: Offer) =>
-    o.days * 100 + o.level * 10 + (o.season ? 1 : 0);
+  const rank = (o: Offer) => o.days * 100 + o.level * 10 + (o.season ? 1 : 0);
   const [of, than] = rank(a) >= rank(b) ? [a, b] : [b, a];
   return {
     of,

@@ -217,12 +217,12 @@
   inset-block: 30px 54px;
   inset-inline: 32px;
 }
-.of-field :is(i, .of-lit, .of-round, .of-step, .of-season) {
+.of-field :is(i, .of-step, .of-season) {
   position: absolute;
   inset-block-end: 0;
   inset-inline-start: 0;
 }
-.of-field :is(.of-body i, .of-lit, .of-round) {
+.of-field .of-body i {
   inline-size: calc(var(--w) * 100%);
   block-size: calc(var(--h) * 100%);
   border-start-end-radius: 16px;
@@ -246,23 +246,41 @@
     opacity: 0;
   }
 }
-.of-lit {
-  background: var(--gym-surface);
-  box-shadow: var(--gym-lift);
-  transition:
-    inline-size var(--slow) var(--gym-settle),
-    block-size var(--slow) var(--gym-settle);
-}
 .of-field {
   --slow: 620ms;
 }
-.of-round {
-  border: 2px solid var(--gym-text);
-  border-block-end: 0;
-  background: color-mix(in oklab, var(--gym-glow) 14%, transparent);
+.of-field .of-slab {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--w) * 100%);
+  block-size: calc(var(--h) * 100%);
+  border-start-end-radius: 16px;
+  background: color-mix(in srgb, var(--label) 17%, var(--card));
+  box-shadow:
+    inset 0 1.5px 0 color-mix(in srgb, var(--label) 34%, transparent),
+    0 0 24px -6px rgb(0 0 0 / 45%);
+  overflow: clip;
   transition:
     inline-size var(--slow) var(--gym-settle),
     block-size var(--slow) var(--gym-settle);
+}
+@starting-style {
+  .of-field .of-slab {
+    inline-size: calc(var(--w0) * 100%);
+    block-size: calc(var(--h0) * 100%);
+  }
+}
+.of-field .of-slab::before {
+  position: absolute;
+  inset: 0;
+  background: var(--gym-surface);
+  opacity: 0;
+  transition: opacity 340ms var(--gym-ease);
+  content: '';
+}
+.of-field .of-slab[data-lit]::before {
+  opacity: 1;
 }
 .of .of-price {
   position: absolute;
@@ -273,7 +291,7 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  color: var(--soft);
+  color: color-mix(in srgb, var(--label) 86%, var(--card));
   font: var(--t-small);
   white-space: nowrap;
   transition:
@@ -300,11 +318,11 @@
   font-size: 0.3em;
   opacity: 0.75;
 }
-.of .of-price:is([data-hand], [data-on-lit]) {
-  color: var(--gym-ink);
+.of .of-price {
+  z-index: 3;
 }
-.of .of-price[data-on-lit] {
-  color: color-mix(in oklab, var(--gym-ink) 84%, transparent);
+.of .of-price[data-hand] {
+  color: var(--gym-ink);
 }
 .of .of-price em {
   color: inherit;
@@ -319,6 +337,9 @@
 }
 .of .of-price[data-thin] .of-money {
   font-size: min(var(--size), 24px);
+}
+.of :is(.of-step, .of-season, .of-pull) {
+  z-index: 3;
 }
 .of .of-step {
   inset-inline-start: calc(var(--from) * 100%);
@@ -365,7 +386,7 @@
   inset-inline-start: auto;
   inset-inline-end: calc((1 - var(--w)) * 100% + 12px);
   inset-block-end: calc(var(--h) * 100%);
-  z-index: 1;
+  z-index: 4;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -546,45 +567,50 @@
 }
 
 /* ---- the spoken answer */
-/* The one lit thing here is the line in hand. */
 .of-speech {
   position: relative;
-  isolation: isolate;
-}
-.of-speech::before {
-  position: absolute;
-  z-index: -1;
-  inset-block-start: 50%;
-  inset-inline-start: -4%;
-  inline-size: 60%;
-  aspect-ratio: 2.4;
-  translate: 0 -55%;
-  background: var(--gym-halo);
-  content: '';
-}
-.of-speech {
   display: grid;
   align-content: center;
-  gap: 10px;
-  min-block-size: clamp(480px, 100dvh - 360px, 620px);
-  padding: 32px;
+  gap: 18px;
+  min-block-size: clamp(440px, 100dvh - 400px, 580px);
+  padding: 24px 32px;
 }
 .of-line {
+  display: grid;
+  gap: 4px;
+  transform-origin: 100% 0;
+}
+:root[dir='ltr'] .of-line {
+  transform-origin: 0 0;
+}
+.of-line > p {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 18px;
+  gap: 0 16px;
   color: var(--soft);
-  font: 600 54px/76px var(--font-sans);
+  font: 600 40px/64px var(--font-sans);
 }
-.of-line[data-hand] {
+.of .of-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  color: inherit;
+  font: 700 60px/76px var(--font-sans);
+  white-space: nowrap;
+}
+.of-line[data-hand] > p {
   color: var(--label);
-  font: 700 76px/100px var(--font-sans);
 }
-.of-line .of-money small {
-  font-size: 0.36em;
+.of-line[data-hand] .of-amount {
+  color: var(--gym-text);
+  font: 700 92px/104px var(--font-sans);
+  letter-spacing: -2px;
 }
-.of-line > small {
+.of-amount .of-money small {
+  font-size: 0.3em;
+}
+.of-line > p > small {
   font: var(--t-h);
 }
 .of-word {
@@ -593,17 +619,29 @@
 .of .of-word > button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font: inherit;
+  gap: 2px;
   color: inherit;
-  background: linear-gradient(var(--gym-line), var(--gym-line)) 0 92% / 100% 3px
-    no-repeat;
+  font: inherit;
 }
-.of-line[data-hand] .of-word > button {
+.of .of-word > button:hover {
   color: var(--gym-text);
 }
 .of .of-word svg {
-  opacity: 0.6;
+  opacity: 0.45;
+}
+.of .of-offer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  font: var(--t-name);
+}
+.of .of-offer:hover {
+  background: var(--gym-wash);
 }
 .of-options {
   position: absolute;
@@ -615,7 +653,7 @@
   padding: 6px;
   border-radius: var(--radius-2xl);
   background: var(--card);
-  box-shadow: var(--shadow-popover, 0 16px 48px rgb(0 0 0 / 40%));
+  box-shadow: 0 16px 48px rgb(0 0 0 / 40%);
   font: var(--t-name);
   animation: of-open 260ms var(--gym-ease);
 }
@@ -635,9 +673,6 @@
   border-radius: 12px;
   text-align: start;
 }
-.of .of-options button > span {
-  display: grid;
-}
 .of .of-options button:hover {
   background: var(--quiet);
 }
@@ -645,21 +680,7 @@
   background: var(--gym-wash-strong);
   color: var(--gym-text);
 }
-.of-turn {
-  display: inline-block;
-}
-.of-turn > span {
-  display: inline-block;
-  animation: of-turn 420ms var(--gym-ease);
-}
-@keyframes of-turn {
-  from {
-    opacity: 0;
-    translate: 0 0.5em;
-  }
-}
 .of-diff {
-  padding-block: 14px 22px;
   font: var(--t-say);
 }
 
@@ -781,6 +802,30 @@
   color: var(--gym-text);
 }
 
+/* ---- no room for the answer beside the steps: it stands above them */
+@media (min-width: 800px) and (max-width: 1239px) {
+  .of-surface .of-stage {
+    display: grid;
+    gap: 16px;
+    block-size: auto;
+    padding: 20px 28px 54px;
+  }
+  .of-surface :is(.of-levels, .of-say) {
+    position: static;
+    inline-size: auto;
+    justify-self: start;
+  }
+  .of-field {
+    position: relative;
+    inset: auto;
+    block-size: clamp(300px, 100dvh - 440px, 420px);
+  }
+  /* The seasonal mark keeps the upper edge to itself. */
+  .of .of-price:not([data-thin]) {
+    align-content: end;
+    padding-block-end: 14px;
+  }
+}
 /* ---- phone */
 @media (max-width: 799px) {
   .of {
@@ -908,12 +953,20 @@
     min-block-size: 440px;
     padding: 8px 4px;
   }
-  .of-line {
-    gap: 0 10px;
-    font: 600 28px/44px var(--font-sans);
+  .of-speech {
+    gap: 12px;
   }
-  .of-line[data-hand] {
-    font: 700 40px/58px var(--font-sans);
+  .of-line > p {
+    gap: 0 8px;
+    font: 600 24px/38px var(--font-sans);
+  }
+  .of .of-amount {
+    gap: 8px;
+    font: 700 34px/44px var(--font-sans);
+  }
+  .of-line[data-hand] .of-amount {
+    font: 700 52px/62px var(--font-sans);
+    letter-spacing: -1px;
   }
   .of-runs .of-stage {
     padding: 16px;
@@ -938,13 +991,21 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .of :is(.of-lit, .of-round, .of-pull, .of-bar, .of-extra) {
+  .of :is(.of-slab, .of-pull, .of-bar, .of-extra) {
     transition: none;
   }
-  .of :is(.of-turn > span, .of-options, .of-price, .of-body) {
+  .of :is(.of-options, .of-price, .of-body) {
     animation: none;
   }
   .of .of-price {
     transition: none;
+  }
+}
+@media (max-width: 359px) {
+  .of-head {
+    flex-wrap: wrap;
+  }
+  .of-ticks span:not([data-on]) {
+    display: none;
   }
 }

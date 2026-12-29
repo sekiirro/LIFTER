@@ -52,7 +52,11 @@ function Place({
   const ws = useDeckContext()?.ws?.id;
   if (/\/registration-links$/.test(path))
     return (
-      <SampleLinks key={ws} scene="full" start={q.get('package') ?? undefined} />
+      <SampleLinks
+        key={ws}
+        scene="full"
+        start={q.get('package') ?? undefined}
+      />
     );
   return /\/packages$/.test(path) ? (
     <Page key={`${ws}${look}${kind}`} look={look} kind={kind} />

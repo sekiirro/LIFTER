@@ -21,7 +21,6 @@ export function Surface({
 }) {
   const t = wordsFor(l);
   const field = useRef<HTMLDivElement>(null);
-  const pulling = useRef(false);
   const { offers, levels, lengths, a, b, diff, take } = desk;
   if (!a) return null;
   /* The frame is a year at least, so three months look like three months in every price list. A long offer stays below
@@ -50,6 +49,13 @@ export function Surface({
     }
     if (best.id !== a.id) take(best);
   };
+  /* Always in the same order: a moved element would arrive again, and what is already there only has to light up. */
+  const pair = (b ? [a, b] : [a]).toSorted((x, y) => (x.id < y.id ? -1 : 1));
+  /* A new one grows out of the one that was in hand. */
+  const from = { w: (b ?? a).days / wide, h: monthly(b ?? a) / high };
+  const front =
+    b &&
+    (b.days < a.days || (b.days === a.days && monthly(b) < monthly(a)) ? b : a);
   const row = steps(offers, a.level);
   /* The level in hand has a body; the others are only their outline. */
   const others = levels.filter((x) => x !== a.level);
@@ -58,8 +64,7 @@ export function Surface({
   /* A price stands in the part of its surface that can be seen: beside the shorter one, or above the lower one. */
   const seen = (o: Offer, than: Offer | null): CSSProperties => {
     const beside = than && o.days > than.days;
-    const above =
-      than && o.days === than.days && monthly(o) > monthly(than);
+    const above = than && o.days === than.days && monthly(o) > monthly(than);
     const from = beside ? than.days / wide : 0;
     const under = above ? monthly(than) / high : 0;
     const w = o.days / wide - from;
@@ -77,12 +82,6 @@ export function Surface({
       type="button"
       className="of-price"
       data-hand={hand || undefined}
-      data-on-lit={
-        (!hand &&
-          (o.days < a.days ||
-            (o.days === a.days && monthly(o) <= monthly(a)))) ||
-        undefined
-      }
       data-thin={
         (than &&
           o.days === than.days &&
@@ -97,6 +96,9 @@ export function Surface({
     >
       <span>
         <bdi>{o.name}</bdi> {t.length(o.days)}
+        {o.season
+          ? `${l === 'ar' ? '،' : ','} ${t.season(o.season.last, desk.shelf.today)}`
+          : null}
       </span>
       <Money minor={o.minor} currency={o.currency} />
       <em>
@@ -134,8 +136,17 @@ export function Surface({
                 >
                   <span>
                     <bdi>{o.name}</bdi> {t.length(o.days)}
+                    {o.season ? (
+                      <small>
+                        {' '}
+                        {t.season(o.season.last, desk.shelf.today)}
+                      </small>
+                    ) : null}
                   </span>
                   <Money minor={o.minor} currency={o.currency} />
+                  <em>
+                    <span dir="ltr">{num(monthly(o))}</span> {t.aMonth}
+                  </em>
                 </button>
               ) : null,
             )}
@@ -166,8 +177,20 @@ export function Surface({
               )),
             )}
           </div>
-          <div className="of-lit" style={box(a)} />
-          {b ? <div className="of-round" style={box(b)} /> : null}
+          {/* The shorter or lower one stands in front. Only what a link would be made for is lit; the other is the measure. */}
+          {pair.map((o) => (
+            <div
+              key={o.id}
+              className="of-slab"
+              data-lit={o.id === a.id || undefined}
+              style={{
+                ...box(o),
+                ['--w0' as string]: from.w,
+                ['--h0' as string]: from.h,
+                zIndex: o.id === front?.id ? 2 : 1,
+              }}
+            />
+          ))}
           {offers
             .filter((o) => !o.season && o.id !== a.id && o.id !== b?.id)
             /* The lower one lies in front, or a tall one would take its presses. */
@@ -227,18 +250,14 @@ export function Surface({
                 <small>{t.season(o.season!.last, desk.shelf.today)}</small>
               </button>
             ))}
-          {b ? label(b, a, false) : null}
-          {label(a, b, true)}
+          {pair.map((o) => label(o, o.id === a.id ? b : a, o.id === a.id))}
           <span
             className="of-pull"
             style={box(a)}
             onPointerDown={(e) => {
-              pulling.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
             }}
-            onPointerMove={(e) => pulling.current && pull(e)}
-            onPointerUp={() => (pulling.current = false)}
-            onPointerCancel={() => (pulling.current = false)}
+            onPointerMove={(e) => !!e.buttons && pull(e)}
           />
           <div className="of-ticks">
             {lengths.map((d) => (

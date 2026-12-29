@@ -96,7 +96,8 @@ export function Share({ o, b, t }: { o: Offer; b: Offer | null; t: Words }) {
           {[b, o].map((x) =>
             x ? (
               <span key={x.id}>
-                {t.length(x.days)} <Money minor={shareOf(x)} currency={x.currency} />
+                {t.length(x.days)}{' '}
+                <Money minor={shareOf(x)} currency={x.currency} />
               </span>
             ) : null,
           )}
@@ -125,7 +126,9 @@ function Text({
   if (!x) return null;
   const all = lines(x.text);
   const other = than ? textOf(than, l) : null;
-  const known = new Set(other && other.lang === x.lang ? lines(other.text) : []);
+  const known = new Set(
+    other && other.lang === x.lang ? lines(other.text) : [],
+  );
   const long = all.length > 6 || x.text.length > 320;
   return (
     <div className="of-text">
@@ -140,7 +143,10 @@ function Text({
         data-cut={(long && !open) || undefined}
       >
         {all.map((line, i) => (
-          <li key={i} data-new={(known.size > 0 && !known.has(line)) || undefined}>
+          <li
+            key={i}
+            data-new={(known.size > 0 && !known.has(line)) || undefined}
+          >
             {line}
           </li>
         ))}
@@ -179,7 +185,14 @@ export function Gets({ desk, l, t }: { desk: Desk; l: Locale; t: Words }) {
       </h2>
       <div className="of-texts">
         {same ? (
-          <Text key={a.id} o={a} than={null} l={l} t={t} head={<bdi>{a.name}</bdi>} />
+          <Text
+            key={a.id}
+            o={a}
+            than={null}
+            l={l}
+            t={t}
+            head={<bdi>{a.name}</bdi>}
+          />
         ) : (
           <>
             {b && y ? (

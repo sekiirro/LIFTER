@@ -223,15 +223,16 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
   const ready = status !== 'loading';
   const can = !block && ready && !blind;
   /* Once: closing the dialog must not open it again. A package that is not on sale any more leaves the choice open. */
-  const [awaited, setAwaited] = useState(asked);
+  const awaited = useRef(asked);
   useEffect(() => {
-    if (!awaited || !can) return;
-    setAwaited(undefined);
+    const id = awaited.current;
+    if (!id || !can) return;
+    awaited.current = undefined;
     begin(
       undefined,
-      offers.find((o) => o.versionId === awaited),
+      offers.find((o) => o.versionId === id),
     );
-  }, [awaited, can, begin, offers]);
+  }, [can, begin, offers]);
   useEffect(() => {
     if (!ready || open || showing) return;
     return tellPageKeys(t.title, [

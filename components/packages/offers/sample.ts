@@ -44,8 +44,7 @@ const RANGE: Row[] = [
   [2, 6, 300, 'USD'],
 ];
 export function shelfFor(kind: Case): Shelf {
-  const rows =
-    kind === 'empty' ? [] : kind === 'one' ? [RANGE[1]!] : RANGE;
+  const rows = kind === 'empty' ? [] : kind === 'one' ? [RANGE[1]!] : RANGE;
   const offers = rows.map(
     ([level, months, price, currency = 'EGP', season], i): Offer => ({
       id: `v-${kind === 'one' ? 1 : i}`,
@@ -55,9 +54,7 @@ export function shelfFor(kind: Case): Shelf {
       currency,
       days: months * 30,
       minor: price * 100,
-      season: season
-        ? { last: kind === 'today' ? TODAY : '2027-01-10' }
-        : null,
+      season: season ? { last: kind === 'today' ? TODAY : '2027-01-10' } : null,
       ar:
         kind === 'notext' || kind === 'one' || level === 1
           ? ''
@@ -66,10 +63,7 @@ export function shelfFor(kind: Case): Shelf {
               ? LONG
               : PLUS_AR
             : ELITE_AR,
-      en:
-        kind === 'notext' || kind === 'one' || level !== 2
-          ? ''
-          : PLUS_EN,
+      en: kind === 'notext' || kind === 'one' || level !== 2 ? '' : PLUS_EN,
       bp: 1000,
     }),
   );
