@@ -63,7 +63,8 @@ export function ClientFile({
       'Somebody changed this first. You see it as it is now.',
       'حد غيّر ده قبلك. اللي قدامك هو الوضع دلوقتي.',
     );
-  const reading = useRef(0);
+  const reading = useRef(0),
+    open = useRef<(() => Promise<Done>) | null>(null);
   const again = useCallback(async () => {
     const mine = ++reading.current,
       fresh = await port.read().catch(() => null);
@@ -72,6 +73,19 @@ export function ClientFile({
   }, [port]);
   const act = useCallback(
     async (what: () => Promise<Done>, did?: Proof): Promise<Done> => {
+      /* An earlier press may still be on its way in. It is settled first; nothing new is written on top of it. */
+      const before = open.current;
+      if (before) {
+        const settled = async (): Promise<Done> => {
+          const known = await before();
+          return known.ok
+            ? { ok: false, why: 'changed' }
+            : known.again
+              ? { ...known, again: settled }
+              : known;
+        };
+        return settled();
+      }
       const was = now.current;
       setTold(null);
       const done = await what().catch((): Done => ({
@@ -93,9 +107,10 @@ export function ClientFile({
         const settle = async (): Promise<Done> => {
           const known = await look();
           if (known.ok) setTold(LATE);
-          const open = !known.ok && !!known.again;
-          setDoubt(() => (open ? settle : null));
-          return open ? { ...known, again: settle } : known;
+          const still = !known.ok && !!known.again;
+          open.current = still ? settle : null;
+          setDoubt(() => open.current);
+          return still ? { ...known, again: settle } : known;
         };
         return settle();
       }

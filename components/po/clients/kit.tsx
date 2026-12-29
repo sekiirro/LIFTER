@@ -276,8 +276,13 @@ export function Act({
 }) {
   const { t, why } = useSay();
   const [busy, setBusy] = useState(false),
+    { doubt } = useFile(),
     [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null);
-  const look = failed?.again,
+  /* Opened while an earlier press is still unknown: it starts by looking, too. */
+  const late: Extract<Done, { ok: false }> | null =
+      failed ??
+      (doubt && !busy ? { ok: false, why: 'unsure', again: doubt } : null),
+    look = late?.again,
     run = async (f: () => Promise<Done>) => {
       setBusy(true);
       const done = await f();
@@ -291,9 +296,9 @@ export function Act({
         role="alert"
         className="cd-bad"
         data-ask={look ? '' : undefined}
-        hidden={!failed}
+        hidden={!late}
       >
-        {failed && why(failed.why)}
+        {late && why(late.why)}
       </p>
       <footer>
         <button type="button" className="cd-plain" onClick={close}>
