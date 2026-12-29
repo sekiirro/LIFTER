@@ -126,8 +126,8 @@
     },
     "/clients": {
       "desktop": {
-        "v": "ee10adae",
-        "h": { "en": 1566, "ar": 1595 },
+        "v": "6fafc6cb",
+        "h": { "en": 1371, "ar": 1595 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
           "wo-nav-home": [12, 160, 264, 32],
@@ -149,9 +149,9 @@
           "wo-nav-settings": [12, 786, 264, 32],
           "wo-search": [726, 8, 340, 40],
           "wo-notifications": [1074, 8, 40, 40],
-          "wo-clients-title": [288, 56, 992, 1510],
+          "wo-clients-title": [288, 56, 992, 1315],
           "wo-clients-search": [320, 146, 928, 52],
-          "wo-clients-table": [320, 210, 928, 1192]
+          "wo-clients-table": [320, 210, 928, 997]
         },
         "ar": {
           "wo-workspace": [0, 0, 1280, 1000],
@@ -180,7 +180,7 @@
         }
       },
       "phone": {
-        "v": "10a21408",
+        "v": "a3a2da4b",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {
@@ -204,9 +204,9 @@
           "wo-search": [248, 6, 44, 44],
           "wo-notifications": [294, 6, 44, 44],
           "wo-workspace": [8, 6, 238, 44],
-          "wo-clients-title": [0, 56, 390, 2800],
+          "wo-clients-title": [0, 56, 390, 2559],
           "wo-clients-search": [16, 148, 358, 44],
-          "wo-clients-table": [16, 204, 358, 2402]
+          "wo-clients-table": [16, 204, 358, 2161]
         },
         "ar": {
           "wo-nav-home": [310, 724, 76, 52],
@@ -229,9 +229,9 @@
           "wo-search": [98, 6, 44, 44],
           "wo-notifications": [52, 6, 44, 44],
           "wo-workspace": [144, 6, 238, 44],
-          "wo-clients-title": [0, 56, 390, 3174],
+          "wo-clients-title": [0, 56, 390, 2850],
           "wo-clients-search": [16, 164, 358, 44],
-          "wo-clients-table": [16, 220, 358, 2756]
+          "wo-clients-table": [16, 220, 358, 2432]
         }
       }
     },
