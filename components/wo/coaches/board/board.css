@@ -1,0 +1,886 @@
+.gec-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* ---- months */
+.gec-head p:has(.glb-months) {
+  margin-block-start: 2px;
+}
+.glb-months {
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  margin-inline-start: -12px;
+}
+.glb-months button {
+  position: relative;
+  min-block-size: 34px;
+  padding-inline: 12px;
+  color: var(--soft);
+  font: var(--t-link);
+}
+.glb-months button::after {
+  position: absolute;
+  inset: -5px 0;
+  content: '';
+}
+.glb-months button[aria-pressed='true'] {
+  color: var(--label);
+}
+.glb-months button > span {
+  position: relative;
+}
+.glb-months i {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-wash-strong);
+}
+
+/* ---- a client as a drawing */
+.gbp {
+  display: block;
+  inline-size: 100%;
+}
+.gbp .ptr-pk-cut {
+  clip-path: inset(-60% -30% 0);
+}
+
+/* A place whose holder is not shown: a ring, the same for everybody. */
+.gbn {
+  display: block;
+  aspect-ratio: 1;
+  border: 2px dashed color-mix(in srgb, var(--label) 34%, transparent);
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 5%, var(--card));
+}
+.gar-body:has(.gbn) {
+  inset-inline: 22%;
+  inset-block-end: calc(100% + 10px);
+}
+.glb-face .gbn {
+  inline-size: 46px;
+}
+.glb-lost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 18px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--sys-red-text) 11%, var(--card));
+  font: var(--t-small);
+}
+.glb-lost > svg {
+  color: var(--sys-red-text);
+}
+.glb-end {
+  display: grid;
+  place-items: center;
+  min-block-size: 58px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* What was pressed is on its way: the order one still reads steps back, and nothing on it is another month's. */
+.gar[aria-busy='true'] {
+  opacity: 0.55;
+  transition: opacity 160ms var(--gym-ease) 160ms;
+}
+
+/* ---- the stage */
+.gar {
+  --stage: min(720px, calc(100dvh - 212px));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+  align-items: start;
+}
+.gar-stage {
+  position: relative;
+  block-size: var(--stage);
+  min-block-size: 520px;
+  overflow: clip;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.gar-light {
+  position: absolute;
+  inset-block-start: -8%;
+  inset-inline: 14%;
+  aspect-ratio: 1;
+  background: var(--gym-halo);
+}
+.gar-one {
+  position: absolute;
+  /* moved by measured x, so the corner is the same in both languages */
+  inset: 0 auto auto 0;
+  z-index: 1;
+  will-change: transform;
+}
+.gar-one[data-lit] {
+  z-index: 2;
+}
+.gar-one > button {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  text-align: center;
+}
+.gar-one > button:focus-visible {
+  outline: none;
+}
+.gar-one > button:focus-visible .gar-block > :is(bdi, em) {
+  border-radius: 6px;
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+}
+.gar-body {
+  position: absolute;
+  z-index: -1;
+  inset-block-end: calc(100% - 14px);
+  inset-inline: 7%;
+  display: block;
+}
+/* Pressed, they duck behind their own block and come up again. */
+.gar-one > button .gar-body {
+  translate: 0 0;
+  transition: translate 260ms var(--gym-settle);
+}
+.gar-one > button:active .gar-body {
+  translate: 0 9px;
+  transition: translate 90ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gar-one > button:active .gar-body {
+    translate: 0 0;
+  }
+}
+.gar-block {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  block-size: 640px;
+  padding: 22px 12px;
+  border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--label) 9%, var(--card));
+  transition: background-color 240ms var(--gym-ease);
+}
+/* The top of the block, seen a little from above. */
+.gar-block::before {
+  position: absolute;
+  inset: -16px 0 auto;
+  block-size: 17px;
+  background: color-mix(in srgb, var(--label) 17%, var(--card));
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  content: '';
+}
+.gar-one[data-lit] .gar-block {
+  background: var(--gym-mid);
+  color: var(--gym-ink);
+}
+.gar-one[data-lit] .gar-block::before {
+  background: var(--gym-lit);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gar-one > button:hover .gar-block {
+    background: color-mix(in srgb, var(--label) 13%, var(--card));
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .gar-one[data-lit] > button:hover .gar-block {
+    background: var(--gym-mid);
+  }
+}
+.gar-block strong {
+  min-block-size: 76px;
+  font: 700 68px/76px var(--font-sans);
+}
+.gar-block bdi {
+  max-inline-size: 100%;
+  font:
+    650 20px/28px 'SF Pro',
+    var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.gar-block em {
+  font: var(--t-small);
+}
+.gar-why {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 142px;
+  inset-inline: 10px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font: var(--t-link);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.gar-one[data-lit] .gar-why {
+  color: var(--gym-ink);
+}
+.gar-why i {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+.gar-bar {
+  position: absolute;
+  z-index: 6;
+  inset: 16px 16px auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gar-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 40px;
+  min-inline-size: 40px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 10%, var(--card));
+  font: var(--t-link);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gar-bar button:hover {
+    background: color-mix(in srgb, var(--label) 16%, var(--card));
+  }
+}
+.gar-back {
+  padding-inline: 12px 18px;
+}
+.gar-step {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.gar-step [aria-disabled='true'] {
+  opacity: 0.4;
+}
+.gar-q {
+  display: none;
+}
+.gar-say {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 74px;
+  inset-inline-end: 28px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  inline-size: 320px;
+}
+.gar-say h2 {
+  font: 700 32px/42px var(--font-sans);
+}
+.gar-say p {
+  display: grid;
+  gap: 2px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.gar-why b {
+  display: block;
+}
+.gar-why span > span {
+  display: block;
+  transition: opacity 200ms var(--gym-ease);
+}
+.gar-why [data-wait] {
+  opacity: 0;
+  transition: none;
+}
+.gar-left {
+  position: relative;
+}
+
+/* ---- the order beside the stage: one room, its heading stays and its lines move under it */
+.gar[data-alone] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.glb {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: var(--stage);
+  min-block-size: 520px;
+  overflow: clip;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.glb > header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 20px 26px 12px;
+}
+.glb h2 {
+  font: var(--t-h);
+}
+.glb > header span {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.glb-scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  padding: 2px 12px 14px;
+  scrollbar-color: color-mix(in srgb, var(--label) 26%, transparent) transparent;
+  scrollbar-width: thin;
+  --up: 0px;
+  --down: 0px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--up),
+    #000 calc(100% - var(--down)),
+    transparent
+  );
+}
+.glb-scroll[data-up] {
+  --up: 34px;
+}
+.glb-scroll[data-down] {
+  --down: 64px;
+}
+@keyframes glb-month {
+  from {
+    opacity: 0.15;
+    transform: translateX(var(--way));
+  }
+}
+/* Another month comes from its own side of the line of months, as a whole: nobody is followed from one to the other. */
+.glb-rows {
+  animation: glb-month 260ms var(--gym-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glb-rows {
+    animation: none;
+  }
+}
+.glb-rows li {
+  position: relative;
+}
+.glb-rows li[data-tied] {
+  margin-block-end: 6px;
+}
+.glb-rows li button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 58px;
+  padding-inline: 14px;
+  border-radius: var(--radius-2xl);
+}
+.glb-rows li button:focus-visible {
+  outline-offset: -2px;
+}
+.glb-rows li button > :not(i) {
+  position: relative;
+}
+@media (hover: hover) {
+  .glb-rows li button:hover {
+    background: var(--quiet);
+  }
+}
+.glb-rows {
+  isolation: isolate;
+}
+.glb-rows li button > i {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gym-wash-strong);
+}
+.glb-rows b {
+  color: var(--soft);
+  font: var(--t-h);
+  text-align: center;
+}
+.glb-rows [aria-pressed='true'] b {
+  color: var(--gym-text);
+}
+.glb-face {
+  inline-size: 46px;
+  block-size: 46px;
+}
+.glb-face .gbp {
+  inline-size: 46px;
+  block-size: 46px;
+  overflow: clip;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 11%, var(--bg-grouped));
+}
+.glb-face .gbp .ptr-pk {
+  inline-size: 124%;
+  margin: 2px -12%;
+}
+.glb-rows bdi {
+  justify-self: start;
+  font:
+    600 18px/26px 'SF Pro',
+    var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.glb-rows em {
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* What pressing gives. Shown by the line one is on. Where nothing hovers the blocks above say it. */
+.glb-ask {
+  color: var(--gym-text);
+  font: var(--t-link);
+  opacity: 0;
+  transition: opacity 140ms var(--gym-ease);
+}
+.glb-rows button:is(:hover, :focus-visible) .glb-ask {
+  opacity: 1;
+}
+.glb-rows button[aria-pressed='true'] .glb-ask.glb-ask {
+  opacity: 0;
+}
+/* Two lines with one result: said on the seam between them. */
+.glb-rows li > small {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: -14px;
+  inset-inline-end: 52px;
+  padding-inline: 10px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 16%, var(--card));
+  color: var(--label);
+  pointer-events: none;
+}
+
+/* ---- outside the order: another matter, so another place, under both */
+.glo {
+  scroll-margin-block-end: 96px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 36px;
+  padding: 22px 30px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+}
+.glo h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 56px;
+  font: var(--t-h);
+}
+.glo h2 b {
+  font: 700 38px/44px var(--font-sans);
+}
+.glo ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px;
+}
+.glo li {
+  border-radius: var(--radius-2xl);
+}
+.glo li[data-open] {
+  background: var(--quiet);
+}
+.glo li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-inline: 18px;
+  border-radius: var(--radius-2xl);
+}
+@media (hover: hover) {
+  .glo li:not([data-open]) button:hover {
+    background: var(--quiet);
+  }
+}
+.glo li b {
+  font: var(--t-h);
+}
+.glo li button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.glo li svg {
+  color: var(--soft);
+  transition: rotate var(--gym-move) var(--gym-settle);
+}
+.glo [aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.glo li > div {
+  display: grid;
+}
+.glo li p {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-block-size: 0;
+  overflow: clip;
+  padding-inline: 44px 18px;
+  font: var(--t-link);
+}
+.glo li p > :first-child {
+  margin-block-start: 2px;
+}
+.glo li p > :last-child {
+  margin-block-end: 14px;
+}
+/* Many names stand in columns across the whole line instead of one long column. */
+.glo li[data-open][data-long] {
+  flex: 1 0 100%;
+}
+.glo li[data-long] p {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.glo-hidden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 56px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.glo:not(:has(h2)) {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 8px;
+}
+
+.gar-fly {
+  position: absolute;
+  /* moved by measured x, so the corner is the same in both languages */
+  inset: 0 auto auto 0;
+  z-index: 8;
+  pointer-events: none;
+  transform-origin: 0 100%;
+}
+.gar-fly {
+  mask-image: linear-gradient(#000 74%, transparent 97%);
+}
+.gar-fly .gar-body {
+  position: static;
+  display: block;
+  transform: none !important;
+  visibility: visible !important;
+}
+/* A low window: the same block with smaller words, so the reason is never cut. */
+.gar-stage[data-low] .gar-block {
+  padding-block-start: 14px;
+}
+.gar-stage[data-low] .gar-block strong {
+  min-block-size: 56px;
+  font: 700 50px/56px var(--font-sans);
+}
+.gar-stage[data-low] .gar-why {
+  inset-block-start: 108px;
+}
+.glb-short,
+.gar-because {
+  display: none;
+}
+.gar-same {
+  margin-block-start: 12px;
+  font: var(--t-link);
+}
+/* A long name gets smaller letters before it gets a second line. */
+.gar-stage:not([data-phone]) .gar-block bdi[data-long] {
+  font-size: calc(24px * 15 / var(--len));
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.gar-hint {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 22px;
+  inset-inline-start: 28px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.gar-ask {
+  margin-block-start: 14px;
+  padding: 4px 16px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+  font: var(--t-link);
+  transition: background-color 160ms var(--gym-ease);
+}
+.gar-one > button:is(:hover, :focus-visible) .gar-ask {
+  background: color-mix(in srgb, currentcolor 28%, transparent);
+}
+.gar-one > button:active .gar-ask {
+  scale: 0.97;
+}
+/* The first place lands, then the light opens on them, once a month. */
+.gar-light {
+  transition: scale 620ms var(--gym-ease);
+}
+.gar-stage:not([data-won]) .gar-light {
+  scale: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gar-light {
+    transition: none;
+  }
+}
+
+@container gec (max-width: 1240px) {
+  .gar {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+  }
+  .glb-rows bdi {
+    font-size: 16px;
+  }
+  .glb-rows li button {
+    gap: 10px;
+  }
+  .glb-ask {
+    position: absolute !important;
+    inset-inline-end: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .glb-months {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .glb {
+    block-size: auto;
+    min-block-size: 0;
+    margin-inline: -8px;
+  }
+  .glb > header {
+    padding: 16px 20px 8px;
+  }
+  .glb-scroll {
+    overflow: visible;
+    padding-inline: 6px;
+    mask-image: none;
+  }
+  .glo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-inline: -8px;
+    padding: 16px 10px;
+  }
+  .glo h2,
+  .glo-hidden {
+    padding-inline: 14px;
+  }
+  .glo ul {
+    display: grid;
+  }
+  .glo li button {
+    padding-inline: 14px;
+  }
+  .glo li button > span {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .gar-hint {
+    inset-block-start: 14px;
+    inset-inline-start: 18px;
+    font: var(--t-meta);
+  }
+  .glb-long {
+    display: none;
+  }
+  .glb-short {
+    display: inline;
+  }
+  .gar-stage .gar-block bdi[data-long] {
+    font-size: 13px;
+  }
+  .gar-same {
+    margin-block-start: 6px;
+    font: 600 12.5px/17px var(--font-sans);
+  }
+  .gar-ask {
+    margin-block-start: 8px;
+    padding: 4px 12px;
+    font: 600 13px/19px var(--font-sans);
+  }
+  .gar-left {
+    scroll-margin-block-start: 66px;
+    margin-inline: -8px;
+  }
+  .gar-stage {
+    block-size: 420px;
+    min-block-size: 0;
+  }
+  .gar-block {
+    padding: 8px 4px;
+  }
+  .gar-block strong {
+    min-block-size: 42px;
+    font: 700 36px/42px var(--font-sans);
+  }
+  .gar-block bdi {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .gar-block em,
+  .gar-why {
+    font: 600 12.5px/17px var(--font-sans);
+  }
+  .gar-why {
+    inset-block-start: 76px;
+    inset-inline: 2px;
+    gap: 3px;
+  }
+  .gar-why i {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+  .gar-say {
+    position: static;
+    inline-size: auto;
+    padding: 12px 14px 0;
+  }
+  /* Three narrow blocks cannot hold a reason: on a phone it stands under them, in whole lines. */
+  .gar-say:not(:has(p, ul)) {
+    display: none;
+  }
+  .gar-say[data-named] h2 {
+    display: none;
+  }
+  .gar-because {
+    display: grid;
+    gap: 6px;
+    font: var(--t-body);
+  }
+  .gar-why > span {
+    display: none;
+  }
+  .gar-q {
+    display: block;
+    flex: 1;
+    font: var(--t-link);
+    text-align: center;
+  }
+  .gar-bar {
+    gap: 6px;
+  }
+  .gar-bar {
+    inset: 10px 10px auto;
+  }
+}
+
+/* ---- the stage before anybody stands on it */
+.gva {
+  display: grid;
+  block-size: min(600px, var(--stage, calc(100dvh - 212px)));
+  min-block-size: 460px;
+}
+.gva .gar-light {
+  inset-block-start: 26%;
+}
+.gva-say {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  gap: 4px;
+  padding: 44px 24px 0;
+  text-align: center;
+}
+.gva-say h2 {
+  font: var(--t-big);
+  text-wrap: balance;
+}
+.gva-say p {
+  color: var(--soft);
+}
+.gva-blocks {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(10px, 4cqi, 70px);
+  block-size: 62%;
+  padding-inline: 14px;
+}
+.gva-blocks > div {
+  --h: 58%;
+  position: relative;
+  flex: 0 1 230px;
+  block-size: var(--h);
+  animation: gva-up 520ms var(--gym-settle) calc(60ms * var(--i)) backwards;
+}
+.gva-blocks > [data-n='2'] {
+  --h: 42%;
+}
+.gva-blocks > [data-n='3'] {
+  --h: 27%;
+}
+.gva-blocks .gar-block {
+  block-size: 100%;
+  padding-block: 14px 0;
+  overflow: visible;
+}
+.gva:not([data-off]) [data-n='1'] .gar-block {
+  background: var(--gym-mid);
+  color: var(--gym-ink);
+}
+.gva:not([data-off]) [data-n='1'] .gar-block::before {
+  background: var(--gym-lit);
+}
+.gva-blocks .gbn {
+  position: absolute;
+  inset-block-end: calc(100% + 28px);
+  inset-inline: 31%;
+}
+.gva[data-off] .gva-blocks {
+  opacity: 0.5;
+}
+@keyframes gva-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gva-blocks > div {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .gva.gva {
+    block-size: 480px;
+    margin-inline: -8px;
+  }
+  .gva-say {
+    padding: 28px 20px 0;
+  }
+  .gva-say h2 {
+    font: var(--t-h);
+  }
+}

@@ -41,6 +41,17 @@ vi.mock('../../app/(app)/workforce/check-ins/actions', () => ({
   loadMoreTrainerCheckinsAction: vi.fn(),
 }));
 
+const readWorkMock = vi.fn();
+vi.mock('../../lib/team/work.server', () => ({
+  readWork: (...args: unknown[]) => readWorkMock(...args),
+}));
+vi.mock('../../components/wo/coaches/Live', () => ({
+  LiveFollowUps: () => null,
+}));
+vi.mock('../../components/wo/coaches/Opening', () => ({
+  Opening: () => null,
+}));
+
 import LegacyCheckinsRedirect from '../../app/(app)/(gated)/check-ins/page';
 import TrainerCheckinsPage from '../../app/(app)/(gated)/workforce/check-ins/page';
 
@@ -94,24 +105,44 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
     ).rejects.toThrow('REDIRECT:/forms?tab=rules');
   });
 
-  it('throws on missing session client for WO so error boundary handles retry (SOL-11)', async () => {
-    createSessionClientMock.mockResolvedValue(null);
-    await expect(
-      TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: CAIRO }),
-      }),
-    ).rejects.toThrow('checkins_unavailable');
+  const page = async (search: Record<string, string>) =>
+    (
+      (await TrainerCheckinsPage({
+        searchParams: Promise.resolve(search),
+      })) as unknown as {
+        props: { children: { props: { ws: string; first: Promise<unknown> } } };
+      }
+    ).props.children.props;
+
+  it('hands the gym owner their own queue, also what could not be read or is refused', async () => {
+    for (const said of [null, 'denied']) {
+      readWorkMock.mockResolvedValue(said);
+      const props = await page({ workspace: CAIRO });
+      expect(props.ws).toBe(CAIRO);
+      expect(await props.first).toBe(said);
+    }
+    expect(readTrainerCheckinsMock).not.toHaveBeenCalled();
   });
 
-  it('throws on workspace query error for WO instead of showing PermissionDenied (SOL-11)', async () => {
-    createSessionClientMock.mockResolvedValue(
-      makeWorkspaceClient({ data: null, error: { message: 'db timeout' } }),
-    );
+  it('asks for the check-in of the address, and for nothing that is no id', async () => {
+    readWorkMock.mockResolvedValue(null);
+    await page({ workspace: CAIRO, open: FOREIGN });
+    expect(readWorkMock).toHaveBeenLastCalledWith(CAIRO, {
+      kind: 'checkin',
+      item: FOREIGN,
+    });
+    await page({ workspace: CAIRO, open: 'x' });
+    expect(readWorkMock).toHaveBeenLastCalledWith(CAIRO, {
+      kind: 'checkin',
+      item: undefined,
+    });
+  });
+
+  it('throws when the owner’s gyms cannot be read, so the error boundary handles the retry (SOL-11)', async () => {
+    createSessionClientMock.mockResolvedValue(null);
     await expect(
-      TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: CAIRO }),
-      }),
-    ).rejects.toThrow('checkins_unavailable');
+      TrainerCheckinsPage({ searchParams: Promise.resolve({}) }),
+    ).rejects.toThrow('workspace_unavailable');
   });
 
   it('calls notFound when WO requests a foreign workspace on /workforce/check-ins (SOL-11)', async () => {
@@ -146,25 +177,5 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
       `REDIRECT:/team?view=performance&workspace=${CAIRO}&month=2026-11&sheet=you`,
     );
     expect(createSessionClientMock).not.toHaveBeenCalled();
-  });
-
-  it('passes workspace-scoped links to PermissionDenied when queue RPC denies WO (SOL-02)', async () => {
-    createSessionClientMock.mockResolvedValue(
-      makeWorkspaceClient({
-        data: [{ id: CAIRO, name: 'P9 Cairo Studio' }],
-        error: null,
-      }),
-    );
-    readTrainerCheckinsMock.mockResolvedValue({ status: 'denied' });
-    const element = await TrainerCheckinsPage({
-      searchParams: Promise.resolve({ workspace: CAIRO }),
-    });
-    const props = (
-      element as { props?: { links?: { href: string; label: string }[] } }
-    ).props;
-    expect(props?.links?.map((l) => l.href)).toEqual([
-      `/clients?workspace=${CAIRO}`,
-      `/forms?workspace=${CAIRO}&tab=rules`,
-    ]);
   });
 });

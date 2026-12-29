@@ -9,6 +9,7 @@ type Search = {
   from?: string | string[];
   to?: string | string[];
   trainer?: string | string[];
+  open?: string | string[];
 };
 
 /**
