@@ -6,7 +6,7 @@
  * lost, also after it was closed or the page reloaded. CONTRACT.md of W02-D-money says what the page around it does.
  */
 import { CircleAlert } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   readPlanAction,
   readUpgradesAction,
@@ -82,15 +82,24 @@ export function UpgradeWindow({
   /** The platform owner is on the page. */
   platform?: boolean;
   open: boolean;
-  onClose: () => void;
+  /** `changed`: something was recorded, or may have been and nobody knows yet. Then the client is read again. */
+  onClose: (changed: boolean) => void;
   /** The upgrade is recorded, now or by an earlier press whose answer got lost: read the client again. */
   onDone: () => void;
 }) {
   const w = useWords();
-  const done = useRef(onDone);
+  const done = useRef(onDone),
+    left = useRef(onClose),
+    changed = useRef(false);
   useEffect(() => {
     done.current = onDone;
+    left.current = onClose;
   });
+  const close = useCallback(() => {
+    const was = changed.current;
+    changed.current = false;
+    left.current(was);
+  }, []);
   const money = useMemo(
     () => ALONE(who, ws, today, platform),
     [who, ws, today, platform],
@@ -110,6 +119,7 @@ export function UpgradeWindow({
         plan: (id: string) => readPlanAction(who, ws, id),
         upgrades: (plan: Plan) => readUpgradesAction(who, ws, plan.sub),
         upgrade: async (plan, offer, rev, key) => {
+          changed.current = true;
           const a = await upgradeMoneyAction(
             who,
             ws,
@@ -118,6 +128,7 @@ export function UpgradeWindow({
             rev,
             key,
           );
+          if (a === 'changed' || a === 'denied') changed.current = false;
           if (a === 'done' || a === 'already')
             setTimeout(() => done.current(), SEAL);
           return a;
@@ -128,10 +139,10 @@ export function UpgradeWindow({
   const [host, setHost] = useState<HTMLElement | null>(null);
   return (
     <BookProvider money={money} port={port}>
-      <DeskAlone close={onClose}>
+      <DeskAlone close={close}>
         <DeckDialog
           open={open}
-          onClose={onClose}
+          onClose={close}
           label={w.t.upgrade}
           className={`dk-sheet mn-side ${platform ? 'mn-alone' : ''}`}
         >
