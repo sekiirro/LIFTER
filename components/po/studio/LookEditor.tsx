@@ -281,6 +281,7 @@ export function LookEditor() {
     );
   const plain = bare === draft;
   const put = (next: Partial<Draft>) => {
+    setBefore(false);
     const v = { ...draft, ...next };
     setNews(null);
     /* Changing an asked-about part again is an answer too: the question follows what was chosen. */
@@ -328,19 +329,25 @@ export function LookEditor() {
       : made.fill.toUpperCase() === ink
         ? w.look.same(ratio)
         : w.look.adjusted(ratio);
-  const compare = {
-    onPointerDown: () => setBefore(true),
-    onPointerUp: () => setBefore(false),
-    onPointerLeave: () => setBefore(false),
-    onPointerCancel: () => setBefore(false),
-    onKeyDown: (e: { key: string; preventDefault: () => void }) => {
-      if (e.key !== ' ' && e.key !== 'Enter') return;
-      e.preventDefault();
-      setBefore(true);
-    },
-    onKeyUp: () => setBefore(false),
-    onBlur: () => setBefore(false),
-  };
+  /* Held down with a pointer or a key. On a phone, where nothing says "hold", a press turns it over and back. */
+  const compare = compact
+    ? {
+        onClick: () => setBefore((v) => !v),
+        'aria-pressed': before,
+      }
+    : {
+        onPointerDown: () => setBefore(true),
+        onPointerUp: () => setBefore(false),
+        onPointerLeave: () => setBefore(false),
+        onPointerCancel: () => setBefore(false),
+        onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+          if (e.key !== ' ' && e.key !== 'Enter') return;
+          e.preventDefault();
+          setBefore(true);
+        },
+        onKeyUp: () => setBefore(false),
+        onBlur: () => setBefore(false),
+      };
   const needs = draft.signin === 'coach' && !draft.images[COACH.id];
   const banner = draft.images[BANNER.id];
   /* A new banner is only sent once somebody said what is on it. */
@@ -499,9 +506,10 @@ export function LookEditor() {
   }, [compact, changing]);
   const asking = clash.length > 0;
   useEffect(() => {
+    /* To the question itself: on one of its answers it would look chosen. */
     if (asking)
       document
-        .querySelector<HTMLInputElement>('.st-clash input')
+        .querySelector<HTMLElement>('.st-clash')
         ?.focus({ preventScroll: true });
   }, [asking]);
   /* Somebody else's change arrived by itself, while nothing was being edited here. It is said, not slipped in. */
@@ -663,6 +671,10 @@ export function LookEditor() {
                   : screen === 'staff'
                     ? x.teamNow
                     : w.look.live}
+                {/* The two pages whose pictures are not this person's to choose. */}
+                {(screen === 'signin' || screen === 'wait') && !can('signin')
+                  ? ` · ${x.lifterHere}`
+                  : null}
               </span>
             </span>
           </p>
@@ -670,7 +682,7 @@ export function LookEditor() {
             <button
               type="button"
               className="st-btn st-compare"
-              aria-label={w.look.compare}
+              aria-label={compact ? x.peek : w.look.compare}
               disabled={!n}
               {...compare}
             >
@@ -740,11 +752,13 @@ export function LookEditor() {
           options={modes.map((id) => ({
             id,
             text:
-              id !== 'style'
-                ? x.modes[id]
-                : can('corners')
-                  ? m.modes[id]
-                  : x.chip.colour!,
+              id === 'images' && !can('signin')
+                ? x.nameAndPictures
+                : id !== 'style'
+                  ? x.modes[id]
+                  : can('corners')
+                    ? m.modes[id]
+                    : x.chip.colour!,
           }))}
           onChange={turn}
         />
@@ -935,7 +949,9 @@ export function LookEditor() {
             {can('corners') ? m.reset : x.reset}
           </button>
         )}
-        {can('corners') ? null : <p className="st-look-tip">{x.lifters}</p>}
+        {can('corners') || !compact ? null : (
+          <p className="st-look-tip">{x.lifters}</p>
+        )}
       </div>
       <SaveDock
         n={Math.max(n, clash.length)}
@@ -998,7 +1014,12 @@ export function LookEditor() {
         onSave={publish}
       >
         {clash.length ? (
-          <div className="st-clash" role="group" aria-label={x.clash.first}>
+          <div
+            className="st-clash"
+            role="group"
+            tabIndex={-1}
+            aria-label={x.clash.first}
+          >
             {clash.map((c) => (
               <fieldset key={c.part}>
                 <legend role="alert">
@@ -1289,8 +1310,17 @@ function Stage({
     if (!at || !app) return setLift(0);
     const by = at.getBoundingClientRect(),
       top = app.getBoundingClientRect().top;
-    const foot = by.bottom - top + 16;
-    setLift(Math.max(0, Math.round(foot - el.clientHeight + 6)));
+    const least = by.bottom - top + 16 - el.clientHeight + 6;
+    if (least <= 0) return setLift(0);
+    /* It starts at a whole block, never through the middle of one. */
+    const starts = [
+      ...app.querySelectorAll(
+        '.st-app-top, .st-app-body > *, .st-app-art, .st-app-form > header, .st-app-form > div > *',
+      ),
+    ]
+      .map((x) => x.getBoundingClientRect().top - top - 6)
+      .filter((y) => y >= least && y <= by.top - top - 6);
+    setLift(Math.round(starts.length ? Math.min(...starts) : least));
   }, [crop, aim]);
   useLayoutEffect(() => {
     const el = box.current;

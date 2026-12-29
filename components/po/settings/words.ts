@@ -44,6 +44,8 @@ const en = {
   keysAll: 'All shortcuts',
   look: 'Workspace look',
   lookWhy: 'Nobody else sees a change until you publish it.',
+  lookLifter:
+    'LIFTER sets the corners, the background, the sign-in page and the waiting pictures.',
   looks: 'Workspace looks',
   looksWhy: 'The team and clients of that workspace see these.',
   search: 'Search workspaces',
@@ -134,6 +136,7 @@ const ar: SettingsWords = {
   keysAll: 'كل الاختصارات',
   look: 'شكل مساحتك',
   lookWhy: 'محدش غيرك بيشوف أي تغيير قبل ما تنشره.',
+  lookLifter: 'الحواف والخلفية وصفحة الدخول وصور الانتظار بتحددها LIFTER.',
   looks: 'شكل المساحات',
   looksWhy: 'فريق المساحة وعملاءها بيشوفوا التغييرات دي.',
   search: 'دوّر على مساحة',

@@ -189,7 +189,10 @@ export function Settings({
       <header>
         <h2 id="ps-looks">{own ? w.look : w.looks}</h2>
         {own ? jump('you') : null}
-        <p>{own ? w.lookWhy : w.looksWhy}</p>
+        <p>
+          {own ? w.lookWhy : w.looksWhy}
+          {own ? <span className="ps-wide"> {w.lookLifter}</span> : null}
+        </p>
       </header>
       {children({ w, locale, theme, deck })}
     </section>

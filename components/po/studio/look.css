@@ -1901,3 +1901,13 @@
     scrollbar-width: none;
   }
 }
+/* The picture stays while a long list of choices is worked through. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .st-look-stage {
+    position: sticky;
+    inset-block-start: 72px;
+  }
+}
+.st-clash {
+  outline: none;
+}

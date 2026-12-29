@@ -1270,6 +1270,9 @@ html:has(main.ps) {
   }
 }
 @media (max-width: 1023px) {
+  .ps-wide {
+    display: none;
+  }
   /* What the keyboard or a link brings into view stops clear of the shell's header and its floating card and tabs. */
   html:has(main.ps) {
     scroll-padding-block: 76px calc(152px + env(safe-area-inset-bottom));
