@@ -23,6 +23,8 @@ import { wordsFor } from './words';
 export function Act({ who, l }: { who: Newcomer; l: Locale }) {
   const t = wordsFor(l);
   const { missing, state } = who;
+  const { offer, plan } = who.draft;
+  const due = offer ? moneyIn(plan.parts[0]!.amount, offer.currency) : '';
   const first = firstName(who.person.name);
   useKeys(t.title, [[t.addKey, ['Ctrl', 'Enter']]], {
     go: () => (missing.length ? goTo(missing[0]!) : void who.save()),
@@ -59,6 +61,11 @@ export function Act({ who, l }: { who: Newcomer; l: Locale }) {
           </span>
         </p>
       ) : null}
+      <p className="pi-wait">
+        <Hourglass size={20} aria-hidden />
+        <b>{t.willWait}</b>
+        <span>{offer ? t.firstLater(due) : t.noMoney}</span>
+      </p>
       {missing.length ? (
         <button
           type="button"
@@ -84,7 +91,6 @@ export function Act({ who, l }: { who: Newcomer; l: Locale }) {
           <span>{busy ? t.adding(first) : t.add(first)}</span>
         </button>
       )}
-      <p className="pi-then">{t.before}</p>
     </div>
   );
 }
@@ -135,15 +141,15 @@ export function After({ who, l }: { who: Newcomer; l: Locale }) {
         <Hourglass size={20} aria-hidden />
         <b>{t.waiting(firstName(who.person.name))}</b>
         <span>
-          {who.state.late ? `${t.found}. ${t.nothingYet}` : t.nothingYet}
+          {who.state.late ? `${t.found}. ` : ''}
+          {offer
+            ? t.notYet(moneyIn(plan.parts[0]!.amount, offer.currency))
+            : null}
         </span>
       </p>
       <a className="pi-go" href={who.port.approval(who.state.id)}>
         <Check size={20} aria-hidden />
-        <span>
-          {t.approve}
-          {offer ? ` ${moneyIn(plan.parts[0]!.amount, offer.currency)}` : ''}
-        </span>
+        <span>{t.approve}</span>
       </a>
       <CopySign who={who} l={l} phone />
       <button type="button" className="pi-more" onClick={who.fresh}>

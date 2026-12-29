@@ -95,8 +95,8 @@ export function People({
         col ? `[data-col="${col}"] input` : '[data-col="name"] :is(h2, input)',
       );
       el?.focus({ preventScroll: true });
-      if (matchMedia('(max-width: 1023px)').matches)
-        box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (matchMedia('(max-width: 1239px)').matches)
+        el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   };
   useEffect(() => {

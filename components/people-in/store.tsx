@@ -39,6 +39,7 @@ export type Port = {
   find: (p: Person) => Promise<{ id: string } | null>;
   approval: (id: string) => string;
   links: () => void;
+  packages: () => void;
   leave: () => void;
 };
 export type State =

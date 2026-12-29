@@ -9,15 +9,12 @@ import { useReportUnsaved } from '../po/deck/useReportUnsaved';
 import { Act, After } from './Act';
 import { Deal } from './Deal';
 import { Facts, Name } from './Facts';
-import { Line } from './Line';
 import { People, type Many } from './People';
 import { dayFrom, letters } from './read';
 import { MAX_BYTES, open, type Refused, type Sheet } from './sheet';
 import { useNewcomer, type Country, type Port } from './store';
 import { dayText, wordsFor } from './words';
 import './people.css';
-
-export type Look = 'record' | 'price' | 'line';
 
 const Mark = () => (
   <span className="pi-mark" aria-hidden>
@@ -41,7 +38,6 @@ export function Bring({
   port,
   many,
   l,
-  look = 'record',
   sample,
 }: {
   offers: LinkOffer[];
@@ -49,7 +45,6 @@ export function Bring({
   port: Port;
   many: Many;
   l: Locale;
-  look?: Look;
   sample?: () => File;
 }) {
   const t = wordsFor(l);
@@ -105,17 +100,18 @@ export function Bring({
   }, []);
   /* With a real keyboard the first letter can be typed at once. */
   useEffect(() => {
-    if (
-      matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      look === 'record'
-    )
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches)
       root.current
         ?.querySelector<HTMLElement>('[data-fact="name"] textarea')
         ?.focus({ preventScroll: true });
-  }, [look]);
+  }, []);
 
   const Back = l === 'ar' ? ArrowRight : ArrowLeft;
-  const act = saved ? <After who={who} l={l} /> : <Act who={who} l={l} />;
+  const act = saved ? (
+    <After who={who} l={l} />
+  ) : offers.length ? (
+    <Act who={who} l={l} />
+  ) : null;
   let body: ReactNode;
   if (sheet)
     body = (
@@ -126,26 +122,6 @@ export function Bring({
         port={many}
         l={l}
       />
-    );
-  else if (look === 'price')
-    body = (
-      <div className="pi-priced" data-on={!!who.draft.offer || undefined}>
-        <Deal who={who} l={l} solid={saved} wide />
-        {who.draft.offer ? (
-          <div className="pi-person">
-            <Name who={who} l={l} solid={saved} />
-            <Facts who={who} l={l} solid={saved} />
-            {act}
-          </div>
-        ) : null}
-      </div>
-    );
-  else if (look === 'line')
-    body = (
-      <Line who={who} l={l} solid={saved}>
-        <Deal who={who} l={l} solid={saved} />
-        {act}
-      </Line>
     );
   else
     body = (
@@ -165,7 +141,6 @@ export function Bring({
       ref={root}
       className="pi"
       data-over-frame
-      data-look={look}
       data-over={over || undefined}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;

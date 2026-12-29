@@ -1,10 +1,17 @@
 'use client';
 
 /** The person. Every fact is written where it will stand, once. */
-import { Check, ChevronDown, CircleAlert, RefreshCw } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  ClipboardPaste,
+  RefreshCw,
+} from 'lucide-react';
 import {
   useId,
   useRef,
+  useState,
   type ClipboardEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -74,6 +81,7 @@ export function Name({
   const why = useId();
   const bad = who.said('name');
   const { name } = who.person;
+  const [none, setNone] = useState(false);
   return (
     <div className="pi-name" data-fact="name" data-bad={bad || undefined}>
       <Initials name={name} />
@@ -108,21 +116,40 @@ export function Name({
           </label>
         )}
         {solid ? null : (
-          <p
-            id={why}
-            className="pi-say"
-            data-bad={bad || undefined}
-            aria-live="polite"
-          >
-            {bad ? (
-              <>
-                <CircleAlert size={16} aria-hidden />
-                {t.fault.name[bad]}
-              </>
-            ) : (
-              t.nameHint
+          <div className="pi-under">
+            <p
+              id={why}
+              className="pi-say"
+              data-bad={bad || undefined}
+              aria-live="polite"
+            >
+              {bad ? (
+                <>
+                  <CircleAlert size={16} aria-hidden />
+                  {t.fault.name[bad]}
+                </>
+              ) : none ? (
+                t.pasteNone
+              ) : (
+                t.nameHint
+              )}
+            </p>
+            {name ? null : (
+              <button
+                type="button"
+                className="pi-link"
+                onClick={async () => {
+                  const text = await navigator.clipboard
+                    .readText()
+                    .catch(() => '');
+                  setNone(!who.pasted(text));
+                }}
+              >
+                <ClipboardPaste size={17} aria-hidden />
+                {t.pasteAll}
+              </button>
             )}
-          </p>
+          </div>
         )}
       </div>
     </div>

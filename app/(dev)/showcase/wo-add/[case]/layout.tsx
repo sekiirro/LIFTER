@@ -1,21 +1,19 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-import type { Look } from '../../../../../../components/people-in/Bring';
 import {
   Sample,
   type Scene,
-} from '../../../../../../components/people-in/showcase/Sample';
-import { phoneCountryOptions } from '../../../../../../lib/client-accounts/phone';
+} from '../../../../../components/people-in/showcase/Sample';
+import { phoneCountryOptions } from '../../../../../lib/client-accounts/phone';
 import {
   LOCALE_COOKIE,
   parseLocale,
-} from '../../../../../../lib/design/preferences';
-import { isShowcaseEnabled } from '../../../../../../lib/design/showcase';
-import '../../../../../../components/ds/ds.css';
-import '../../../../../../components/po/shell/po-shell.css';
+} from '../../../../../lib/design/preferences';
+import { isShowcaseEnabled } from '../../../../../lib/design/showcase';
+import '../../../../../components/ds/ds.css';
+import '../../../../../components/po/shell/po-shell.css';
 
-const LOOKS = ['record', 'price', 'line'];
 const CASES = [
   'busy',
   'lost',
@@ -34,17 +32,16 @@ export default async function Layout({
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ look: string; case: string }>;
+  params: Promise<{ case: string }>;
 }) {
   if (!isShowcaseEnabled(process.env)) notFound();
-  const { look, case: scene } = await params;
-  if (!LOOKS.includes(look) || !CASES.includes(scene)) notFound();
+  const { case: scene } = await params;
+  if (!CASES.includes(scene)) notFound();
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   return (
     <Suspense fallback={null}>
       <Sample
-        key={look + scene}
-        look={look as Look}
+        key={scene}
         scene={scene as Scene}
         countries={phoneCountryOptions(locale)}
       >

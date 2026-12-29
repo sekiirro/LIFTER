@@ -42,13 +42,10 @@ export function Deal({
   who,
   l,
   solid,
-  wide,
 }: {
   who: Newcomer;
   l: Locale;
   solid?: boolean;
-  /** The price list is the page itself. */
-  wide?: boolean;
 }) {
   const t = wordsFor(l);
   const { draft, offers } = who;
@@ -60,28 +57,34 @@ export function Deal({
   );
   const { offer } = draft;
 
-  /** One price is the same thing before and after: it is measured, the page changes, and it goes from where it was. */
+  /** One price is the same thing before and after. Its cell grows into the agreement over the list it was in, and shrinks
+      back into it: nothing is blank in between, and the amount never leaves the eye. */
   const turn = (change: () => void, id: string) => {
     const el = box.current!;
     const seen = () => el.querySelector<HTMLElement>(`[data-price="${id}"]`);
-    const a = seen()?.getBoundingClientRect();
-    const h = el.getBoundingClientRect().height;
+    const frame = (x: HTMLElement) =>
+      (
+        x.closest<HTMLElement>('td button, .pi-lit') ?? x
+      ).getBoundingClientRect();
+    const was = seen();
+    const a = was?.getBoundingClientRect();
+    const from = was ? frame(was) : null;
+    const old = el.cloneNode(true) as HTMLElement;
     flushSync(change);
     const to = seen();
-    if (!a || !to) return;
+    if (!a || !from || !to) return;
     /* On a phone the page moves instead, so the price keeps its height on the screen. */
-    const page = el.closest<HTMLElement>('.pi') ?? document.documentElement;
-    const roll = page.scrollHeight > page.clientHeight + 40;
-    let b = to.getBoundingClientRect();
-    if (roll) {
+    const page = el.closest<HTMLElement>('.pi')!;
+    if (page.scrollHeight > page.clientHeight + 40) {
+      const b = to.getBoundingClientRect();
       page.scrollTop += b.top + b.height / 2 - (a.top + a.height / 2);
-      b = to.getBoundingClientRect();
     }
     if (still()) return;
+    const b = to.getBoundingClientRect();
     const rtl = getComputedStyle(el).direction === 'rtl';
     const x = rtl ? a.right - b.right : a.left - b.left;
     const y = a.top + a.height / 2 - (b.top + b.height / 2);
-    const timing = { duration: 460, easing: EASE } as const;
+    const timing = { duration: 440, easing: EASE } as const;
     to.style.transformOrigin = rtl ? '100% 50%' : '0 50%';
     play(
       to,
@@ -93,37 +96,59 @@ export function Deal({
       ],
       timing,
     );
-    const lit = el.querySelector<HTMLElement>('.pi-lit');
-    if (lit) {
-      const r = lit.getBoundingClientRect();
-      const at = `${a.left + a.width / 2 - r.left}px ${a.top + a.height / 2 - r.top}px`;
+    const home = el.getBoundingClientRect();
+    old.inert = true;
+    old.ariaHidden = 'true';
+    old.classList.add('pi-old');
+    for (const n of old.querySelectorAll('[id]')) n.removeAttribute('id');
+    old.querySelector(`[data-price="${id}"]`)?.setAttribute('data-gone', '');
+    el.append(old);
+    const cut = (r: DOMRect, c: DOMRect) =>
+      `inset(${r.top - c.top}px ${c.right - r.right}px ${c.bottom - r.bottom}px ${r.left - c.left}px round 14px)`;
+    const lit = el.querySelector<HTMLElement>(':scope > .pi-lit');
+    const run = lit
+      ? /* The list stays readable until the light has reached it. */
+        old.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 220,
+          easing: 'ease-out',
+          fill: 'forwards',
+        })
+      : old.animate(
+          [
+            { clipPath: cut(from, home), opacity: 1 },
+            { clipPath: cut(frame(to), home), opacity: 1, offset: 0.8 },
+            { clipPath: cut(frame(to), home), opacity: 0 },
+          ],
+          { duration: 420, easing: EASE, fill: 'forwards' },
+        );
+    run.onfinish = run.oncancel = () => old.remove();
+    if (lit)
       play(
         lit,
         [
-          { clipPath: `circle(${a.height * 0.7}px at ${at})` },
-          { clipPath: `circle(${Math.hypot(r.width, r.height)}px at ${at})` },
+          { clipPath: cut(from, lit.getBoundingClientRect()) },
+          { clipPath: 'inset(0px 0px 0px 0px round 28px)' },
         ],
-        { ...timing, duration: 560 },
+        timing,
       );
-    }
-    for (const x of el.querySelectorAll('[data-forms]'))
-      play(
-        x,
-        [
+    for (const n of el.querySelectorAll('[data-forms]'))
+      if (!old.contains(n))
+        play(
+          n,
+          [
+            {
+              opacity: 0,
+              transform: `translateY(${n.matches('[data-forms="up"]') ? 12 : -12}px)`,
+            },
+            { opacity: 1, transform: 'none' },
+          ],
           {
-            opacity: 0,
-            transform: `translateY(${x.matches('[data-forms="up"]') ? 14 : -14}px)`,
+            duration: 280,
+            delay: 90,
+            easing: 'cubic-bezier(0.23,1,0.32,1)',
+            fill: 'backwards',
           },
-          { opacity: 1, transform: 'none' },
-        ],
-        {
-          duration: 300,
-          delay: 130,
-          easing: 'cubic-bezier(0.23,1,0.32,1)',
-          fill: 'backwards',
-        },
-      );
-    void h;
+        );
   };
 
   if (offer) {
@@ -160,29 +185,32 @@ export function Deal({
               <Money minor={offer.priceMinor} currency={offer.currency} />
             </span>
           </p>
-          <dl data-forms="down" data-split={left > 0n || undefined}>
-            {left > 0n ? (
-              <div>
-                <dt>{t.dueNow}</dt>
-                <dd>
-                  <Money minor={parts[0]!.amount} currency={offer.currency} />
-                </dd>
-              </div>
-            ) : (
-              /* The amount already stands above, large: it isn't said twice. */
-              <dt>{t.allNow}</dt>
-            )}
-            {left > 0n ? (
-              <div>
-                <dt>
-                  {t.left} {t.leftIn(parts.length - 1)}
-                </dt>
-                <dd>
-                  <Money minor={left} currency={offer.currency} />
-                </dd>
-              </div>
-            ) : null}
-          </dl>
+          {/* While it can still be changed, the payments below say when; afterwards the agreement does. */}
+          {solid ? (
+            <dl data-split={left > 0n || undefined}>
+              {left > 0n ? (
+                <div>
+                  <dt>{t.dueNow}</dt>
+                  <dd>
+                    <Money minor={parts[0]!.amount} currency={offer.currency} />
+                  </dd>
+                </div>
+              ) : (
+                /* The amount already stands above, large: it isn't said twice. */
+                <dt>{t.allNow}</dt>
+              )}
+              {left > 0n ? (
+                <div>
+                  <dt>
+                    {t.left} {t.leftIn(parts.length - 1)}
+                  </dt>
+                  <dd>
+                    <Money minor={left} currency={offer.currency} />
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
         </div>
         {solid ? null : (
           <div className="pi-pay lrs" data-forms="down">
@@ -197,7 +225,6 @@ export function Deal({
       ref={box}
       className="pi-deal"
       data-fact="package"
-      data-wide={wide || undefined}
       aria-label={t.thePackage}
     >
       <header className="pi-ask-deal">
@@ -217,7 +244,15 @@ export function Deal({
           </div>
         ) : null}
       </header>
-      <table className="pi-prices">
+      {offers.length ? null : (
+        <div className="pi-none">
+          <p>{t.noOffers}</p>
+          <button type="button" className="pi-copy" onClick={who.port.packages}>
+            {t.openPackages}
+          </button>
+        </div>
+      )}
+      <table className="pi-prices" hidden={!offers.length}>
         <thead>
           <tr>
             <td />
@@ -259,7 +294,7 @@ export function Deal({
           ))}
         </tbody>
       </table>
-      <p className="pi-unit">
+      <p className="pi-unit" hidden={!offers.length}>
         {t.whatHint} <bdi>{rows[0]?.cells.values().next().value?.currency}</bdi>
       </p>
     </section>

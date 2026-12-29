@@ -10,7 +10,7 @@
   --t-help: 400 14px/20px var(--font-sans);
   --t-num: 650 16px/21px var(--font-sans);
   --t-go: 600 17px/24px var(--font-sans);
-  --t-price: 700 72px/1 var(--font-sans);
+  --t-price: 700 56px/1 var(--font-sans);
   --card: var(--bg-grouped-secondary);
   --soft: color-mix(in srgb, var(--label) 70%, var(--bg-grouped));
   --hair: color-mix(in srgb, var(--label) 11%, transparent);
@@ -86,7 +86,7 @@
   flex: none;
 }
 .pi ::placeholder {
-  color: color-mix(in srgb, var(--label) 30%, transparent);
+  color: color-mix(in srgb, var(--label) 42%, transparent);
   opacity: 1;
 }
 .pi :is(input, textarea) {
@@ -109,7 +109,7 @@
   block-size: 44px;
   border-radius: 50%;
 }
-.pi[data-look]:has(.pi-sheet) .pi-x {
+.pi:has(.pi-sheet) .pi-x {
   display: grid;
   background: var(--quiet);
 }
@@ -174,7 +174,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 26px;
   padding-block: 14px 8px;
 }
 .pi-face {
@@ -203,6 +203,26 @@
 }
 .pi-name h2:focus {
   outline: none;
+}
+/* A place to write in, until something is written: then it is the heading of the record. */
+.pi-grow {
+  margin-inline-start: -12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  transition: background-color var(--quick) var(--glide);
+}
+.pi-grow:has(:placeholder-shown) {
+  background: var(--quiet);
+}
+.pi-grow:focus-within {
+  background: var(--wash);
+}
+.pi-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
 }
 /* The hidden copy has the lines; the field lies on it. */
 .pi-grow {
@@ -365,6 +385,9 @@
   inline-size: 2em;
   text-align: start;
 }
+.pi:dir(ltr) .pi-birth input:placeholder-shown {
+  inline-size: 3.3em;
+}
 .pi-birth input[data-year] {
   inline-size: 3.2em;
 }
@@ -466,11 +489,29 @@
   position: sticky;
   inset-block-start: 76px;
   display: grid;
-  gap: 18px;
-}
-.pi-deal {
   border-radius: 28px;
   background: var(--card);
+}
+.pi-side > :is(.pi-act, .pi-after) {
+  padding: 4px 24px 24px;
+}
+.pi-deal {
+  position: relative;
+  isolation: isolate;
+  border-radius: 28px;
+}
+/* What was there a moment ago: under the light on the way in, over the list on the way back. */
+.pi-old {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  pointer-events: none;
+}
+.pi-deal:not([data-on]) > .pi-old {
+  z-index: 1;
+}
+.pi-old [data-gone] {
+  visibility: hidden;
 }
 .pi-ask-deal {
   display: flex;
@@ -521,20 +562,18 @@
 .pi:lang(ar) .pi-prices tbody th {
   text-align: right;
 }
-.pi-prices tbody tr > * {
-  border-block-start: 1px solid var(--hair);
-}
 .pi-prices td {
-  padding: 5px 0;
+  padding: 3px;
 }
 .pi-prices td button {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   inline-size: 100%;
-  min-block-size: 58px;
+  min-block-size: 60px;
   padding-inline: 12px;
-  border-radius: var(--radius-xl);
+  border-radius: 14px;
+  background: var(--quiet);
   font: 650 21px/28px var(--font-sans);
   font-variant-numeric: tabular-nums;
   transition:
@@ -548,6 +587,13 @@
   background: var(--wash-2);
   color: var(--word);
 }
+.pi-none {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 6px 28px 22px;
+  color: var(--soft);
+}
 .pi-unit {
   padding: 8px 28px 22px;
   color: var(--soft);
@@ -559,8 +605,8 @@
 .pi-lit {
   position: relative;
   display: grid;
-  gap: 14px;
-  padding: 26px 30px 24px;
+  gap: 12px;
+  padding: 22px 28px 24px;
   border-radius: 28px;
   background: var(--lit);
   box-shadow: var(--gym-lift, none);
@@ -598,7 +644,6 @@
 .pi-lit dl {
   display: flex;
   gap: 40px;
-  min-block-size: 54px;
 }
 .pi-lit dt {
   font: var(--t-help);
@@ -717,7 +762,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 12px;
-  padding: 6px 4px 8px;
+  padding: 12px 4px 6px;
 }
 .pi-wait:focus {
   outline: none;
@@ -727,6 +772,9 @@
   color: var(--word);
 }
 .pi-wait b {
+  font: var(--t-num);
+}
+.pi-after .pi-wait b {
   font: var(--t-h);
 }
 .pi-wait span {
@@ -805,75 +853,6 @@
   background: var(--lit);
   color: var(--on-lit);
   font: var(--t-page);
-}
-
-/* ---- the price first */
-.pi-priced {
-  display: grid;
-  gap: 30px;
-}
-.pi-priced:not([data-on]) .pi-prices td button {
-  min-block-size: 104px;
-  font: 700 38px/46px var(--font-sans);
-}
-.pi-priced:not([data-on]) .pi-prices tbody th {
-  font: 700 26px/34px var(--font-sans);
-}
-.pi-priced[data-on] {
-  grid-template-columns: minmax(492px, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(32px, 4vw, 72px);
-  align-items: start;
-}
-
-/* ---- the line that takes anything */
-.pi-any label > span:first-child {
-  display: block;
-  margin-block-end: 8px;
-  color: var(--soft);
-  font: var(--t-label);
-}
-.pi-any-box {
-  display: grid;
-  padding: 24px 30px;
-  border-radius: 28px;
-  background: var(--card);
-  font: 550 30px/1.6 var(--font-sans);
-}
-.pi-any-box:focus-within {
-  box-shadow: 0 0 0 2px var(--ring);
-}
-.pi-any-box::after {
-  content: attr(data-copy) ' ';
-  visibility: hidden;
-}
-.pi-any-box > *,
-.pi-any-box::after {
-  grid-area: 1 / 1;
-  inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  unicode-bidi: plaintext;
-}
-.pi-any-box textarea {
-  position: relative;
-  resize: none;
-  overflow: hidden;
-}
-.pi-any-lit {
-  color: transparent;
-}
-.pi-any-lit mark {
-  margin-inline: -4px;
-  padding: 4px;
-  border-radius: var(--radius-lg);
-  background: var(--wash-2);
-  color: transparent;
-}
-.pi-person[data-small] {
-  --t-name: 700 32px/44px var(--font-sans);
 }
 
 /* ---- a sheet, through one of its people */
@@ -1212,7 +1191,7 @@
 
 @media (max-width: 1279px) {
   .pi {
-    --t-price: 700 58px/1 var(--font-sans);
+    --t-price: 700 50px/1 var(--font-sans);
   }
   .pi-line {
     grid-template-columns: 112px minmax(0, 1fr) auto;
@@ -1220,6 +1199,30 @@
   .pi-prices td button {
     padding-inline: 8px;
     font-size: 18px;
+  }
+}
+/* ---- a tablet: one column in the order a person is asked */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .pi-record,
+  .pi-sheet {
+    grid-template-columns: minmax(0, 760px);
+    justify-content: center;
+  }
+  .pi-side,
+  .pi-file {
+    position: static;
+    max-block-size: none;
+  }
+  .pi-ways p > span,
+  .pi-ways [data-sample] {
+    display: none;
+  }
+}
+/* A low window, or a keyboard: only what is being done. */
+@media (max-width: 1023px) and (max-height: 560px) {
+  .pi .pi-act .pi-wait,
+  .pi-file > footer > .pi-more {
+    display: none;
   }
 }
 /* ---- phone and narrow: the page takes the screen, in the order a person is asked */
@@ -1235,9 +1238,10 @@
     overflow: auto;
     overscroll-behavior: contain;
     background: var(--bg-grouped);
+    scroll-padding-block: 16px 170px;
     --t-page: 650 19px/28px var(--font-sans);
     --t-value: 600 22px/30px var(--font-sans);
-    --t-price: 700 54px/1 var(--font-sans);
+    --t-price: 700 46px/1 var(--font-sans);
   }
   .pi:lang(ar) {
     --t-page: 650 20px/32px var(--font-sans);
@@ -1283,14 +1287,29 @@
     display: none;
   }
   .pi-record,
-  .pi-sheet,
-  .pi-priced[data-on] {
+  .pi-sheet {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
   .pi-side {
     position: static;
     display: contents;
+  }
+  .pi-side > .pi-deal {
+    background: var(--card);
+  }
+  .pi-side > .pi-after {
+    padding: 0 0 28px;
+  }
+  .pi-act .pi-wait {
+    padding: 0 0 2px;
+    font: 400 14px/20px var(--font-sans);
+  }
+  .pi-act .pi-wait svg {
+    margin-block-start: 3px;
+  }
+  .pi-sheet .pi-file > footer > .pi-then {
+    display: none;
   }
   .pi-name[data-sheet] > .pi-line {
     grid-template-columns: minmax(0, 1fr);
@@ -1301,8 +1320,13 @@
   .pi-name[data-sheet] > .pi-line > .pi-say.pi-say {
     grid-area: auto;
   }
+  .pi-grow {
+    margin-inline-start: -8px;
+    padding: 3px 8px;
+    border-radius: 16px;
+  }
   .pi-name {
-    gap: 14px;
+    gap: 16px;
     padding-block: 6px 0;
   }
   .pi-face {
@@ -1360,8 +1384,7 @@
   .pi-prices tbody tr {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: 8px 6px;
-    border-block-start: 1px solid var(--hair);
+    padding-block: 6px 8px;
   }
   .pi-prices tbody tr > * {
     border: 0;
@@ -1372,7 +1395,7 @@
     padding-inline: 10px;
   }
   .pi-prices td {
-    padding: 0;
+    padding: 2px;
   }
   .pi-prices td:empty {
     display: none;
@@ -1382,7 +1405,7 @@
     align-items: flex-start;
     justify-content: center;
     min-block-size: 58px;
-    padding-inline: 10px;
+    padding-inline: 8px;
     font: 650 18px/24px var(--font-sans);
   }
   .pi-prices td small {
@@ -1401,7 +1424,7 @@
     padding: 14px 18px 12px;
   }
   /* The way on, above the keyboard and above whatever the page is showing. */
-  .pi-act,
+  .pi-side > .pi-act,
   .pi-sheet .pi-file > footer {
     position: sticky;
     inset-block-end: 0;
@@ -1411,17 +1434,13 @@
     background: var(--bg-grouped);
     box-shadow: 0 -1px 0 var(--hair);
   }
-  .pi[data-keys] .pi-then,
+  .pi[data-keys] .pi-act .pi-wait,
   .pi[data-keys] .pi-ways {
     display: none;
   }
   .pi[data-keys] :is(.pi-go, .pi-gap) {
     min-block-size: 48px;
     border-radius: 16px;
-  }
-  .pi-act .pi-then {
-    font-size: 14px;
-    line-height: 20px;
   }
   .pi-after {
     padding-block-end: 28px;
@@ -1437,15 +1456,6 @@
   .pi-once {
     grid-column: 1 / -1;
     margin-block: 0 6px;
-  }
-  .pi-any-box {
-    padding: 16px 18px;
-    border-radius: 22px;
-    font-size: 21px;
-  }
-  .pi-priced:not([data-on]) .pi-prices td button {
-    min-block-size: 76px;
-    font-size: 21px;
   }
   .pi-file {
     padding: 18px 18px 0;

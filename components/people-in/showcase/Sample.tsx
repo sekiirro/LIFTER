@@ -9,7 +9,7 @@ import { OwnerFixtures } from '../../po/deck-showcase/OwnerFixtures';
 import { DeckFixtures } from '../../po/deck-showcase/DeckFixtures';
 import { OFFERS } from '../../po/links/showcase/samples';
 import { SampleLinks } from '../../po/links/showcase/SampleLinks';
-import { Bring, type Look } from '../Bring';
+import { Bring } from '../Bring';
 import { digits } from '../model';
 import type { Many } from '../People';
 import type { Country, Port } from '../store';
@@ -30,19 +30,17 @@ export type Scene = (typeof SCENES)[number];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function Sample({
-  look,
   scene,
   countries,
   children,
 }: {
-  look: Look;
   scene: Scene;
   countries: Country[];
   children: ReactNode;
 }) {
-  const base = `/showcase/wo-add/${look}/${scene}`;
+  const base = `/showcase/wo-add/${scene}`;
   const page = (
-    <Place look={look} scene={scene} countries={countries} base={base}>
+    <Place scene={scene} countries={countries} base={base}>
       {children}
     </Place>
   );
@@ -59,13 +57,11 @@ export function Sample({
   );
 }
 function Place({
-  look,
   scene,
   countries,
   base,
   children,
 }: {
-  look: Look;
   scene: Scene;
   countries: Country[];
   base: string;
@@ -75,14 +71,16 @@ function Place({
   const router = useRouter();
   const path = usePathname();
   const ws = deck.ws?.id;
+  /* The frame asks about unsaved work before anything leaves the page. */
+  const { guard } = deck;
   const [port, many] = useMemo(
     () =>
       answers(
         scene,
-        (to) => router.push(`${base}${to}?workspace=${ws ?? ''}`),
+        (to) => guard(() => router.push(`${base}${to}?workspace=${ws ?? ''}`)),
         `${base}/registration-approvals?workspace=${ws ?? ''}`,
       ),
-    [scene, base, router, ws],
+    [scene, base, router, ws, guard],
   );
   if (/registration-links$/.test(path))
     return <SampleLinks key={ws} scene="full" />;
@@ -92,7 +90,7 @@ function Place({
   return (
     <Bring
       key={ws}
-      look={look}
+
       offers={scene === 'none' ? [] : OFFERS}
       countries={countries}
       port={port}
@@ -142,6 +140,7 @@ function answers(
       },
       approval: () => approvals,
       links: () => go('/registration-links'),
+      packages: () => go('/packages'),
       leave: () => go('/clients'),
     },
     {
