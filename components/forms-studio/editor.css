@@ -37,7 +37,7 @@
 }
 @media (hover: hover) {
   .fr-ed-head p button:hover {
-    color: var(--sys-blue-text);
+    color: var(--tint-text);
   }
   .fr-ed-back:hover {
     box-shadow: var(--lift-up);
@@ -88,7 +88,7 @@
   position: relative;
 }
 .fr-ed-tabs [aria-selected='true'] {
-  color: #fff;
+  color: var(--on-tint);
 }
 .fr-ed-tab-on {
   position: absolute;
@@ -106,12 +106,12 @@
   font: 600 13px/22px var(--font-latin);
   font-style: normal;
   text-align: center;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
   background: color-mix(in oklab, var(--tint-fill) 14%, var(--card));
 }
 .fr-ed-tabs [aria-selected='true'] em {
-  color: #fff;
-  background: rgb(255 255 255 / 0.22);
+  color: var(--on-tint);
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
 }
 .fr-ed-do {
   display: flex;
@@ -143,7 +143,7 @@
 }
 .fr-ed-lang[aria-pressed='true'] {
   background: color-mix(in oklab, var(--tint-fill) 12%, var(--card));
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
 }
 .fr-ed-lang em {
   min-inline-size: 20px;
@@ -534,7 +534,7 @@ button.fr-ln-if {
   padding: 5px 20px;
   border-radius: var(--radius-capsule);
   font: var(--t-go);
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
   background: color-mix(in oklab, var(--tint-fill) 10%, var(--card));
   pointer-events: auto;
   transition:
@@ -845,7 +845,7 @@ button.fr-ln-if {
   padding: 3px 14px;
   border-radius: 12px;
   font: var(--t-go) !important;
-  color: #fff !important;
+  color: var(--on-tint) !important;
   background: var(--cloth);
 }
 .fr-cm-more {
@@ -1285,7 +1285,7 @@ html[data-fs-lifting] :is(body, button) {
   font: var(--t-name);
 }
 .fr-tr header b:nth-of-type(2) {
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-tr-left {
   position: relative;
@@ -1411,7 +1411,7 @@ html[data-fs-lifting] :is(body, button) {
   font: 650 14px/26px var(--font-latin);
   font-style: normal;
   text-align: center;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
   background: color-mix(in oklab, var(--tint-fill) 13%, var(--card));
 }
 .fr-gd > span {
@@ -1427,7 +1427,7 @@ html[data-fs-lifting] :is(body, button) {
   min-block-size: 40px;
   padding: 4px 18px;
   border-radius: 14px;
-  color: #fff;
+  color: var(--on-tint);
   background: var(--cloth);
 }
 @media (hover: hover) {
@@ -1489,7 +1489,7 @@ html[data-fs-lifting] :is(body, button) {
     min-inline-size: 0;
   }
   .fr-ed-tabs button {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     padding-inline: 6px;
   }
@@ -1511,6 +1511,23 @@ html[data-fs-lifting] :is(body, button) {
   .fr-studio:not(:lang(ar)) .fr-ed-title {
     font-size: 24px;
     line-height: 32px;
+  }
+  .fr-ed-head[data-long] {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .fr-ed-head[data-long] .fr-head-words {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  /* title-3 */
+  .fr-ed-head[data-long] .fr-ed-title {
+    font-size: 22px;
+    line-height: 32px;
+  }
+  .fr-studio:not(:lang(ar)) .fr-ed-head[data-long] .fr-ed-title {
+    font-size: 20px;
+    line-height: 25px;
   }
   .fr-ed-head-end {
     display: grid;

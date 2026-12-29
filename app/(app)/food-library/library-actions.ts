@@ -36,12 +36,15 @@ async function coach() {
 }
 
 /** The catalogue, skipped when this device already has it, and what only the library shows. */
-export async function loadLibrary(known?: string) {
+export async function loadLibrary(
+  known?: string,
+  workspaceId: string | null = null,
+) {
   const ok = await coach();
-  if (!ok) return null;
+  if (!ok || (workspaceId !== null && !isUuid(workspaceId))) return null;
   const [catalogue, desk] = await Promise.all([
     readLabCatalogue(known),
-    ok.session.rpc('food_library_desk'),
+    ok.session.rpc('food_library_desk', { p_workspace_id: workspaceId }),
   ]);
   return {
     catalogue,

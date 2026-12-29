@@ -512,6 +512,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           'remove_form_sending_rule',
                           'read_forms_studio_versions', // 20270117100000
                           'read_forms_studio', // 20270304002000
+                          'read_forms_studio_clients', // 20270330012000
                           'read_form_replies',
                           'save_form_sending', // 20270304001000
                           'use_form_for_new_clients',

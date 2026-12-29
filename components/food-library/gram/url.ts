@@ -65,7 +65,14 @@ export const writeFilters = (f: Filters) =>
     .filter(Boolean)
     .join(',');
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const SHELVES = new Set<Shelf>(['all', 'estimated', 'team', 'hidden', 'mine']);
+const SHELVES = new Set<Shelf>([
+  'all',
+  'estimated',
+  'team',
+  'hidden',
+  'mine',
+  'ours',
+]);
 const BYS = new Set<MatchBy>(['kcal', 'protein', 'carbs', 'fat']);
 
 export function readAddress(search: string): Address {

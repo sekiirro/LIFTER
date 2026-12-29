@@ -2,8 +2,6 @@
 
 import { revalidatePath } from 'next/cache';
 import {
-  readRegistrationApprovalDetail,
-  readRegistrationApprovalPaymentContext,
   readSubscriptionCommission,
   readSubscriptionPaymentStatus,
   readWorkspacePaymentQueue,
@@ -44,18 +42,4 @@ export async function subscriptionPaymentStatusAction(input: unknown) {
 }
 export async function subscriptionCommissionAction(input: unknown) {
   return readSubscriptionCommission(input);
-}
-
-export async function registrationApprovalDetailAction(input: unknown) {
-  const detail = await readRegistrationApprovalDetail(input);
-  if (detail.status !== 'ok' || detail.item.approval_state !== 'approved')
-    return detail;
-  // Due, paid and received dates come from the existing payment context read.
-  const context = (await readRegistrationApprovalPaymentContext(input)) as {
-    status: string;
-    obligations?: NonNullable<typeof detail.item.obligations>;
-  };
-  return context.status === 'ok'
-    ? { ...detail, item: { ...detail.item, obligations: context.obligations } }
-    : detail;
 }

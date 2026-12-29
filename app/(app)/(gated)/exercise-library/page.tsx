@@ -7,6 +7,8 @@ import { readShelf } from '../../../../lib/exercise-library/server';
 import { LiveExerciseLibrary } from '../../../../components/exercise-library/xlb-live/Live';
 import '../../../../components/exercise-library/xlb/xlb.css';
 
+/** A larger library does not travel inside the page: it opens at once and reads its list by itself. */
+const WITH_PAGE = 400;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -72,8 +74,13 @@ export default async function ExerciseLibraryPage({
       key={place?.id ?? 'shared'}
       workspace={place}
       owns={actor.role === 'platform_owner'}
-      // Not read just now: the page says so itself, and tries again.
-      first={first.status === 'ok' ? first.data : null}
+      // Not read just now, or too long for the page itself: it reads the list, and says so if that fails.
+      first={
+        first.status === 'ok' &&
+        first.data.catalogue.exercises.length <= WITH_PAGE
+          ? first.data
+          : null
+      }
       locale={locale}
     />
   );

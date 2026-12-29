@@ -275,7 +275,7 @@ const Cell = memo(function Cell({
         value={grid && !on ? ends(shown) : shown}
         title={grid && ends(shown) !== shown ? shown : undefined}
         aria-label={
-          grid && ends(shown) !== shown ? `${label}, ${shown}` : label
+          grid && ends(shown) !== shown ? `${label}${t.comma}${shown}` : label
         }
         aria-invalid={!!problem}
         aria-describedby={problem ? id : undefined}

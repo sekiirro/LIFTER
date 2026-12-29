@@ -23,7 +23,15 @@ export type Entry = {
   age?: number;
   /** The version it was written on. */
   version?: number;
+  /** Named only: its answers come when the client is opened. */
+  brief?: boolean;
 };
+
+/** Where a client stands on a form. A reply nobody read yet comes first, also when the next form is already out. */
+export const standingOf = (story: readonly Entry[]): EntryState =>
+  story.some((e) => e.state === 'new')
+    ? 'new'
+    : (story.at(-1)?.state ?? 'waiting');
 
 export function duration(minutes: number, lang: Lang): string {
   if (lang === 'ar') return arabicDuration(minutes, 'د');
@@ -32,12 +40,47 @@ export function duration(minutes: number, lang: Lang): string {
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m}`;
 }
 
+/**
+ * Older replies can hold an answer with a note beside it: { value: true, detail: "..." }. Both parts are the client's
+ * words, and one such reply must never take the page of all the others down.
+ */
+function noted(raw: unknown): { value?: FormAnswer; note: string } | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
+    return null;
+  const { value, ...rest } = raw as Record<string, unknown>;
+  const simple =
+    ['string', 'number', 'boolean'].includes(typeof value) ||
+    (Array.isArray(value) && value.every((v) => typeof v === 'string'));
+  return {
+    ...(simple ? { value: value as FormAnswer } : {}),
+    note: Object.values(rest)
+      .filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+      .join(' · '),
+  };
+}
+/** The answer itself, without a note that was written beside it. */
+export const plainAnswer = (
+  raw: FormAnswer | undefined,
+): FormAnswer | undefined => {
+  if (raw === null) return undefined;
+  const it = noted(raw);
+  return it ? it.value : raw;
+};
+
 export function answerText(
   q: StaffFormQuestion,
   raw: FormAnswer | undefined,
   lang: Lang,
 ): string | null {
+  const it = noted(raw);
+  if (it)
+    return (
+      [answerText(q, it.value, lang), it.note]
+        .filter(Boolean)
+        .join(lang === 'ar' ? '، ' : ', ') || null
+    );
   if (
+    raw === null ||
     raw === undefined ||
     raw === '' ||
     (Array.isArray(raw) && raw.length === 0)
@@ -113,7 +156,9 @@ export function standouts(
   for (const q of questions) {
     if (!shown.has(q.id)) continue;
     const v = now[q.id];
-    if (opens.has(q.id)) out.push({ questionId: q.id, why: 'opened' });
+    // Nothing was answered here, so nothing they said opened the next question.
+    if (opens.has(q.id) && plainAnswer(v) !== undefined)
+      out.push({ questionId: q.id, why: 'opened' });
     else if (q.required && v === undefined)
       out.push({ questionId: q.id, why: 'skipped' });
     else if (
