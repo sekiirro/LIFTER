@@ -237,7 +237,7 @@ export function resolveColumns(
 const FIT_WIDTH: Record<ClientsColumnId, number> = {
   client: 256,
   workspace: 130,
-  status: 102,
+  status: 104,
   package: 140,
   trainer: 140,
   expiry: 270,

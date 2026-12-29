@@ -848,13 +848,23 @@
     padding-block-start: 0 !important;
   }
   .ct-po .ct-body .tw-due .tw-two small {
+    max-inline-size: 100%;
     white-space: normal;
+  }
+  .ct-po .ct-body .tw-due .tw-two {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
   }
   .tw-who {
     display: inline;
   }
   .tw-who bdi {
+    display: inline-block;
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
     white-space: nowrap;
+    vertical-align: bottom;
   }
   /* The clock stands under the face, the words under the name. */
   .ct-po .ct-body .tw-due {
@@ -1049,7 +1059,14 @@
   }
   .ct-po .tw-term-cell .tw-two {
     flex: none;
-    inline-size: 136px;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 154px;
+  }
+  /* A name longer than its place ends in dots; the whole of it is in its title. */
+  .ct-po .ct-body [data-col='status'],
+  .ct-po .ct-body [data-col='expiry'] .tw-pack {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   .ct-po .tw-term {
     flex: 0 1 252px;
@@ -1097,9 +1114,29 @@
   }
 }
 @media (min-width: 768px) {
+  /* A page with somebody awaiting activation gives those words their room; every other page keeps it for the drawing. */
+  .ct-po .ct-table[data-long] {
+    --fit-status: 154px;
+  }
+  .ct-po .ct-table[data-long][dir='rtl'] {
+    --fit-status: 130px;
+  }
+  /* On a laptop the words are enough: their sign makes way for the drawing beside them. */
   @container clients (max-width: 1140px) {
+    .ct-po .ct-table[data-long] {
+      --fit-status: 136px;
+    }
+    .ct-po .ct-table[data-long][dir='rtl'] {
+      --fit-status: 112px;
+    }
+    .ct-po .ct-table[data-long] .ct-body [data-col='status'] svg {
+      display: none;
+    }
+  }
+  @container clients (max-width: 1180px) {
     .ct-po .ct-table {
       --fit-actions: 36px;
+      --fit-client: 254px;
       --fit-trainer: 160px;
       --fit-expiry: 260px;
       --ct-gap: 10px !important;
@@ -1127,14 +1164,25 @@
       block-size: 18px;
     }
   }
+  @container clients (max-width: 1140px) {
+    .ct-po .ct-table[data-long] {
+      --fit-client: 234px;
+      --fit-expiry: 248px;
+    }
+  }
   /* Smaller still: the words of the term stay whole and its drawing waits in the client's file, as on a phone. */
   @container clients (max-width: 1050px) {
     .ct-po .ct-table {
-      --fit-client: 256px;
+      --fit-client: 246px;
       --fit-urgency: 154px;
-      --fit-status: 100px;
-      --fit-expiry: 136px;
+      --fit-expiry: 154px;
       --fit-trainer: 124px;
+    }
+    .ct-po .ct-table[data-long] {
+      --fit-client: 218px;
+      --fit-urgency: 154px;
+      --fit-expiry: 154px;
+      --fit-trainer: 120px;
     }
     .ct-po .ct-row {
       padding-inline: 16px;
@@ -1142,6 +1190,24 @@
     .ct-po :is(.tw-term, .ct-body [data-col='trainer'] .face) {
       display: none;
     }
+  }
+}
+/* A small phone has no room beside a name for a long state: it stands under the name, and says "not started" by itself. */
+@media (max-width: 374px) {
+  .ct-po .ct-body [data-life='awaiting_activation'] [data-col='status'] {
+    grid-area: 3 / 3 / auto / span 2 !important;
+    justify-self: start;
+    padding-block-start: 4px;
+  }
+  .ct-po .ct-body [data-life='awaiting_activation'] [data-col='expiry'] {
+    grid-area: 4 / 3 / auto / span 2 !important;
+  }
+  .ct-po
+    .ct-body
+    [data-life='awaiting_activation']
+    .tw-term-cell
+    b[data-quiet] {
+    display: none;
   }
 }
 /* The exact last day, one press away on a phone. */

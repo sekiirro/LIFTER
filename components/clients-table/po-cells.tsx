@@ -332,7 +332,7 @@ export function PoPackage({
   tier: number | null;
 }) {
   return (
-    <span className="tw-pack" data-tier={tier ?? 0}>
+    <span className="tw-pack" data-tier={tier ?? 0} title={name}>
       <bdi>{name}</bdi>
     </span>
   );
