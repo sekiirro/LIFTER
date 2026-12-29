@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bring, room } from '../../../components/po/clients/reach';
+import { cleanup, renderHook } from '@testing-library/react';
+import { bring, room, useReach } from '../../../components/po/clients/reach';
 
 /** A phone of 390 by 700 with the frame's bars; `kb`: the keyboard lies over the page, as on an iPhone. */
 function phone(kb = 0, card = false) {
@@ -59,5 +60,55 @@ describe('what was opened on a phone stays in reach', () => {
     expect(moved(100, 500)).toBe(112);
     /* Where that left it: its beginning is under the head, its end is right. */
     expect(moved(-12, 388)).toBe(0);
+  });
+  /* A form whose end is under the edge: a computer, a tablet, a phone, all the same. */
+  const opened = () => {
+    const at = { top: 500, bottom: 700 },
+      by = vi.fn((x: { top: number }) => {
+        at.top -= x.top;
+        at.bottom -= x.top;
+      });
+    vi.stubGlobal('scrollBy', by);
+    const ref = {
+      current: {
+        getBoundingClientRect: () => ({ ...at }),
+        contains: () => true,
+      } as unknown as HTMLElement,
+    };
+    return { at, by, ref };
+  };
+  it('moves once for one opening, not when nothing is open, and not again when the same thing is drawn again', () => {
+    vi.useFakeTimers();
+    phone();
+    const { by, ref } = opened(),
+      page = renderHook(({ on }) => useReach(ref, on), {
+        initialProps: { on: false },
+      });
+    vi.advanceTimersByTime(1000);
+    expect(by).not.toHaveBeenCalled();
+    page.rerender({ on: true });
+    vi.advanceTimersByTime(1000);
+    expect(by).toHaveBeenCalledTimes(1);
+    expect(by.mock.calls[0]![0].top).toBe(72);
+    page.rerender({ on: true });
+    page.rerender({ on: true });
+    vi.advanceTimersByTime(1000);
+    expect(by).toHaveBeenCalledTimes(1);
+    cleanup();
+    vi.useRealTimers();
+  });
+  it('leaves the page to whoever scrolls by hand', () => {
+    vi.useFakeTimers();
+    phone();
+    const { at, by, ref } = opened();
+    renderHook(() => useReach(ref, true));
+    vi.advanceTimersByTime(50);
+    expect(by).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event('wheel'));
+    at.bottom = 900;
+    vi.advanceTimersByTime(1000);
+    expect(by).toHaveBeenCalledTimes(1);
+    cleanup();
+    vi.useRealTimers();
   });
 });
