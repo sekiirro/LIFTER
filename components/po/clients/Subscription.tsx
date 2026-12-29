@@ -1345,7 +1345,15 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
           return false;
         }}
         close={close}
-        go={() => act(() => port.renew(p.id))}
+        go={async () => {
+          const done = await act(() => port.renew(p.id));
+          /* The page shows something new now, so the money is confirmed again. Without an answer the tick stays: that press only repeats the first. */
+          if (!done.ok && done.why === 'changed') {
+            setGot(false);
+            setAsked(false);
+          }
+          return done;
+        }}
       />
     </Ask>
   );
