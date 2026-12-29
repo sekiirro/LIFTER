@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-import { CASES, type Case } from '../../../../../components/wo-coaches/data';
-import { Sample } from '../../../../../components/wo-coaches/Sample';
+import { CASES, type Case } from '../../../../../components/wo/coaches/samples';
+import { Sample } from '../../../../../components/wo/coaches/Sample';
 import { isShowcaseEnabled } from '../../../../../lib/design/showcase';
 import '../../../../../components/ds/ds.css';
 import '../../../../../components/po/shell/po-shell.css';

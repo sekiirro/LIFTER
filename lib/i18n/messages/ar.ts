@@ -35,7 +35,7 @@ export const ar = {
   'wo.revenue': 'الإيرادات',
   'wo.revenueSummary': 'الملخص',
   'wo.team': 'الفريق',
-  'wo.leaderboard': 'الترتيب',
+  'wo.leaderboard': 'لوحة الصدارة',
   'wo.settings': 'الإعدادات',
   'wo.needsApproval': 'محتاج موافقة',
   'wo.checkIns': 'المتابعات',

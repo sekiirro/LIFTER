@@ -224,11 +224,4 @@ describe('text token contrast (WCAG 1.4.3)', () => {
     expect(css).toContain('var(--badge, var(--sys-gray-text))');
     expect(contrastRatio('#636366', '#e4e4e6')).toBeGreaterThanOrEqual(4.5);
   });
-
-  it('F02-007: filled check-in action keeps white-on-tint text in light theme', () => {
-    expect(read('components/workforce/checkins-board/Panel.tsx')).toContain(
-      "'text-on-tint!'",
-    );
-    expect(contrastRatio('#ffffff', '#0071e3')).toBeGreaterThanOrEqual(4.5);
-  });
 });

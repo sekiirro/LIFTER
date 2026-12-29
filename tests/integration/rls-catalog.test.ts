@@ -144,6 +144,12 @@ const poClientsPrivate = [
   // Registration links for the owner of a gym (20270330015000).
   'opens_registration_links',
   'keeps_link_messages',
+  'any_client_avatar',
+  'choose_client_avatar',
+  'client_avatar_choices',
+  'client_avatar_defaults',
+  'drop_client_avatar',
+  'give_client_avatar',
   'registration_link_makers',
   // One client file for both owners (20270330011000).
   'client_file_core',
@@ -218,6 +224,8 @@ const f23Private = [
   'wo_priorities_person',
   'wo_priorities_rows',
   'wo_priorities_unsent',
+  'wo_team_allowed',
+  'wo_team_waits',
   'f23_subscription_expiry_cairo_hour_due',
   'f23_subscription_expiry_schedule_run',
   'f23_subscription_expiry_schedule_activate',

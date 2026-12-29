@@ -1,0 +1,48 @@
+.gop {
+  display: grid;
+  gap: 16px;
+}
+.gop i {
+  min-block-size: 520px;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+  animation: gop-breathe 1.4s ease-in-out infinite alternate;
+}
+.gop[data-page='follow'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gop[data-page='board'] {
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+}
+.gop[data-page='board'] i {
+  min-block-size: min(720px, calc(100dvh - 212px));
+}
+@keyframes gop-breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gop i {
+    animation: none;
+  }
+}
+@container gec (max-width: 1240px) {
+  .gop[data-page='board'] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+@media (max-width: 767px) {
+  .gop[data-page] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gop i:nth-child(n + 2) {
+    display: none;
+  }
+  .gop[data-page='board'] i {
+    min-block-size: 420px;
+    margin-inline: -8px;
+  }
+}
