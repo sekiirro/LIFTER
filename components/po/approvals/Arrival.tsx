@@ -4,7 +4,13 @@
  * The Arrival. The money already came; what is missing is the day. A person opens where they stand in the list, their
  * payment comes down from their row, and you put it on the day it came.
  */
-import { ChevronDown, ChevronRight, ChevronUp, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  X,
+} from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -650,7 +656,9 @@ function Done({
     <div className="ar-line ar-done" ref={main} tabIndex={-1}>
       <div className="ar-row">
         {o.kind === 'taken' ? (
-          <Face id={row.item.id} name={name} badge="other" />
+          <span className="ar-seal" data-other aria-hidden>
+            <AlertTriangle size={20} />
+          </span>
         ) : (
           <span
             className="ar-seal"

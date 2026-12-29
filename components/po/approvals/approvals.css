@@ -999,9 +999,10 @@
 .ap-days[data-way] {
   animation: ap-turned 200ms var(--in);
 }
+/* Never quite gone: the first frame is already a month. */
 @keyframes ap-turned {
   from {
-    opacity: 0;
+    opacity: 0.35;
     transform: translateX(calc(var(--from) * 18px));
   }
 }

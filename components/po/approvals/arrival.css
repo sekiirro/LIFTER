@@ -384,13 +384,13 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 60px;
   padding-inline-end: calc(var(--side) + 360px);
 }
-/* One thing after the other: what was decided steps out, then its record is there. */
+/* The record is on its way in as soon as what was decided leaves, so the card is never empty between them. */
 .ar-done :is(.ar-who, .ar-then) {
-  animation: ar-fade 170ms 60ms ease-out backwards;
+  animation: ar-fade 150ms ease-out backwards;
 }
 /* The seal that came down on the button, now on the record. */
 .ar-seal .hd-seal {
-  animation-delay: 80ms;
+  animation-delay: 0ms;
 }
 .ar-seal .hd-seal > :last-child {
   animation: none;
@@ -407,6 +407,12 @@ button.ar-row[aria-expanded='false']:active::before {
 .ar-seal[data-no] {
   color: var(--soft);
   --full: var(--card);
+}
+/* Someone else's decision is news, not a success. */
+.ar-seal[data-other] {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sys-orange-text) 16%, transparent);
+  color: var(--sys-orange-text);
 }
 .ar-seal > .hd-seal {
   inline-size: 100%;
