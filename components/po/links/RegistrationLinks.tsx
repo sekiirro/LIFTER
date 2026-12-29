@@ -56,7 +56,7 @@ import { accentOf, PageMark, Price, Tile } from './ui';
 
 type Step = 'pack' | 'terms' | 'ready' | 'message';
 
-export function RegistrationLinks() {
+export function RegistrationLinks({ start: asked }: { start?: string }) {
   const { t, locale } = useWords();
   const c = copyFor(locale);
   const shell = useDeckContext()!;
@@ -134,7 +134,7 @@ export function RegistrationLinks() {
 
   const { like, fresh, pick } = draft;
   const begin = useCallback(
-    (from?: Link) => {
+    (from?: Link, chosen = offers.length === 1 ? offers[0] : undefined) => {
       clear();
       another();
       hold(true);
@@ -145,8 +145,8 @@ export function RegistrationLinks() {
       openedAt.current = performance.now();
       const same = from && offerOf(offers, from);
       if (from) like(from);
-      else fresh(offers.length === 1 ? offers[0] : undefined);
-      setStep(same || (!from && offers.length === 1) ? 'terms' : 'pack');
+      else fresh(chosen);
+      setStep(same || (!from && chosen) ? 'terms' : 'pack');
       setShowing(false);
       setOpen(true);
     },
@@ -222,6 +222,16 @@ export function RegistrationLinks() {
 
   const ready = status !== 'loading';
   const can = !block && ready && !blind;
+  /* Once: closing the dialog must not open it again. A package that is not on sale any more leaves the choice open. */
+  const [awaited, setAwaited] = useState(asked);
+  useEffect(() => {
+    if (!awaited || !can) return;
+    setAwaited(undefined);
+    begin(
+      undefined,
+      offers.find((o) => o.versionId === awaited),
+    );
+  }, [awaited, can, begin, offers]);
   useEffect(() => {
     if (!ready || open || showing) return;
     return tellPageKeys(t.title, [

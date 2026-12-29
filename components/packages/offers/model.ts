@@ -1,0 +1,99 @@
+/** What a gym owner can say about the packages of their gym. Pure: prices are read, never set, and never converted. */
+export type Locale = 'ar' | 'en';
+export type Level = 1 | 2 | 3;
+export type Offer = {
+  /** The version on sale now: what a link is made for. */
+  id: string;
+  level: Level;
+  /** As written by LIFTER. Often the level's own name. */
+  name: string;
+  market: 'Egypt' | 'International';
+  currency: string;
+  days: number;
+  minor: number;
+  /** A seasonal offer and its last selling day; null has no end. */
+  season: { last: string | null } | null;
+  ar: string;
+  en: string;
+  /** LIFTER's part of the price, in hundredths of a percent. */
+  bp: number;
+};
+export type Shelf = {
+  /** The day in Cairo. */
+  today: string;
+  levels: Record<Level, string>;
+  offers: Offer[];
+};
+/** One price list: a market in one currency. Two lists are never compared. */
+export type List = { key: string; market: Offer['market']; currency: string };
+
+export const LEVELS: Level[] = [1, 2, 3];
+export const listKey = (o: Offer) => `${o.market}|${o.currency}`;
+export function listsOf(offers: Offer[]): List[] {
+  const all = new Map<string, List>();
+  for (const o of offers)
+    if (!all.has(listKey(o)))
+      all.set(listKey(o), {
+        key: listKey(o),
+        market: o.market,
+        currency: o.currency,
+      });
+  return [...all.values()].sort((a, b) => a.market.localeCompare(b.market));
+}
+/** A month is 30 days everywhere in LIFTER. */
+export const monthly = (o: Offer) => Math.round((o.minor * 30) / o.days);
+export const shareOf = (o: Offer) => Math.round((o.minor * o.bp) / 10_000);
+export const byLength = (a: Offer, b: Offer) => a.days - b.days;
+export const steps = (offers: Offer[], level: Level) =>
+  offers.filter((o) => o.level === level && !o.season).sort(byLength);
+
+/** The two that stand on the page before anybody asks: the level sold in most lengths, its two middle ones. */
+export function opening(offers: Offer[]): [Offer, Offer | null] | null {
+  if (!offers.length) return null;
+  const rows = LEVELS.map((l) => steps(offers, l)).sort(
+    (a, b) => b.length - a.length,
+  );
+  const row = rows[0]!.length ? rows[0]! : [...offers].sort(byLength);
+  if (row.length === 1) return [row[0]!, null];
+  const i = Math.max(0, Math.floor(row.length / 2) - 1);
+  return [row[i + 1]!, row[i]!];
+}
+
+export type Diff = {
+  /** The one spoken about, and what it is held against. */
+  of: Offer;
+  than: Offer;
+  total: number;
+  month: number;
+  sameLevel: boolean;
+  sameLength: boolean;
+};
+/** The longer one is spoken about; at one length, the higher level; at one level, the seasonal one. */
+export function differ(a: Offer, b: Offer): Diff {
+  const rank = (o: Offer) =>
+    o.days * 100 + o.level * 10 + (o.season ? 1 : 0);
+  const [of, than] = rank(a) >= rank(b) ? [a, b] : [b, a];
+  return {
+    of,
+    than,
+    total: of.minor - than.minor,
+    month: monthly(of) - monthly(than),
+    sameLevel: of.level === than.level,
+    sameLength: of.days === than.days,
+  };
+}
+/** What a client reads: the reader's language, else the other one, and which it is. */
+export function textOf(o: Offer, l: Locale) {
+  const own = o[l].trim();
+  const other = o[l === 'ar' ? 'en' : 'ar'].trim();
+  return own
+    ? { text: own, lang: l, only: false }
+    : other
+      ? { text: other, lang: l === 'ar' ? 'en' : 'ar', only: true }
+      : null;
+}
+export const lines = (t: string) =>
+  t
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
