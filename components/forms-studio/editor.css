@@ -1062,6 +1062,8 @@ html[data-fs-lifting] :is(body, button) {
   gap: 12px;
 }
 .fr-ph-body {
+  /* What the client sees wears the workspace's colour, also where the page around it is LIFTER's own. */
+  --phone: var(--brand-fill, var(--tint-fill));
   display: flex;
   flex-direction: column;
   inline-size: 308px;
@@ -1074,8 +1076,7 @@ html[data-fs-lifting] :is(body, button) {
   background: var(--card);
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--label) 86%, var(--card)),
-    0 34px 60px -34px
-      color-mix(in oklab, var(--tint-fill) 46%, rgb(0 0 0 / 0.55));
+    0 34px 60px -34px color-mix(in oklab, var(--phone) 46%, rgb(0 0 0 / 0.55));
   overflow: hidden;
   margin-block-start: 4px;
 }
@@ -1140,7 +1141,7 @@ html[data-fs-lifting] :is(body, button) {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--tint-fill);
+  background: var(--phone);
   transform-origin: right;
   transform: scaleX(var(--part));
   transition: transform 380ms var(--out);
