@@ -1387,6 +1387,17 @@ button.ar-row[aria-expanded='false']:active::before {
   .ar-done > .ar-row {
     padding-inline-end: 14px;
   }
+  /* The record is taller than the line it replaces, so only who it is about is there at once. The rest waits until the
+     days underneath have left. */
+  .ar-done .ar-who {
+    animation: none;
+  }
+  .ar-done .ar-who > b {
+    animation: ar-noted 150ms ease-out backwards;
+  }
+  .ar-done :is(.ar-who > small, .ar-then) {
+    animation: ar-fade 160ms 90ms ease-out backwards;
+  }
   .ar-then {
     position: static;
     padding: 2px 14px 12px;
