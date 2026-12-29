@@ -21,6 +21,7 @@ export function Sheet({
   head,
   children,
   id,
+  there,
 }: {
   label: string;
   closing: boolean;
@@ -29,8 +30,11 @@ export function Sheet({
   head: ReactNode;
   children: ReactNode;
   id: string;
+  /** The reader comes back to it: it is simply there, as they left it. */
+  there?: boolean;
 }) {
   const still = !!useReducedMotion();
+  const atOnce = useRef(there);
   const dialog = useRef<HTMLDialogElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -57,10 +61,11 @@ export function Sheet({
         Math.max(0, Math.min(1, 1 - v / height)),
       );
     });
-    y.jump(still ? 0 : height + 1);
+    const calm = still || atOnce.current;
+    y.jump(calm ? 0 : height + 1);
     box.current!.style.transform = `translateY(${y.get()}px)`;
-    veil.current!.style.opacity = still ? '1' : '0';
-    if (!still) animate(y, 0, OPEN);
+    veil.current!.style.opacity = calm ? '1' : '0';
+    if (!calm) animate(y, 0, OPEN);
     /* When what it holds grows or shrinks, the top edge travels to its new place instead of jumping. */
     const seen = new ResizeObserver(() => {
       const next = tall();
@@ -228,6 +233,7 @@ export function Sheet({
     <dialog
       ref={dialog}
       className="ln-sheet"
+      data-there={there || undefined}
       aria-label={label}
       /* The browser lets a page keep a dialog open on Escape only once, so the key is answered before it gets there. */
       onKeyDown={(e) => {

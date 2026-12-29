@@ -36,7 +36,7 @@ const en = {
     fx_pending: (n: number) =>
       `${e(n, 'payment', 'payments')}. Nothing for you to decide.`,
     release: () => '',
-  } as Record<Kind, (n: number, w: number) => string>,
+  } as Partial<Record<Kind, (n: number, w: number) => string>>,
   openIt: 'Open the longest wait',
   place: 'Workspace',
   staleTitle: 'This isn’t up to date',
@@ -196,7 +196,7 @@ const en = {
       case 'fx_pending':
         return e(n, 'payment without a rate', 'payments without a rate');
       default:
-        return i.title || 'Scheduled release';
+        return 'title' in i ? i.title || 'Scheduled release' : '';
     }
   },
   waited: (d: number) =>
@@ -253,6 +253,16 @@ const en = {
   failTitle: 'We couldn’t check what’s waiting',
   failBody: 'Your registrations and payments are safe. Try again in a moment.',
   retry: 'Try again',
+  find: 'Find a client',
+  findClear: 'Clear',
+  findNone: 'Nobody by that name is waiting',
+  findFailed: 'The search didn’t get through',
+  news: (n: number) => `${n.toLocaleString('en')} unopened`,
+  /** What the board was narrowed to, and how many that is. */
+  only: (text: string, fresh: boolean, n: number) =>
+    `${text ? `Results for \u2068${text}\u2069${fresh ? ', unopened only' : ''}` : 'Only what you haven’t opened'}: ${n.toLocaleString('en')}`,
+  newsNone: 'You have opened everything here',
+  showAll: 'Show everything',
   rowsFail: 'The names didn’t load. The count is still right.',
   factsFail: 'The details didn’t load. Nothing has changed.',
   first: (n: number) => `first ${n.toLocaleString('en')}`,
@@ -289,7 +299,7 @@ const ar: Copy = {
     fx_pending: (n) =>
       `${c(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة')}. مفيش قرار مطلوب هنا.`,
     release: () => '',
-  },
+  } as Copy['inside'],
   openIt: 'فتح أطول انتظار',
   place: 'مساحة',
   staleTitle: 'البيانات قديمة شوية',
@@ -308,7 +318,7 @@ const ar: Copy = {
     payroll: 'المرتبات',
     fx_pending: 'أسعار ناقصة',
     release: 'جاي قريب',
-  },
+  } as Copy['kinds'],
   by: 'الترتيب حسب',
   byKind: 'حسب النوع',
   byPlace: 'حسب المساحة',
@@ -330,7 +340,7 @@ const ar: Copy = {
     payroll: 'مفيش مرتبات للدفع',
     fx_pending: 'كل الدفعات ليها سعر صرف',
     release: '',
-  },
+  } as Copy['clear'],
   prev: 'اللي قبله',
   next: 'اللي بعده',
   close: 'إغلاق',
@@ -458,7 +468,7 @@ const ar: Copy = {
       case 'fx_pending':
         return `${c(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة')} من غير سعر صرف`;
       default:
-        return i.titleAr || i.title || 'تحديث ليه ميعاد';
+        return 'title' in i ? i.titleAr || i.title || 'تحديث ليه ميعاد' : '';
     }
   },
   waited: (d) =>
@@ -475,7 +485,7 @@ const ar: Copy = {
     payroll: 'صفحة المرتبات',
     fx_pending: 'صفحة التقارير',
     release: 'صفحة التحديث',
-  },
+  } as Copy['goTo'],
   done: (k, n) =>
     k === 'registration'
       ? `تمت الموافقة على ${c(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')}`
@@ -515,6 +525,16 @@ const ar: Copy = {
   failTitle: 'مقدرناش نعرف إيه اللي مستني',
   failBody: 'التسجيلات والدفعات سليمة. ممكن نجرب تاني بعد شوية.',
   retry: 'إعادة المحاولة',
+  find: 'دوّر على عميل',
+  findClear: 'مسح',
+  findNone: 'مفيش حد بالاسم ده مستني',
+  findFailed: 'البحث ما وصلش',
+  news: (n) =>
+    `${n.toLocaleString('en')} لسه ${n === 1 ? 'ماتفتحش' : 'ماتفتحوش'}`,
+  only: (text, fresh, n) =>
+    `${text ? `نتايج البحث عن \u2068${text}\u2069${fresh ? ' في اللي لسه ماتفتحش' : ''}` : 'اللي لسه ماتفتحش بس'}: ${n.toLocaleString('en')}`,
+  newsNone: 'كل اللي هنا اتفتح',
+  showAll: 'عرض الكل',
   rowsFail: 'الأسماء ماظهرتش، بس العدد مظبوط.',
   factsFail: 'التفاصيل ماظهرتش، ومفيش حاجة اتغيّرت.',
   first: (n) => `أول ${n.toLocaleString('en')}`,
@@ -533,5 +553,6 @@ const ar: Copy = {
     'Nutrition coach': 'كوتش تغذية',
   },
 };
+/** The words of the Platform Owner. Other readers start from these and change what they are told differently. */
 export const lineCopy = (l: Locale): Copy => (l === 'ar' ? ar : en);
 export type LineCopy = Copy;
