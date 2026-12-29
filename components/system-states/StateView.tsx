@@ -98,6 +98,12 @@ export function StateView({
   const [lean, setLean] = useState(false);
   /* The net just came back and the page is being asked for: the two ends are together, nothing is said to be loaded yet. */
   const [back, setJoined] = useState(false);
+  const [had, setHad] = useState(net);
+  if (had !== net) {
+    /* In the same render, so that no other drawing stands there in between. */
+    setHad(net);
+    setJoined(net && kind === 'failed');
+  }
   const joined = back && net;
   const run = useRef(0);
   const art = useRef<HTMLDivElement>(null);
@@ -159,10 +165,7 @@ export function StateView({
   /* The net is back: try once, by itself. */
   const was = useRef(net);
   useEffect(() => {
-    if (net && !was.current && kind === 'failed') {
-      setJoined(true);
-      void go();
-    }
+    if (net && !was.current && kind === 'failed') void go();
     was.current = net;
   }, [net, kind, go]);
 

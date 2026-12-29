@@ -38,7 +38,7 @@ export function takeOpening(
   const css = getComputedStyle(form);
   for (const name of ['--k', '--tint-1', '--tint-2'])
     art.style.setProperty(name, css.getPropertyValue(name));
-  art.querySelector('.sy-shade')?.remove();
+  for (const x of art.querySelectorAll('.sy-shade, .sy-deeper')) x.remove();
   const door = art.querySelector<SVGElement>(`${inside} ${HOLE[way]}`.trim());
   if (door && way === 'door') door.style.opacity = '0';
   Object.assign(art.style, {

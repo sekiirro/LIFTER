@@ -212,6 +212,9 @@
 .sy-s {
   fill: #e3e3e3;
 }
+.sy-deeper {
+  fill: rgb(0 0 0 / 0.16);
+}
 .sy-inside {
   fill: #c3c8c3;
 }
@@ -369,6 +372,111 @@
     opacity: 0;
     transform: translateY(15px) scale(0.8) rotate(-5deg);
   }
+}
+
+/* ---- first seen. In CSS, so it begins with the first paint and not when the script has come. Weight is in the numbers:
+   it passes its rest, comes back, and each time less. */
+.sy-lets-go,
+.sy-swings-in {
+  transform-box: view-box;
+  transform-origin: 38px 20px;
+  animation: sy-lets-go 1700ms 260ms ease-in-out backwards;
+}
+@keyframes sy-lets-go {
+  from {
+    transform: rotate(-17deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  26% {
+    transform: rotate(8deg);
+  }
+  48% {
+    transform: rotate(-4.4deg);
+  }
+  68% {
+    transform: rotate(2.2deg);
+  }
+  86% {
+    transform: rotate(-0.8deg);
+  }
+}
+.sy-swings-in {
+  transform-origin: 65px 4px;
+  animation: sy-swings-in 1500ms ease-in-out backwards;
+}
+@keyframes sy-swings-in {
+  from {
+    transform: rotate(-12deg);
+  }
+  24% {
+    transform: rotate(6.4deg);
+  }
+  46% {
+    transform: rotate(-3.4deg);
+  }
+  68% {
+    transform: rotate(1.6deg);
+  }
+  86% {
+    transform: rotate(-0.6deg);
+  }
+}
+.sy-comes-down {
+  animation: sy-comes-down 760ms 120ms backwards;
+}
+@keyframes sy-comes-down {
+  from {
+    transform: translateY(-76px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+  54% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translateY(-5px);
+    animation-timing-function: ease-in;
+  }
+  84% {
+    transform: none;
+  }
+}
+.sy-goes-up {
+  animation: sy-goes-up 620ms 220ms var(--out) backwards;
+}
+@keyframes sy-goes-up {
+  from {
+    transform: translateY(54px);
+  }
+}
+.sy-slides-out,
+.sy-files {
+  animation: sy-slides-out 520ms 240ms cubic-bezier(0.34, 1.35, 0.64, 1)
+    backwards;
+}
+@keyframes sy-slides-out {
+  from {
+    transform: translateY(-9px);
+  }
+}
+.sy-files {
+  animation-name: sy-files;
+}
+@keyframes sy-files {
+  from {
+    transform: translateY(9px);
+  }
+}
+.sy-looks-up {
+  animation: sy-looks-up 700ms 320ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+}
+@keyframes sy-looks-up {
+  from {
+    transform: translateY(44px);
+  }
+}
+.sy-leaving * {
+  animation: none !important;
 }
 
 /* A copy of the drawing on its way out, over the page that is already there. */

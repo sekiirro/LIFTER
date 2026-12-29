@@ -16,7 +16,9 @@ import {
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
   type PointerEvent,
   type ReactNode,
 } from 'react';
@@ -208,11 +210,9 @@ export function Sheet({
     'transform',
     (v) => `rotate(${v} 38 20)`,
   );
-  const seen = useRef(false);
   useEffect(() => {
     if (still) return void turn.jump(LOOSE);
     if (state === 'trying') {
-      seen.current = true;
       const up = animate(turn, 1.5, { duration: 0.28, ease: OUT });
       let hold: ReturnType<typeof animate> | undefined;
       void up.then(() => {
@@ -227,17 +227,8 @@ export function Sheet({
         hold?.stop();
       };
     }
-    /* First seen: it hangs straight for a moment, then lets go. That is what happened. */
-    if (!seen.current) turn.jump(0);
-    const go = animate(turn, lean ? 11 : LOOSE, {
-      ...(lean ? PUSH : SWING),
-      delay: seen.current ? 0 : 0.32,
-    });
-    const t = setTimeout(() => (seen.current = true), 330);
-    return () => {
-      go.stop();
-      clearTimeout(t);
-    };
+    const go = animate(turn, lean ? 11 : LOOSE, lean ? PUSH : SWING);
+    return () => go.stop();
   }, [state, lean, still, turn]);
   return (
     <Drawing
@@ -253,19 +244,22 @@ export function Sheet({
       {(tint) => (
         <>
           <circle cx="102" cy="20" r="4" className="sy-b sy-o" />
-          <g ref={ref} transform={`rotate(${LOOSE} 38 20)`}>
-            <path d={SHEET} className="sy-b" />
-            <path
-              className="sy-s"
-              d="M104 11h6a4 4 0 0 1 4 4v88a4 4 0 0 1-4 4H40c40-6 62-34 64-96Z"
-            />
-            <path d={SHEET} className="sy-o" />
-            <rect x="36" y="34" width="36" height="9" rx="4.5" fill={tint} />
-            <path
-              className="sy-l"
-              d="M36 56h50M92 56h6M36 67h38M36 88h8M50 88h40"
-            />
-            <circle cx="102" cy="20" r="3" className="sy-ink" />
+          {/* First seen: it hangs straight for a moment, then lets go. That is what happened. */}
+          <g className="sy-lets-go">
+            <g ref={ref} transform={`rotate(${LOOSE} 38 20)`}>
+              <path d={SHEET} className="sy-b" />
+              <path
+                className="sy-s"
+                d="M104 11h6a4 4 0 0 1 4 4v88a4 4 0 0 1-4 4H40c40-6 62-34 64-96Z"
+              />
+              <path d={SHEET} className="sy-o" />
+              <rect x="36" y="34" width="36" height="9" rx="4.5" fill={tint} />
+              <path
+                className="sy-l"
+                d="M36 56h50M92 56h6M36 67h38M36 88h8M50 88h40"
+              />
+              <circle cx="102" cy="20" r="3" className="sy-ink" />
+            </g>
           </g>
           <circle cx="38" cy="20" r="6.5" className="sy-o" fill={tint} />
           <path className="sy-l" d="M35.5 18a4 4 0 0 1 2.4-1.6" />
@@ -294,6 +288,7 @@ export function Plug({
   const still = useReducedMotionPref();
   const d = useMotionValue(state === 'joined' ? 1 : 0);
   const run = useMotionValue(state === 'joined' ? 0 : 1);
+  const [first] = useState(() => d.get());
   const plug = useAttr<SVGGElement>(d, 'transform', (v) => place(v));
   const cable = useRef<SVGGElement>(null);
   const far = useAttr<SVGPathElement>(run, 'stroke-dashoffset', String);
@@ -301,7 +296,7 @@ export function Plug({
     for (const p of cable.current?.children ?? []) p.setAttribute('d', near(v));
   });
   const seen = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const goal = state === 'joined' ? 1 : 0;
     if (still) {
       d.jump(goal);
@@ -358,8 +353,8 @@ export function Plug({
       {(tint) => (
         <>
           <g ref={cable}>
-            <path className="sy-tube-i" d={near(0)} />
-            <path className="sy-tube-c" d={near(0)} />
+            <path className="sy-tube-i" d={near(first)} />
+            <path className="sy-tube-c" d={near(first)} />
           </g>
           <path className="sy-tube-i" d={FAR} />
           <path className="sy-tube-w" d={FAR} />
@@ -369,10 +364,10 @@ export function Plug({
             d={FAR}
             pathLength={1}
             strokeDasharray="1 1"
-            strokeDashoffset={state === 'joined' ? 0 : 1}
+            strokeDashoffset={first === 1 ? 0 : 1}
             style={{ strokeLinecap: 'butt' }}
           />
-          <g ref={plug} transform={place(0)}>
+          <g ref={plug} transform={place(first)}>
             {/* A net cable, not a mains plug: in Egypt that one says the power is out. */}
             <path className="sy-b sy-o" d="M151 57h-12v14h12" />
             <path
@@ -422,6 +417,7 @@ function Shutter({
   slats,
   sign,
   inside,
+  enter,
 }: {
   x?: number;
   w: number;
@@ -430,6 +426,7 @@ function Shutter({
   slats: number;
   sign?: string;
   inside: string;
+  enter?: string;
 }) {
   const id = useId();
   const top = 21;
@@ -443,34 +440,44 @@ function Shutter({
   const first = up.get();
   return (
     <g transform={`translate(${x} 0)`}>
-      <rect x="6" y={top} width={w - 12} height={H} fill={inside} data-inside />
+      <rect
+        x="6"
+        y={top}
+        width={w - 12}
+        height={H + 4}
+        fill={inside}
+        data-inside
+      />
+      <rect x="6" y={top} width="9" height={H + 4} className="sy-deeper" />
       <clipPath id={id}>
         <rect x="4" y={top} width={w - 8} height={H + 2} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
-        <g ref={roll} transform={`translate(0 ${-first})`} data-roll={H}>
-          <rect x="6" y={top} width={w - 12} height={H} className="sy-b" />
-          {Array.from({ length: slats }, (_, k) => (
-            <g key={k}>
-              <rect
-                x="6"
-                y={top + k * step + step * 0.62}
-                width={w - 12}
-                height={step * 0.38}
-                className="sy-s"
-              />
-              <path
-                className="sy-l sy-thin"
-                d={`M6 ${top + (k + 1) * step}h${w - 12}`}
-              />
-            </g>
-          ))}
-          <path
-            d={`M6 ${top + H - 0.6}h${w - 12}`}
-            className="sy-o"
-            style={{ strokeWidth: 3.4 }}
-          />
-          <path className="sy-l" d={`M${w / 2 - 7} ${top + H - 6}h14`} />
+        <g className={enter}>
+          <g ref={roll} transform={`translate(0 ${-first})`} data-roll={H}>
+            <rect x="6" y={top} width={w - 12} height={H} className="sy-b" />
+            {Array.from({ length: slats }, (_, k) => (
+              <g key={k}>
+                <rect
+                  x="6"
+                  y={top + k * step + step * 0.62}
+                  width={w - 12}
+                  height={step * 0.38}
+                  className="sy-s"
+                />
+                <path
+                  className="sy-l sy-thin"
+                  d={`M6 ${top + (k + 1) * step}h${w - 12}`}
+                />
+              </g>
+            ))}
+            <path
+              d={`M6 ${top + H - 0.6}h${w - 12}`}
+              className="sy-o"
+              style={{ strokeWidth: 3.4 }}
+            />
+            <path className="sy-l" d={`M${w / 2 - 7} ${top + H - 6}h14`} />
+          </g>
         </g>
       </g>
       <path
@@ -512,11 +519,9 @@ export function Closed({
 }) {
   const still = useReducedMotionPref();
   const up = useMotionValue(0);
-  const seen = useRef(false);
   useEffect(() => {
     if (still) return void up.jump(state === 'asking' ? 16 : 0);
     if (state === 'asking') {
-      seen.current = true;
       const a = animate(up, 16, { duration: 0.32, ease: OUT });
       let b: ReturnType<typeof animate> | undefined;
       void a.then(() => {
@@ -535,10 +540,8 @@ export function Closed({
       const go = animate(up, 6, { duration: 0.24, ease: OUT });
       return () => go.stop();
     }
-    if (!seen.current) up.jump(89);
-    const go = thud(up);
-    seen.current = true;
-    return () => go.stop();
+    const go = up.get() > 0 ? thud(up) : null;
+    return () => go?.stop();
   }, [state, lean, still, up]);
   return (
     <Drawing
@@ -557,6 +560,7 @@ export function Closed({
             w={140}
             h={114}
             up={up}
+            enter="sy-comes-down"
             slats={7}
             sign={tint}
             inside={tint}
@@ -589,21 +593,14 @@ export function NextDoor({
           : null;
     return () => go?.stop();
   }, [state, still, shut]);
-  const seen = useRef(false);
   useEffect(() => {
     if (still) return void open.jump(54);
-    if (!seen.current) open.jump(0);
     const go = animate(open, lean ? 77 : 54, {
       type: 'spring',
       stiffness: 150,
       damping: 20,
-      delay: seen.current ? 0 : 0.25,
     });
-    const t = setTimeout(() => (seen.current = true), 260);
-    return () => {
-      go.stop();
-      clearTimeout(t);
-    };
+    return () => go.stop();
   }, [lean, still, open]);
   return (
     <Drawing
@@ -627,6 +624,7 @@ export function NextDoor({
               w={100}
               h={102}
               up={open}
+              enter="sy-goes-up"
               slats={6}
               sign={tint}
               inside={tint}
@@ -658,21 +656,14 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
     'transform',
     (v) => `translate(${v} 0)`,
   );
-  const seen = useRef(false);
   useEffect(() => {
     if (still) return void out.jump(0.55);
-    if (!seen.current) out.jump(0);
     const go = animate(out, lean ? 1 : 0.55, {
       type: 'spring',
       stiffness: 190,
       damping: 20,
-      delay: seen.current ? 0 : 0.3,
     });
-    const t = setTimeout(() => (seen.current = true), 310);
-    return () => {
-      go.stop();
-      clearTimeout(t);
-    };
+    return () => go.stop();
   }, [lean, still, out]);
   return (
     <Drawing
@@ -708,37 +699,53 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
             rx="2"
             className="sy-inside"
           />
-          <g ref={file} transform="translate(0 5.4)">
-            <path
-              className="sy-b sy-o"
-              d="M24 66V38a2 2 0 0 1 2-2h17l4 4h25V66Z"
-            />
-            <path
-              className="sy-o"
-              fill={tint}
-              d="M36 68V47a2.5 2.5 0 0 1 2.5-2.5H60l4-4h24.500a2.500 2.500 0 0 1 2.500 2.500V68Z"
-            />
+          <g className="sy-files">
+            <g ref={file} transform="translate(0 5.4)">
+              <path
+                className="sy-b sy-o"
+                d="M24 66V38a2 2 0 0 1 2-2h17l4 4h25V66Z"
+              />
+              <path
+                className="sy-b sy-o"
+                d="M36 68V47a2.5 2.5 0 0 1 2.5-2.5H60l4-4h24.500a2.500 2.500 0 0 1 2.500 2.500V68Z"
+              />
+            </g>
           </g>
-          <g ref={drawer} transform={front(0.55, 42.5)}>
-            <Front y={42.5} handle />
+          <g className="sy-slides-out">
+            <g ref={drawer} transform={front(0.55, 42.5)}>
+              <Front y={42.5} handle tint={tint} />
+            </g>
           </g>
         </>
       )}
     </Drawing>
   );
 }
-function Front({ y, handle }: { y: number; handle?: boolean }) {
+/** With a colour it is the reader's. */
+function Front({
+  y,
+  handle,
+  tint,
+}: {
+  y: number;
+  handle?: boolean;
+  tint?: string;
+}) {
   return (
     <>
       <rect x="16" y={y} width="84" height="27" rx="3" className="sy-b" />
-      <path
-        className="sy-s"
-        d={`M17 ${y + 20}h82v4a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2Z`}
-      />
+      {tint ? (
+        <rect x="16" y={y} width="84" height="27" rx="3" fill={tint} />
+      ) : (
+        <path
+          className="sy-s"
+          d={`M17 ${y + 20}h82v4a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2Z`}
+        />
+      )}
       <rect x="16" y={y} width="84" height="27" rx="3" className="sy-o" />
       {handle ? (
         <path
-          className="sy-o"
+          className={tint ? 'sy-o sy-on' : 'sy-o'}
           d={`M47 ${y + 9}v3a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4v-3`}
         />
       ) : null}
@@ -764,11 +771,8 @@ export function Pass({
     'transform',
     (v) => `rotate(${v} 65 0)`,
   );
-  const seen = useRef(false);
   useEffect(() => {
     if (still) return void turn.jump(0);
-    if (!seen.current) turn.jump(-13);
-    seen.current = true;
     const go = animate(
       turn,
       lean && state === 'blank' ? 3.5 : 0,
@@ -786,42 +790,57 @@ export function Pass({
       }}
     >
       {(tint) => (
-        <g ref={ref}>
-          <path className="sy-tube-i" d="M62 34C30 16 38 4 65 4S100 16 68 34" />
-          <path className="sy-tube-c" d="M62 34C30 16 38 4 65 4S100 16 68 34" />
-          <path className="sy-b sy-o" d="M59 28h12v12H59Z" />
-          <path className="sy-b" d={CARD} />
-          <path
-            className="sy-s"
-            d="M98 41h3a5 5 0 0 1 5 5v66a5 5 0 0 1-5 5H40c40-6 60-30 58-76Z"
-          />
-          <path className="sy-o" d={CARD} />
-          <path className="sy-ink" d="M58 47h14v3H58Z" />
-          <circle cx="45" cy="68" r="10" className="sy-s" />
-          <circle cx="45" cy="65" r="3.4" className="sy-ink" />
-          <path className="sy-ink" d="M39 74a6 5 0 0 1 12 0Z" />
-          <circle cx="45" cy="68" r="10" className="sy-o" />
-          <path className="sy-l" d="M63 64h26M63 72h14M82 72h3" />
-          <rect x="33" y="88" width="64" height="18" rx="4" className="sy-b" />
-          <rect
-            x="33"
-            y="88"
-            width="64"
-            height="18"
-            rx="4"
-            fill={tint}
-            className="sy-strip"
-            data-strip
-          />
-          <rect
-            x="33"
-            y="88"
-            width="64"
-            height="18"
-            rx="4"
-            className="sy-o sy-dash"
-            data-asking={state === 'asking' || undefined}
-          />
+        <g className="sy-swings-in">
+          <g ref={ref}>
+            <path
+              className="sy-tube-i"
+              d="M62 34C30 16 38 4 65 4S100 16 68 34"
+            />
+            <path
+              className="sy-tube-c"
+              d="M62 34C30 16 38 4 65 4S100 16 68 34"
+            />
+            <path className="sy-b sy-o" d="M59 28h12v12H59Z" />
+            <path className="sy-b" d={CARD} />
+            <path
+              className="sy-s"
+              d="M98 41h3a5 5 0 0 1 5 5v66a5 5 0 0 1-5 5H40c40-6 60-30 58-76Z"
+            />
+            <path className="sy-o" d={CARD} />
+            <path className="sy-ink" d="M58 47h14v3H58Z" />
+            <circle cx="45" cy="68" r="10" className="sy-s" />
+            <circle cx="45" cy="65" r="3.4" className="sy-ink" />
+            <path className="sy-ink" d="M39 74a6 5 0 0 1 12 0Z" />
+            <circle cx="45" cy="68" r="10" className="sy-o" />
+            <path className="sy-l" d="M63 64h26M63 72h14M82 72h3" />
+            <rect
+              x="33"
+              y="88"
+              width="64"
+              height="18"
+              rx="4"
+              className="sy-b"
+            />
+            <rect
+              x="33"
+              y="88"
+              width="64"
+              height="18"
+              rx="4"
+              fill={tint}
+              className="sy-strip"
+              data-strip
+            />
+            <rect
+              x="33"
+              y="88"
+              width="64"
+              height="18"
+              rx="4"
+              className="sy-o sy-dash"
+              data-asking={state === 'asking' || undefined}
+            />
+          </g>
         </g>
       )}
     </Drawing>
@@ -839,17 +858,6 @@ export function Peek() {
     (v) => `translate(0 ${v})`,
   );
   const id = useId();
-  useEffect(() => {
-    if (still) return void y.jump(0);
-    y.jump(44);
-    const go = animate(y, 0, {
-      type: 'spring',
-      stiffness: 130,
-      damping: 12,
-      delay: 0.3,
-    });
-    return () => go.stop();
-  }, [still, y]);
   return (
     <Drawing
       width={130}
@@ -870,14 +878,16 @@ export function Peek() {
             <rect x="0" y="-20" width="130" height="130" />
           </clipPath>
           <g clipPath={`url(#${id})`}>
-            <image
-              ref={ref}
-              href="/assets/ghost-404.png"
-              x="29"
-              y="0"
-              width="72"
-              height="89.4"
-            />
+            <g className="sy-looks-up">
+              <image
+                ref={ref}
+                href="/assets/ghost-404.png"
+                x="29"
+                y="0"
+                width="72"
+                height="89.4"
+              />
+            </g>
           </g>
           <path className="sy-b" d={BOARD} />
           <path
