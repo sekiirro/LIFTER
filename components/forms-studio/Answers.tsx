@@ -606,9 +606,13 @@ function Spread({
         ))}
         {got.length > 2 ? (
           <small>
-            {ar
-              ? `و${got.length - 2} كتبوا كمان`
-              : `${got.length - 2} more wrote`}
+            {ar ? 'و' : ''}
+            {count(
+              got.length - 2,
+              lang,
+              ['more wrote', 'more wrote'],
+              ['واحد كمان كتب', 'اتنين كمان كتبوا', 'كمان كتبوا', 'كمان كتبوا'],
+            )}
           </small>
         ) : null}
       </div>
