@@ -30,8 +30,13 @@ export function bring(el: Element | null | undefined) {
   if (!el) return;
   const r = el.getBoundingClientRect(),
     { top, bottom } = room(),
-    /* Its end counts more than its beginning: that is where the button is. */
-    by = r.bottom > bottom ? r.bottom - bottom : r.top < top ? r.top - top : 0;
+    /* Its end counts more than its beginning: that is where the button is. What is taller than the room stays at its end. */
+    by =
+      r.bottom > bottom
+        ? r.bottom - bottom
+        : r.top < top
+          ? Math.max(r.top - top, r.bottom - bottom)
+          : 0;
   if (Math.abs(by) < 1) return;
   window.scrollBy({
     top: by,
