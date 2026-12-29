@@ -1,0 +1,561 @@
+/* When a page can't be shown. One weight, one light. Shared by every role: the gym's family where there is one, the
+   ordinary tint elsewhere. Type sizes are LIFTER v5 roles (display, bodyLarge, buttonSecondary). */
+.sy {
+  --hot: var(--gym-lit, var(--tint-fill));
+  --mid: var(--gym-mid, var(--tint-fill));
+  --deep: var(--gym-deep, var(--tint-fill));
+  --s-title: 750 36px/40px var(--font-sans);
+  --s-body: 400 17px/26px var(--font-sans);
+  --s-act: 600 15px/20px var(--font-sans);
+  --s-track: -0.4px;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --both: cubic-bezier(0.77, 0, 0.175, 1);
+  display: grid;
+  min-block-size: calc(100svh - 56px);
+  color: var(--label);
+  overflow: clip;
+}
+.sy:lang(ar) {
+  --s-title: 750 38px/50px var(--font-sans);
+  --s-body: 400 19px/32px var(--font-sans);
+  --s-act: 600 17px/26px var(--font-sans);
+  --s-track: 0;
+}
+.sy[data-alone] {
+  min-block-size: 100svh;
+}
+.sy h1 {
+  margin: 0;
+  font: var(--s-title);
+  letter-spacing: var(--s-track);
+  text-wrap: balance;
+  outline: none;
+}
+.sy p {
+  margin: 12px 0 0;
+  max-inline-size: 26em;
+  font: var(--s-body);
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.sy-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-start: 32px;
+}
+.sy-act {
+  font: var(--s-act);
+  padding-inline: 24px;
+}
+.sy-act:active {
+  transform: scale(0.97);
+}
+.sy-act {
+  transition:
+    transform 160ms var(--out),
+    background-color 150ms;
+}
+.sy-two {
+  display: grid;
+}
+.sy-two > span {
+  grid-area: 1/1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    opacity 160ms,
+    transform 220ms var(--out);
+}
+.sy-two[data-on='a'] > span:nth-child(2) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.sy-two[data-on='b'] > span:first-child {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.sy-other {
+  padding: 12px;
+  border-radius: 12px;
+  font: var(--s-act);
+  color: var(--label-2);
+}
+@media (hover: hover) {
+  .sy-other:hover {
+    color: var(--label);
+  }
+}
+
+/* ---- the marks */
+.sy-trio {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: max-content;
+}
+.sy-four {
+  display: block;
+  flex: none;
+  block-size: var(--n);
+  inline-size: auto;
+}
+.sy-s-day {
+  stop-color: var(--mid);
+}
+.sy-s-deep {
+  stop-color: var(--deep);
+}
+.sy-ghost-place {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: end center;
+  inline-size: calc(var(--g) * 0.805);
+  block-size: var(--g);
+  margin-inline: calc(var(--n) * 0.045);
+}
+.sy-halo {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: calc(var(--g) * 2.6);
+  block-size: calc(var(--g) * 2.6);
+  translate: -50% -50%;
+  background: var(
+    --gym-halo,
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--tint-fill) 26%, transparent),
+      transparent
+    )
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+.sy-shadow {
+  position: absolute;
+  inset-block-end: calc(var(--g) * -0.07);
+  inline-size: 62%;
+  block-size: calc(var(--g) * 0.05);
+  border-radius: 50%;
+  background: var(--mid);
+  opacity: 0.5;
+  filter: blur(4px);
+  animation: sy-shadow 2s ease-in-out infinite alternate;
+}
+.sy-ghost {
+  display: block;
+  transform-origin: 50% 40%;
+}
+.sy-ghost img {
+  display: block;
+  inline-size: calc(var(--g) * 0.805);
+  block-size: var(--g);
+  max-inline-size: none;
+  user-select: none;
+  animation: sy-float 2s ease-in-out infinite alternate;
+}
+@keyframes sy-float {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+@keyframes sy-shadow {
+  from {
+    transform: scaleX(0.82);
+    opacity: 0.34;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0.56;
+  }
+}
+
+/* Heavy forms round one light. The slab is the page's own ink, thinned; the light is the gym's. */
+.sy-form {
+  position: relative;
+  block-size: var(--m);
+  --slab: color-mix(in oklab, var(--label) 88%, var(--bg));
+}
+[data-theme='dark'] .sy-form {
+  --slab: color-mix(in oklab, var(--label) 27%, var(--bg));
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .sy-form {
+    --slab: color-mix(in oklab, var(--label) 27%, var(--bg));
+  }
+}
+.sy-shut {
+  inline-size: calc(var(--m) * 0.88);
+}
+.sy-shut svg {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+}
+.sy-s-hot {
+  stop-color: var(--hot);
+}
+.sy-s-mid {
+  stop-color: color-mix(in oklab, var(--mid) 62%, var(--slab));
+}
+.sy-s-slab {
+  stop-color: var(--slab);
+}
+.sy-behind {
+  fill: var(--hot);
+}
+
+.sy-ring {
+  inline-size: var(--m);
+  --thick: 35%;
+}
+.sy-ring-arc,
+.sy-ring-gap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: clip;
+  mask:
+    conic-gradient(from 80deg, #000 280deg, transparent 0) intersect,
+    radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--thick) - 0.5px),
+      #000 calc(100% - var(--thick)),
+      #000 calc(100% - 0.5px),
+      transparent
+    );
+}
+.sy-ring-gap {
+  mask:
+    conic-gradient(from 0deg, #000 81deg, transparent 0) intersect,
+    radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--thick) - 0.5px),
+      #000 calc(100% - var(--thick)),
+      #000 calc(100% - 0.5px),
+      transparent
+    );
+  opacity: 0;
+  transform: rotate(-81deg);
+  transition:
+    transform 420ms var(--both),
+    opacity 120ms;
+}
+.sy-ring-light {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--hot) 6deg,
+    var(--deep) 7deg,
+    var(--deep) 110deg,
+    var(--mid) 250deg,
+    var(--hot) 350deg
+  );
+}
+.sy-ring-head {
+  position: absolute;
+  inset-block-start: calc(var(--m) * -0.1225);
+  left: calc(50% - 0.5px);
+  inline-size: calc(var(--m) * 0.27);
+  block-size: calc(var(--m) * 0.42);
+  background: var(--hot);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition: opacity 180ms;
+}
+.sy-ring[data-state='trying'] .sy-ring-head {
+  opacity: 0.55;
+}
+.sy-ring[data-state='whole'] .sy-ring-head {
+  opacity: 0;
+}
+.sy-ring[data-state='whole'] .sy-ring-gap {
+  opacity: 1;
+  transform: none;
+}
+
+.sy-bars {
+  display: flex;
+  justify-content: space-between;
+  inline-size: calc(var(--m) * 1.3);
+}
+.sy-bars > span {
+  position: relative;
+  inline-size: calc(var(--m) * 0.47);
+  border-radius: calc(var(--m) * 0.04);
+  background:
+    radial-gradient(
+      ellipse 88% 62% at var(--lx) 50%,
+      var(--hot),
+      color-mix(in oklab, var(--mid) 78%, transparent) 30%,
+      transparent
+    ),
+    var(--slab);
+  transition: transform 620ms var(--both);
+}
+.sy-bars > [data-side='left'] {
+  --lx: 112%;
+}
+.sy-bars > [data-side='right'] {
+  --lx: -12%;
+}
+.sy-between {
+  position: absolute;
+  inset: -34% -12%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in oklab, var(--hot) 58%, transparent),
+    color-mix(in oklab, var(--mid) 26%, transparent) 42%,
+    transparent
+  );
+  transition:
+    transform 620ms var(--both),
+    opacity 400ms;
+}
+.sy-bars[data-state='asking'] .sy-between {
+  animation: sy-breath 1.1s ease-in-out infinite alternate;
+}
+@keyframes sy-breath {
+  to {
+    transform: scale(1.18, 1.08);
+    opacity: 0.55;
+  }
+}
+.sy-bars[data-state='open'] [data-side='left'] {
+  transform: translateX(-70vw);
+}
+.sy-bars[data-state='open'] [data-side='right'] {
+  transform: translateX(70vw);
+}
+.sy-bars[data-state='open'] .sy-between {
+  transform: scale(5, 3);
+  opacity: 0;
+}
+
+.sy-blank {
+  block-size: calc(var(--m) * 0.82);
+  inline-size: calc(var(--m) * 1.346);
+}
+[dir='rtl'] .sy-blank {
+  transform: scaleX(-1);
+}
+.sy-blank svg {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--slab);
+}
+.sy-blank-behind {
+  position: absolute;
+  inset: 4px;
+  overflow: clip;
+  border-radius: calc(var(--m) * 0.11);
+  background: color-mix(in oklab, var(--mid) 34%, var(--bg));
+}
+.sy-blank-behind i {
+  position: absolute;
+  inset-block: -20%;
+  inset-inline-start: -60%;
+  inline-size: 60%;
+  background: linear-gradient(90deg, transparent, var(--hot) 60%, transparent);
+}
+.sy-blank[data-state='asking'] i {
+  animation: sy-pass 1.1s linear infinite;
+}
+@keyframes sy-pass {
+  to {
+    transform: translateX(270%);
+  }
+}
+.sy-blank-full {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--m) * 0.122);
+  background: var(--gym-surface, var(--tint-fill));
+  opacity: 0;
+  transition: opacity 320ms;
+}
+.sy-blank[data-state='full'] .sy-blank-full {
+  opacity: 1;
+}
+
+/* ---- A: the spread */
+.sy[data-lay='a'] {
+  --n: 300px;
+  --g: 240px;
+  --m: 340px;
+  align-content: center;
+  padding: 48px 64px 72px;
+}
+.sy[data-lay='a'] .sy-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: center;
+  gap: 64px;
+  inline-size: 100%;
+  max-inline-size: 1360px;
+  margin-inline: auto;
+}
+.sy[data-lay='a'] .sy-words {
+  order: -1;
+}
+.sy[data-lay='a'] .sy-art {
+  display: grid;
+  justify-items: center;
+}
+
+/* ---- B: the horizon */
+.sy[data-lay='b'] {
+  --n: 560px;
+  --g: 300px;
+  --m: 640px;
+}
+.sy[data-lay='b'] .sy-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 64px 64px 0;
+}
+.sy[data-lay='b'] .sy-words {
+  order: -1;
+}
+.sy[data-lay='b'] .sy-art {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 340px;
+  display: grid;
+  justify-items: center;
+}
+
+/* ---- C: the place stays */
+.sy[data-lay='c'] {
+  --n: 92px;
+  --g: 84px;
+  --m: 104px;
+  align-content: start;
+  padding: 32px 32px 0;
+}
+.sy-place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 28px;
+  font: 700 30px/44px var(--font-sans);
+}
+.sy-place span {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--label);
+  color: var(--bg);
+}
+.sy[data-lay='c'] .sy-stage {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: 40px;
+  border-radius: 24px;
+  background: var(--bg-elevated, var(--fill-4));
+}
+.sy-rows span {
+  display: grid;
+  grid-template-columns: 40px 240px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 40px;
+}
+.sy-rows i {
+  block-size: 14px;
+  border-radius: 7px;
+  background: var(--fill-3);
+}
+.sy-rows i:first-child {
+  block-size: 40px;
+  border-radius: 50%;
+}
+.sy-rows i:last-child {
+  inline-size: 120px;
+  justify-self: end;
+}
+.sy-rows span:nth-child(2) {
+  opacity: 0.6;
+}
+.sy-rows span:nth-child(3) {
+  opacity: 0.3;
+}
+.sy-rows span:nth-child(4) {
+  opacity: 0.12;
+}
+
+/* ---- the phone: the mark stands at the reading edge and gives way first */
+@media (max-width: 1023px) {
+  .sy {
+    --s-title: 750 32px/36px var(--font-sans);
+    --s-act: 600 16px/22px var(--font-sans);
+    min-block-size: calc(100svh - 56px - 64px);
+  }
+  .sy:lang(ar) {
+    --s-title: 750 34px/45px var(--font-sans);
+    --s-act: 600 18px/28px var(--font-sans);
+  }
+  .sy[data-lay='a'] {
+    --n: min(18svh, 36vw);
+    --g: min(14.4svh, 28.8vw);
+    --m: clamp(104px, 21svh, 184px);
+    padding: 24px 20px 28px;
+  }
+  .sy[data-lay='a'] .sy-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(24px, 5svh, 44px);
+  }
+  .sy[data-lay='a'] .sy-words {
+    order: 0;
+  }
+  .sy[data-lay='a'] .sy-art {
+    justify-items: start;
+  }
+  .sy[data-lay='b'] {
+    --n: 230px;
+    --g: 150px;
+    --m: 300px;
+  }
+  .sy[data-lay='b'] .sy-stage {
+    padding: 28px 20px 0;
+  }
+  .sy[data-lay='b'] .sy-art {
+    inset-block-start: 340px;
+  }
+  .sy[data-lay='c'] {
+    padding: 20px 16px 0;
+  }
+  .sy[data-lay='c'] .sy-stage {
+    flex-direction: column;
+    align-items: start;
+    gap: 24px;
+    padding: 24px;
+  }
+  .sy-rows span {
+    grid-template-columns: 40px 1fr 60px;
+    padding: 16px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sy *,
+  .sy *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}

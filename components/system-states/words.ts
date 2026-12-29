@@ -1,0 +1,117 @@
+import type { Locale } from '../../lib/design/preferences';
+
+/** The six sentences. Cause, then what is safe or possible, then the one act. No guess, no blame, nobody's name. */
+type Say = { title: string; body: string; act: string; other?: string };
+export type StateWords = {
+  lost: Say;
+  denied: Say;
+  failed: Say;
+  offline: Say;
+  suspended: Say;
+  none: Say;
+  trying: string;
+  still: string;
+  back: string;
+  checking: string;
+  stillStopped: string;
+  stillNone: string;
+  slow: string;
+  home: string;
+  goBack: string;
+};
+export const stateWords: Record<Locale, StateWords> = {
+  ar: {
+    lost: {
+      title: 'مفيش صفحة على اللينك ده',
+      body: 'ممكن يكون قديم أو ناقص.',
+      act: 'كل العملاء',
+      other: 'ارجع',
+    },
+    denied: {
+      title: 'المرتبات مش ضمن حسابك',
+      body: 'الصفحة دي لإدارة LIFTER. شغل المدربين هتلاقيه في الفريق.',
+      act: 'افتح الفريق',
+      other: 'ارجع',
+    },
+    failed: {
+      title: 'الصفحة ماتحمّلتش',
+      body: 'اللي اتسجّل محفوظ. جرّب تاني.',
+      act: 'حاول تاني',
+      other: 'الرئيسية',
+    },
+    offline: {
+      title: 'مفيش إنترنت',
+      body: 'الصفحة هتفتح لوحدها أول ما النت يرجع.',
+      act: 'حاول تاني',
+      other: 'الرئيسية',
+    },
+    suspended: {
+      title: 'الدخول للجيم متوقف',
+      body: 'كل بياناتك محفوظة زي ما هي. إدارة LIFTER هي اللي بترجّع الدخول.',
+      act: 'شوف رجع ولا لسه',
+      other: 'تسجيل الخروج',
+    },
+    none: {
+      title: 'حسابك مش مربوط بأي جيم',
+      body: 'لما LIFTER تربطه، شوف تاني من هنا.',
+      act: 'شوف تاني',
+      other: 'تسجيل الخروج',
+    },
+    trying: 'بنحاول…',
+    still: 'لسه ماتحمّلتش',
+    back: 'النت رجع',
+    checking: 'بنشوف…',
+    stillStopped: 'لسه متوقف',
+    stillNone: 'لسه مش مربوط بجيم',
+    slow: 'الصفحة بتاخد وقت أطول من العادي.',
+    home: 'الرئيسية',
+    goBack: 'ارجع',
+  },
+  en: {
+    lost: {
+      title: 'There’s no page at this link',
+      body: 'It may be old or incomplete.',
+      act: 'All clients',
+      other: 'Go back',
+    },
+    denied: {
+      title: 'Salaries aren’t part of your account',
+      body: 'LIFTER’s own team handles this page. Your coaches’ work is in Team.',
+      act: 'Open Team',
+      other: 'Go back',
+    },
+    failed: {
+      title: 'This page didn’t load',
+      body: 'What you saved is safe. Try again.',
+      act: 'Try again',
+      other: 'Home',
+    },
+    offline: {
+      title: 'You’re offline',
+      body: 'The page opens by itself when the connection returns.',
+      act: 'Try again',
+      other: 'Home',
+    },
+    suspended: {
+      title: 'Access to your gym is stopped',
+      body: 'All your data is kept as it is. LIFTER’s team can turn access back on.',
+      act: 'Check again',
+      other: 'Sign out',
+    },
+    none: {
+      title: 'Your account has no gym yet',
+      body: 'Once LIFTER connects one, check again here.',
+      act: 'Check again',
+      other: 'Sign out',
+    },
+    trying: 'Trying…',
+    still: 'It still didn’t load',
+    back: 'Back online',
+    checking: 'Checking…',
+    stillStopped: 'Still stopped',
+    stillNone: 'Still no gym connected',
+    slow: 'This page is taking longer than usual.',
+    home: 'Home',
+    goBack: 'Go back',
+  },
+};
