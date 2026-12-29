@@ -15,11 +15,19 @@ export function room(): { top: number; bottom: number } {
     heads = ['.dk-ph-top', '.cx-stick[data-on] > div'].map(
       (q) => box(q)?.bottom ?? 0,
     ),
-    bar = box('.dk-ph-tabs');
+    /* The tabs, and for the Platform Owner the gym's card standing on them. */
+    low = [
+      ...document.querySelectorAll(
+        '.dk-ph-bottom :is(.dk-ph-tabs, .dk-card-in)',
+      ),
+    ]
+      .map((x) => x.getBoundingClientRect())
+      .filter((r) => r.height > 0 && r.top > seen / 3 && r.top < seen)
+      .map((r) => r.top);
   return {
     /* A head that has not reached the top yet is further down, and covers nothing. */
     top: Math.max(v?.offsetTop ?? 0, ...heads.filter((y) => y < seen / 3)) + 8,
-    bottom: Math.min(seen, bar && bar.top < seen ? bar.top : seen) - 12,
+    bottom: Math.min(seen, ...low) - 12,
   };
 }
 export function bring(el: Element | null | undefined) {

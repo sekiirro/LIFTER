@@ -2779,7 +2779,7 @@
 }
 /* Close to the end the days hang from the handle inwards, or the card would cut them. */
 .rb-pull[data-edge] b {
-  right: 12px;
+  inset-inline-end: 12px;
 }
 .rb-ends {
   position: relative;

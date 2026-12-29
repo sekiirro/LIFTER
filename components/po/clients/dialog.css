@@ -228,6 +228,8 @@
     flex-direction: column;
     inset-block-end: var(--kb, 0px);
     max-block-size: calc(100dvh - 48px - var(--kb, 0px));
+  }
+  .cx-ask:has(> footer) {
     padding-block-end: 0;
   }
   .cx-ask > * {
