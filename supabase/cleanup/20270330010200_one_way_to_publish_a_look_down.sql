@@ -1,4 +1,4 @@
--- Undo of 20270330007100: the older way to publish, exactly as it was. Nothing else changed.
+-- Undo of 20270330010200: the older way to publish, exactly as it was. Nothing else changed.
 begin;
 grant create on schema app_private to branding_definer;
 grant branding_definer to postgres;
@@ -88,6 +88,6 @@ CREATE OR REPLACE FUNCTION public.branding_draft_take(p_workspace_id uuid, p_exp
 AS $function$ select app_private.branding_draft_take(p_workspace_id, p_expected_revision, p_parts) $function$;
 revoke all on function public.branding_publish(uuid,bigint), public.branding_draft_publish(uuid,bigint,text[]), public.branding_draft_take(uuid,bigint,text[]) from public, anon, authenticated, service_role;
 grant execute on function public.branding_publish(uuid,bigint), public.branding_draft_publish(uuid,bigint,text[]), public.branding_draft_take(uuid,bigint,text[]) to authenticated;
-delete from supabase_migrations.schema_migrations where version = '20270330007100';
+delete from supabase_migrations.schema_migrations where version = '20270330010200';
 notify pgrst, 'reload schema';
 commit;
