@@ -50,6 +50,7 @@ import {
   Wait,
   whenText,
   Name,
+  CalendarReady,
 } from './parts';
 import { Stamp } from './Hold';
 import { Review } from './Review';
@@ -269,6 +270,7 @@ export function Arrival({ find }: { find: string | null }) {
 
   return (
     <main className="ap ar" data-tab={query.tab}>
+      {query.tab === 'pending' ? <CalendarReady item={left[0]?.item} /> : null}
       <Head
         queue={queue}
         mark={<ArrivalMark />}

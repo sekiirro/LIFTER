@@ -70,6 +70,7 @@ import {
   waitText,
   whenText,
   Name,
+  CalendarReady,
 } from '../approvals/parts';
 import { Recheck, Unheard } from '../approvals/Recheck';
 import { useApprovals, useReview, type Outcome } from '../approvals/store';
@@ -1668,6 +1669,7 @@ function Days({
   };
   return (
     <div className="rv-when">
+      <CalendarReady item={item} />
       <h3 id="rv-ask">{c.ask}</h3>
       <div
         ref={ref}

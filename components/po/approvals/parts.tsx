@@ -36,6 +36,7 @@ import type { Locale } from '../../../lib/design/preferences';
 import { currencyExponent } from '../../../lib/packages/money';
 import { useDeckPage, type DeckPage } from '../deck/context';
 import { hrefOf } from '../deck/core';
+import { useCompactViewport } from '../../shell/wo/hooks';
 import { DeckDialog, Kbd, Panel } from '../deck/shared';
 import { approvalsCopy, type Copy } from './copy';
 import { initialsOf } from '../../shell/wo/types';
@@ -1049,6 +1050,77 @@ export function Month({
           {says} {fullDay(signup, locale, false)}
         </span>
       </p>
+    </div>
+  );
+}
+
+/** A page is got ready once. Opening a sheet afterwards is cheap for as long as the page lives. */
+const settled = 900;
+/**
+ * The first sheet on a page costs a slow phone more than twice what the next one does: everything behind it is worked
+ * out again, and the calendar is drawn for the first time. Both are done here once, while the page rests. Nothing of it
+ * is ever painted, and whoever has the focus keeps it.
+ */
+export function CalendarReady({ item }: { item: Item | undefined }) {
+  const phone = useCompactViewport();
+  const box = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<'waits' | 'now' | 'done'>('waits');
+  const wanted = phone && !!item && step === 'waits';
+  useEffect(() => {
+    if (!wanted) return;
+    let idle = 0;
+    const later = window.setTimeout(() => {
+      const go = () => setStep('now');
+      if ('requestIdleCallback' in window)
+        idle = window.requestIdleCallback(go, { timeout: 3000 });
+      else go();
+    }, settled);
+    return () => {
+      window.clearTimeout(later);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [wanted]);
+  useLayoutEffect(() => {
+    if (step !== 'now') return;
+    void box.current?.offsetHeight;
+    const free =
+      !document.activeElement || document.activeElement === document.body;
+    if (free && !document.querySelector('dialog[open]')) {
+      const sheet = document.createElement('dialog');
+      sheet.style.cssText = 'opacity: 0; animation: none; transition: none';
+      document.body.append(sheet);
+      try {
+        sheet.showModal();
+        sheet.close();
+      } finally {
+        sheet.remove();
+      }
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- gone again before anything is painted
+    setStep('done');
+  }, [step]);
+  if (step !== 'now' || !item) return null;
+  return (
+    <div
+      ref={box}
+      className="dk-dialog dk-sheet"
+      style={{
+        display: 'block',
+        position: 'fixed',
+        inset: 0,
+        visibility: 'hidden',
+        animation: 'none',
+        transition: 'none',
+      }}
+      inert
+      aria-hidden
+    >
+      <About item={item} due={item} />
+      <Month
+        value={null}
+        signup={signupIso(item.signup)}
+        onPick={() => undefined}
+      />
     </div>
   );
 }
