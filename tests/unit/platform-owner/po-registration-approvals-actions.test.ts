@@ -109,6 +109,28 @@ describe('what the Registration approvals page may ask', () => {
     expect(m.rpc.mock.lastCall![0]).toBe('registration_review_context');
   });
 
+  it('says that the gym was suspended, not that its owner has no rights', async () => {
+    m.actor.mockResolvedValue({
+      userId: who,
+      role: 'workspace_owner',
+      activeWorkspaceIds: [],
+      suspendedWorkspaceIds: [ws],
+    });
+    expect(await approveRegistrationForAction(who, ws, approval)).toEqual({
+      status: 'workspace_suspended',
+    });
+    expect(m.run).not.toHaveBeenCalled();
+    m.actor.mockResolvedValue({
+      userId: who,
+      role: 'workspace_owner',
+      activeWorkspaceIds: [],
+      suspendedWorkspaceIds: [other],
+    });
+    expect(await approveRegistrationForAction(who, ws, approval)).toEqual({
+      status: 'not_permitted',
+    });
+  });
+
   it('records nothing in the name of an account that signed in after the page was opened', async () => {
     m.actor.mockResolvedValue({
       userId: '00000000-0000-4000-8000-00000000000b',

@@ -46,7 +46,12 @@ async function refused(who: string, ws: string) {
   if (!actor || !decider(actor, ws))
     return actor && actor.userId !== who
       ? { status: 'switched' as const }
-      : { status: 'not_permitted' as const };
+      : /* Their own gym, suspended since the page was opened: that is what stands in the way, not their rights. */
+        actor?.role === 'workspace_owner' &&
+          !actor.deleted &&
+          actor.suspendedWorkspaceIds?.includes(ws)
+        ? { status: 'workspace_suspended' as const }
+        : { status: 'not_permitted' as const };
   return actor.userId === who ? null : { status: 'switched' as const };
 }
 

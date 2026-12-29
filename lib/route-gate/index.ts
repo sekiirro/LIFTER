@@ -112,7 +112,7 @@ export async function enforceRouteGate(actor: Actor): Promise<void> {
   // Run these role-only denials outside each route's loading.tsx boundary so
   // unauthorized actors receive an actual HTTP 404, including streamed pages.
   if (
-    path === '/registration-approvals' &&
+    /^\/registration-approvals(?:\/|$)/.test(path) &&
     actor.role !== 'workspace_owner' &&
     actor.role !== 'platform_owner'
   )
