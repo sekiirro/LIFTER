@@ -446,7 +446,7 @@
   border-radius: 10px;
   background: color-mix(
     in oklab,
-    var(--sys-indigo) calc(16% + var(--k) * 15%),
+    var(--gym-data, var(--sys-indigo)) calc(16% + var(--k) * 15%),
     var(--card)
   );
   box-shadow: 0 0 0 1px var(--card);
@@ -462,7 +462,7 @@
   display: grid;
   grid-area: 1 / 1;
   place-items: center;
-  color: var(--sys-indigo-text);
+  color: var(--gym-text, var(--sys-indigo-text));
   font: var(--t-num);
   font-variant-numeric: tabular-nums;
   transition: color 200ms ease-out;
@@ -485,14 +485,14 @@
 [aria-pressed='true'] > .rx-stack > i {
   background: color-mix(
     in oklab,
-    var(--sys-indigo) calc(100% - var(--k) * 28%),
+    var(--gym-mid, var(--sys-indigo)) calc(100% - var(--k) * 28%),
     var(--card)
   );
   transform: translate(calc(var(--k) * var(--dir) * 5px), calc(var(--k) * -2px))
     rotate(calc(var(--k) * var(--dir) * 10deg));
 }
 [aria-pressed='true'] > .rx-stack > b {
-  color: var(--on-color);
+  color: var(--gym-ink, var(--on-color));
 }
 
 /* ---------------------------------------------------------------- days */
