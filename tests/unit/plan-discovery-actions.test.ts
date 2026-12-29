@@ -167,7 +167,12 @@ describe('a template from a client’s plan', () => {
       operationKey,
       version: 0,
     });
-    expect(JSON.stringify(sent.document)).not.toMatch(/SECRET|4321/);
+    /* The copy gets new random ids, and one of them can hold "4321" by chance. */
+    const words = JSON.stringify(sent.document).replace(
+      /"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"/g,
+      '"id"',
+    );
+    expect(words).not.toMatch(/SECRET|4321/);
     expect(rpc).toHaveBeenCalledWith(
       'set_nutrition_template_details',
       expect.objectContaining({ p_expected_revision: 0, p_goal: 'cut' }),

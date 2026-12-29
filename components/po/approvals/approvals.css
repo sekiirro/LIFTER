@@ -10,6 +10,8 @@
   --t-money: 650 16px/21px var(--font-sans); /* cardTitle */
   --t-head: 600 13px/18px var(--font-sans); /* tableHeader */
   --soft: var(--label-2-solid);
+  /* Coloured words. A gym's own have to be readable on the page too, which its button's colour doesn't promise. */
+  --link: var(--gym-text, var(--tint-text));
   /* Small words that have to be read, not only seen. */
   --strong: color-mix(in srgb, var(--label) 70%, var(--card));
   --card: var(--bg-grouped-secondary);
@@ -38,6 +40,10 @@
   color: var(--label);
 }
 /* The Latin stack has no Arabic face, so a client's Arabic name would fall back to whatever the computer has. */
+/* Arabic letters are joined. The tight spacing of the English around a name would push them into each other. */
+:is(.ap, .ap-pop, .ap-dialog) bdi[lang='ar'] {
+  letter-spacing: 0;
+}
 :is(.ap, .ap-pop, .ap-dialog):not(:lang(ar)) bdi {
   font-family: 'SF Pro', var(--font-arabic) !important;
 }
@@ -174,6 +180,17 @@
   background: var(--tint-fill);
   color: var(--on-tint);
 }
+/* A gym may be nearly black. In the dark its button keeps an edge, lit in its own colour. */
+[data-theme='dark'] .ap-go:not([aria-disabled='true']) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--gym-lit, transparent) 45%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ap-go:not([aria-disabled='true']) {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--gym-lit, transparent) 45%, transparent);
+  }
+}
 .ap-quiet {
   background: color-mix(in srgb, var(--label) 7%, transparent);
   color: var(--label);
@@ -238,12 +255,12 @@
 }
 .ap-link {
   min-block-size: 32px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
 }
 .ap a:not([class]) {
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -491,7 +508,7 @@
   padding-inline: 10px 8px;
   border-radius: var(--radius-capsule);
   background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-item);
   white-space: nowrap;
   cursor: pointer;
@@ -583,7 +600,7 @@
   inset: 2px;
   pointer-events: none;
   filter: drop-shadow(
-    0 2px 3px color-mix(in srgb, var(--tint-text) 34%, transparent)
+    0 2px 3px color-mix(in srgb, var(--link) 34%, transparent)
   );
 }
 .ap-seg-top {
@@ -666,7 +683,7 @@
 }
 .ap-filter[data-on] {
   background: var(--wash);
-  color: var(--tint-text);
+  color: var(--link);
 }
 .ap-chosen {
   display: flex;
@@ -685,12 +702,34 @@
   padding-inline: 12px 9px;
   border-radius: var(--radius-capsule);
   background: var(--wash);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
 }
 .ap-pop.ap-pop {
   padding: 8px;
+}
+.ap-pop.ap-cal {
+  inline-size: auto;
+}
+/* It lies over cards of its own colour, so in the dark it is a step nearer to the light than they are. */
+[data-theme='dark'] .ap-pop.ap-pop {
+  --card: color-mix(in srgb, var(--label) 6%, var(--bg-grouped-secondary));
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 20%, transparent),
+    0 24px 48px -12px var(--bg),
+    0 6px 16px -4px var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ap-pop.ap-pop {
+    --card: color-mix(in srgb, var(--label) 6%, var(--bg-grouped-secondary));
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 20%, transparent),
+      0 24px 48px -12px var(--bg),
+      0 6px 16px -4px var(--bg);
+  }
 }
 @property --ap-bar {
   syntax: '<color>';
@@ -850,7 +889,7 @@
 /* The tick is drawn when you choose, and simply goes when you choose something else. */
 .ap-filters label svg {
   flex: none;
-  color: var(--tint-text);
+  color: var(--link);
   opacity: 0;
   transition: opacity 110ms ease-out;
 }
@@ -905,6 +944,30 @@
 }
 
 /* ------------------------------------------------------------ calendar */
+.ap-about {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-inline-size: 292px;
+  margin-block-end: 4px !important;
+  padding: 7px 10px 9px 8px !important;
+  border-block-end: 1px solid var(--hair) !important;
+  font: var(--t-nav);
+  font-weight: 650;
+}
+.ap-about > .ap-face {
+  inline-size: 28px;
+  block-size: 28px;
+  font-size: 11px;
+}
+.ap-about > span:not(.ap-face) {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ap-about > .ap-amount {
+  flex: none;
+}
 .ap-month {
   display: grid;
   gap: 8px;
@@ -931,6 +994,30 @@
   font: var(--t-meta);
   text-align: center;
 }
+/* Six weeks of room, so the arrows and the sheet stay where they are from month to month. Fewer weeks share it. */
+.ap-days {
+  --day: 40px;
+  align-content: space-evenly;
+  min-block-size: calc(6 * var(--day));
+}
+.ap-days[data-way] {
+  animation: ap-turned 200ms var(--in);
+}
+/* Never quite gone: the first frame is already a month. */
+@keyframes ap-turned {
+  from {
+    opacity: 0.35;
+    transform: translateX(calc(var(--from) * 18px));
+  }
+}
+.ap-days[data-way='on'],
+.ap-days[data-way='back']:dir(rtl) {
+  --from: 1;
+}
+.ap-days[data-way='back'],
+.ap-days[data-way='on']:dir(rtl) {
+  --from: -1;
+}
 .ap-days button {
   position: relative;
   display: grid;
@@ -946,7 +1033,7 @@
   cursor: default;
 }
 .ap-days [aria-current] {
-  color: var(--tint-text);
+  color: var(--link);
   font-weight: 700;
 }
 .ap-days [aria-pressed='true'] {
@@ -1244,9 +1331,14 @@
   .ap-filters label {
     min-block-size: 48px;
   }
-  .ap-month {
+  .ap-month,
+  .ap-about {
     inline-size: min(100%, 400px);
+    max-inline-size: none;
     margin-inline: auto;
+  }
+  .ap-days {
+    --day: 44px;
   }
   /* A finger's height for each day, and no two of them share any of their width. */
   .ap-days button {
@@ -1282,6 +1374,7 @@
   .ap-icon {
     transition-duration: 0ms;
   }
+  .ap-days[data-way],
   .ap-clear-mark path,
   .ap-face path,
   .ap-face > i,
