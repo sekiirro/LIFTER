@@ -273,6 +273,8 @@ function Drawing({
     );
     tilt.current = was.current === 'days' ? 1 : 0;
     const before = last.current;
+    if (before && before.month === month.month && all.paid > before.paid)
+      both.current!.dataset.grown = '';
     last.current = { month: month.month, paid: all.paid };
     paint();
     if (

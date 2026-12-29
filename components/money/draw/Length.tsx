@@ -10,7 +10,7 @@ import { useNumberedOptions } from '../../po/deck/pageKeys';
 import { useBook } from '../book';
 import { byDay, byPack } from '../model';
 import { useWords } from '../words';
-import { Head, useAddress, useRoom } from './bits';
+import { Head, useAddress, useBelow, useRoom } from './bits';
 import { useDesk } from './Desk';
 import { Low } from './Low';
 import type { Cut } from './pieces';
@@ -65,6 +65,14 @@ export function Length() {
   }, [month]);
   const pick = (k: string) =>
     put({ at: picked === k ? null : k, pay: null }, 'replace');
+  const shown = picked ?? first[cut];
+  const pay = params.get('pay');
+  const best = picked === null;
+  const now = useMemo(
+    () => ({ money, cut, at: shown, best, pay }),
+    [money, cut, shown, best, pay],
+  );
+  const [below, low] = useBelow(now);
   return (
     <main className="mn" data-cut={cut} ref={room}>
       <Head
@@ -88,22 +96,24 @@ export function Length() {
         pick={pick}
         owes={(o) => show({ who: o.id })}
       />
-      <Low
-        w={w}
-        money={money}
-        cut={cut}
-        at={picked ?? first[cut]}
-        best={picked === null}
-        over={over}
-        setOver={setOver}
-        pick={pick}
-        pay={params.get('pay')}
-        setPay={(id) => put({ pay: id, at: picked ?? first[cut] }, 'replace')}
-        goPack={(id) => {
-          setOver(null);
-          put({ cut: 'packs', at: id, pay: null }, 'replace');
-        }}
-      />
+      <div ref={below}>
+        <Low
+          w={w}
+          money={low.money}
+          cut={low.cut}
+          at={low.at}
+          best={low.best}
+          over={over}
+          setOver={setOver}
+          pick={pick}
+          pay={low.pay}
+          setPay={(id) => put({ pay: id, at: shown }, 'replace')}
+          goPack={(id) => {
+            setOver(null);
+            put({ cut: 'packs', at: id, pay: null }, 'replace');
+          }}
+        />
+      </div>
     </main>
   );
 }

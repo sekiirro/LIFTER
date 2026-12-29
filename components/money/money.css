@@ -261,6 +261,8 @@
   transition: transform 700ms var(--gym-settle);
 }
 .mn-draw > svg {
+  /* It is as wide as the page and must never be what somebody presses. */
+  pointer-events: none;
   position: absolute;
   inset-block-start: 0;
 }
@@ -375,6 +377,16 @@
   inline-size: 1px;
   background: var(--line);
   transition: opacity var(--gym-quick) var(--gym-ease);
+}
+/* Money that was just recorded is in: the figure says so once. */
+[data-grown] .mn-say[data-k='gym'] > b {
+  animation: mn-grown 1400ms var(--gym-ease);
+}
+@keyframes mn-grown {
+  0%,
+  45% {
+    color: var(--gym-text);
+  }
 }
 [data-hide] {
   opacity: 0;

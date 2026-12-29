@@ -222,7 +222,7 @@
 .ow-when[data-k='late'] {
   background: color-mix(
     in srgb,
-    var(--sys-red-text) calc(10% + var(--old) * 18%),
+    var(--sys-red-text) calc(9% + var(--old) * 9%),
     var(--card)
   );
   color: var(--sys-red-text);

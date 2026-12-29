@@ -225,3 +225,25 @@ export function Marker({ at }: { at: string }) {
   }, [at]);
   return <i className="mn-marker" ref={ref} aria-hidden />;
 }
+
+/**
+ * What lies below the screen changes after the movement on the screen has ended, so a slow phone does one thing at a time. As soon
+ * as any of it is in sight it is never behind.
+ */
+export function useBelow<T>(now: T) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(true);
+  const [late, setLate] = useState(now);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => setSeen(e!.isIntersecting));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const wait = setTimeout(() => setLate(now), 900);
+    return () => clearTimeout(wait);
+  }, [now]);
+  return [ref, seen ? now : late] as const;
+}
