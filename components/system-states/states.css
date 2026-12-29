@@ -540,12 +540,17 @@
 }
 
 /* A copy of the state, over the page that is already there. */
-.sy.sy-leaving {
+.sy-leaving-frame {
   position: fixed;
   z-index: 28;
+  overflow: clip;
+  pointer-events: none;
+}
+.sy.sy-leaving {
+  position: absolute;
+  inset: 0 auto auto 0;
   min-block-size: 0;
   margin: 0;
-  pointer-events: none;
 }
 
 /* ---- alone on the window */

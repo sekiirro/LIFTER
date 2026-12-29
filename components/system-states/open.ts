@@ -52,8 +52,6 @@ export function takeOpening(
     x.remove();
   copy.classList.add('sy-leaving');
   Object.assign(copy.style, {
-    left: `${box.left}px`,
-    top: `${box.top}px`,
     width: `${box.width}px`,
     height: `${box.height}px`,
     background: ground(page),
@@ -62,7 +60,17 @@ export function takeOpening(
 }
 
 export function open({ way, copy, box, hole }: Opening) {
-  document.documentElement.append(copy);
+  /* It comes nearer only inside its own place: the menu beside it is never covered. */
+  const frame = document.createElement('div');
+  frame.className = 'sy-leaving-frame';
+  Object.assign(frame.style, {
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+  });
+  frame.append(copy);
+  document.documentElement.append(frame);
   const roll = copy.querySelector<SVGGElement>(
     `${copy.dataset.through ?? ''} [data-roll]`.trim(),
   );
@@ -99,7 +107,7 @@ export function open({ way, copy, box, hole }: Opening) {
     const t = Math.min(1, (now - began) / MS[way]);
     at(t);
     if (t < 1) return void requestAnimationFrame(step);
-    copy.remove();
+    frame.remove();
   };
   requestAnimationFrame(() => requestAnimationFrame(step));
 }
