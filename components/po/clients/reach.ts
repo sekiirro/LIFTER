@@ -1,5 +1,5 @@
 /**
- * On a phone the frame's bars, a short screen and the keyboard all take room. What somebody is about to press is brought between
+ * The frame's bars, a short screen and the keyboard all take room, most of all on a phone. What somebody is about to press is brought between
  * them. Nothing here changes a page that has the room already.
  */
 import { useEffect, type RefObject } from 'react';
@@ -12,7 +12,7 @@ const box = (q: string) => {
 export function room(): { top: number; bottom: number } {
   const v = window.visualViewport,
     seen = v ? v.offsetTop + v.height : window.innerHeight,
-    heads = ['.dk-ph-top', '.cx-stick[data-on] > div'].map(
+    heads = ['.dk-ph-top', '.dk-bar', '.cx-stick[data-on] > div'].map(
       (q) => box(q)?.bottom ?? 0,
     ),
     /* The tabs, and for the Platform Owner the gym's card standing on them. */
@@ -52,7 +52,7 @@ export const shown = (el: HTMLElement | null) => {
 /** Keeps what was opened in reach: when it opens, and again when the keyboard comes or goes while somebody is in it. */
 export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
   useEffect(() => {
-    if (!on || !matchMedia('(max-width: 767px)').matches) return;
+    if (!on) return;
     const now = () => bring(ref.current),
       soon = requestAnimationFrame(now);
     /* Once more when what was opened, and the frame's own bars, have come to rest. */
@@ -63,10 +63,16 @@ export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
       clearTimeout(late);
       late = window.setTimeout(now, 380);
     };
+    /* Whoever scrolls by hand meanwhile has decided where they want to be. */
+    const moved = () => clearTimeout(late);
+    window.addEventListener('wheel', moved, { passive: true });
+    window.addEventListener('touchmove', moved, { passive: true });
     window.visualViewport?.addEventListener('resize', typed);
     return () => {
       cancelAnimationFrame(soon);
       clearTimeout(late);
+      window.removeEventListener('wheel', moved);
+      window.removeEventListener('touchmove', moved);
       window.visualViewport?.removeEventListener('resize', typed);
     };
   }, [ref, on]);

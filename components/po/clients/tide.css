@@ -4303,10 +4303,14 @@ button.rv-week:active > svg {
 .nw-open {
   position: fixed;
   z-index: var(--z-modal, 60);
-  inset: 0;
+  inset: 0 0 var(--kb, 0px);
   margin: auto;
   block-size: fit-content;
-  max-block-size: calc(100dvh - 180px);
+  /* Room for the portrait above it. Over a keyboard the note itself comes first. */
+  max-block-size: max(
+    calc(100dvh - var(--kb, 0px) - 180px),
+    min(calc(100dvh - var(--kb, 0px) - 32px), 320px)
+  );
   inline-size: min(620px, calc(100vw - 32px));
   border-radius: 30px;
   background: linear-gradient(
@@ -4336,10 +4340,22 @@ button.rv-week:active > svg {
   inset-block-end: calc(100% - 24px);
   clip-path: inset(-20px -20px 24px);
 }
+/* On a short screen the words give way, never the buttons under them. */
 .nw-in {
-  display: grid;
+  display: flex;
+  max-block-size: inherit;
+  flex-direction: column;
   gap: 18px;
   padding: 24px 28px;
+}
+.nw-in > * {
+  flex: none;
+}
+.nw-in > :is(.nw-full, textarea) {
+  flex: 0 1 auto;
+}
+.nw-in > .nw-full {
+  min-block-size: 0;
 }
 .nw-in header {
   display: flex;
@@ -4365,9 +4381,9 @@ button.rv-week:active > svg {
 }
 .nw-in textarea {
   inline-size: 100%;
-  min-block-size: 150px;
+  min-block-size: clamp(64px, calc(100dvh - var(--kb, 0px) - 250px), 150px);
   field-sizing: content;
-  max-block-size: calc(100dvh - 400px);
+  max-block-size: calc(100dvh - var(--kb, 0px) - 400px);
   padding: 14px 16px;
   margin-inline: -16px;
   box-sizing: content-box;
@@ -5518,19 +5534,8 @@ html[data-travel='back']::view-transition-new(cx-sky) {
     inset-block: auto calc(16px + var(--kb, 0px));
     max-block-size: calc(100dvh - var(--kb, 0px) - 32px);
   }
-  /* On a short screen the words give way, never the buttons under them. */
-  .nw-in {
-    display: flex;
-    max-block-size: inherit;
-    flex-direction: column;
-  }
-  .nw-in > * {
-    flex: none;
-  }
   .nw-in > :is(.nw-full, textarea) {
-    min-block-size: 64px;
     max-block-size: none;
-    flex: 0 1 auto;
   }
   .cx:not([data-tab='overview']) .who-goal {
     display: none;
