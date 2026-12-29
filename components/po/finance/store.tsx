@@ -478,12 +478,26 @@ export function FinanceStore({
 
   /* ---- changes */
   const flying = useRef(new Map<string, Promise<unknown>>()),
-    keys = useRef(new Map<string, string>());
+    keys = useRef(new Map<string, string>()),
+    held = useRef(new Map<string, object>());
   /** The same request keeps its key until it has an answer, so that asking again can never do it twice. */
   const keyOf = (what: string) => {
     let k = keys.current.get(what);
     if (!k) keys.current.set(what, (k = crypto.randomUUID()));
     return k;
+  };
+  /**
+   * What went out and was not answered goes out again as it was, whatever was read since: with a new version of the plan and a new key
+   * the same refund or upgrade would count twice.
+   */
+  const asSent = <T extends object>(what: string, row: T): T => {
+    const had = held.current.get(what) as T | undefined;
+    if (!had) held.current.set(what, row);
+    return had ?? row;
+  };
+  const answered = (what: string) => {
+    keys.current.delete(what);
+    held.current.delete(what);
   };
   /**
    * Every change goes the same way: to the server, and only then into the book. An answer that never comes is not a no: the page
@@ -513,7 +527,7 @@ export function FinanceStore({
       if (twice && !got.ok && got.why === 'lost') {
         got = await send();
         if (got.ok) {
-          keys.current.delete(what);
+          answered(what);
           await refresh();
           return give(got);
         }
@@ -525,7 +539,7 @@ export function FinanceStore({
         }
       }
       if (got.ok) {
-        keys.current.delete(what);
+        answered(what);
         setBook((b) => change(b, got));
         soon();
         return give(got);
@@ -533,14 +547,14 @@ export function FinanceStore({
       if (got.why === 'lost') {
         const b = await refresh();
         if (b && done(b)) {
-          keys.current.delete(what);
+          answered(what);
           return give(null);
         }
         lastWhy.current = b ? 'failed' : 'lost';
         setWhy(lastWhy.current);
         return null;
       }
-      if (got.why !== 'failed') keys.current.delete(what);
+      if (got.why !== 'failed') answered(what);
       if (got.why === 'changed' || got.why === 'blocked') await refresh();
       lastWhy.current = got.why;
       setWhy(got.why);
@@ -916,9 +930,11 @@ export function FinanceStore({
       ),
     purchase: (sub) => port.purchase(sub).catch(() => null),
     find: (term) => port.find(term).catch(() => null),
-    refund: (row, about) =>
-      run(
-        `refund|${row.sub}|${row.back}|${row.minor}|${row.about}|${row.coach}|${row.points}|${row.reason}`,
+    refund: (now, about) => {
+      const what = `refund|${now.sub}|${now.minor}|${now.about}|${now.coach}|${now.points}|${now.reason}`,
+        row = asSent(what, now);
+      return run(
+        what,
         (key) => port.refund(row, key),
         (b, got) => {
           const share = Math.round(row.minor * about.share),
@@ -957,10 +973,13 @@ export function FinanceStore({
         true,
       ).then((ok) =>
         ok ? true : lastWhy.current === 'changed' ? 'changed' : false,
-      ),
-    upgrade: (row, about) =>
-      run(
-        `upgrade|${row.sub}|${row.offer}|${row.rev}`,
+      );
+    },
+    upgrade: (now, about) => {
+      const what = `upgrade|${now.sub}|${now.offer}|${now.add}`,
+        row = asSent(what, now);
+      return run(
+        what,
         (key) => port.upgrade(row, key),
         (b, got) =>
           !row.add
@@ -996,7 +1015,8 @@ export function FinanceStore({
         true,
       ).then((ok) =>
         ok ? true : lastWhy.current === 'changed' ? 'changed' : false,
-      ),
+      );
+    },
     loadLines: async (input) => {
       if (!here.current.port.readLines) return null;
       const res = await here.current.port.readLines(input).catch(() => null);
