@@ -2,7 +2,14 @@
 
 /** One client, wherever the records come from. Everything it changes is asked of the port, and the page shows it only after it was read again. */
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
@@ -38,9 +45,12 @@ export function ClientFile({
   place,
   list,
   from: origin = null,
+  children,
 }: Opened & {
   /** Everything this reader may do. `now` is the file as the page shows it. Must stay the same function while one client is open. */
   make: (now: () => Client) => Port;
+  /** A window of its own over the file. */
+  children?: ReactNode;
 }) {
   const { locale } = useShellCopy(),
     q = useSearchParams(),
@@ -315,6 +325,7 @@ export function ClientFile({
     <LangProvider value={locale}>
       <FileProvider value={file}>
         <ClientRecord c={c} tab={tab} list={list} from={origin} place={place} />
+        {children}
       </FileProvider>
     </LangProvider>
   );

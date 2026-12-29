@@ -13,10 +13,15 @@ import {
 import { ClientFile, type Opened } from './ClientFile';
 import { filePort } from './file-port';
 import type { Done } from './port';
+import { Upgrade, useUpgrade } from './upgrade';
 
-const platform = (ws: string, id: string) => {
+const platform = (
+  ws: string,
+  id: string,
+  open: (subscription: string) => void,
+) => {
   const t = { ws, id };
-  return filePort(ws, id, ({ now, key, spent }) => ({
+  return filePort(ws, id, open, ({ now, key, spent }) => ({
     judges: true,
     abroad: true,
     less: {
@@ -71,7 +76,13 @@ const platform = (ws: string, id: string) => {
 };
 export function LiveClient(opened: Opened) {
   const { ws, id } = opened.first;
+  const { sub, start, end } = useUpgrade();
   return (
-    <ClientFile {...opened} make={useMemo(() => platform(ws, id), [ws, id])} />
+    <ClientFile
+      {...opened}
+      make={useMemo(() => platform(ws, id, start), [ws, id, start])}
+    >
+      <Upgrade sub={sub} end={end} platform />
+    </ClientFile>
   );
 }

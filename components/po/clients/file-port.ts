@@ -45,6 +45,8 @@ export type Tools = {
 export const filePort = (
   ws: string,
   id: string,
+  /** Opens the shared upgrade for that subscription. */
+  open: (subscription: string) => void,
   more: (tools: Tools) => Partial<Port>,
 ) => {
   const keys = new Map<string, string>();
@@ -116,6 +118,10 @@ export const filePort = (
       goal: (g) => setGoalAction(t, g),
       intake: (f, v) => setIntakeAction(t, f, v),
       recovery: () => recoveryLinkAction(t),
+      upgrade: () => {
+        const s = now().sub;
+        if (s) open(s.id);
+      },
       ...more({ now, key, spent: (intent) => keys.delete(intent) }),
     };
   };
