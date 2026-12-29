@@ -283,7 +283,7 @@ export function StateView({
             {heading}
           </span>
         </h1>
-        <p>{joined ? w.trying : body}</p>
+        <p>{joined ? w.moment : body}</p>
         <div className="sy-acts">
           <button
             type="button"
@@ -396,11 +396,9 @@ export function PartFailed({
       <Sheet state={busy ? 'trying' : 'loose'} small />
       <p>
         {title ?? w.part}
-        {times > 0 && !busy ? (
-          <span key={times} className="sy-new">
-            {w.still}
-          </span>
-        ) : null}
+        <span key={times} className={times ? 'sy-new' : undefined}>
+          {times ? w.still : w.failed.body}
+        </span>
       </p>
       <button
         type="button"

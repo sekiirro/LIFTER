@@ -26,6 +26,7 @@ export type StateWords = {
   trying: string;
   still: string;
   back: string;
+  moment: string;
   checking: string;
   stillStopped: string;
   stillNone: string;
@@ -51,7 +52,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     failed: {
       title: 'الصفحة ماتحمّلتش',
-      body: 'اللي اتسجّل محفوظ. جرّب تاني.',
+      body: 'كل اللي اتسجّل قبل كده محفوظ.',
       act: 'حاول تاني',
       other: 'الرئيسية',
     },
@@ -88,6 +89,7 @@ export const stateWords: Record<Locale, StateWords> = {
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
     back: 'النت رجع',
+    moment: 'لحظة واحدة.',
     checking: 'بنشوف…',
     stillStopped: 'لسه متوقف',
     stillNone: 'لسه مش مربوط بجيم',
@@ -112,7 +114,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     failed: {
       title: 'This page didn’t load',
-      body: 'What you saved is safe. Try again.',
+      body: 'Everything you’d already saved is safe.',
       act: 'Try again',
       other: 'Home',
     },
@@ -149,6 +151,7 @@ export const stateWords: Record<Locale, StateWords> = {
     trying: 'Trying…',
     still: 'It still didn’t load',
     back: 'Back online',
+    moment: 'One moment.',
     checking: 'Checking…',
     stillStopped: 'Still stopped',
     stillNone: 'Still no gym connected',
