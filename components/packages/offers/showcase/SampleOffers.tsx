@@ -6,17 +6,15 @@ import { useState, type ReactNode } from 'react';
 import { OwnerFixtures } from '../../../po/deck-showcase/OwnerFixtures';
 import { useDeckContext } from '../../../po/deck/context';
 import { SampleLinks } from '../../../po/links/showcase/SampleLinks';
-import { Empty, Head } from '../parts';
-import { Runs } from '../Runs';
+import { Chooser } from '../Chooser';
+import { Empty, Gets, Head, Share } from '../parts';
 import { shelfFor, type Case } from '../sample';
 import { useShelf } from '../shelf';
-import { Spoken } from '../Spoken';
-import { Surface } from '../Surface';
+import { Stage, type Drawing } from '../Stage';
 import { wordsFor } from '../words';
 import '../offers.css';
 
-export const LOOKS = { surface: Surface, spoken: Spoken, runs: Runs } as const;
-export type Look = keyof typeof LOOKS;
+export type Look = Drawing;
 
 export function SampleOffers({
   look,
@@ -70,23 +68,33 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
   const [shelf] = useState(() => shelfFor(kind));
   const desk = useShelf(shelf);
   const l = deck.locale;
-  const Drawn = LOOKS[look];
-  if (!shelf.offers.length)
+  const t = wordsFor(l);
+  if (!desk.a)
     return (
       <main className="of">
-        <Head desk={desk} t={wordsFor(l)} />
+        <Head desk={desk} t={t} />
         <Empty l={l} />
       </main>
     );
   return (
-    <Drawn
-      desk={desk}
-      l={l}
-      onLink={(o) =>
-        router.push(
-          `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}&package=${o.id}`,
-        )
-      }
-    />
+    <main className="of">
+      <Head desk={desk} t={t}>
+        <Share desk={desk} l={l} />
+      </Head>
+      <Stage
+        desk={desk}
+        l={l}
+        drawing={look}
+        onLink={(o) =>
+          router.push(
+            `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}&package=${o.id}`,
+          )
+        }
+      />
+      <div className="of-below">
+        <Chooser desk={desk} l={l} />
+        <Gets desk={desk} l={l} grouped={look === 'seam'} />
+      </div>
+    </main>
   );
 }

@@ -9,6 +9,8 @@ export const CASES = [
   'today',
   'empty',
   'twin',
+  'dates',
+  'odd',
 ] as const;
 export type Case = (typeof CASES)[number];
 export const TODAY = '2026-12-29';
@@ -43,8 +45,31 @@ const RANGE: Row[] = [
   [2, 3, 180, 'USD'],
   [2, 6, 300, 'USD'],
 ];
+/** 45 days, equal monthly prices, two that differ by a hair, a longer one dearer a month, a level with one length. */
+const ODD: Row[] = [
+  [1, 1.5, 1350],
+  [1, 3, 2700],
+  [1, 6, 5385],
+  [2, 3, 3600],
+  [2, 6, 7500],
+  [2, 12, 14400],
+  [3, 6, 10200],
+  [2, 3, 3150, 'EGP', 'New Year'],
+  [2, 6, 5400, 'EGP', 'New Year'],
+  [1, 3, 120, 'USD'],
+  [2, 3, 180, 'USD'],
+  [2, 3, 680, 'SAR'],
+  [3, 12, 4200, 'SAR'],
+];
 export function shelfFor(kind: Case): Shelf {
-  const rows = kind === 'empty' ? [] : kind === 'one' ? [RANGE[1]!] : RANGE;
+  const rows =
+    kind === 'empty'
+      ? []
+      : kind === 'one'
+        ? [RANGE[1]!]
+        : kind === 'odd'
+          ? ODD
+          : RANGE;
   const offers = rows.map(
     ([level, months, price, currency = 'EGP', season], i): Offer => ({
       id: `v-${kind === 'one' ? 1 : i}`,

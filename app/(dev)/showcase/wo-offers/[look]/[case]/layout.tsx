@@ -23,7 +23,7 @@ export default async function WoOffersShowcase({
   if (!isShowcaseEnabled(process.env)) notFound();
   const { look, case: kind } = await params;
   if (
-    !['surface', 'spoken', 'runs'].includes(look) ||
+    !['seam', 'months'].includes(look) ||
     !(CASES as readonly string[]).includes(kind)
   )
     notFound();

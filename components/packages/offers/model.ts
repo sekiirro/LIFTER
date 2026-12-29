@@ -47,6 +47,19 @@ export const byLength = (a: Offer, b: Offer) => a.days - b.days;
 export const steps = (offers: Offer[], level: Level) =>
   offers.filter((o) => o.level === level && !o.season).sort(byLength);
 
+/** The same package at its other price: the seasonal one, or the regular one. */
+export const twinOf = (o: Offer, offers: Offer[]) =>
+  offers.find(
+    (x) =>
+      x.id !== o.id &&
+      x.level === o.level &&
+      x.days === o.days &&
+      !!x.season !== !!o.season,
+  ) ?? null;
+/** What can be sold today: a seasonal offer ends with its last selling day. */
+export const onSale = (o: Offer, today: string) =>
+  !o.season?.last || o.season.last >= today;
+
 /** The two that stand on the page before anybody asks: the level sold in most lengths, its two middle ones. */
 export function opening(offers: Offer[]): [Offer, Offer | null] | null {
   if (!offers.length) return null;
@@ -56,11 +69,11 @@ export function opening(offers: Offer[]): [Offer, Offer | null] | null {
   const row = rows[0]!.length ? rows[0]! : [...offers].sort(byLength);
   if (row.length === 1) return [row[0]!, null];
   const i = Math.max(0, Math.floor(row.length / 2) - 1);
-  return [row[i + 1]!, row[i]!];
+  return [row[i]!, row[i + 1]!];
 }
 
 export type Diff = {
-  /** The one spoken about, and what it is held against. */
+  /** The one a link would be made for: the sentence is always about it. */
   of: Offer;
   than: Offer;
   total: number;
@@ -68,19 +81,14 @@ export type Diff = {
   sameLevel: boolean;
   sameLength: boolean;
 };
-/** The longer one is spoken about; at one length, the higher level; at one level, the seasonal one. */
-export function differ(a: Offer, b: Offer): Diff {
-  const rank = (o: Offer) => o.days * 100 + o.level * 10 + (o.season ? 1 : 0);
-  const [of, than] = rank(a) >= rank(b) ? [a, b] : [b, a];
-  return {
-    of,
-    than,
-    total: of.minor - than.minor,
-    month: monthly(of) - monthly(than),
-    sameLevel: of.level === than.level,
-    sameLength: of.days === than.days,
-  };
-}
+export const differ = (of: Offer, than: Offer): Diff => ({
+  of,
+  than,
+  total: of.minor - than.minor,
+  month: monthly(of) - monthly(than),
+  sameLevel: of.level === than.level,
+  sameLength: of.days === than.days,
+});
 /** What a client reads: the reader's language, else the other one, and which it is. */
 export function textOf(o: Offer, l: Locale) {
   const own = o[l].trim();

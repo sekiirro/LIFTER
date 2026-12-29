@@ -99,8 +99,7 @@
 :root[dir='ltr'] .of-mark svg {
   scale: -1 1;
 }
-.of-lists,
-.of-levels {
+.of-lists {
   display: flex;
   gap: 2px;
   padding: 3px;
@@ -108,9 +107,8 @@
   background: var(--quiet);
 }
 .of-lists {
-  margin-inline-start: auto;
 }
-.of :is(.of-lists, .of-levels) button {
+.of .of-lists button {
   min-block-size: 38px;
   padding-inline: 18px;
   border-radius: var(--radius-capsule);
@@ -120,59 +118,455 @@
     background-color var(--gym-quick) var(--gym-ease),
     color var(--gym-quick) var(--gym-ease);
 }
-.of :is(.of-lists, .of-levels) button:hover {
+.of .of-lists button:hover {
   color: var(--label);
 }
-.of :is(.of-lists, .of-levels) button[aria-pressed='true'] {
+.of .of-lists button[aria-pressed='true'] {
   background: var(--gym-wash-strong);
   color: var(--gym-text);
 }
-.of :is(.of-lists, .of-levels) small {
+.of .of-lists small {
   color: inherit;
 }
 
-/* ---- the act */
-.of-acts {
+/* ---- the words one says */
+.of-talk {
+  display: grid;
+  gap: 18px;
+  container-type: inline-size;
+}
+.of-say {
+  min-block-size: 1.4em;
+  font: 600 clamp(20px, 2.35cqi, 34px) / 1.4 var(--font-sans);
+  text-wrap: balance;
+}
+.of-say > span {
+  display: block;
+  animation: of-word 320ms var(--gym-ease);
+}
+.of-say-money {
+  color: var(--gym-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@keyframes of-word {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* ---- the two that are talked about */
+.of-pair {
+  --slow: 560ms;
+  --big: clamp(46px, 7.2cqi, 112px);
+  --wide: 58%;
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(100% - var(--wide)) var(--wide);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition: grid-template-columns var(--slow) var(--gym-settle);
+}
+.of-pair[data-hand='0'] {
+  grid-template-columns: var(--wide) calc(100% - var(--wide));
+}
+.of-pair[data-one] {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* One light on the page. It lies under the one the link is for and goes to the other when that is chosen. */
+.of-light {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(100% - var(--wide));
+  inline-size: var(--wide);
+  border-radius: 28px;
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+  transition:
+    inset-inline-start var(--slow) var(--gym-settle),
+    inline-size var(--slow) var(--gym-settle);
+}
+.of-pair[data-hand='0'] .of-light {
+  inset-inline-start: 0;
+}
+.of-pair[data-one] .of-light {
+  inset-inline-start: 0;
+  inline-size: 100%;
+}
+.of-place {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  align-content: start;
+  justify-items: start;
+  min-inline-size: 0;
+  min-block-size: 372px;
+  padding: 26px 32px 28px;
+  color: var(--soft);
+  transition: color var(--slow) var(--gym-ease);
+}
+.of-place[data-hand] {
+  color: var(--gym-ink);
+}
+.of-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-link);
+}
+.of-who {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-block-start: 18px;
+  animation: of-word 320ms var(--gym-ease);
+}
+.of-who h2 {
+  color: var(--label);
+  font: 650 26px/36px var(--font-sans);
+}
+.of-place[data-hand] :is(h2, small) {
+  color: inherit;
+}
+.of-cost {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 18px;
+  inline-size: 100%;
+  min-block-size: calc(var(--big) * 1.12);
+  font: var(--t-h);
+  font-weight: 500;
+  animation: of-word 320ms var(--gym-ease);
 }
-.of .of-go {
+.of-cost b {
+  font-variant-numeric: tabular-nums;
+}
+.of-cost .of-money {
+  color: var(--label);
+  font: 700 calc(var(--big) * 0.64) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+  transition: font-size var(--slow) var(--gym-settle);
+}
+.of-place[data-hand] .of-cost .of-money {
+  color: inherit;
+  font-size: var(--big);
+}
+.of-cost .of-money small {
+  color: inherit;
+  font-size: 0.26em;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+/* ---- its prices */
+.of-prices {
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-self: start;
+  margin-block-start: 14px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--quiet);
+}
+.of-place[data-hand] .of-prices {
+  background: rgb(0 0 0 / 22%);
+}
+.of .of-prices button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 10px;
+  min-block-size: 52px;
+  padding: 7px 16px;
+  border-radius: 14px;
+  text-align: start;
+  font: var(--t-small);
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+.of .of-prices b {
+  font: var(--t-name);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-prices small {
+  grid-column: 1 / -1;
+  color: inherit;
+}
+.of .of-prices button:hover {
+  background: var(--hair);
+}
+.of .of-prices button[aria-pressed='true'] {
+  background: var(--fill-1, color-mix(in srgb, var(--label) 16%, transparent));
+  color: var(--label);
+}
+.of-place[data-hand] .of-prices button[aria-pressed='true'] {
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.of-last {
+  align-self: start;
+  margin-block-start: 14px;
+  font: var(--t-small);
+}
+
+/* ---- its button */
+.of .of-go,
+.of .of-turn {
+  grid-row: -2;
+  align-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-block-size: 52px;
-  padding-inline: 22px 26px;
+  justify-content: center;
+  gap: 14px;
+  min-block-size: 54px;
+  margin-block-start: 18px;
+  padding-inline: 26px;
   border-radius: var(--radius-capsule);
-  background: var(--tint-fill);
-  color: var(--on-tint);
   font: var(--t-name);
+  transition:
+    scale var(--gym-quick) var(--gym-ease),
+    background-color var(--gym-quick) var(--gym-ease);
+}
+.of .of-go {
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.of .of-go span {
+  font-variant-numeric: tabular-nums;
+}
+.of .of-turn {
+  background: var(--quiet);
+  color: var(--label);
+}
+/* The whole place answers a press, not only its words. */
+.of .of-turn::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  content: '';
+}
+.of .of-turn:hover {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.of .of-place:has(.of-turn:active) {
+  scale: 0.99;
+}
+.of .of-go:active {
+  scale: 0.97;
+}
+
+/* ---- every month as a block */
+.of-months {
+  --one: min(56px, calc((100% - 11 * 4px) / 12));
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  inline-size: 100%;
+  block-size: 56px;
+  margin-block-start: 14px;
+}
+.of-months i {
+  flex: none;
+  inline-size: calc(var(--one) * var(--part));
+  block-size: calc(var(--h) * 100%);
+  border-radius: 8px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--label) 30%, transparent),
+    color-mix(in srgb, var(--label) 12%, transparent)
+  );
+  transition: block-size var(--slow) var(--gym-settle);
+}
+.of-place[data-hand] .of-months i {
+  background: linear-gradient(
+    color-mix(in srgb, var(--gym-ink) 62%, transparent),
+    color-mix(in srgb, var(--gym-ink) 18%, transparent)
+  );
+}
+[data-drawing='months'] .of-pair {
+  --wide: 50%;
+  --big: clamp(46px, 6cqi, 92px);
+}
+[data-drawing='months'] .of-place {
+  grid-template-rows: auto auto auto auto 1fr auto;
+  min-block-size: 420px;
+}
+
+/* ---- all of them */
+.of-below {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px 56px;
+  padding: 10px 32px 0;
+}
+.of-all,
+.of-gets {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+:is(.of-all, .of-gets) h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--t-h);
+}
+.of-grid {
+  --cell: 58px;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.of-lens {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.of-lens span {
+  padding-block-end: 6px;
+  color: var(--soft);
+  font: var(--t-small);
+  text-align: center;
+  transition: color 300ms var(--gym-ease);
+}
+.of-names {
+  grid-column: 1;
+  display: grid;
+  grid-auto-rows: var(--cell);
+  align-items: center;
+  color: var(--soft);
+  font: var(--t-name);
+}
+.of :is(.of-lens, .of-names) [data-on] {
+  color: var(--label);
+}
+.of-lens [data-on] {
+  font-weight: 650;
+}
+.of-cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--cell);
+}
+.of-spot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / var(--cols));
+  block-size: var(--cell);
+  padding: 3px;
+  transform: translate(calc(var(--x) * -100%), calc(var(--y) * 100%));
+  transition: transform 480ms var(--gym-settle);
+}
+:root[dir='ltr'] .of-spot {
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+.of-spot::before {
+  display: block;
+  block-size: 100%;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 46%, transparent);
+  transition:
+    background-color 300ms var(--gym-ease),
+    box-shadow 300ms var(--gym-ease);
+  content: '';
+}
+.of-spot[data-hand]::before {
+  background: var(--tint-fill);
+  box-shadow: inset 0 0 0 1.5px transparent;
+}
+.of .of-cell {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 3px;
+  border-radius: 14px;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-cell b {
+  font: var(--t-name);
+}
+.of .of-cell small {
+  color: var(--gym-text);
+  font: 600 13px/16px var(--font-sans);
+}
+.of .of-cell {
   transition:
     background-color var(--gym-quick) var(--gym-ease),
     scale var(--gym-quick) var(--gym-ease);
 }
-.of .of-go:hover {
-  background: var(--tint-fill-hover);
+.of .of-cell:hover:not([data-held]) {
+  background: var(--gym-wash);
 }
-.of .of-go:active {
-  scale: 0.98;
+.of .of-cell:active {
+  scale: 0.96;
 }
-.of .of-go span {
-  display: inline-flex;
+.of .of-cell[data-held='link'],
+.of .of-cell[data-held='link'] small {
+  color: var(--on-tint);
+}
+/* A level is one rail as long as it is sold without a gap; where a length isn't sold the rail stops. */
+.of-run {
+  position: absolute;
+  inset-block-start: calc(var(--y) * var(--cell) + 3px);
+  inset-inline-start: calc(100% / var(--cols) * var(--x) + 3px);
+  inline-size: calc(100% / var(--cols) * var(--n) - 6px);
+  block-size: calc(var(--cell) - 6px);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+
+/* ---- what a client gets */
+.of-gets h2 svg {
+  color: var(--gym-text);
+}
+.of-texts {
+  display: grid;
+  gap: 14px;
+  max-inline-size: 62ch;
+}
+.of-lines h3 {
+  display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
+  color: var(--soft);
+  font: var(--t-link);
 }
-.of .of-go em {
-  color: inherit;
-  font: var(--t-small);
+.of-read p {
+  color: var(--label);
+  text-wrap: pretty;
 }
-.of-share {
+.of-read[data-cut] {
+  max-block-size: 5lh;
+  overflow: hidden;
+  mask: linear-gradient(#000 62%, transparent);
+}
+.of .of-more {
+  min-block-size: 44px;
+  color: var(--gym-text);
+  font: var(--t-link);
+}
+
+/* ---- LIFTER's share */
+.of-head-end {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-inline-start: auto;
 }
-.of-share > button {
+.of-share {
+  position: relative;
+}
+.of .of-share-key {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -182,389 +576,75 @@
   color: var(--soft);
   font: var(--t-link);
 }
-.of-share > button:hover,
-.of-share[data-on] > button {
+.of .of-share-key:is(:hover, [aria-expanded='true']) {
   background: var(--quiet);
   color: var(--label);
 }
-.of-share p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  font: var(--t-small);
-}
-
-/* The price a link carries is on the button that makes it. */
-.of .of-go .of-go-price {
-  font: var(--t-name);
-  font-variant-numeric: tabular-nums;
-}
-.of .of-price > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.of-at {
-  display: none;
-}
-
-/* ---- the surface */
-.of-stage {
-  position: relative;
-  border-radius: var(--radius-3xl);
-  background: var(--card);
-  box-shadow: var(--lift);
-}
-.of-surface .of-stage {
-  block-size: clamp(520px, 100dvh - 330px, 680px);
-}
-.of-surface .of-levels {
+.of-secret {
   position: absolute;
-  z-index: 3;
-  inset-block-start: 20px;
-  inset-inline-start: 32px;
+  z-index: 20;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: 360px;
+  max-inline-size: calc(100vw - 32px);
+  padding: 18px 20px 12px;
+  border-radius: 22px;
+  background: var(--bg-elevated, var(--card));
+  box-shadow:
+    0 0 0 0.5px var(--hair),
+    0 24px 60px -12px rgb(0 0 0 / 55%);
+  transform-origin: 80% 0;
+  animation: of-open 220ms var(--gym-ease);
 }
-.of-field {
-  container-type: size;
-  position: absolute;
-  inset-block: 30px 54px;
-  inset-inline: 32px;
-}
-.of-field :is(i, .of-step, .of-season) {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-}
-.of-field .of-body i {
-  inline-size: calc(var(--w) * 100%);
-  block-size: calc(var(--h) * 100%);
-  border-start-end-radius: 16px;
-}
-.of-field .of-outline i {
-  inset-inline-start: calc(var(--from) * 100%);
-  inline-size: calc((var(--w) - var(--from)) * 100%);
-  block-size: calc(var(--h) * 100%);
-  border-start-end-radius: 16px;
-  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--label) 42%, transparent);
-}
-.of-body {
-  animation: of-body 420ms var(--gym-ease);
-}
-.of-body i {
-  background: color-mix(in srgb, var(--label) 9%, var(--card));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--label) 16%, transparent);
-}
-@keyframes of-body {
+@keyframes of-open {
   from {
     opacity: 0;
+    scale: 0.94;
+    translate: 0 -6px;
   }
 }
-.of-field {
-  --slow: 620ms;
+.of-secret header {
+  position: relative;
+  padding-inline-end: 40px;
 }
-.of-field .of-slab {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  inline-size: calc(var(--w) * 100%);
-  block-size: calc(var(--h) * 100%);
-  border-start-end-radius: 16px;
-  background: color-mix(in srgb, var(--label) 17%, var(--card));
-  box-shadow:
-    inset 0 1.5px 0 color-mix(in srgb, var(--label) 34%, transparent),
-    0 0 24px -6px rgb(0 0 0 / 45%);
-  overflow: clip;
-  transition:
-    inline-size var(--slow) var(--gym-settle),
-    block-size var(--slow) var(--gym-settle);
-}
-@starting-style {
-  .of-field .of-slab {
-    inline-size: calc(var(--w0) * 100%);
-    block-size: calc(var(--h0) * 100%);
-  }
-}
-.of-field .of-slab::before {
-  position: absolute;
-  inset: 0;
-  background: var(--gym-surface);
-  opacity: 0;
-  transition: opacity 340ms var(--gym-ease);
-  content: '';
-}
-.of-field .of-slab[data-lit]::before {
-  opacity: 1;
-}
-.of .of-price {
-  position: absolute;
-  inset-block-end: calc(var(--under) * 100%);
-  inset-inline-start: calc(var(--from) * 100%);
-  inline-size: calc((var(--w) - var(--from)) * 100%);
-  block-size: calc((var(--h) - var(--under)) * 100%);
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  color: color-mix(in srgb, var(--label) 86%, var(--card));
-  font: var(--t-small);
-  white-space: nowrap;
-  transition:
-    color 300ms var(--gym-ease),
-    inset-inline-start var(--slow) var(--gym-settle),
-    inset-block-end var(--slow) var(--gym-settle),
-    inline-size var(--slow) var(--gym-settle),
-    block-size var(--slow) var(--gym-settle);
-  animation: of-grow 420ms var(--gym-ease);
-}
-/* It was a small price on its own step; now it is the one that is talked about. */
-@keyframes of-grow {
-  from {
-    opacity: 0.4;
-    scale: 0.5;
-  }
-}
-.of .of-price .of-money {
-  font: 700 var(--size) / 1.1 var(--font-sans);
-  letter-spacing: -0.025em;
-}
-.of .of-price .of-money small {
-  color: inherit;
-  font-size: 0.3em;
-  opacity: 0.75;
-}
-.of .of-price {
-  z-index: 3;
-}
-.of .of-price[data-hand] {
-  color: var(--gym-ink);
-}
-.of .of-price em {
-  color: inherit;
-  font: var(--t-small);
-}
-.of .of-price[data-thin] {
-  grid-auto-flow: column;
-  align-items: baseline;
-  justify-content: end;
-  padding-inline-end: 24px;
-  gap: 14px;
-}
-.of .of-price[data-thin] .of-money {
-  font-size: min(var(--size), 24px);
-}
-.of :is(.of-step, .of-season, .of-pull) {
-  z-index: 3;
-}
-.of .of-step {
-  inset-inline-start: calc(var(--from) * 100%);
-  display: flex;
-  align-items: baseline;
-  align-content: flex-start;
-  flex-wrap: wrap;
-  justify-content: end;
-  gap: 0 8px;
-  inset-block-end: calc(var(--under) * 100%);
-  inline-size: calc((var(--w) - var(--from)) * 100%);
-  block-size: calc((var(--h) - var(--under)) * 100%);
-  padding: 9px 14px;
-  border-start-end-radius: 16px;
-  color: var(--soft);
-  font: var(--t-small);
-  text-align: start;
-  font-variant-numeric: tabular-nums;
-  transition: color 200ms var(--gym-ease);
-}
-.of .of-step b {
-  font: var(--t-link);
-}
-.of .of-step[hidden] {
-  display: none;
-}
-.of .of-step[data-own] {
-  color: var(--label);
-}
-.of .of-step[data-own] b {
+.of-secret h2 {
   font: var(--t-name);
 }
-.of .of-step:is([data-twin], [data-sliver]) {
-  justify-content: start;
-}
-.of .of-step[data-sliver] {
-  justify-content: start;
-  padding-block: 0;
-}
-.of .of-step[data-sliver] b {
+.of-secret header p {
+  color: var(--soft);
   font: var(--t-meta);
 }
-.of .of-step:hover {
-  background: linear-gradient(var(--hair), transparent 90px);
-  color: var(--label);
-}
-.of .of-season {
-  inset-inline-start: auto;
-  inset-inline-end: calc((1 - var(--w)) * 100% + 12px);
-  inset-block-end: calc(var(--h) * 100%);
-  z-index: 4;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 3px 12px;
-  border-radius: var(--radius-capsule);
-  translate: 0 50%;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--gym-line);
-  font: var(--t-meta);
-  white-space: nowrap;
-}
-.of .of-season::after {
+.of .of-secret header button {
   position: absolute;
-  inset: -8px 0;
-  content: '';
-}
-.of .of-season:hover {
-  box-shadow: 0 0 0 1.5px var(--gym-text);
-}
-.of-pull {
-  position: absolute;
-  inset-inline-start: calc(var(--w) * 100%);
-  inset-block-end: calc(var(--h) * 100%);
+  inset-block-start: -8px;
+  inset-inline-end: -10px;
+  display: grid;
+  place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  translate: 50% 50%;
-  cursor: grab;
-  touch-action: none;
-  transition:
-    inset-inline-start 620ms var(--gym-settle),
-    inset-block-end 620ms var(--gym-settle);
-}
-:root[dir='ltr'] .of-pull {
-  translate: -50% 50%;
-}
-.of-pull::before {
-  position: absolute;
-  inset: 13px;
   border-radius: 50%;
-  background: var(--gym-ink);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--gym-mid) 60%, transparent);
-  content: '';
-}
-.of-pull:active {
-  cursor: grabbing;
-}
-.of-ticks span {
-  position: absolute;
-  inset-block-start: calc(100% + 12px);
-  inset-inline-start: calc(var(--w) * 100%);
-  translate: 100% 0;
-  padding-inline: 4px;
   color: var(--soft);
-  font: var(--t-small);
-  white-space: nowrap;
 }
-:root[dir='ltr'] .of-ticks span {
-  translate: -100% 0;
+.of-secret dl {
+  margin: 10px 0 0;
 }
-.of-ticks span[data-on] {
-  color: var(--label);
+.of-secret dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+}
+.of-secret dt {
+  display: grid;
   font: var(--t-link);
 }
-.of-say {
-  display: grid;
-  align-content: start;
-  gap: 14px;
+.of-secret dd {
+  margin: 0;
+  font: 650 22px/30px var(--font-sans);
 }
-.of-surface .of-say {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: 28px;
-  inset-inline-end: 32px;
-  inline-size: calc(50% - 44px);
-}
-@media (min-width: 800px) {
-  .of-surface .of-two {
-    display: none;
-  }
-}
-.of-say > p {
-  font: var(--t-say);
-  text-wrap: balance;
-}
-.of-two {
-  display: flex;
-  align-items: flex-end;
-  gap: 40px;
-}
-.of-two button {
-  display: grid;
-  gap: 2px;
-  text-align: start;
-  font: var(--t-small);
-}
-.of-two .of-money {
-  color: var(--soft);
-  font: var(--t-mid);
-}
-.of-two [data-hand] {
-  order: -1;
-  cursor: default;
-}
-.of-two [data-hand] .of-money {
-  color: var(--label);
-  font: var(--t-big);
-  letter-spacing: -1.5px;
-}
-.of-money small {
-  letter-spacing: 0;
-}
-.of-two .of-money small {
-  font-size: 0.36em;
-}
-
-/* ---- what a client gets */
-.of-gets {
-  display: grid;
-  gap: 10px;
-  padding-inline: 32px;
-}
-.of-gets h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font: var(--t-h);
-}
-.of-texts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 16px 48px;
-}
-.of-text h3 {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  font: var(--t-link);
-  color: var(--soft);
-}
-.of-text ul {
-  columns: 2;
-  column-gap: 32px;
-}
-.of-text ul[data-cut] {
-  max-block-size: 5lh;
-  overflow: hidden;
-  mask: linear-gradient(#000 60%, transparent);
-}
-.of-text li {
-  break-inside: avoid;
-  color: var(--soft);
-}
-.of-text li[data-new] {
-  color: var(--label);
-  font-weight: 600;
-}
-.of .of-more {
-  min-block-size: 44px;
-  color: var(--gym-text);
-  font: var(--t-link);
+.of-secret small .of-money small {
+  font-size: 1em;
 }
 .of-empty {
   display: grid;
@@ -579,484 +659,152 @@
   font: var(--t-h);
 }
 
-/* ---- a row under the thumb, on a phone */
-.of-pick {
-  display: none;
-}
-
-/* ---- the spoken answer */
-.of-speech {
-  position: relative;
-  display: grid;
-  align-content: center;
-  gap: 18px;
-  min-block-size: clamp(440px, 100dvh - 400px, 580px);
-  padding: 24px 32px;
-}
-.of-line {
-  display: grid;
-  gap: 4px;
-  transform-origin: 100% 0;
-}
-:root[dir='ltr'] .of-line {
-  transform-origin: 0 0;
-}
-.of-line > p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 16px;
-  color: var(--soft);
-  font: 600 40px/64px var(--font-sans);
-}
-.of .of-amount {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 14px;
-  color: inherit;
-  font: 700 60px/76px var(--font-sans);
-  white-space: nowrap;
-}
-.of-line[data-hand] > p {
-  color: var(--label);
-}
-.of-line[data-hand] .of-amount {
-  color: var(--gym-text);
-  font: 700 92px/104px var(--font-sans);
-  letter-spacing: -2px;
-}
-.of-amount .of-money small {
-  font-size: 0.3em;
-}
-.of-line > p > small {
-  font: var(--t-h);
-}
-.of-word {
-  position: relative;
-}
-.of .of-word > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: inherit;
-  font: inherit;
-}
-.of .of-word > button:hover {
-  color: var(--gym-text);
-}
-.of .of-word svg {
-  opacity: 0.45;
-}
-.of .of-offer {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  justify-self: start;
-  min-block-size: 44px;
-  padding: 8px 16px;
-  border-radius: var(--radius-capsule);
-  background: var(--quiet);
-  font: var(--t-name);
-}
-.of .of-offer:hover {
-  background: var(--gym-wash);
-}
-.of-options {
-  position: absolute;
-  z-index: 5;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-start: 0;
-  display: grid;
-  min-inline-size: 280px;
-  padding: 6px;
-  border-radius: var(--radius-2xl);
-  background: var(--card);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 40%);
-  font: var(--t-name);
-  animation: of-open 260ms var(--gym-ease);
-}
-@keyframes of-open {
-  from {
-    opacity: 0;
-    translate: 0 -8px;
+/* ---- less room */
+@media (max-width: 1239px) {
+  .of-below {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
   }
 }
-.of .of-options button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-block-size: 48px;
-  padding-inline: 14px;
-  border-radius: 12px;
-  text-align: start;
-}
-.of .of-options button:hover {
-  background: var(--quiet);
-}
-.of .of-options button[aria-pressed='true'] {
-  background: var(--gym-wash-strong);
-  color: var(--gym-text);
-}
-.of-diff {
-  font: var(--t-say);
-}
-
-/* ---- two runs */
-.of-runs .of-stage {
-  display: grid;
-  gap: 26px;
-  padding: 28px 32px;
-}
-.of-rail {
-  position: relative;
-  display: grid;
-  gap: 22px;
-  padding-block-end: 76px;
-}
-.of-run {
-  display: grid;
-  gap: 8px;
-}
-.of-run-says {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  font: var(--t-name);
-}
-.of-run-says .of-money {
-  font: var(--t-mid);
-}
-.of-run[data-hand] .of-money {
-  font: var(--t-big);
-  letter-spacing: -1.5px;
-}
-.of-run-says .of-money small {
-  font-size: 0.36em;
-}
-.of-bar {
-  position: relative;
-  inline-size: calc(var(--w) * 100%);
-  block-size: 46px;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--gym-deep) 45%, var(--card));
-  transition: inline-size 620ms var(--gym-settle);
-}
-.of-run[data-hand] .of-bar {
-  background: var(--gym-surface);
-}
-.of-bar i {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: -8px;
-  inline-size: 32px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-.of-bar i::before {
-  position: absolute;
-  inset: 12px 14px;
-  border-radius: 4px;
-  background: var(--gym-ink);
-  content: '';
-}
-.of-extra {
-  position: absolute;
-  inset-block-end: 62px;
-  inset-inline-start: calc(var(--from) * 100%);
-  inline-size: calc((var(--w) - var(--from)) * 100%);
-  block-size: 3px;
-  border-radius: 3px;
-  background: var(--gym-text);
-  transition:
-    inset-inline-start 620ms var(--gym-settle),
-    inline-size 620ms var(--gym-settle);
-}
-.of-extra span {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline: 0;
-  color: var(--gym-text);
-  font: var(--t-link);
-  text-align: center;
-  white-space: nowrap;
-}
-.of-runs .of-ticks span {
-  inset-block-start: auto;
-  inset-block-end: 0;
-}
-.of-range {
-  display: grid;
-  gap: 4px;
-}
-.of-range > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.of-range h2 {
-  inline-size: 110px;
-  font: var(--t-name);
-}
-.of .of-range button {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-block-size: 40px;
-  padding: 6px 14px;
-  border-radius: var(--radius-capsule);
-  color: var(--soft);
-  font: var(--t-small);
-}
-.of .of-range button:hover {
-  background: var(--quiet);
-}
-.of .of-range button[data-other] {
-  box-shadow: inset 0 0 0 1.5px var(--gym-text);
-}
-.of .of-range button[aria-pressed='true'] {
-  background: var(--gym-wash-strong);
-  color: var(--gym-text);
-}
-
-/* ---- no room for the answer beside the steps: it stands above them */
-@media (min-width: 800px) and (max-width: 1239px) {
-  .of-surface .of-stage {
-    display: grid;
-    gap: 16px;
-    block-size: auto;
-    padding: 20px 28px 54px;
-  }
-  .of-surface :is(.of-levels, .of-say) {
-    position: static;
-    inline-size: auto;
-    justify-self: start;
-  }
-  .of-field {
-    position: relative;
-    inset: auto;
-    block-size: clamp(300px, 100dvh - 440px, 420px);
-  }
-  /* The seasonal mark keeps the upper edge to itself. */
-  .of .of-price:not([data-thin]) {
-    align-content: end;
-    padding-block-end: 14px;
-  }
-}
-/* ---- phone */
 @media (max-width: 799px) {
   .of {
-    gap: 12px;
+    gap: 14px;
     padding: 10px 16px 32px;
   }
   .of-head {
+    flex-wrap: wrap;
     gap: 10px;
   }
-  .of-mark {
-    inline-size: 44px;
-    block-size: 44px;
-  }
+  .of-mark,
   .of-mark svg {
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: 40px;
+    block-size: 40px;
   }
-  .of :is(.of-lists, .of-levels) button {
-    min-block-size: 40px;
-    padding-inline: 10px;
+  .of-head h1 {
+    font-size: 26px;
+  }
+  .of-head-end {
+    gap: 2px;
+  }
+  .of .of-share-key {
+    inline-size: 44px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
   }
   .of-lists small {
     display: none;
   }
-  .of {
-    --t-say: 600 20px/28px var(--font-sans);
-    --t-big: 700 42px/46px var(--font-sans);
-    --t-mid: 650 24px/30px var(--font-sans);
+  .of .of-lists button {
+    padding-inline: 10px;
   }
-  .of:lang(ar) {
-    --t-say: 600 20px/32px var(--font-sans);
-  }
-  .of-surface .of-stage {
-    display: grid;
-    gap: 14px;
-    block-size: auto;
-    padding: 16px;
-  }
-  .of-surface .of-say {
-    position: static;
-    inline-size: auto;
-    gap: 8px;
-  }
-  .of-two {
-    justify-content: space-between;
+  .of-talk {
     gap: 12px;
   }
-  .of-field {
-    position: relative;
-    inset: auto;
-    block-size: 132px;
-    margin-block: 0 28px;
+  .of-pair,
+  .of-pair[data-hand] {
+    --big: 58px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    border-radius: 24px;
   }
-  .of .of-step > *,
-  .of .of-price > :is(span, em, .of-money),
-  .of .of-season {
+  .of-light {
     display: none;
   }
-  .of-surface .of-levels {
-    position: static;
+  .of-place,
+  [data-drawing='months'] .of-place {
+    min-block-size: 0;
+    padding: 14px 18px;
+    border-radius: 24px;
   }
-  .of-surface .of-acts {
-    display: contents;
+  .of-place[data-hand] {
+    padding-block-end: 18px;
+    background: var(--gym-surface);
+    box-shadow: var(--gym-lift);
   }
-  .of-surface .of-say {
-    display: contents;
+  .of-who {
+    margin-block-start: 2px;
   }
-  .of-surface .of-share {
-    order: 10;
+  .of-who h2 {
+    font-size: 20px;
+    line-height: 30px;
   }
-  .of-surface .of-go {
-    order: 9;
-  }
-  .of-acts {
-    order: 9;
-  }
-  .of .of-go {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-  .of-pick {
-    display: grid;
-    gap: 10px;
-  }
-  .of-lengths {
-    display: flex;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .of .of-lengths button {
-    flex: 1 1 0;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    min-inline-size: 0;
-    min-block-size: 56px;
-    padding: 4px;
-    border-radius: 14px;
-    background: var(--quiet);
-    font: var(--t-meta);
-    white-space: nowrap;
-  }
-  .of-lengths[data-season] {
+  .of-place:not([data-hand]) {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .of .of-lengths[data-season] button {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 6px;
-    min-block-size: 44px;
-    padding-block-start: 10px;
+  .of-place:not([data-hand]) .of-cost {
+    grid-area: 2 / 2;
+    inline-size: auto;
+    min-block-size: 0;
   }
-  .of-lengths[data-season] > small {
-    flex: none;
-    max-inline-size: 84px;
+  .of-place:not([data-hand]) :is(.of-cost > span, .of-prices, .of-last) {
+    display: none;
   }
-  .of .of-levels button {
-    display: grid;
-    justify-items: center;
-    padding-block: 4px;
-    border-radius: 16px;
+  .of-place:not([data-hand]) .of-cost .of-money {
+    font-size: 26px;
   }
-  .of-levels {
-    border-radius: 19px;
+  .of .of-turn {
+    grid-area: 1 / 2;
+    min-block-size: 32px;
+    margin: 0;
+    padding-inline: 14px;
+    justify-self: end;
+    font: var(--t-meta);
+    font-weight: 600;
   }
-  .of-at {
-    display: block;
-    font-variant-numeric: tabular-nums;
+  .of .of-go {
+    inline-size: 100%;
+    margin-block-start: 14px;
   }
-  .of .of-go > span {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 8px;
+  .of-prices {
+    inline-size: 100%;
+    margin-block-start: 8px;
   }
-  .of .of-lengths b {
-    font: var(--t-name);
-  }
-  .of .of-lengths button[data-other] {
-    box-shadow: inset 0 0 0 1.5px var(--gym-text);
-  }
-  .of .of-lengths button[aria-pressed='true'] {
-    background: var(--gym-wash-strong);
-    color: var(--gym-text);
-  }
-  .of-levels button {
+  .of .of-prices button {
     flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
   }
-  .of-gets {
-    padding-inline: 4px;
+  .of .of-prices button span {
+    font: var(--t-meta);
   }
-  .of-text ul {
-    columns: 1;
+  .of .of-prices b {
+    justify-self: start;
   }
-  .of-speech {
-    min-block-size: 440px;
-    padding: 8px 4px;
+  .of-cost {
+    font: var(--t-name);
+    font-weight: 500;
   }
-  .of-speech {
-    gap: 12px;
+  .of-months {
+    block-size: 36px;
   }
-  .of-line > p {
-    gap: 0 8px;
-    font: 600 24px/38px var(--font-sans);
+  .of-below {
+    padding-inline: 0;
   }
-  .of .of-amount {
-    gap: 8px;
-    font: 700 34px/44px var(--font-sans);
+  .of-grid {
+    --cell: 52px;
+    grid-template-columns: 74px minmax(0, 1fr);
   }
-  .of-line[data-hand] .of-amount {
-    font: 700 52px/62px var(--font-sans);
-    letter-spacing: -1px;
-  }
-  .of-runs .of-stage {
-    padding: 16px;
-  }
-  .of-run-says {
-    flex-wrap: wrap;
-    gap: 4px 12px;
-  }
-  .of-range > div {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .of-range h2 {
-    flex: none;
-    inline-size: 74px;
-  }
-  .of .of-range button {
-    flex: none;
-    min-block-size: 44px;
-    padding-inline: 10px;
+  .of-names {
+    font: var(--t-link);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .of :is(.of-slab, .of-pull, .of-bar, .of-extra) {
+  .of
+    :is(
+      .of-pair,
+      .of-light,
+      .of-place,
+      .of-money,
+      .of-spot,
+      .of-spot::before,
+      .of-months i
+    ) {
     transition: none;
   }
-  .of :is(.of-options, .of-price, .of-body) {
+  .of :is(.of-say > span, .of-who, .of-cost, .of-secret) {
     animation: none;
-  }
-  .of .of-price {
-    transition: none;
-  }
-}
-@media (max-width: 359px) {
-  .of-head {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 799px) {
-  .of-ticks span:not([data-on]) {
-    display: none;
   }
 }

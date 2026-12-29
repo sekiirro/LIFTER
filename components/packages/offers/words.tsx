@@ -1,6 +1,12 @@
 /** Every word of the page. Arabic is written on its own, in Egyptian. Numbers stay in one piece in both directions. */
 import type { ReactNode } from 'react';
-import { monthly, type Diff, type Locale, type Offer } from './model';
+import {
+  monthly,
+  type Diff,
+  type Level,
+  type Locale,
+  type Offer,
+} from './model';
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const cents = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 });
@@ -80,6 +86,25 @@ const ar = {
     `${o.name}، ${arLength(o.days)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
   emptyWhy: 'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتلاقيها هنا.',
+  linkIs: 'الرابط للباقة دي',
+  heldTo: 'بتقارنها بـ',
+  makeIt: 'خلّي الرابط ليها',
+  regular: 'السعر العادي',
+  offerPrice: 'سعر العرض',
+  lastDay: (last: string | null, today: string): string =>
+    !last
+      ? 'من غير آخر يوم'
+      : last === today
+        ? 'آخر يوم للشرا النهارده'
+        : `آخر يوم للشرا ${day.ar.format(new Date(last))}`,
+  choose: 'كل الباقات',
+  notSold: 'مش متاحة',
+  hasOffer: 'عرض',
+  writtenBoth: 'للاتنين',
+  writtenFor: (n: string) => n,
+  close: 'اقفل',
+  shareTitle: 'نصيب LIFTER من البيعة',
+  shareFrom: (p: string) => `من ${p}`,
   start: 'البداية',
   extra: (d: string) => `${d} زيادة`,
   shot: 'المدة في السعر الشهري',
@@ -118,6 +143,25 @@ const en: typeof ar = {
   empty: 'No packages on sale yet',
   emptyWhy:
     'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
+  linkIs: 'The link is for this one',
+  heldTo: 'Compared with',
+  makeIt: 'Link this one instead',
+  regular: 'Regular price',
+  offerPrice: 'Offer price',
+  lastDay: (last, today) =>
+    !last
+      ? 'No last day set'
+      : last === today
+        ? 'Last day to buy is today'
+        : `Last day to buy ${day.en.format(new Date(last))}`,
+  choose: 'All packages',
+  notSold: 'Not sold',
+  hasOffer: 'offer',
+  writtenBoth: 'Both',
+  writtenFor: (n) => n,
+  close: 'Close',
+  shareTitle: 'LIFTER’s share of the sale',
+  shareFrom: (p) => `of ${p}`,
   start: 'Start',
   extra: (d) => `${d} more`,
   shot: 'Length by monthly price',
@@ -125,82 +169,166 @@ const en: typeof ar = {
 export type Words = typeof ar;
 export const wordsFor = (l: Locale): Words => (l === 'ar' ? ar : en);
 
-/** The difference as one would say it on the phone. Nothing here says which one is better. */
-export function spoken(d: Diff, l: Locale): ReactNode {
-  const c = d.of.currency;
-  const m = (x: number) => <Money minor={Math.abs(x)} currency={c} />;
+/** The money as it is said, not as it is written on a price. */
+const COIN: Record<string, string> = { EGP: 'جنيه', USD: 'دولار', SAR: 'ريال' };
+const Say = ({ minor, c, l }: { minor: number; c: string; l: Locale }) => (
+  <b className="of-say-money">
+    <span dir="ltr">{num(Math.abs(minor))}</span>{' '}
+    {l === 'ar' ? (COIN[c] ?? c) : c}
+  </b>
+);
+/** The difference as one says it on the phone. It is always about the one the link is for, and never says which is better. */
+export function spoken(
+  d: Diff,
+  l: Locale,
+  levels: Record<Level, string>,
+): ReactNode {
+  const { of, than } = d;
+  const m = (x: number) => <Say minor={x} c={of.currency} l={l} />;
+  const n = (o: Offer) => <bdi>{levels[o.level]}</bdi>;
   const t = wordsFor(l);
-  const n = (o: Offer) => <bdi>{o.name}</bdi>;
+  const oneMonth = of.days === 30;
   if (l === 'ar') {
     const way = (x: number) => (x > 0 ? 'أغلى' : 'أرخص');
-    const who =
-      d.sameLevel && !d.sameLength && !!d.of.season === !!d.than.season ? (
-        t.the(d.of.days)
-      ) : d.sameLength ? (
-        n(d.of)
-      ) : (
-        <>
-          {n(d.of)} {t.length(d.of.days)}
-        </>
-      );
-    const month =
-      d.month === 0 ? (
-        <>ونفس السعر في الشهر</>
-      ) : d.sameLength ? (
-        <>يعني {m(d.month)} في الشهر</>
-      ) : (
-        <>
-          {d.total && d.total > 0 === d.month > 0 ? 'وكمان ' : 'و'}
-          {way(d.month)} بـ {m(d.month)} في الشهر
-        </>
-      );
-    if (!d.total)
+    if (d.sameLength) {
+      const price = d.sameLevel && !!of.season !== !!than.season;
+      const [x, y] = price
+        ? of.season
+          ? ['سعر العرض', 'السعر العادي']
+          : ['السعر العادي', 'سعر العرض']
+        : [n(of), n(than)];
+      if (!d.total)
+        return (
+          <>
+            {x} بنفس سعر {y} بالظبط.
+          </>
+        );
       return (
         <>
-          {who} بنفس السعر بالظبط، {month}.
+          {x} {way(d.total)} من {y} بـ {m(d.total)}{' '}
+          {oneMonth ? (
+            'للشهر.'
+          ) : (
+            <>
+              في {t.the(of.days)}، يعني {m(d.month)} كل شهر.
+            </>
+          )}
         </>
       );
-    return (
+    }
+    const who = d.sameLevel ? (
+      t.the(of.days)
+    ) : (
       <>
-        {who} {way(d.total)} بـ {m(d.total)}
-        {d.sameLength ? '، ' : ' على بعضها، '}
-        {month}.
+        {n(of)} {t.length(of.days)}
+      </>
+    );
+    const from = d.sameLevel ? (
+      t.the(than.days)
+    ) : (
+      <>
+        {n(than)} {t.length(than.days)}
+      </>
+    );
+    const month = !d.month ? (
+      'والشهر بنفس السعر.'
+    ) : (
+      <>
+        {d.total > 0 === d.month > 0 ? 'والشهر كمان ' : 'بس الشهر '}
+        {way(d.month)} بـ {m(d.month)}.
+      </>
+    );
+    return d.total ? (
+      <>
+        {who} {way(d.total)} من {from} بـ {m(d.total)} على بعضها، {month}
+      </>
+    ) : (
+      <>
+        {who} و{from} بنفس السعر على بعضهم، {month}
       </>
     );
   }
   const way = (x: number) => (x > 0 ? 'more' : 'less');
-  const who =
-    d.sameLevel && !d.sameLength && !!d.of.season === !!d.than.season ? (
-      t.length(d.of.days)
-    ) : d.sameLength ? (
-      n(d.of)
-    ) : (
-      <>
-        {n(d.of)}, {t.length(d.of.days)}
-      </>
-    );
-  if (!d.total)
+  if (d.sameLength) {
+    const price = d.sameLevel && !!of.season !== !!than.season;
+    const [x, y] = price
+      ? of.season
+        ? ['The offer', 'the regular price']
+        : ['The regular price', 'the offer']
+      : [n(of), n(than)];
+    if (!d.total)
+      return (
+        <>
+          {x} costs exactly the same as {y}.
+        </>
+      );
     return (
       <>
-        {who}: the same total, {m(d.month)} {way(d.month)} a month.
+        {x} costs {m(d.total)} {way(d.total)} than {y}{' '}
+        {oneMonth ? (
+          'a month.'
+        ) : (
+          <>
+            for {t.length(of.days)}, that is {m(d.month)} a month.
+          </>
+        )}
       </>
     );
+  }
+  const who = d.sameLevel ? (
+    t.length(of.days)
+  ) : (
+    <>
+      {n(of)}, {t.length(of.days)},
+    </>
+  );
+  const from = d.sameLevel ? (
+    t.length(than.days)
+  ) : (
+    <>
+      {n(than)}, {t.length(than.days)}
+    </>
+  );
+  const verb = d.sameLevel && of.days > 30 ? 'cost' : 'costs';
   return (
     <>
-      {who} {d.sameLevel && !d.sameLength ? 'cost' : 'costs'} {m(d.total)}{' '}
-      {way(d.total)}
-      {d.sameLength ? ', that is ' : ' in total, '}
-      {d.month === 0 ? (
-        'and the same a month'
-      ) : d.sameLength ? (
-        <>{m(d.month)} a month</>
+      {who} {verb}{' '}
+      {d.total ? (
+        <>
+          {m(d.total)} {way(d.total)} than {from}
+        </>
+      ) : (
+        <>the same as {from}</>
+      )}{' '}
+      in total
+      {!d.month ? (
+        ', and the same each month.'
       ) : (
         <>
-          and {m(d.month)} {way(d.month)} a month
+          , {d.total > 0 === d.month > 0 ? 'and' : 'but'} {m(d.month)}{' '}
+          {way(d.month)} each month.
         </>
       )}
-      .
     </>
   );
 }
-export { monthly };
+/** One offer and nothing to hold it against. */
+export function alone(
+  o: Offer,
+  l: Locale,
+  levels: Record<Level, string>,
+): ReactNode {
+  const t = wordsFor(l);
+  const m = (x: number) => <Say minor={x} c={o.currency} l={l} />;
+  return l === 'ar' ? (
+    <>
+      <bdi>{levels[o.level]}</bdi> {t.length(o.days)} بـ {m(o.minor)}
+      {o.days === 30 ? '.' : <>، يعني {m(monthly(o))} كل شهر.</>}
+    </>
+  ) : (
+    <>
+      <bdi>{levels[o.level]}</bdi>, {t.length(o.days)}: {m(o.minor)}
+      {o.days === 30 ? '.' : <>, that is {m(monthly(o))} a month.</>}
+    </>
+  );
+}
