@@ -37,6 +37,7 @@ import {
 import type { Done } from './port';
 import { froze, renewed, thawed } from './proof';
 import { Act, Ask, firstName, useFile, useSay } from './kit';
+import { shown, useReach } from './reach';
 import { useLife, useQuery } from './Record';
 import { agreedLine, DowngradeAsk, stateLine } from './Downgrade';
 import { airOf, skyAt } from './Sky';
@@ -79,7 +80,9 @@ export function Subscription({ c }: { c: Client }) {
       null;
   const open = c.terms.find((x) => x.id === wanted) ?? now;
   const freezeBtn = useRef<HTMLButtonElement>(null),
+    cools = useRef<HTMLDivElement>(null),
     root = useRef<HTMLDivElement>(null);
+  useReach(cools, cool === null ? null : (failed ?? true));
   /* Back from Payments or a package: the keyboard returns to the link that was followed. */
   useEffect(() => {
     if (
@@ -381,7 +384,7 @@ export function Subscription({ c }: { c: Client }) {
         <div className="pass-acts">
           {/* What was offered before is gone at once: two sets of buttons on one place can't be read. */}
           {cool !== null ? (
-            <div key="cool" className="pass-cool">
+            <div key="cool" className="pass-cool" ref={cools}>
               <div className="cool-step">
                 <button
                   type="button"
@@ -1461,7 +1464,7 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
         </span>
       </label>
       {asked && !got && (
-        <p id="rn-e" role="alert" className="cd-bad">
+        <p ref={shown} id="rn-e" role="alert" className="cd-bad">
           {t(
             'Tick this first: a renewal is recorded only after the money has arrived.',
             'علّم هنا الأول: التجديد بيتسجل بعد ما الفلوس توصل بس.',

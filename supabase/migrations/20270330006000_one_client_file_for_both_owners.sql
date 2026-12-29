@@ -235,7 +235,7 @@ begin
   end if;
   weeks := app_private.client_weeks_for(p_workspace_id, p_client_id, since, null, everything);
   coach := app_private.current_assigned_trainer(p_workspace_id, p_client_id);
-  readings_from := app_private.client_readings_start(p_workspace_id, p_client_id, today, 420);
+  readings_from := app_private.client_readings_start(p_workspace_id, p_client_id, today, 300);
   select v.definition into form from app_private.form_assignment_policies p join public.form_versions v on v.workspace_id = p.workspace_id and v.form_id = p.form_id and v.version_number = p.version_number and v.status = 'published'
     where p.workspace_id = p_workspace_id and p.trigger_kind = 'weekly_checkin' order by p.active desc limit 1;
   return jsonb_build_object('status', 'ok', 'now', now_at, 'today', today, 'life', life, 'from', app_private.f23_client_checkin_anchor(p_workspace_id, p_client_id),

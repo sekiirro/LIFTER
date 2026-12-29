@@ -1,0 +1,85 @@
+/**
+ * On a phone the frame's bars, a short screen and the keyboard all take room. What somebody is about to press is brought between
+ * them. Nothing here changes a page that has the room already.
+ */
+import { useEffect, type RefObject } from 'react';
+
+const box = (q: string) => {
+  const r = document.querySelector(q)?.getBoundingClientRect();
+  return r && r.width > 0 && r.height > 0 ? r : null;
+};
+/** The part of the window that nothing stands on: under the head, above the bottom bar or the keyboard. */
+export function room(): { top: number; bottom: number } {
+  const v = window.visualViewport,
+    seen = v ? v.offsetTop + v.height : window.innerHeight,
+    heads = ['.dk-ph-top', '.cx-stick[data-on] > div'].map(
+      (q) => box(q)?.bottom ?? 0,
+    ),
+    bar = box('.dk-ph-tabs');
+  return {
+    /* A head that has not reached the top yet is further down, and covers nothing. */
+    top: Math.max(v?.offsetTop ?? 0, ...heads.filter((y) => y < seen / 3)) + 8,
+    bottom: Math.min(seen, bar && bar.top < seen ? bar.top : seen) - 12,
+  };
+}
+export function bring(el: Element | null | undefined) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(),
+    { top, bottom } = room(),
+    /* Its end counts more than its beginning: that is where the button is. */
+    by = r.bottom > bottom ? r.bottom - bottom : r.top < top ? r.top - top : 0;
+  if (Math.abs(by) < 1) return;
+  window.scrollBy({
+    top: by,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth',
+  });
+}
+/** For a line that appears inside a scrolling sheet. */
+export const shown = (el: HTMLElement | null) => {
+  el?.scrollIntoView({ block: 'nearest' });
+};
+/** Keeps what was opened in reach: when it opens, and again when the keyboard comes or goes while somebody is in it. */
+export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
+  useEffect(() => {
+    if (!on || !matchMedia('(max-width: 767px)').matches) return;
+    const now = () => bring(ref.current),
+      soon = requestAnimationFrame(now),
+      /* Once more when the opening has come to rest. */
+      late = window.setTimeout(now, 380),
+      typed = () => {
+        if (ref.current?.contains(document.activeElement)) now();
+      };
+    window.visualViewport?.addEventListener('resize', typed);
+    return () => {
+      cancelAnimationFrame(soon);
+      clearTimeout(late);
+      window.visualViewport?.removeEventListener('resize', typed);
+    };
+  }, [ref, on]);
+}
+/** How much of the window the keyboard covers, for what is fixed to the bottom. */
+export function useKeyboard() {
+  useEffect(() => {
+    const v = window.visualViewport,
+      root = document.documentElement;
+    if (!v) return;
+    const say = () => {
+      const kb =
+        v.scale > 1.05
+          ? 0
+          : Math.max(0, window.innerHeight - v.height - v.offsetTop);
+      if (kb > 80) root.style.setProperty('--kb', `${Math.round(kb)}px`);
+      else root.style.removeProperty('--kb');
+    };
+    say();
+    v.addEventListener('resize', say);
+    v.addEventListener('scroll', say);
+    return () => {
+      v.removeEventListener('resize', say);
+      v.removeEventListener('scroll', say);
+      root.style.removeProperty('--kb');
+    };
+  }, []);
+}

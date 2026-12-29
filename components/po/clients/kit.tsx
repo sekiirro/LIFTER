@@ -4,6 +4,7 @@ import { Dialog, DropdownMenu } from 'radix-ui';
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -290,6 +291,7 @@ export function Act({
       failed ??
       (doubt && !busy ? { ok: false, why: 'unsure', again: doubt } : null),
     look = late?.again,
+    words = useRef<HTMLParagraphElement>(null),
     run = async (f: () => Promise<Done>) => {
       setBusy(true);
       const done = await f();
@@ -297,9 +299,15 @@ export function Act({
       if (done.ok) close();
       else setFailed(done);
     };
+  /* In a long sheet the answer must not wait below the edge. */
+  const heard = !!late;
+  useEffect(() => {
+    if (heard) words.current?.scrollIntoView({ block: 'nearest' });
+  }, [heard]);
   return (
     <>
       <p
+        ref={words}
         role="alert"
         className="cd-bad"
         data-ask={look ? '' : undefined}

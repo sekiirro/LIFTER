@@ -37,6 +37,7 @@ import { corrected, measured } from './proof';
 import { Disc, stateOf } from './Disc';
 import { firstName, useFile, useSay } from './kit';
 import { Halved, Mark } from './Overview';
+import { useReach } from './reach';
 import { useQuery } from './Record';
 import {
   curve,
@@ -1509,7 +1510,9 @@ function Edit({
     odd = !wrong && last !== null && Math.abs(v - last) > last * 0.15,
     same = !!old && v === old.value;
   const taken = !old && m.points.some((p) => p.on === draft.on);
-  const from = useRef<Element | null>(null);
+  const from = useRef<Element | null>(null),
+    form = useRef<HTMLFormElement>(null);
+  useReach(form, bad ?? true);
   useEffect(() => {
     from.current = document.activeElement;
     ref.current?.focus({ preventScroll: true });
@@ -1540,6 +1543,7 @@ function Edit({
     side = x > W - wide - 60 ? 'end' : 'start';
   return (
     <motion.form
+      ref={form}
       className="pg-edit"
       data-low={low || undefined}
       dir={lang === 'ar' ? 'rtl' : 'ltr'}

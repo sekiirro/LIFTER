@@ -26,6 +26,7 @@ import type { Done } from './port';
 import { edited, gone, pinned, wrote } from './proof';
 import { firstName, useFile, useSay } from './kit';
 import type { Proof } from './proof';
+import { useReach } from './reach';
 import { Face, isImeKey, SPRING, useKeys, useWide } from './vis';
 
 const MAX = 5000;
@@ -52,7 +53,9 @@ export function Notes({ c }: { c: Client }) {
     [pin, setPin] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null),
     look = useRef<HTMLInputElement>(null),
+    sheet = useRef<HTMLDivElement>(null),
     [wall, W] = useWide<HTMLDivElement>(900);
+  useReach(sheet, !!text || !!failed);
   useKeys({
     KeyN: () => area.current?.focus(),
     KeyS: () => look.current?.focus(),
@@ -208,7 +211,7 @@ export function Notes({ c }: { c: Client }) {
         data-has={!!text || undefined}
       >
         <Face who={me} />
-        <div className="nw-sheet">
+        <div className="nw-sheet" ref={sheet}>
           <label htmlFor={id}>
             {t(
               `What should the team know about ${firstName(c)}?`,

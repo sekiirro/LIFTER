@@ -5515,7 +5515,22 @@ html[data-travel='back']::view-transition-new(cx-sky) {
     min-block-size: 44px;
   }
   .nw-open {
-    inset-block: auto 16px;
+    inset-block: auto calc(16px + var(--kb, 0px));
+    max-block-size: calc(100dvh - var(--kb, 0px) - 32px);
+  }
+  /* On a short screen the words give way, never the buttons under them. */
+  .nw-in {
+    display: flex;
+    max-block-size: inherit;
+    flex-direction: column;
+  }
+  .nw-in > * {
+    flex: none;
+  }
+  .nw-in > :is(.nw-full, textarea) {
+    min-block-size: 64px;
+    max-block-size: none;
+    flex: 0 1 auto;
   }
   .cx:not([data-tab='overview']) .who-goal {
     display: none;

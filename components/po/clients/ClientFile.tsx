@@ -16,6 +16,7 @@ import {
 import { joined, withReadings, withTerms, type Client } from './model';
 import type { Done, Port } from './port';
 import type { Proof } from './proof';
+import { useKeyboard } from './reach';
 import { Record as ClientRecord, TABS, type From } from './Record';
 import type { Tab } from './steps';
 
@@ -56,6 +57,7 @@ export function ClientFile({
     setFrom(first);
     if (first.now > c.now || first.id !== c.id) setC(joined(first, c));
   }
+  useKeyboard();
   const now = useRef(c);
   useEffect(() => {
     now.current = c;

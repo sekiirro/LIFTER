@@ -38,6 +38,7 @@ import { GOAL, Overview } from './Overview';
 import { KeysSheet } from './Keys';
 import { airOf } from './Sky';
 import { backToList } from '../../../lib/client-directory/list-address';
+import { useReach } from './reach';
 import { Face, useKeys } from './vis';
 import { arrive, travelBack } from './travel';
 import './cx.css';
@@ -659,6 +660,8 @@ function Told({
   const { t } = useSay(),
     [busy, setBusy] = useState(false),
     box = useRef<HTMLDivElement>(null);
+  /* An open question is what somebody has to see next, wherever on the page they were. */
+  useReach(box, !!doubt);
   const text = doubt
     ? t(
         'We still can’t tell whether your last press was recorded. Don’t do it again yet.',
