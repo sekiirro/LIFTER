@@ -72,7 +72,8 @@ test.beforeEach(async ({ context }) => {
   );
 });
 
-const line = (page: Page) => page.locator('main.ln');
+/** While the page streams in, the server's copy can wait hidden beside the one on screen for a moment. */
+const line = (page: Page) => page.locator('main.ln').filter({ visible: true });
 const rows = (page: Page) => line(page).locator('.ln-row [data-key]');
 const card = (page: Page) => page.locator('.ln-dialog[open]');
 const people = (page: Page) => card(page).locator('.ln-go-line');
