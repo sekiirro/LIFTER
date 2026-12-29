@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LinkOffer } from '../../lib/registration-links/list-model';
 import type { Installment } from '../../lib/registration-links/validation';
-import { useDraft } from '../po/links/logic';
+import { useDraftOf } from '../po/links/logic';
 import {
   FACTS,
   faultOf,
@@ -70,7 +70,7 @@ export function useNewcomer({
     /** A birthday that can be read two ways, as it was written. */
     doubt: string | null;
   } | null>(null);
-  const draft = useDraft({ offers, canSplit: true });
+  const draft = useDraftOf({ offers, canSplit: true });
   const code =
     countries.find((c) => c.code === person.country)?.callingCode ?? '20';
 

@@ -3,7 +3,7 @@ import type { Locale } from '../../lib/design/preferences';
 import type { Fact, Fault } from './model';
 import type { Col } from './read';
 
-export type Issue = Fault | 'broken' | 'unknown';
+export type Issue = Fault | 'broken' | 'unknown' | 'shared';
 const en = {
   title: 'Add a client',
   notHere: 'Not here with you?',
@@ -148,10 +148,12 @@ const en = {
     taken: 'already on LIFTER',
     here: 'already in this gym',
     broken: 'letters are broken',
-    unknown: 'not on sale',
+    unknown: 'not one of your packages',
+    shared: 'used in another row',
     username: 'username',
     password: 'password',
   } as Record<Issue, string>,
+  sharedWith: (row: string) => `same as row ${row}`,
   unused: 'Not used',
   choosePack: 'Choose the package',
   passAll:
@@ -164,7 +166,7 @@ const en = {
   signFile: 'Download the sign-ins',
   openWaiting: 'Open the approvals',
   cut: (a: string, b: string) =>
-    `${b} have no answer yet. The ${a} already in won’t be added again.`,
+    `The connection dropped. We don’t know yet whether ${b} were saved. The ${a} already in won’t be added again.`,
   askAgain: 'Check them and go on',
   unknown: 'No answer',
   bad: {
@@ -194,7 +196,7 @@ const en = {
     username: 'Username',
     fromMail: 'Made from the email',
     password: 'Password',
-    ready: 'Ready to use',
+    ready: 'Ready for the client',
     badTelegram: '5 letters or more, in English',
     badUsername: '3 to 20 English letters and numbers',
     badPassword: 'At least 8, with a letter and a number',
@@ -263,6 +265,7 @@ const en = {
     reading: 'Reading the sheet',
     tryAnother: 'Choose another file',
     other: 'Another file',
+    kept: 'The sheet you had is still here.',
     all: 'All',
     ready2: 'Ready',
     need2: 'Need you',
@@ -448,10 +451,12 @@ const ar: Words = {
     taken: 'موجود في LIFTER',
     here: 'موجود في الجيم',
     broken: 'الحروف مكسّرة',
-    unknown: 'مش بتتباع',
+    unknown: 'مش من باقاتك',
+    shared: 'مكتوب في صف تاني',
     username: 'اسم المستخدم',
     password: 'كلمة السر',
   },
+  sharedWith: (row: string) => `نفس اللي في صف ${row}`,
   unused: 'مش مستخدمة',
   choosePack: 'اختار الباقة',
   passAll: 'LIFTER بيعمل كلمة سر لكل واحد، وبتنزّلهم في ملف في الآخر.',
@@ -470,7 +475,7 @@ const ar: Words = {
   signFile: 'نزّل بيانات الدخول',
   openWaiting: 'افتح الموافقات',
   cut: (a, b) =>
-    `${b} لسه ردهم ما وصلش. الـ ${a} اللي اتضافوا مش هيتضافوا تاني.`,
+    `النت قطع، ومش عارفين ${b} اتحفظوا ولا لأ. الـ ${a} اللي اتضافوا مش هيتضافوا تاني.`,
   askAgain: 'اتأكد منهم وكمّل',
   unknown: 'من غير رد',
   bad: {
@@ -495,7 +500,7 @@ const ar: Words = {
     username: 'اسم المستخدم',
     fromMail: 'بيتعمل من الإيميل',
     password: 'كلمة السر',
-    ready: 'جاهزة',
+    ready: 'جاهزة للعميل',
     badTelegram: '5 حروف إنجليزي أو أكتر',
     badUsername: 'من 3 لـ 20 حرف ورقم إنجليزي',
     badPassword: '8 على الأقل، فيهم حرف ورقم',
@@ -546,7 +551,7 @@ const ar: Words = {
       phone: '0100 234 5678',
       email: 'mariam@gmail.com',
       birth: '3/4/1998',
-      package: 'Plus، 3 شهور',
+      package: '\u2066Plus\u2069، 3 شهور',
     },
     blockedCopy: 'المتصفح ما سمحش بالنسخ. انسخ الإيميل وكلمة السر بإيدك.',
     resume: (n: string) => `كمّل ${n}`,
@@ -569,6 +574,7 @@ const ar: Words = {
     reading: 'بنقرا الشيت',
     tryAnother: 'اختار ملف تاني',
     other: 'ملف تاني',
+    kept: 'الشيت اللي معاك لسه زي ما هو.',
     all: 'الكل',
     ready2: 'جاهزين',
     need2: 'محتاجينك',

@@ -211,11 +211,9 @@ export const offerOf = (offers: readonly LinkOffer[], l: Link) =>
   ) ??
   null;
 /** One link being made: package, payments and note. */
-/** `given`: what is on sale, for a page that is not the links page (adding a client by hand). */
-export function useDraft(given?: { offers: LinkOffer[]; canSplit: boolean }) {
-  return useDraftOf(given ?? useData());
-}
-function useDraftOf({
+export const useDraft = () => useDraftOf(useData());
+/** The same, with what is on sale given by a page that is not the links page (adding a client by hand). */
+export function useDraftOf({
   offers,
   canSplit,
 }: {

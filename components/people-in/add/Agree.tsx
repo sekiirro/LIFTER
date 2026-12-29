@@ -162,7 +162,7 @@ export function Agree({
     <div className="ad-agree">
       <div className="ad-field" data-bad={bad === 'package' || undefined}>
         <div className="ad-label">
-          <label htmlFor="ad-pack">{t.col.package}</label>
+          <span>{t.col.package}</span>
           {shelf.markets.length > 1 ? (
             <span
               className="ad-market"
@@ -202,6 +202,9 @@ export function Agree({
                   <label key={n}>
                     <input
                       id={i ? undefined : 'ad-pack'}
+                      data-start={
+                        (shelf.name ? shelf.name === n : !i) || undefined
+                      }
                       type="radio"
                       name="ad-name"
                       checked={shelf.name === n}

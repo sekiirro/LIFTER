@@ -45,6 +45,12 @@ export function table(text: string): string[][] {
 
 /** The letters of a file. Excel in Egypt still writes Windows-1256. */
 export function letters(bytes: ArrayBuffer): string {
+  /* What Excel calls Unicode Text says so in its first two bytes. */
+  const [a, b] = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  if (a === 0xff && b === 0xfe)
+    return new TextDecoder('utf-16le').decode(bytes);
+  if (a === 0xfe && b === 0xff)
+    return new TextDecoder('utf-16be').decode(bytes);
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {

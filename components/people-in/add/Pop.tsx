@@ -125,7 +125,7 @@ export function Pop({
 export function walk(e: KeyboardEvent<HTMLElement>, across = 1) {
   const all = [
     ...e.currentTarget.querySelectorAll<HTMLElement>(
-      '[role="option"], [data-cell]',
+      '[role="option"], [data-cell]:not(:disabled)',
     ),
   ];
   const i = all.indexOf(document.activeElement as HTMLElement);

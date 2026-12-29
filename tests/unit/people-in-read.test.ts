@@ -170,4 +170,37 @@ describe('a sheet', async () => {
     expect(open('a', 'x'.repeat(1_000_001))).toBe('big');
     expect(open('a', 'PK\u0003\u0004,..\n1,2')).toBe('kind');
   });
+
+  it('tells a brother on one number from the same person twice', () => {
+    const s = open(
+      'a.csv',
+      'name,mobile,email,birthday,package\nأحمد محمد السيد,01002345678,a@example.com,13/4/2010,Plus 3 months\nمنى محمد السيد,01002345678,a@example.com,14/4/2012,Plus 3 months\nاحمد  محمد السيد,01002345678,b@example.com,13/4/2010,Plus 3 months\n',
+    );
+    if (typeof s === 'string') throw new Error(s);
+    const [first, sister, again] = judge(s, OFFERS);
+    expect(first!.issues).toEqual([]);
+    expect(sister!.issues).toEqual([
+      { col: 'phone', issue: 'shared', of: 2 },
+      { col: 'email', issue: 'shared', of: 2 },
+    ]);
+    expect(sister!.repeatOf).toBeNull();
+    expect(again!.repeatOf).toBe(2);
+  });
+  it('takes 500 rows and a full megabyte, not one more', () => {
+    const line = (i: number) =>
+      `عميل رقم ${i},0100${String(i).padStart(7, '0')},m${i}@example.com,13/4/1990,Plus 3 months`;
+    const of = (n: number) =>
+      [
+        'name,mobile,email,birthday,package',
+        ...Array.from({ length: n }, (_, i) => line(i)),
+      ].join('\n');
+    const full = open('a.csv', of(500));
+    expect(typeof full === 'string' ? full : full.rows.length).toBe(500);
+    expect(open('a.csv', of(501))).toBe('many');
+    const short = `${of(10)}\n`;
+    const room = 1_000_000 - new TextEncoder().encode(short).length;
+    const note = (n: number) => short + `x,,,,${'a'.repeat(n - 5)}`;
+    expect(typeof open('a.csv', note(room))).toBe('object');
+    expect(open('a.csv', note(room + 1))).toBe('big');
+  });
 });

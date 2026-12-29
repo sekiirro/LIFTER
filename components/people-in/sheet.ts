@@ -72,14 +72,24 @@ export type Judged = {
   row: number;
   person: Person;
   offer: LinkOffer | null;
-  issues: { col: Col; issue: Issue }[];
+  /** `of`: the line this row shares it with. */
+  issues: { col: Col; issue: Issue; of?: number }[];
   repeatOf: number | null;
 };
 const said = (w: string) => latin(w).trim().toLowerCase();
+/** A name as it sounds: the letters people write either way count as one. */
+const plain = (name: string) =>
+  said(name)
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ');
 /** Every row falls in exactly one of three: ready, needs somebody, repeated. */
 export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
-  const phones = new Map<string, number>(),
-    mails = new Map<string, number>();
+  type One = { row: number; name: string };
+  const phones = new Map<string, One>(),
+    mails = new Map<string, One>();
   const known = new Map<string, LinkOffer | null>();
   return s.rows.map((_, i) => {
     const birth = cell(s, i, 'birth');
@@ -123,10 +133,19 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
     const n = national(person.country, person.phone, '20'),
       m = person.email.trim().toLowerCase();
     if (!issues.length) {
-      repeatOf = phones.get(n) ?? mails.get(m) ?? null;
-      if (repeatOf === null) {
-        phones.set(n, row);
-        mails.set(m, row);
+      const name = plain(person.name),
+        p = phones.get(n),
+        e = mails.get(m);
+      /* The same name again is the same person. Another name on the same number is a brother or a child with a father's
+         number: a person, who needs one of their own. */
+      if (p?.name === name || e?.name === name)
+        repeatOf = (p?.name === name ? p : e)!.row;
+      else if (p || e) {
+        if (p) issues.push({ col: 'phone', issue: 'shared', of: p.row });
+        if (e) issues.push({ col: 'email', issue: 'shared', of: e.row });
+      } else {
+        phones.set(n, { row, name });
+        mails.set(m, { row, name });
       }
     }
     return { i, row, person, offer, issues, repeatOf };

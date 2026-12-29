@@ -30,6 +30,19 @@ import './add.css';
 
 const ICONS = { client: UserPlus, link: Link2, sheet: SheetIcon };
 const FREE: Hold = { some: false, ask: () => true, back: null };
+/** Rows of a sheet, not a message somebody wrote: every line has the same columns. */
+const tabular = (text: string) => {
+  const lines = text.trim().split(/\r?\n/);
+  const count = (mark: string) =>
+    new Set(lines.map((x) => x.split(mark).length - 1));
+  return (
+    lines.length > 1 &&
+    ['\t', ','].some((mark) => {
+      const n = count(mark);
+      return n.size === 1 && [...n][0]! >= 2;
+    })
+  );
+};
 const ours = () => !!(history.state as { ad?: boolean } | null)?.ad;
 /** The address says that this is open. The browser's own method: the router would ask the server for the list again. */
 const address = (method: Method | null) => {
@@ -391,12 +404,7 @@ export function AddPeople({
         }}
         onPasteCapture={(e) => {
           const text = e.clipboardData.getData('text');
-          if (
-            sheet.wide ||
-            text.trim().split(/\r?\n/).length < 3 ||
-            !/\t|,/.test(text)
-          )
-            return;
+          if (sheet.wide || !tabular(text)) return;
           e.preventDefault();
           e.stopPropagation();
           give({ text });
@@ -429,7 +437,9 @@ export function AddPeople({
                   <span>{t.m.tabs[k]}</span>
                   <span aria-hidden>{t.m.short[k]}</span>
                   {some[k] && k !== method ? (
-                    <em aria-label={t.m.draft} />
+                    <em>
+                      <span className="sr-only">{t.m.draft}</span>
+                    </em>
                   ) : null}
                 </button>
               );

@@ -199,11 +199,19 @@ export function SheetTab({
     onHold({ some, wide, ask: () => !going.current, back: null });
   });
   const going = useRef(false);
+  const pressed = useRef(false);
   useEffect(() => {
     going.current = busy;
+    if (!busy) pressed.current = false;
   });
 
-  const edit = (i: number, c: Col, v: string, means?: Record<string, string>) =>
+  const edit = (
+    i: number,
+    c: Col,
+    v: string,
+    means?: Record<string, string>,
+  ) => {
+    setNo(null);
     setSheet(
       (s) =>
         s && {
@@ -212,6 +220,7 @@ export function SheetTab({
           edits: { ...s.edits, [i]: { ...s.edits[i], [c]: v } },
         },
     );
+  };
   const settle = (change: () => void) => closeUp(home.current, change);
 
   /* The list goes along with the ones that have just gone in. */
@@ -275,14 +284,14 @@ export function SheetTab({
     await go(good, next);
   };
 
+  const wrong = (x: Judged['issues'][number]) =>
+    x.of ? t.sharedWith(num(x.of)) : t.issue[x.issue];
   const why = (j: Judged) =>
     refused.has(j.i)
       ? t.m.refused(1)
       : j.repeatOf !== null
         ? t.repeatOf(num(j.repeatOf))
-        : j.issues
-            .map((x) => `${t.col[x.col]}: ${t.issue[x.issue]}`)
-            .join(t.comma);
+        : j.issues.map((x) => `${t.col[x.col]}: ${wrong(x)}`).join(t.comma);
   const shown: Record<Which, Judged[]> = { all, need, ready: good, same };
   const nextWrong = (from: HTMLElement) => {
     const wrong = [
@@ -316,6 +325,7 @@ export function SheetTab({
       return bad && !started ? (
         <Choose
           className="ad-cell-in"
+          describedBy={`ad-why-${j.i}-package`}
           label={`${t.col.package}, ${j.person.name}`}
           value={null}
           empty
@@ -356,6 +366,14 @@ export function SheetTab({
           spellCheck={false}
           onFocus={(e) => e.target.select()}
           onKeyDown={(e) => {
+            /* Escape gives the cell back what it had; only the next one is about the modal. */
+            if (e.key === 'Escape' && e.currentTarget.value !== raw) {
+              e.preventDefault();
+              e.stopPropagation();
+              e.currentTarget.value = raw;
+              e.currentTarget.select();
+              return;
+            }
             if (e.key !== 'Enter' || e.repeat) return;
             e.preventDefault();
             const el = e.currentTarget,
@@ -452,7 +470,10 @@ export function SheetTab({
             </span>
           ))}
         </div>
-        <h3 data-carry="file">
+        <h3
+          data-carry="file"
+          role={no ? 'alert' : reading ? 'status' : undefined}
+        >
           {reading ??
             (no ? (
               t.bad[no]
@@ -463,9 +484,7 @@ export function SheetTab({
               </>
             ))}
         </h3>
-        <p role={no ? 'alert' : undefined}>
-          {reading ? t.m.reading : no ? t.m.limits : t.m.sheetOr}
-        </p>
+        <p>{reading ? t.m.reading : no ? t.m.limits : t.m.sheetOr}</p>
         <button
           type="button"
           className="ad-go"
@@ -532,7 +551,8 @@ export function SheetTab({
               .filter((j) => ins.has(j.i))
               .map(
                 (j) =>
-                  `"${j.person.name.replaceAll('"', '""')}",${j.person.email},${words.current.get(j.i)}`,
+                  /* A name that begins like a sum would be worked out by Excel. */
+                  `"${j.person.name.replace(/^[=+\-@]+/, '').replaceAll('"', '""')}",${j.person.email},${words.current.get(j.i)}`,
               )
               .join('\r\n')}`,
           );
@@ -601,7 +621,10 @@ export function SheetTab({
                   type="radio"
                   name="ad-which"
                   checked={which === k}
-                  onChange={() => setWhich(k)}
+                  onChange={() => {
+                    setNo(null);
+                    setWhich(k);
+                  }}
                 />
                 <b>{num(x)}</b>
                 <span>{w}</span>
@@ -654,7 +677,7 @@ export function SheetTab({
           className="ad-table"
           role="table"
           aria-label={sheet.file}
-          aria-rowcount={rows.length}
+          aria-rowcount={rows.length + 1}
           data-which={which}
           data-cols={
             cols || COLS.some((c) => sheet.map[c] === null) || undefined
@@ -732,9 +755,7 @@ export function SheetTab({
                     >
                       {box(j, c)}
                       {bad ? (
-                        <small id={`ad-why-${j.i}-${c}`}>
-                          {t.issue[bad.issue]}
-                        </small>
+                        <small id={`ad-why-${j.i}-${c}`}>{wrong(bad)}</small>
                       ) : c === 'name' && j.repeatOf !== null ? (
                         <small>{t.repeatOf(num(j.repeatOf))}</small>
                       ) : null}
@@ -766,7 +787,18 @@ export function SheetTab({
           {t.cut(num(ins.size), num(run.unknown.length))}
         </p>
       ) : busy ? (
-        <p role="status">{run.name === 'checking' ? t.m.asking : t.m.going}</p>
+        <p role="status">
+          {run.name === 'checking' ? t.m.asking : t.m.going}
+          {/* Heard at every quarter, not at every few. */}
+          <span className="sr-only">
+            {' '}
+            {Math.floor((ins.size / Math.max(1, good.length)) * 4) * 25}%
+          </span>
+        </p>
+      ) : no ? (
+        <p role="alert" data-bad>
+          {t.bad[no]} {t.m.kept}
+        </p>
       ) : out ? (
         <p>
           {t.m.stayOut(out)}
@@ -786,9 +818,11 @@ export function SheetTab({
         aria-disabled={!good.length || undefined}
         onKeyDown={(e) => e.repeat && e.preventDefault()}
         onClick={() => {
-          if (busy) return;
+          if (busy || pressed.current) return;
+          if (run.name !== 'cut' && !good.length) return setWhich('need');
+          /* Two presses in one moment are one. */
+          pressed.current = true;
           if (run.name === 'cut') return void again();
-          if (!good.length) return setWhich('need');
           setWhich('ready');
           void go(good, ins);
         }}

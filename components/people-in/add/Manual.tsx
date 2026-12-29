@@ -48,7 +48,9 @@ import { Choose } from './Pop';
 
 type Extra = 'telegram' | 'username' | 'password';
 const focus = (home: HTMLElement | null, id: string) => {
-  const el = home?.querySelector<HTMLElement>(`#ad-${id}`);
+  const el = home?.querySelector<HTMLElement>(
+    id === 'len' ? '.ad-method:not([hidden]) .ad-lengths input' : `#ad-${id}`,
+  );
   el?.focus({ preventScroll: true });
   el?.closest('.ad-field')?.scrollIntoView({ block: 'nearest' });
 };
@@ -536,6 +538,9 @@ export function Manual({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
+              aria-invalid={
+                (extra.telegram && extraLeft.has('telegram')) || undefined
+              }
               aria-describedby={say}
               placeholder="@username"
               value={p.telegram}
@@ -561,6 +566,9 @@ export function Manual({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
+              aria-invalid={
+                (extra.username && extraLeft.has('username')) || undefined
+              }
               aria-describedby={say}
               placeholder={t.m.fromMail}
               value={who.whole.username}
@@ -587,6 +595,9 @@ export function Manual({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
+              aria-invalid={
+                (extra.password && extraLeft.has('password')) || undefined
+              }
               aria-describedby={say}
               value={who.password}
               onChange={(e) => who.setPassword(e.target.value)}
@@ -746,7 +757,11 @@ export function Manual({
         </div>
       </div>
       <p className="sr-only" role="status">
-        {saved ? t.waiting(first) : t.m.stepOf(step + 1, t.m.steps[step]!)}
+        {saved
+          ? t.waiting(first)
+          : busy
+            ? t.adding(first)
+            : t.m.stepOf(step + 1, t.m.steps[step]!)}
       </p>
       {trouble}
       <footer className="ad-foot">

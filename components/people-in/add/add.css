@@ -165,6 +165,13 @@ dialog.ad::backdrop {
 dialog.ad[data-leaving]::backdrop {
   opacity: 0;
 }
+@media (prefers-contrast: more) {
+  dialog.ad {
+    --edge: color-mix(in srgb, var(--label) 62%, var(--card));
+    --hair: color-mix(in srgb, var(--label) 40%, var(--card));
+    --soft: var(--label);
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
   dialog.ad::backdrop {
     -webkit-backdrop-filter: none;
@@ -2073,6 +2080,9 @@ html:has(dialog.ad[open]) {
   }
   .ad-label > small {
     white-space: nowrap;
+  }
+  .ad-field:has(#ad-password) .ad-label > small {
+    display: none;
   }
   .ad:not(:lang(ar)) .ad-review dl > div {
     grid-template-columns: 78px minmax(0, 1fr);
