@@ -349,7 +349,8 @@ html:has(dialog.ad[open]) {
 .ad[data-moving] .ad-scroll {
   overflow: hidden;
 }
-.ad-scroll > div {
+:is(.ad-scroll > div, .lrs-ghost.ad-now) {
+  box-sizing: border-box;
   padding: 14px var(--pad) 26px;
 }
 
@@ -452,6 +453,7 @@ html:has(dialog.ad[open]) {
   opacity: 0;
 }
 .ad-rail [data-on] .ad-dot {
+  background: none;
   color: var(--on-lit);
 }
 .ad-rail:not([data-gliding]) [data-on] .ad-dot::before {

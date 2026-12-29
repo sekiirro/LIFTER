@@ -287,7 +287,7 @@ export function Agree({
             {bad === 'length' ? t.m.pickLength : ''}
           </p>
         </div>
-      ) : loading ? null : (
+      ) : (
         <div className="ad-field" data-flip="lengths">
           <div className="ad-label">
             <span>{t.m.length}</span>

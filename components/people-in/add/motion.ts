@@ -117,7 +117,8 @@ export function turn(
   const next = carried(home);
   const rtl = rtlOf(home) ? -1 : 1;
   const ms = wide || w0 !== w1 ? 460 : y ? 280 : 350;
-  for (const [key, spot] of from) carry(spot, next.get(key) ?? null, ms + 90);
+  for (const [key, spot] of from)
+    carry(spot, next.get(key) ?? null, wide ? ms : ms + 90);
   if (h0 !== h1 || w0 !== w1) {
     home.dataset.moving = '';
     if (w0 !== w1) home.style.setProperty('--hold', `${w1}px`);
@@ -173,7 +174,7 @@ export function unfold(
   if (going) going.onfinish = null;
   going = null;
   home.querySelectorAll('.ad-plate').forEach((x) => x.remove());
-  stop(home);
+  stop(home, button);
   const seen = button?.isConnected ? button.getBoundingClientRect() : null;
   const full = home.getBoundingClientRect();
   if (calm() || !seen?.width) {
@@ -226,34 +227,47 @@ export function unfold(
     lit,
     into ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }],
     {
-      duration: ms * 0.8,
-      easing: into ? 'cubic-bezier(0.4, 0, 0.2, 1)' : 'ease-in',
+      duration: ms * (into ? 0.8 : 0.6),
+      easing: into ? 'cubic-bezier(0.4, 0, 0.2, 1)' : 'ease-out',
       fill: 'both',
     },
   );
-  for (const part of home.querySelectorAll<HTMLElement>(
+  const parts = home.querySelectorAll<HTMLElement>(
     ':scope > :is(.ad-head, .ad-body, .ad-light)',
-  ))
+  );
+  /* What is inside comes when the surface has nearly arrived, and is gone before it leaves. */
+  for (const part of parts)
     play(
       part,
       into
         ? [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }]
         : [{ opacity: 1 }, { opacity: 0 }],
-      { duration: into ? ms : 110, fill: 'both', easing: 'ease-out' },
+      { duration: into ? ms : 70, fill: 'both', easing: 'ease-out' },
     );
   const run = play(plate, into ? [small, large] : [large, small], {
     duration: ms,
+    delay: into ? 0 : 50,
     easing: GLIDE,
     fill: 'both',
   });
+  /* On the last stretch the button is itself again, words and all, and the plate lets go of it. */
+  if (!into) {
+    const last = {
+      delay: ms * 0.7 + 50,
+      duration: ms * 0.3,
+      fill: 'both',
+    } as const;
+    play(plate, [{ opacity: 1 }, { opacity: 0 }], last);
+    play(button!, [{ opacity: 0 }, { opacity: 1 }], last);
+  }
   const end = () => {
     delete home.dataset.coming;
-    for (const part of home.querySelectorAll(
-      ':scope > :is(.ad-head, .ad-body, .ad-light)',
-    ))
-      stop(part);
+    stop(...parts);
     plate.remove();
-    if (!into) button!.style.opacity = '';
+    if (!into) {
+      stop(button);
+      button!.style.opacity = '';
+    }
     done?.();
   };
   going = run;
