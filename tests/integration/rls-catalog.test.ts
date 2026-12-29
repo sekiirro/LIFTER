@@ -107,10 +107,12 @@ const poFinancePrivate = [
 // A gym owner's Money and Payments (20270330002000, 20270330002100). money_lines and upgrade_options are read by both owners.
 const ownerMoneyPrivate = [
   'money_lines',
+  'money_open',
   'upgrade_options',
   'wo_money_allowed',
   'wo_money_needle',
   'wo_money_open_rows',
+  'wo_money_open_shown',
   'wo_money_rows',
   'wo_pack_label',
 ];

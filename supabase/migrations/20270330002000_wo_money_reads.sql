@@ -82,9 +82,13 @@ create function app_private.wo_money_rows(p_workspace uuid, p_from date, p_to da
 returns table (id uuid, kind text, subscription_id uuid, obligation_id uuid, source_id uuid, day date, paid_on date, amount_minor bigint,
   commission_minor bigint, currency text, rate numeric, egp numeric, share_egp numeric, upgrade_id uuid, pack uuid, pack_name text)
 language sql stable security definer set search_path = '' set jit = off as $$
+  -- A gym has a few packages and thousands of payments: the names are made once each.
+  with named as materialized (
+    select v.id, app_private.wo_pack_label(v.name_en, v.duration_days) as label from public.package_versions v where v.workspace_id = p_workspace
+  )
   select l.id, l.kind, l.subscription_id, l.obligation_id, l.source_id, l.day, l.paid_on, l.amount_minor, l.commission_minor, l.currency,
     l.rate, l.egp, l.share_egp, u.id, v.offer_id,
-    app_private.wo_pack_label(now_v.name_en, now_v.duration_days)
+    n.label
   from app_private.money_lines(p_workspace, p_from, p_to) l
   join public.subscriptions s on s.workspace_id = l.workspace_id and s.id = l.subscription_id
   left join public.subscription_upgrades u on u.workspace_id = l.workspace_id
@@ -94,7 +98,7 @@ language sql stable security definer set search_path = '' set jit = off as $$
   left join public.package_versions v on v.workspace_id = l.workspace_id
     and v.id = coalesce(u.package_version_id, r.package_version_id, s.package_version_id)
   left join public.package_offers o on o.workspace_id = v.workspace_id and o.id = v.offer_id
-  left join public.package_versions now_v on now_v.workspace_id = l.workspace_id and now_v.id = coalesce(o.current_version_id, v.id)
+  left join named n on n.id = coalesce(o.current_version_id, v.id)
 $$;
 
 -- A name as people type it: without marks, one kind of ya and ta marbuta.
@@ -254,35 +258,62 @@ begin
 end $$;
 
 -- --------------------------------------------------------- what is still open
--- The instalments nobody has paid yet, with the day they are due. Late is every one whose day has come: the number Home and Priorities say.
-create function app_private.wo_money_open_rows(p_workspace uuid)
-returns table (id uuid, client_id uuid, subscription_id uuid, client text, username text, client_code text, pack_name text, amount_minor bigint,
-  currency text, due_on date, place integer, many integer, payable boolean, seq integer, revision integer, tail_id uuid, kind text, began date)
+-- What is still open, once, for both owners: the instalments nobody has paid yet and the day each is due. Only what sorting and adding
+-- need; which payment of how many it is, and whether it can be recorded, app_private.po_plan_steps says for the rows that are shown.
+create function app_private.money_open(p_workspace uuid, p_ids uuid[] default null)
+returns table (id uuid, workspace_id uuid, client_id uuid, subscription_id uuid, amount_minor bigint, currency text, due_on date, began date,
+  package_version_id uuid, rate_bp integer)
+language plpgsql stable security definer set search_path = '' set jit = off as $$
+begin
+  return query execute replace($q$
+  select x.id, x.workspace_id, s.client_id, x.subscription_id, x.amount_minor::bigint, x.currency::text,
+    -- The day is the one po_plan_steps says: a renewal's own, else counted from the first day of the subscription.
+    case when x.renewal_id is not null or s.kind = 'renewal' then x.due_on
+      when x.seq = 1 or a.activated_at is null then null
+      else (a.activated_at at time zone 'Africa/Cairo')::date + x.issued_day_offset end,
+    (s.created_at at time zone 'Africa/Cairo')::date, coalesce(r.package_version_id, s.package_version_id),
+    case when x.renewal_id is null then s.commission_rate_bp else x.renewal_commission_rate_bp end
+  from public.subscription_installments x
+  join public.subscriptions s on s.workspace_id = x.workspace_id and s.id = x.subscription_id
+  left join public.subscription_activations a on a.workspace_id = x.workspace_id and a.subscription_id = x.subscription_id
+  left join public.subscription_renewals r on x.renewal_id is not null and r.workspace_id = x.workspace_id and r.id = x.renewal_id
+  -- Not paid: no payment that wasn't taken back again.
+  where ($1 is null or x.id = any($1)) /*gym*/ and not exists (select 1 from public.payment_events e
+      where e.workspace_id = x.workspace_id and e.obligation_id = x.id and e.kind = 'collection'
+        and not exists (select 1 from public.payment_events u where u.workspace_id = e.workspace_id and u.reverses_event_id = e.id))
+    and not exists (select 1 from public.subscription_obligation_cancellations q where q.workspace_id = x.workspace_id and q.obligation_id = x.id)
+  $q$, '/*gym*/', case when p_workspace is null then '' else format('and x.workspace_id = %L', p_workspace) end) using p_ids;
+end $$;
+-- One gym's, sorted into late (every one whose day has come: the number Home and Priorities say), coming and without a day.
+create function app_private.wo_money_open_rows(p_workspace uuid, p_ids uuid[] default null)
+returns table (id uuid, client_id uuid, subscription_id uuid, amount_minor bigint, currency text, due_on date, kind text, began date,
+  package_version_id uuid)
 language sql stable security definer set search_path = '' set jit = off as $$
-  with owing as materialized (
-    select array_agg(distinct i.subscription_id) as subs
-    from public.subscription_installments i
-    -- Not paid: no payment that wasn't taken back again.
-    where i.workspace_id = p_workspace and not exists (select 1 from public.payment_events e
-      where e.workspace_id = i.workspace_id and e.obligation_id = i.id and e.kind = 'collection'
-        and not exists (select 1 from public.payment_events r where r.workspace_id = e.workspace_id and r.reverses_event_id = e.id))
+  select i.id, i.client_id, i.subscription_id, i.amount_minor, i.currency, i.due_on,
+    case when i.due_on is null then 'undated' when i.due_on <= (statement_timestamp() at time zone 'Africa/Cairo')::date then 'late' else 'coming' end,
+    i.began, i.package_version_id
+  from app_private.money_open(p_workspace, p_ids) i
+$$;
+-- The rows of a page as the page draws them, in the order they were asked in.
+create function app_private.wo_money_open_shown(p_workspace uuid, p_ids uuid[])
+returns jsonb language sql stable security definer set search_path = '' set jit = off as $$
+  with asked as materialized (
+    select o.*, w.at from unnest(p_ids) with ordinality w(id, at) join app_private.wo_money_open_rows(p_workspace, p_ids) o on o.id = w.id
+  ), steps as materialized (
+    select x.id, x.place, x.many from app_private.po_plan_steps(coalesce((select array_agg(distinct k.subscription_id) from asked k), '{}'::uuid[])) x
   )
-  select x.id, x.client_id, x.subscription_id, coalesce(nullif(btrim(c.name), ''), c.client_code), c.username_normalized, c.client_code,
-    app_private.wo_pack_label(x.pack, v.duration_days),
-    x.amount_minor, x.currency, x.due_on, x.place, x.many, x.payable, x.seq, x.revision, x.tail_id,
-    case when x.due_on is null then 'undated' when x.due_on <= (statement_timestamp() at time zone 'Africa/Cairo')::date then 'late' else 'coming' end,
-    (s.created_at at time zone 'Africa/Cairo')::date
-  from app_private.po_plan_steps(coalesce((select o.subs from owing o), '{}'::uuid[])) x
-  join public.clients c on c.workspace_id = p_workspace and c.id = x.client_id
-  join public.subscriptions s on s.workspace_id = p_workspace and s.id = x.subscription_id
-  left join public.subscription_renewals r on r.workspace_id = p_workspace and r.id = x.plan and x.plan <> x.subscription_id
-  left join public.package_versions v on v.workspace_id = p_workspace and v.id = coalesce(r.package_version_id, s.package_version_id)
-  where x.workspace_id = p_workspace and not x.paid
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind', k.kind, 'id', k.id,
+      'client', coalesce(nullif(btrim(c.name), ''), c.client_code), 'username', c.username_normalized,
+      'pack_name', app_private.wo_pack_label(v.name_en, v.duration_days), 'minor', k.amount_minor::text, 'currency', k.currency, 'due', k.due_on,
+      'part', jsonb_build_array(x.place, x.many))) order by k.at), '[]'::jsonb)
+  from asked k join steps x on x.id = k.id
+  join public.clients c on c.workspace_id = p_workspace and c.id = k.client_id
+  left join public.package_versions v on v.workspace_id = p_workspace and v.id = k.package_version_id
 $$;
 
 create function public.wo_money_open(p_workspace uuid)
 returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
-declare today date := (statement_timestamp() at time zone 'Africa/Cairo')::date; answer jsonb;
+declare today date := (statement_timestamp() at time zone 'Africa/Cairo')::date; answer jsonb; shown uuid[];
 begin
   if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
   with open_rows as materialized (
@@ -297,17 +328,14 @@ begin
       from open_rows o group by o.kind) k), '{}'::jsonb),
     'week', coalesce((select jsonb_agg(jsonb_build_array(d.due_on, d.minor::text) order by d.due_on) from (
       select o.due_on, sum(o.amount_minor)::bigint as minor from open_rows o
-      where o.kind = 'coming' and o.due_on <= today + 7 and o.currency = 'EGP' group by o.due_on) d), '[]'::jsonb),
-    'rows', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind', o.kind, 'id', o.id, 'client', o.client, 'username', o.username,
-        'pack_name', o.pack_name, 'minor', o.amount_minor::text, 'currency', o.currency, 'due', o.due_on,
-        'part', jsonb_build_array(o.place, o.many))) order by o.kind, o.rn)
-      from open_rows o where o.rn <= 6), '[]'::jsonb)) into answer;
-  return answer;
+      where o.kind = 'coming' and o.due_on <= today + 7 and o.currency = 'EGP' group by o.due_on) d), '[]'::jsonb)),
+    (select array_agg(o.id order by o.kind, o.rn) from open_rows o where o.rn <= 6) into answer, shown;
+  return answer || jsonb_build_object('rows', app_private.wo_money_open_shown(p_workspace, coalesce(shown, '{}')));
 end $$;
 
 create function public.wo_money_open_page(p_workspace uuid, p_kind text, p_search text default null, p_page integer default 1, p_size integer default 20)
 returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
-declare needle text := app_private.wo_money_needle(left(p_search, 80)); answer jsonb;
+declare needle text := app_private.wo_money_needle(left(p_search, 80)); answer jsonb; shown uuid[];
 begin
   if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
   if p_kind is null or p_kind not in ('late', 'coming', 'undated') or p_page is null or p_page not between 1 and 10000
@@ -315,17 +343,14 @@ begin
   with matched as materialized (
     select o.*, row_number() over (order by case when o.kind = 'undated' then null else o.due_on end, o.began desc, o.id) as rn
     from app_private.wo_money_open_rows(p_workspace) o
-    where o.kind = p_kind and (needle is null
-      or position(needle in app_private.wo_money_needle(o.client || ' ' || coalesce(o.username, '') || ' ' || o.client_code)) > 0)
+    where o.kind = p_kind and (needle is null or exists (select 1 from public.clients c where c.workspace_id = p_workspace and c.id = o.client_id
+      and position(needle in app_private.wo_money_needle(coalesce(nullif(btrim(c.name), ''), c.client_code) || ' ' || coalesce(c.username_normalized, '') || ' ' || c.client_code)) > 0))
   )
   select jsonb_build_object('status', 'ok', 'page', p_page, 'size', p_size, 'count', (select count(*) from matched),
     'sums', coalesce((select jsonb_object_agg(q.currency, q.minor::text) from (select z.currency, sum(z.amount_minor)::bigint as minor
-      from matched z group by z.currency) q), '{}'::jsonb),
-    'rows', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind', o.kind, 'id', o.id, 'client', o.client, 'username', o.username,
-        'pack_name', o.pack_name, 'minor', o.amount_minor::text, 'currency', o.currency, 'due', o.due_on,
-        'part', jsonb_build_array(o.place, o.many))) order by o.rn)
-      from matched o where o.rn > (p_page - 1) * p_size and o.rn <= p_page * p_size), '[]'::jsonb)) into answer;
-  return answer;
+      from matched z group by z.currency) q), '{}'::jsonb)),
+    (select array_agg(o.id order by o.rn) from matched o where o.rn > (p_page - 1) * p_size and o.rn <= p_page * p_size) into answer, shown;
+  return answer || jsonb_build_object('rows', app_private.wo_money_open_shown(p_workspace, coalesce(shown, '{}')));
 end $$;
 
 -- -------------------------------------------------------- one client's plan
@@ -381,7 +406,7 @@ do $$ declare f text; begin
     execute format('grant execute on function %s to authenticated', f);
   end loop;
   foreach f in array array['app_private.wo_money_allowed(uuid)', 'app_private.money_lines(uuid, date, date)', 'app_private.po_money_lines(date, date)', 'app_private.wo_money_rows(uuid, date, date)', 'app_private.wo_money_needle(text)', 'app_private.wo_pack_label(text, integer)',
-    'app_private.wo_money_open_rows(uuid)'] loop
+    'app_private.money_open(uuid, uuid[])', 'app_private.wo_money_open_rows(uuid, uuid[])', 'app_private.wo_money_open_shown(uuid, uuid[])'] loop
     execute format('alter function %s owner to postgres', f);
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
   end loop;
