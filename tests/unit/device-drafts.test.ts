@@ -258,6 +258,17 @@ describe('who the browser belongs to', () => {
     expect(copies()).toHaveLength(0);
   });
 
+  it('goes on when the storage was cleared, and stops after a sign-out in another tab', async () => {
+    const { arrive, stillHere } = await tab();
+    arrive(A);
+    window.localStorage.clear();
+    expect(stillHere()).toBe(true);
+    const other = await tab();
+    other.arrive(A);
+    other.depart();
+    expect(stillHere()).toBe(false);
+  });
+
   it('goes on when the browser keeps nothing at all', async () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('off', 'SecurityError');

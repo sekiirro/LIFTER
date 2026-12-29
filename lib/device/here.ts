@@ -4,8 +4,9 @@
  * belongs to the person it opened for, and stops the moment that is no longer who is here.
  */
 export const DRAFT = 'lifter.draft:v1:';
-/** Who is signed in, for every tab of this browser. */
+/** Who is signed in, for every tab of this browser. After a sign-out it says so. */
 const HERE = 'lifter.drafts.here';
+const NOBODY = '-';
 /** Whom this tab was used by last. */
 const TAB = 'lifter.drafts.tab';
 const CHANNEL = 'lifter.drafts';
@@ -53,8 +54,10 @@ const here = () => attempt(() => window.localStorage.getItem(HERE));
 export function stillHere(): boolean {
   if (gone) return false;
   if (!person || unmarked) return true;
-  const now = attempt(() => ({ who: window.localStorage.getItem(HERE) }));
-  return !now || now.who === person;
+  const now = here();
+  // Cleared by the browser or its owner, not by a sign-out: work goes on.
+  if (now === null) attempt(() => window.localStorage.setItem(HERE, person!));
+  return now === null || now === person;
 }
 
 const closeAll = () => {
@@ -140,7 +143,7 @@ export function arrive(id: string): boolean {
   attempt(() => window.sessionStorage.setItem(TAB, id));
   dropTab(
     (whose) => whose !== id,
-    tab ? tab !== id : before !== null && before !== id,
+    tab ? tab !== id : before !== null && before !== id && before !== NOBODY,
   );
   dropOld((whose) => whose !== id);
   return true;
@@ -151,7 +154,7 @@ export function depart() {
   if (typeof window === 'undefined') return;
   closeAll();
   person = null;
-  attempt(() => window.localStorage.removeItem(HERE));
+  attempt(() => window.localStorage.setItem(HERE, NOBODY));
   attempt(() => window.sessionStorage.removeItem(TAB));
   dropTab(() => true, true);
   dropOld(() => true);
