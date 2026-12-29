@@ -41,7 +41,7 @@ import {
 } from './model';
 import { Glyph } from './glyphs';
 import { Num } from './Num';
-import { Row, RunList, Title, useBody } from './parts';
+import { Ours, Row, RunList, Title, useBody } from './parts';
 import { useLibrary } from './store';
 
 type Open = (e: Exercise) => void;
@@ -141,7 +141,7 @@ const NumberRow = memo(function NumberRow({
         <span data-name="">
           <Title e={e} />
         </span>
-        {e.workspace && <small> {t.onlyHere}</small>}
+        {e.workspace && <Ours />}
       </button>
       <span
         className="xlb-row-tool"
@@ -378,13 +378,13 @@ export function Index({
       </div>
     );
   if (!shown.length && !helps.length)
-    return place.video ? (
+    return place.video || place.ours ? (
       <div className="xlb-empty" role="status">
         <p>{t.noneOf}</p>
         <button
           type="button"
           className="xlb-second"
-          onClick={() => go({ video: null })}
+          onClick={() => go({ video: null, ours: false })}
         >
           {t.allExercises}
         </button>
@@ -548,6 +548,7 @@ export function Results({
               place.equipment && EQUIPMENT_NAMES[place.equipment][locale],
               place.video &&
                 (workspace ? t.videoHere : t.videoAll)[place.video],
+              place.ours && t.onlyHere,
             ]
               .filter(Boolean)
               .join(locale === 'ar' ? '، ' : ', '),

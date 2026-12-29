@@ -230,6 +230,8 @@ export function Send({
     sending,
     asleep,
     weekly,
+    clientsLoad,
+    retryClients,
   } = useStudio();
   const go = useGo();
   // A form nobody gets yet changes at once. One that clients already get waits for a clear yes.
@@ -547,7 +549,28 @@ export function Send({
               />
             ) : null}
           </Unfold>
-          {rule.paused ? (
+          {clientsLoad !== 'ready' && !rule.paused ? (
+            clientsLoad === 'error' ? (
+              <p className="fr-sd-why" role="alert">
+                {ar
+                  ? 'قايمة العملاء ما وصلتش، فمش باين هتروح لمين.'
+                  : 'The list of clients did not arrive, so who gets it cannot be shown.'}{' '}
+                <Btn onClick={retryClients}>
+                  {ar ? 'جرّب تاني' : 'Try again'}
+                </Btn>
+              </p>
+            ) : (
+              <div
+                className="fr-up-wait"
+                role="status"
+                aria-label={ar ? 'بيحسب المواعيد' : 'Working out the days'}
+              >
+                {[0, 1, 2, 3].map((i) => (
+                  <u key={i} aria-hidden />
+                ))}
+              </div>
+            )
+          ) : rule.paused ? (
             <p className="fr-sd-why">
               {ar
                 ? 'محدش هيستلمها لحد ما تكمّل.'

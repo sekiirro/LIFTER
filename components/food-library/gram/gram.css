@@ -666,6 +666,9 @@
 .gm-row[data-on] {
   background: var(--gm-soft);
 }
+.gm-row-name > .gm-row-ours {
+  color: var(--tint-text);
+}
 .gm-row-check {
   color: var(--tint-text);
 }

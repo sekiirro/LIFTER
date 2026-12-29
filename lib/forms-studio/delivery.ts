@@ -56,17 +56,19 @@ export const freshRule = (today: Day): Rule => ({
   answerIn: 3,
 });
 
-const audience = (rule: Rule, clients: readonly DeliveryClient[]) =>
-  clients.filter(
+const audience = (rule: Rule, clients: readonly DeliveryClient[]) => {
+  const picked = new Set(rule.who === 'some' ? rule.clientIds : []);
+  return clients.filter(
     (c) =>
       c.status === 'active' &&
       (rule.who === 'some'
-        ? rule.clientIds.includes(c.id)
+        ? picked.has(c.id)
         : rule.who !== 'new' ||
           !rule.since ||
           !c.approvedOn ||
           c.approvedOn >= rule.since),
   );
+};
 
 /** The next sends with who gets them. A weekly check-in lands on a different day for each client. */
 export function upcoming(
@@ -79,8 +81,10 @@ export function upcoming(
   const people = audience(rule, clients);
   const out = new Map<Day, DeliveryClient[]>();
   const put = (day: Day, c: DeliveryClient) => {
-    if (!c.endsOn || day <= c.endsOn || c.renewsOn)
-      out.set(day, [...(out.get(day) ?? []), c]);
+    if (c.endsOn && day > c.endsOn && !c.renewsOn) return;
+    const list = out.get(day);
+    if (list) list.push(c);
+    else out.set(day, [c]);
   };
   for (let i = 0; i <= days; i += 1) {
     const day = addDays(today, i);
@@ -124,7 +128,13 @@ const rhythm = (rule: Rule, lang: Lang) => {
 const whom = (rule: Rule, clients: readonly DeliveryClient[], lang: Lang) => {
   const ar = lang === 'ar';
   if (rule.who === 'some') {
-    const picked = clients.filter((c) => rule.clientIds.includes(c.id));
+    const ids = new Set(rule.clientIds);
+    const picked = clients.filter((c) => ids.has(c.id));
+    // The names are still on their way; how many were chosen is known already.
+    if (!clients.length && ids.size)
+      return ar
+        ? `لـ ${clientsCount(ids.size, lang)}`
+        : `to ${clientsCount(ids.size, lang)}`;
     if (picked.length === 0)
       return ar ? 'لعملاء تختارهم' : 'to clients you pick';
     if (picked.length === 1)

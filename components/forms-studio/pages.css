@@ -10,7 +10,7 @@
 }
 .fr-pb-wait {
   border-radius: 14px;
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
   font: var(--t-go) !important;
 }
 .fr-pb-wait i {
@@ -179,7 +179,7 @@
   inline-size: 26px;
   block-size: 26px;
   border-radius: 9px;
-  color: #fff;
+  color: var(--on-tint);
   background: var(--tint-fill);
   transition: background-color 0.16s ease-out;
 }
@@ -257,7 +257,7 @@
   inline-size: 92px;
   block-size: 104px;
   border-radius: 22px;
-  color: #fff;
+  color: var(--on-tint);
   background: var(--cloth);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.26),
@@ -344,7 +344,7 @@
   font: inherit !important;
   font-weight: 600 !important;
   line-height: 1.52 !important;
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
   background: color-mix(in oklab, var(--tint-fill) 11%, var(--card));
   transition:
     background-color 140ms ease,
@@ -457,7 +457,7 @@
   font-weight: 550;
 }
 .fr-sd-week [aria-checked='true'] {
-  color: #fff;
+  color: var(--on-tint);
   background: var(--tint-fill);
 }
 @media (hover: hover) {
@@ -471,7 +471,7 @@
 }
 .fr-sd-slide output {
   font: var(--t-title);
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-sd-slide input {
   appearance: none;
@@ -624,7 +624,7 @@
   padding: 4px 12px;
   border-radius: 13px;
   font: var(--t-go) !important;
-  color: var(--sys-blue-text) !important;
+  color: var(--tint-text) !important;
 }
 @media (hover: hover) {
   .fr-up-pick:hover {
@@ -637,6 +637,18 @@
   grid-auto-columns: minmax(84px, 190px);
   gap: 4px;
   margin-block: 8px 14px;
+}
+.fr-up-wait {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(64px, 190px);
+  gap: 4px;
+  margin-block: 8px 14px;
+}
+.fr-up-wait u {
+  block-size: 92px;
+  border-radius: 18px;
+  background: var(--well);
 }
 .fr-up-run button {
   position: relative;
@@ -661,7 +673,7 @@
   font: var(--t-small);
   font-style: normal;
   font-weight: 550;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-up-on {
   position: absolute;
@@ -673,7 +685,7 @@
     0 14px 26px -14px color-mix(in srgb, var(--tint-fill) 74%, transparent);
 }
 .fr-up-run [aria-selected='true'] > :not(.fr-up-on) {
-  color: #fff;
+  color: var(--on-tint);
 }
 @media (hover: hover) {
   .fr-up-run button:hover:not([aria-selected='true']) {
@@ -771,7 +783,7 @@
 .fr-cal-last {
   font: var(--t-small);
   font-size: 13px;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-cal-days [data-send][data-trail] {
   background: color-mix(
@@ -788,7 +800,7 @@
 }
 .fr-cal-days [data-on]:not([data-today]) .fr-cal-n,
 .fr-cal-days [data-on] em {
-  color: #fff;
+  color: var(--on-tint);
 }
 .fr-cal-who {
   display: flex;
@@ -798,7 +810,7 @@
 .fr-cal-who em {
   font: 600 14px/20px var(--font-latin);
   font-style: normal;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 @media (hover: hover) {
   .fr-cal-days button:hover:not(:disabled):not([data-send]) {
@@ -819,7 +831,7 @@
   border-radius: 6px;
   font: inherit;
   font-weight: 600;
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-tok[data-still] {
   color: var(--label) !important;
@@ -942,6 +954,16 @@
   line-height: 1.4;
   color: var(--soft);
 }
+.fr-an-more {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 8px 8px;
+}
+.fr-an-more small {
+  font: var(--t-small);
+  color: var(--soft);
+}
 .fr-an-all b {
   font: var(--t-go);
 }
@@ -1038,6 +1060,26 @@
 }
 .fr-ev-run small:first-child {
   text-align: end;
+}
+.fr-ev-near {
+  position: absolute;
+  inset-block-start: 11px;
+  display: grid;
+  place-items: center;
+  min-inline-size: 26px;
+  block-size: 26px;
+  border-radius: 13px;
+  font: 650 13px/26px var(--font-latin);
+  font-style: normal;
+  color: var(--fi);
+  background: color-mix(
+    in oklab,
+    var(--f) calc(12% + 26% * var(--full)),
+    var(--card)
+  );
+}
+.fr-ev-near[data-on] {
+  box-shadow: 0 0 0 2px var(--f);
 }
 .fr-ev-more {
   position: absolute;
@@ -1437,7 +1479,7 @@
   margin-inline-end: 10px;
 }
 .fr-try-bar [data-on] {
-  color: var(--sys-blue-text);
+  color: var(--tint-text);
 }
 .fr-try-bar button {
   display: inline-flex;

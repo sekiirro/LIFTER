@@ -23,7 +23,15 @@ export type Entry = {
   age?: number;
   /** The version it was written on. */
   version?: number;
+  /** Named only: its answers come when the client is opened. */
+  brief?: boolean;
 };
+
+/** Where a client stands on a form. A reply nobody read yet comes first, also when the next form is already out. */
+export const standingOf = (story: readonly Entry[]): EntryState =>
+  story.some((e) => e.state === 'new')
+    ? 'new'
+    : (story.at(-1)?.state ?? 'waiting');
 
 export function duration(minutes: number, lang: Lang): string {
   if (lang === 'ar') return arabicDuration(minutes, 'د');
@@ -148,7 +156,9 @@ export function standouts(
   for (const q of questions) {
     if (!shown.has(q.id)) continue;
     const v = now[q.id];
-    if (opens.has(q.id)) out.push({ questionId: q.id, why: 'opened' });
+    // Nothing was answered here, so nothing they said opened the next question.
+    if (opens.has(q.id) && plainAnswer(v) !== undefined)
+      out.push({ questionId: q.id, why: 'opened' });
     else if (q.required && v === undefined)
       out.push({ questionId: q.id, why: 'skipped' });
     else if (

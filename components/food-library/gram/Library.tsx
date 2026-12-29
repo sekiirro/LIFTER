@@ -82,7 +82,10 @@ import type { Draft } from './draft';
 import { Write } from './Write';
 import './gram.css';
 
-type Give = (known?: string) => ReturnType<typeof loadLibrary>;
+type Give = (
+  known?: string,
+  workspaceId?: string | null,
+) => ReturnType<typeof loadLibrary>;
 
 export function FoodLibrary({
   setup,
@@ -199,8 +202,12 @@ function Page({ give }: { give: Give }) {
     store.set({ status: store.get().foods.length ? 'ready' : 'loading' });
     const kept = await readCachedCatalogue(key).catch(() => null);
     // The list this device already has is shown at once; what changed since then replaces it.
-    if (kept && !store.get().foods.length) store.fill(gather(kept.foods, null));
-    const found = await give(kept?.version).catch(() => null);
+    const gym = setupNow.role !== 'platform_owner';
+    if (kept && !store.get().foods.length)
+      store.fill(gather(kept.foods, null, gym));
+    const found = await give(kept?.version, setupNow.workspaceId).catch(
+      () => null,
+    );
     if (!found || found.catalogue.status !== 'ok') {
       // What this device kept is still worth reading, as long as it says that it may be old.
       if (store.get().foods.length) setOld(true);
@@ -213,7 +220,7 @@ function Page({ give }: { give: Give }) {
     if (!('unchanged' in found.catalogue))
       void writeCachedCatalogue(key, catalogue);
     const was = store.get().open;
-    store.fill(gather(catalogue.foods, found.desk), found.desk === null);
+    store.fill(gather(catalogue.foods, found.desk, gym), found.desk === null);
     if (was && !store.get().open && store.get().mode === 'read')
       setMissing(true);
     setFresh(true);
@@ -593,15 +600,26 @@ function Page({ give }: { give: Give }) {
     const at = foodsIn.findIndex((one) => one.row.food.id === id);
     return (foodsIn[at + 1] ?? foodsIn[at - 1])?.row.food.id ?? null;
   };
-  async function judge(food: LibraryFood, verdict: Verdict) {
-    setBusy(true);
-    const result = await judgeFood({
-      id: food.id,
-      verdict,
-      key: crypto.randomUUID(),
-    }).catch(() => ({
+  /* A press whose answer got lost goes out again under its own number: the database then says what it already did. */
+  const numbers = useRef(new Map<string, string>());
+  async function numbered<T extends { status: string }>(
+    what: unknown,
+    ask: (key: string) => Promise<T>,
+  ): Promise<T | { status: 'unavailable' }> {
+    const of = JSON.stringify(what);
+    const key = numbers.current.get(of) ?? crypto.randomUUID();
+    numbers.current.set(of, key);
+    const result = await ask(key).catch(() => ({
       status: 'unavailable' as const,
     }));
+    if (result.status !== 'unavailable') numbers.current.delete(of);
+    return result;
+  }
+  async function judge(food: LibraryFood, verdict: Verdict) {
+    setBusy(true);
+    const result = await numbered(['judge', food.id, verdict], (key) =>
+      judgeFood({ id: food.id, verdict, key }),
+    );
     setBusy(false);
     if (result.status !== 'ok') {
       toast.warning(t('ماتمتش. جرّب تاني.', 'It did not work. Try again.'));
@@ -637,12 +655,14 @@ function Page({ give }: { give: Give }) {
     setFailed(false);
     const found = await recordOf(food);
     const result = found
-      ? await removeFood({
-          id: food.id,
-          revision: found.revision,
-          ...(same ? { same } : {}),
-          key: crypto.randomUUID(),
-        }).catch(() => ({ status: 'unavailable' as const }))
+      ? await numbered(['away', food.id, found.revision, same ?? null], (key) =>
+          removeFood({
+            id: food.id,
+            revision: found.revision,
+            ...(same ? { same } : {}),
+            key,
+          }),
+        )
       : { status: 'unavailable' as const };
     setBusy(false);
     if (result.status !== 'ok') return setFailed(true);
@@ -683,7 +703,8 @@ function Page({ give }: { give: Give }) {
         ...result.food,
         ...(old?.team ? { team: old.team } : {}),
         ...(old?.hidden ? { hidden: true as const } : {}),
-        ...(!owner ? { mine: true as const } : {}),
+        ...(!owner && (!edit || old?.mine) ? { mine: true as const } : {}),
+        ...((!owner && !edit) || old?.ours ? { ours: true as const } : {}),
         ...(!edit && !owner
           ? {
               team: {
@@ -1149,12 +1170,13 @@ function Facts({ onPick }: { onPick: () => void }) {
           ['team', n.team, 'للمراجعة', 'to check'],
           ['hidden', n.hidden, 'مخفية', 'hidden'],
         ] as [Shelf, number, string, string][])
-      : ([['mine', n.mine, 'ضفتها إنت', 'added by you']] as [
-          Shelf,
-          number,
-          string,
-          string,
-        ][])),
+      : ([
+          ['ours', n.ours, 'من الجيم ده', 'from this gym'],
+          // Said apart only when somebody else in the gym added some too.
+          ...(n.mine < n.ours
+            ? [['mine', n.mine, 'ضفتها إنت', 'added by you']]
+            : []),
+        ] as [Shelf, number, string, string][])),
   ];
   return (
     <div

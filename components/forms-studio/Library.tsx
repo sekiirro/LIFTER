@@ -53,6 +53,7 @@ export function Library() {
     retryLoad,
     createForm,
     masterIntake,
+    unread,
   } = useStudio();
   const go = useGo();
   const lib = useLibrary();
@@ -66,6 +67,8 @@ export function Library() {
   const news = entries.filter(
     (e) => e.state === 'new' && forms.some((f) => f.draft.id === e.formId),
   );
+  // The database counts them; what is listed here is only the newest.
+  const waiting = unread();
   const start = (text: string) => {
     const id = createForm();
     hand(id, text);
@@ -91,12 +94,12 @@ export function Library() {
                   'استمارة شغالة',
                 ],
               )}
-              {news.length ? (
+              {waiting ? (
                 <>
                   {' '}
                   ·{' '}
                   {count(
-                    news.length,
+                    waiting,
                     lang,
                     ['new reply', 'new replies'],
                     ['رد جديد', 'ردّين جداد', 'ردود جديدة', 'رد جديد'],
@@ -181,7 +184,7 @@ export function Library() {
             />
           )}
           {!lib.find && !lib.old && news.length ? (
-            <Arrived news={news} />
+            <Arrived news={news} all={waiting} />
           ) : null}
           {forms.length ? (
             <section
@@ -241,8 +244,8 @@ export function Library() {
 }
 
 /** What came back since the coach last looked. Clients who said the same thing stand together, so five replies about food are one story. */
-function Arrived({ news }: { news: Entry[] }) {
-  const { ar, lang, forms, entries, clients, today, askedIn } = useStudio();
+function Arrived({ news, all: total }: { news: Entry[]; all: number }) {
+  const { ar, lang, forms, entries, personOf, today, askedIn } = useStudio();
   const go = useGo();
   const most = usePhone() ? 2 : 4;
   const list = useMemo(() => {
@@ -259,7 +262,8 @@ function Arrived({ news }: { news: Entry[] }) {
             x.sentOn < e.sentOn,
         )
         .sort((a, b) => b.sentOn.localeCompare(a.sentOn))[0];
-      const client = clients.find((c) => c.id === e.clientId)!;
+      const client = personOf(e.clientId);
+      if (!client) return [];
       return standouts(asked, e.answers, before?.answers ?? null)
         .filter((x) => form.role === 'checkin' || x.why !== 'opened')
         .map((s) => ({
@@ -286,10 +290,10 @@ function Arrived({ news }: { news: Entry[] }) {
         return true;
       })
       .slice(0, most);
-  }, [news, forms, entries, clients, most, askedIn]);
+  }, [news, forms, entries, personOf, most, askedIn]);
   if (!list.length) return null;
   const shown = new Set(list.flatMap((g) => g.map((x) => x.e.id)));
-  const rest = news.length - shown.size;
+  const rest = total - shown.size;
   return (
     <section
       className="fr-ar-in"
@@ -408,7 +412,7 @@ function Row({
   inside: string | null;
   news: number;
 }) {
-  const { ar, lang, clients, today, entries } = useStudio();
+  const { ar, lang, clients, personOf, today, entries } = useStudio();
   const go = useGo();
   const { draft } = form;
   const title =
@@ -422,8 +426,9 @@ function Row({
       : undefined;
   const who = entries
     .filter((e) => e.formId === draft.id && e.state === 'new')
-    .slice(0, 4)
-    .map((e) => clients.find((c) => c.id === e.clientId)!);
+    .flatMap((e) => personOf(e.clientId) ?? [])
+    .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i)
+    .slice(0, 4);
   const open = () => go({ view: 'edit', form: draft.id });
   return (
     <motion.article

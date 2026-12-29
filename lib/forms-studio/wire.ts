@@ -52,7 +52,6 @@ export type StudioFacts = {
   today: Day;
   firstFormId: string | null;
   forms: StoredForm[];
-  clients: StoredClient[];
   /** The workspace uses weekly check-ins at all. */
   checkins: boolean;
   checkinHeldBy: string | null;
@@ -71,9 +70,20 @@ export type StoredReply = {
   answeredOn?: Day;
   answers: FormAnswerSet;
   age?: number;
+  /** Named only: its answers come when the client is opened. */
+  brief?: boolean;
 };
+/** How many clients stand where, on one form. Counted by the database, never from what was sent. */
+export type Tally = { total: number } & Record<EntryState, number>;
 export type StudioReplies = {
   replies: StoredReply[];
+  /** The names that belong to these replies. */
+  people: Record<string, string>;
+  /** Unread replies of each form. Not told when only one client was asked about. */
+  fresh?: Record<string, number>;
+  /** Only for a whole form: everybody on it, and where the next page starts. */
+  tally?: Tally;
+  next?: number | null;
   versions: ({ formId: string; version: number } & Pick<
     StaffFormDraft,
     'sections' | 'questions'

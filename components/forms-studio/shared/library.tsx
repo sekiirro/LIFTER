@@ -101,7 +101,7 @@ export const draftOf = (start: Start): StaffFormDraft => ({
 });
 
 export function useLibrary() {
-  const { forms, lang, entries } = useStudio();
+  const { forms, lang, unread } = useStudio();
   const [find, setFind] = useState('');
   const [old, setOld] = useState(false);
   const words = find.trim().toLowerCase();
@@ -125,8 +125,7 @@ export function useLibrary() {
           `${q.label.ar} ${q.label.en}`.toLowerCase().includes(words),
         )?.label[lang] ?? null)
       : null;
-  const news = (f: StudioForm) =>
-    entries.filter((e) => e.formId === f.draft.id && e.state === 'new').length;
+  const news = (f: StudioForm) => unread(f.draft.id);
   return {
     find,
     setFind,

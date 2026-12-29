@@ -136,7 +136,7 @@ export const Strand = memo(function Strand({
         });
       }}
     >
-      {groups.map((s) => (
+      {groups.map((s, at) => (
         <span key={s.id} className="fr-st-part">
           {s.items.map(({ item: i, ids }) => {
             const kind = kindOf(i.question).id;
@@ -164,13 +164,14 @@ export const Strand = memo(function Strand({
               </i>
             );
           })}
+          {/* Beside the last one drawn, never alone on a line of its own. */}
+          {rest > 0 && at === groups.length - 1 ? (
+            <em className="fr-st-rest" data-calm="160" dir="ltr">
+              +{rest}
+            </em>
+          ) : null}
         </span>
       ))}
-      {rest > 0 ? (
-        <em className="fr-st-rest" data-calm="160" dir="ltr">
-          +{rest}
-        </em>
-      ) : null}
       <AnimatePresence>
         {over ? (
           <motion.span

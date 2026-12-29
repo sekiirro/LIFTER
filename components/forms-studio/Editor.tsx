@@ -44,7 +44,7 @@ export function Editor({ form }: { form: StudioForm }) {
     go,
     clients,
     today,
-    entries,
+    unread,
     canUndo,
     canRedo,
     save,
@@ -85,9 +85,7 @@ export function Editor({ form }: { form: StudioForm }) {
   const [publishing, setPublishing] = useState(false);
   const titleBox = useRef<HTMLTextAreaElement>(null);
   const questions = useRef<QuestionsApi | null>(null);
-  const fresh = entries.filter(
-    (e) => e.formId === draft.id && e.state === 'new',
-  ).length;
+  const fresh = unread(draft.id);
   const turn = useCallback(
     (to: Side) => {
       go({ view: to }, true);

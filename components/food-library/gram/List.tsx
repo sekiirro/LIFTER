@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Info } from 'lucide-react';
+import { Check, Info, Users } from 'lucide-react';
 import {
   memo,
   useCallback,
@@ -284,6 +284,15 @@ const Item = memo(function Item({
               size={16}
               strokeWidth={2.5}
               aria-hidden
+            />
+          )}
+          {food.ours && (
+            <Users
+              className="gm-row-ours"
+              size={15}
+              strokeWidth={2.1}
+              aria-label={t('من الجيم ده', 'From this gym')}
+              role="img"
             />
           )}
           {food.trust === 'estimated' && !food.team && (

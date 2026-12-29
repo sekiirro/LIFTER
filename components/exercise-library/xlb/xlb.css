@@ -161,6 +161,10 @@ body:not(:has(.dk-shell)) .xlb {
   body:not(:has(.dk-shell)) .xlb {
     --xlb-foot: calc(78px + env(safe-area-inset-bottom));
   }
+  /* A gym owner's phone has the tabs only: the pocket of cards belongs to the Platform Owner. */
+  body:has([data-owner-shell]) .xlb {
+    --xlb-foot: calc(78px + env(safe-area-inset-bottom));
+  }
 }
 .xlb-page {
   --xlb-top: var(--bar, 56px);
@@ -847,6 +851,22 @@ body:not(:has(.dk-shell)) .xlb {
 .xlb-row-name small {
   color: var(--xlb-soft);
   font: var(--xlb-small);
+}
+/* The gym's own beside LIFTER's: the gym's colour, a sign and a word. */
+.xlb .xlb-ours-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--tint-text);
+}
+.xlb .xlb-ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.xlb .xlb-ours[aria-pressed='true'] {
+  color: var(--tint-text);
 }
 .xlb-tool {
   display: inline-flex;
@@ -3012,6 +3032,10 @@ body:has(.xlb-keys, .xlb-dock-place[data-on]) .xlb-thumb {
 }
 .xlb-page[data-phone] .xlb-row {
   padding-inline: 4px 0;
+}
+/* The muscle stands on the same edge as the names under it. */
+.xlb-page[data-phone] .xlb-section-head.xlb-columns {
+  padding-inline: 20px;
 }
 .xlb-page[data-phone] .xlb-row-name {
   min-block-size: 48px;
