@@ -4,6 +4,11 @@
   --gap: 20px;
   --side: 20px;
   --round: var(--radius-3xl);
+  /* A gym in its own frame is lit in its own colour. On the platform a row brings one of LIFTER's finishes. */
+  /* Warm colours turn brown on a dark card, so a gym's light is quieter: the money carries it, the card stays neutral. */
+  --gym-lamp: color-mix(in oklab, var(--gym-glow) 55%, var(--card));
+  --ws-glow: var(--gym-lamp, var(--tint-fill));
+  --ws-accent: var(--gym-data, var(--tint-fill));
 }
 .ar-mark {
   position: relative;
@@ -109,11 +114,16 @@
   border-radius: 0 0 var(--round) var(--round);
   background: var(--card);
   box-shadow: var(--lift-up);
-  clip-path: inset(0 -60px -60px -60px);
+  /* Its own upper edge stays unseen, or a line would run through the card while it moves. */
+  clip-path: inset(2px -60px -60px -60px);
   visibility: hidden;
 }
 .ar-list > li:is([data-open], [data-leaving]) > .ar-plate {
   box-shadow: var(--lift-up);
+}
+/* A picture of a row on its way out. Nothing in it arrives again. */
+.ar-gone * {
+  animation: none !important;
 }
 .ar-gone {
   position: absolute !important;
@@ -272,6 +282,9 @@ button.ar-row[aria-expanded='false']:active::before {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ar-note[data-lost] {
+  color: var(--sys-orange-text);
+}
 .ar-note:dir(ltr) {
   grid-column: 2 / 4;
   justify-self: end;
@@ -331,6 +344,11 @@ button.ar-row[aria-expanded='false']:active::before {
 .ar-steps {
   animation: ar-fade 160ms 90ms ease-out backwards;
 }
+@keyframes ar-noted {
+  from {
+    opacity: 0.4;
+  }
+}
 @keyframes ar-fade {
   from {
     opacity: 0;
@@ -353,7 +371,7 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 28px;
   margin-inline-end: 14px;
   border-radius: var(--radius-sm);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   white-space: nowrap;
 }
@@ -373,12 +391,49 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 60px;
   padding-inline-end: calc(var(--side) + 360px);
 }
+/* The record is on its way in as soon as what was decided leaves, so the card is never empty between them. */
+.ar-done :is(.ar-who, .ar-then) {
+  animation: ar-noted 150ms ease-out backwards;
+}
+/* The seal that came down on the button, now on the record. */
+.ar-seal .hd-seal {
+  animation-delay: 0ms;
+}
+.ar-seal .hd-seal > :last-child {
+  animation: none;
+}
+.ar-seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  color: var(--tint-fill);
+  --full: var(--on-tint);
+}
+.ar-seal[data-no] {
+  color: var(--soft);
+  --full: var(--card);
+}
+/* Someone else's decision is news, not a success. */
+.ar-seal[data-other] {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sys-orange-text) 16%, transparent);
+  color: var(--sys-orange-text);
+}
+.ar-seal > .hd-seal {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+}
 .ar-done .ar-who > b {
   font: var(--t-nav);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
 .ar-done .ar-who > small {
+  color: var(--strong);
+  font: var(--t-small);
   text-wrap: pretty;
 }
 .ar-done .ar-who > small .ap-amount {
@@ -411,7 +466,8 @@ button.ar-row[aria-expanded='false']:active::before {
 /* One card, one light. It has the workspace's own colour and the money carries it, so where it glows is where to look. */
 .ar-amb {
   position: absolute;
-  inset-block: calc(-1 * var(--line, 52px)) 0;
+  /* While the card still closes on something shorter, the light reaches as far as the card does. */
+  inset-block: calc(-1 * var(--line, 52px)) calc(-1 * var(--more, 0px));
   inset-inline: 0;
   z-index: -1;
   overflow: hidden;
@@ -513,7 +569,6 @@ button.ar-row[aria-expanded='false']:active::before {
   opacity: 0;
 }
 
-/* The days are one strip. Nothing in it is louder than the money that lands on it. */
 /* Leaves of a calendar. Each kind of day looks like what it is before you read it. */
 .ar-tray {
   display: flex;
@@ -541,7 +596,9 @@ button.ar-row[aria-expanded='false']:active::before {
     inset 0 0 0 1px color-mix(in srgb, var(--ws-accent) 18%, transparent),
     0 3px 0 -1px var(--card),
     0 3px 0 0 color-mix(in srgb, var(--ws-accent) 20%, transparent);
-  transition: translate 180ms var(--in);
+  transition:
+    translate 180ms var(--in),
+    opacity 240ms ease-out;
 }
 .ar-day {
   --leaf: var(--card);
@@ -561,7 +618,8 @@ button.ar-row[aria-expanded='false']:active::before {
     0 5px 9px -5px color-mix(in srgb, var(--cast) 16%, transparent);
   transition:
     translate 200ms var(--in),
-    box-shadow 200ms ease-out;
+    box-shadow 200ms ease-out,
+    opacity 240ms ease-out;
 }
 /* One face for a day, on its leaf and inside the payment, so the two lie exactly over each other. */
 :is(.ar-day, .ar-ink) > span {
@@ -792,7 +850,7 @@ button.ar-row[aria-expanded='false']:active::before {
   font-weight: 400;
 }
 .ar-more {
-  min-block-size: 0;
+  min-block-size: 24px;
 }
 
 /* The order of payments, as stations: hollow until it happened. */
@@ -857,7 +915,7 @@ button.ar-row[aria-expanded='false']:active::before {
   block-size: 32px;
   padding-inline: 12px;
   border-radius: 11px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-money);
   white-space: nowrap;
   cursor: grab;
@@ -872,9 +930,9 @@ button.ar-row[aria-expanded='false']:active::before {
   border-radius: inherit;
   background: var(--card);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--link) 30%, transparent),
     0 1px 2px color-mix(in srgb, var(--cast) 8%, transparent),
-    0 5px 10px -4px color-mix(in srgb, var(--tint-text) 34%, transparent);
+    0 5px 10px -4px color-mix(in srgb, var(--link) 34%, transparent);
   transition:
     background-color 60ms ease-out,
     box-shadow 160ms ease-out;
@@ -960,7 +1018,7 @@ button.ar-row[aria-expanded='false']:active::before {
 }
 .ar-token[data-held]::before {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--link) 30%, transparent),
     0 10px 18px -8px color-mix(in srgb, var(--cast) 46%, transparent);
 }
 .ar-token[data-locked] {
@@ -1003,7 +1061,7 @@ button.ar-row[aria-expanded='false']:active::before {
   display: grid;
   gap: 1px;
   grid-column: 1 / 3;
-  max-inline-size: 68ch;
+  max-inline-size: 96ch;
   min-inline-size: 0;
   margin-inline-end: 12px;
   color: var(--soft);
@@ -1024,9 +1082,24 @@ button.ar-row[aria-expanded='false']:active::before {
     transform: translateY(4px);
   }
 }
+/* It was there before the answer was missing, so it is back at once. */
+.ar-body[data-won] .ar-said {
+  animation-delay: 0ms;
+}
 .ar-said b,
 .ar-said .ap-amount {
   font-weight: 650;
+}
+.ar-final {
+  color: var(--strong);
+  font: var(--t-meta);
+}
+/* What was sent can't be changed until it is known what became of it. */
+.ar-money[data-frozen] :is(.ar-day:not([aria-pressed='true']), .ar-before) {
+  opacity: 0.38;
+}
+.ar-money[data-frozen] .ar-day {
+  cursor: default;
 }
 .ar-doubt {
   display: flex;
@@ -1050,7 +1123,7 @@ button.ar-row[aria-expanded='false']:active::before {
   flex: 0 1 268px;
 }
 /* Waiting for a day, it is a place on the card rather than a grey slab. */
-.ar-go[aria-disabled='true']:not([data-busy], [data-won]) {
+.ar .ar-go.ar-go[aria-disabled='true']:not([data-busy], [data-won], .hd-again) {
   background: color-mix(in srgb, var(--card) 76%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent);
 }
@@ -1165,7 +1238,7 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 36px;
   padding-inline: 8px 10px;
   border-radius: var(--radius-capsule);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
   transition: background-color 140ms ease-out;
@@ -1266,6 +1339,14 @@ button.ar-row[aria-expanded='false']:active::before {
   .ar-who[data-twin] > .ar-with {
     color: var(--soft);
   }
+  /* Two people of one name are told apart by the minute they signed up, so that is never cut short. */
+  .ar-who[data-twin] > .ar-when {
+    white-space: normal;
+  }
+  .ar-slim-says,
+  .ar-slim-go {
+    white-space: nowrap;
+  }
   [data-open] .ar-with > .ap-wait,
   [data-open] .ar-who > .ar-when {
     display: none;
@@ -1305,6 +1386,17 @@ button.ar-row[aria-expanded='false']:active::before {
   }
   .ar-done > .ar-row {
     padding-inline-end: 14px;
+  }
+  /* The record is taller than the line it replaces, so only who it is about is there at once. The rest waits until the
+     days underneath have left. */
+  .ar-done .ar-who {
+    animation: none;
+  }
+  .ar-done .ar-who > b {
+    animation: ar-noted 150ms ease-out backwards;
+  }
+  .ar-done :is(.ar-who > small, .ar-then) {
+    animation: ar-fade 160ms 90ms ease-out backwards;
   }
   .ar-then {
     position: static;

@@ -322,3 +322,36 @@ export const lookUp = (
   /* The usual list is never named in an address, except on the way back to it. */
   one(get('tab')) !== 'pending' &&
   !['q', 'package', 'currency', 'sort', 'page'].some((k) => one(get(k)) !== '');
+
+/** Who decides about registrations. */
+export type Decider = 'platform_owner' | 'workspace_owner';
+/** What this reader can do about something that stands in the way. Whoever can't is told who can. */
+export type Ways = {
+  /** Start a suspended workspace again. */
+  resume: boolean;
+  /** Make room for more clients. */
+  seats: boolean;
+  /** Correct a payment that is on record. */
+  correct: boolean;
+};
+/** The only difference between the two on these pages. What the server lets them do is decided there, not here. */
+export const WAYS: Record<Decider, Ways> = {
+  platform_owner: { resume: true, seats: true, correct: true },
+  workspace_owner: { resume: false, seats: false, correct: false },
+};
+/** The Platform Owner in every workspace, a gym owner in their own, nobody else anywhere. */
+export const decider = (
+  actor: {
+    role: string | null;
+    deleted?: unknown;
+    activeWorkspaceIds: readonly string[];
+  } | null,
+  ws: string,
+): Decider | null =>
+  !actor || actor.deleted
+    ? null
+    : actor.role === 'platform_owner' ||
+        (actor.role === 'workspace_owner' &&
+          actor.activeWorkspaceIds.includes(ws))
+      ? (actor.role as Decider)
+      : null;

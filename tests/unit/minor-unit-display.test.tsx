@@ -2,13 +2,12 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ApprovalQueue } from '../../components/registration-approval/ApprovalQueue';
 import { PaymentQueue } from '../../components/registration-approval/PaymentQueue';
 import { PaymentHistory } from '../../components/registration-approval/PaymentHistory';
 import { PaymentConfirmation } from '../../components/registration-approval/PaymentConfirmation';
-import { ApprovalReview } from '../../components/registration-approval/ApprovalReview';
 import { RegistrationLinksManager } from '../../components/registration-links/RegistrationLinksManager';
 import { IssueDialog } from '../../components/registration-links/IssueDialog';
+import { amountText } from '../../components/approvals/inbox/format';
 import { getMessages } from '../../lib/i18n';
 
 vi.mock('server-only', () => ({}));
@@ -35,6 +34,9 @@ const expectation = (html: string) => {
 };
 
 describe('minor-unit money display', () => {
+  it('formats minor units exactly, also past the safe integers', () => {
+    expect(amountText('900719925474099301')).toBe('9,007,199,254,740,993.01');
+  });
   it('formats the payment queue price', () => {
     expectation(
       markup(
@@ -59,27 +61,6 @@ describe('minor-unit money display', () => {
             refunded: 0,
             notApproved: 0,
           },
-          workspaceId,
-          messages,
-        }),
-      ),
-    );
-  });
-  it('formats the approval queue price', () => {
-    expectation(
-      markup(
-        createElement(ApprovalQueue, {
-          items: [
-            {
-              client_id: clientId,
-              name: 'Mina',
-              signup_time: '2026-10-02',
-              approval_state: 'pending-approval',
-              offer_version_label: 'Plan',
-              price_minor: '150000',
-              currency: 'EGP',
-            },
-          ],
           workspaceId,
           messages,
         }),
@@ -123,29 +104,6 @@ describe('minor-unit money display', () => {
           currency: 'EGP',
           requestKey: '',
           onConfirm: vi.fn(),
-          messages,
-          locale: 'en',
-        }),
-      ),
-    );
-  });
-  it('formats the read-only approval amount', () => {
-    const item = {
-      client_id: clientId,
-      name: 'Mina',
-      signup_time: '2026-10-02',
-      approval_state: 'approved',
-      offer_version_label: 'Plan',
-      price_minor: '150000',
-      currency: 'EGP',
-      installments: [],
-    };
-    expectation(
-      markup(
-        createElement(ApprovalReview, {
-          item,
-          workspaceId,
-          role: 'workspace_owner',
           messages,
           locale: 'en',
         }),

@@ -40,6 +40,8 @@ it('T023 exposes only narrow, owned, search-path-pinned RPC readers', async () =
     'subscription_commission(uuid,uuid)',
     'registration_approval_payment_context(uuid,uuid)',
   ];
+  /* This one also has a speed setting: its query is planned without just-in-time compiling. */
+  const noJit = 'workspace_payment_queue(uuid,text,uuid,integer)';
   for (const signature of expected) {
     const [row] =
       await db`select prosecdef,proconfig,pg_get_userbyid(proowner) as owner,
@@ -48,9 +50,12 @@ it('T023 exposes only narrow, owned, search-path-pinned RPC readers', async () =
       has_function_privilege('authenticated',oid,'EXECUTE') as auth_exec,
       has_function_privilege('service_role',oid,'EXECUTE') as service_exec
       from pg_proc where oid=to_regprocedure(${`public.${signature}`})`;
-    expect(row).toEqual({
+    expect(row, signature).toEqual({
       prosecdef: true,
-      proconfig: ['search_path=""'],
+      proconfig:
+        signature === noJit
+          ? ['search_path=""', 'jit=off']
+          : ['search_path=""'],
       owner: 'postgres',
       public_exec: false,
       anon_exec: false,

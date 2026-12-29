@@ -6,7 +6,6 @@ import { roleHasCapability } from '../auth/capabilities';
 import { exerciseInput } from '../catalog/exercise-input';
 import { normalizeExerciseInput } from '../catalog/schemas';
 import { resolveStaffClientContext } from '../client-notes/client-details-context';
-import { devWorstCaseItems } from '../registration-approval/dev-worst-case';
 import {
   cachedExerciseDetail,
   cachedRegistrationApprovalReview,
@@ -54,11 +53,6 @@ export async function resolveNeed(
         (actor.role !== 'platform_owner' && actor.role !== 'workspace_owner')
       )
         return false;
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        devWorstCaseItems().some((w) => w.client_id === need.clientId)
-      )
-        return true;
       const review = await cachedRegistrationApprovalReview(
         need.workspaceId,
         need.clientId,
@@ -112,7 +106,7 @@ export async function enforceRouteGate(actor: Actor): Promise<void> {
   // Run these role-only denials outside each route's loading.tsx boundary so
   // unauthorized actors receive an actual HTTP 404, including streamed pages.
   if (
-    path === '/registration-approvals' &&
+    /^\/registration-approvals(?:\/|$)/.test(path) &&
     actor.role !== 'workspace_owner' &&
     actor.role !== 'platform_owner'
   )
