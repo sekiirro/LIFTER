@@ -22,7 +22,9 @@ import {
   nameWords,
   searchWords,
   spellings,
+  type NameWord,
 } from './words';
+import { atOnce, type Work } from './turns';
 
 export type SearchContext = {
   /** Last amount this coach used per food, and how often. */
@@ -35,11 +37,16 @@ export type SearchContext = {
   weighing?: 'before' | 'after' | null;
 };
 
-type Word = {
+/** A word, once for all foods that carry it. */
+type Root = {
   raw: string;
   ideas: readonly string[];
   /** Other ways to write it, for a query that is still being typed. */
   spellings: readonly string[];
+  latin: boolean;
+};
+type Word = {
+  root: Root;
   /** How much a match here says about the food: its name most, its group least. */
   worth: number;
 };
@@ -58,6 +65,22 @@ type Indexed = {
 };
 export type SearchIndex = Indexed[];
 
+const LATIN = /^[a-z]/;
+const ROOTS = new Map<string, Root>();
+function rootOf(raw: string): Root {
+  let root = ROOTS.get(raw);
+  if (!root) {
+    root = {
+      raw,
+      ideas: ideas(raw),
+      spellings: spellings(raw),
+      latin: LATIN.test(raw),
+    };
+    ROOTS.set(raw, root);
+  }
+  return root;
+}
+
 const words2 = (value: string) => searchWords(value).join(' ');
 const keyOf = (word: string) => ideas(word)[0]!;
 
@@ -73,35 +96,46 @@ const STATE_WORDS: Record<string, { states: FoodState[]; way?: true }> = {
   فرن: { states: ['cooked'], way: true },
 };
 
-export function buildSearchIndex(foods: readonly LabFood[]): SearchIndex {
+export const buildSearchIndex = (foods: readonly LabFood[]): SearchIndex =>
+  atOnce(indexing(foods));
+
+/** The same index, made in steps: with thousands of foods it takes long enough to be felt. */
+export function* indexing(foods: readonly LabFood[]): Work<SearchIndex> {
+  // The same names, groups and brands come again and again: each is read once.
+  const texts = new Map<string, NameWord[]>();
+  const readOnce = (text: string) => {
+    let words = texts.get(text);
+    if (!words) texts.set(text, (words = nameWords(text)));
+    return words;
+  };
+  const wordsIn = (text: string) => readOnce(text).map(({ word }) => word);
+  const joined = (text: string) => wordsIn(text).join(' ');
   const shared = new Map<string, Map<string, number>>();
   const members = new Map<string, number>();
   for (const food of foods) {
+    yield;
     if (!food.line) continue;
     members.set(food.line, (members.get(food.line) ?? 0) + 1);
     const seen = shared.get(food.line) ?? new Map<string, number>();
     for (const key of new Set(
-      searchWords(`${food.names.ar} ${food.names.en}`).map(keyOf),
+      wordsIn(`${food.names.ar} ${food.names.en}`).map(keyOf),
     ))
       seen.set(key, (seen.get(key) ?? 0) + 1);
     shared.set(food.line, seen);
   }
-  const index = foods.map((food): Indexed => {
+  const index: SearchIndex = [];
+  for (const food of foods) {
+    yield;
     const words = new Map<string, Word>();
     const add = (raw: string, worth: number) => {
       const old = words.get(raw);
       if (old && old.worth >= worth) return;
-      words.set(raw, {
-        raw,
-        ideas: ideas(raw),
-        spellings: spellings(raw),
-        worth,
-      });
+      words.set(raw, { root: rootOf(raw), worth });
     };
     // The first word of a name is what the food is: "رز مفلفل" is rice, "كفتة رز" is not.
     const read = (text: string, worth: number, lead = 0) => {
       let head = true;
-      for (const { word, aside } of nameWords(text)) {
+      for (const { word, aside } of readOnce(text)) {
         add(word, aside ? worth * 0.72 : worth + (head ? lead : 0));
         head &&= CUTS.has(keyOf(word));
         const within = inside(word);
@@ -118,42 +152,49 @@ export function buildSearchIndex(foods: readonly LabFood[]): SearchIndex {
       food.state === 'drained' || (food.group === 'fish' && food.brand);
     if (food.group && !tin) read(GROUP_WORDS[food.group] ?? '', 0.98);
     const line = food.line ? shared.get(food.line) : undefined;
-    return {
+    index.push({
       food,
-      ar: words2(food.names.ar),
-      names: [words2(food.names.ar), words2(food.names.en)],
-      aliases: food.aliases.map(words2),
-      length: searchWords(food.names.ar).length,
+      ar: joined(food.names.ar),
+      names: [joined(food.names.ar), joined(food.names.en)],
+      aliases: food.aliases.map(joined),
+      length: readOnce(food.names.ar).length,
       words: [...words.values()],
       brand: new Set(
         food.brand
-          ? searchWords(`${food.brand.ar} ${food.brand.en}`).map(keyOf)
+          ? wordsIn(`${food.brand.ar} ${food.brand.en}`).map(keyOf)
           : [],
       ),
       own: new Set(
         line
           ? [...words.values()]
-              .map((word) => keyOf(word.raw))
+              .map((word) => keyOf(word.root.raw))
               .filter((key) => line.get(key) !== members.get(food.line!))
           : [],
       ),
-    };
-  });
+    });
+  }
   // "كبدة" or "سوداني" fits several foods, so it is a search word and never the name of one of them.
   const holders = new Map<string, Set<Indexed>>();
-  for (const entry of index)
+  for (const entry of index) {
+    yield;
     for (const word of entry.words)
-      for (const key of word.ideas)
+      for (const key of word.root.ideas)
         (holders.get(key) ?? holders.set(key, new Set()).get(key)!).add(entry);
-  for (const entry of index)
+  }
+  for (const entry of index) {
+    yield;
     entry.aliases = entry.aliases.filter((alias) => {
       const sets = alias
         .split(' ')
         .map((word) => holders.get(keyOf(word)) ?? new Set<Indexed>());
-      return ![...sets[0]!].some(
-        (other) => other !== entry && sets.every((set) => set.has(other)),
-      );
+      // Whoever carries all of them is among the holders of the rarest.
+      const few = sets.reduce((a, b) => (b.size < a.size ? b : a));
+      for (const other of few)
+        if (other !== entry && sets.every((set) => set.has(other)))
+          return false;
+      return true;
     });
+  }
   return index;
 }
 
@@ -170,9 +211,9 @@ function nearly(a: string, b: string): boolean {
   );
 }
 
-const LATIN = /^[a-z]/;
-
 type Term = {
+  /** What was already found out about a word, for the next food that carries it. */
+  met: Map<Root, number>;
   raw: string;
   ideas: readonly string[];
   /** The word being typed right now may stop anywhere. */
@@ -183,27 +224,35 @@ type Term = {
   state: (typeof STATE_WORDS)[string] | undefined;
 };
 
+/** How well one word answers another, whichever food carries it. */
+function meets(term: Term, word: Root): number {
+  let hit = 0;
+  if (word.raw === term.raw) hit = 1;
+  else if (word.ideas[0] === term.ideas[0]) hit = 0.97;
+  // "بلح" may also mean dried dates, after the fresh ones.
+  else if (word.ideas.some((key) => term.ideas.includes(key))) hit = 0.8;
+  else if (/\d/.test(term.raw)) return 0;
+  else if (
+    term.raw.length > 1 &&
+    word.spellings.some((form) => form.startsWith(term.raw))
+  )
+    hit = term.known ? 0.5 : term.open ? 0.84 : 0.6;
+  else if (term.known) return 0;
+  else if (term.raw.length > 2 && word.raw.includes(term.raw)) hit = 0.4;
+  else if (word.spellings.some((form) => nearly(term.raw, form))) hit = 0.55;
+  // An Arabic word is answered by the Arabic name; the English one only helps out.
+  if (hit && !term.latin && word.latin) hit *= 0.85;
+  return hit;
+}
+
 /** How well one word of the query is answered by a food, 0 to about 1.1. null when the food contradicts it. */
 function answer(term: Term, entry: Indexed): number | null {
   let best = 0;
   const { state } = term;
   for (const word of entry.words) {
-    let hit = 0;
-    if (word.raw === term.raw) hit = 1;
-    else if (word.ideas[0] === term.ideas[0]) hit = 0.97;
-    // "بلح" may also mean dried dates, after the fresh ones.
-    else if (word.ideas.some((key) => term.ideas.includes(key))) hit = 0.8;
-    else if (/\d/.test(term.raw)) continue;
-    else if (
-      term.raw.length > 1 &&
-      word.spellings.some((form) => form.startsWith(term.raw))
-    )
-      hit = term.known ? 0.5 : term.open ? 0.84 : 0.6;
-    else if (term.known) continue;
-    else if (term.raw.length > 2 && word.raw.includes(term.raw)) hit = 0.4;
-    else if (word.spellings.some((form) => nearly(term.raw, form))) hit = 0.55;
-    // An Arabic word is answered by the Arabic name; the English one only helps out.
-    if (hit && !term.latin && LATIN.test(word.raw)) hit *= 0.85;
+    let hit = term.met.get(word.root);
+    if (hit === undefined)
+      term.met.set(word.root, (hit = meets(term, word.root)));
     best = Math.max(best, hit * word.worth);
   }
   if (!state) return best;
@@ -213,7 +262,7 @@ function answer(term: Term, entry: Indexed): number | null {
   if (best >= 0.9) return best;
   if (!state.way) return 0.95;
   return entry.words.some(
-    (word) => word.worth >= 0.94 && STATE_WORDS[keyOf(word.raw)]?.way,
+    (word) => word.worth >= 0.94 && STATE_WORDS[keyOf(word.root.raw)]?.way,
   )
     ? null
     : 0.6;
@@ -229,6 +278,9 @@ export type Hit = {
   /** Other flavours of the same product that were folded into this one. */
   more?: number;
 };
+
+/** Sorts as `localeCompare` does, without setting itself up for every pair. */
+const NAMES = new Intl.Collator();
 
 type Found = Hit & { entry: Indexed; least: number; words: number };
 
@@ -305,8 +357,9 @@ export function searchFoods(
   const vocabulary = (raw: string) =>
     ideas(raw)[0] !== raw ||
     spellings(raw).length > 1 ||
-    index.some((entry) => entry.words.some((word) => word.raw === raw));
+    index.some((entry) => entry.words.some((word) => word.root.raw === raw));
   const terms: Term[] = written.map((raw, at) => ({
+    met: new Map(),
     raw,
     ideas: ideas(raw),
     open: at === written.length - 1,
@@ -385,7 +438,7 @@ export function searchFoods(
     });
   }
   const order = (a: Hit, b: Hit) =>
-    b.score - a.score || a.food.names.ar.localeCompare(b.food.names.ar);
+    b.score - a.score || NAMES.compare(a.food.names.ar, b.food.names.ar);
   // A word that only begins like another ("بيض" and "أبيض") does not stand beside real answers.
   const sure = hits.filter((hit) => hit.least >= 0.55);
   // Rare foods fill in only where the usual ones have little to say: "بسب" is on its way to "بسبوسة".

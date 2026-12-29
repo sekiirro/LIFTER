@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Here } from '../../components/auth/Here';
 import { BrandScope } from '../../components/ui/BrandScope';
 import {
   readClientWorkspaceNames,
@@ -33,7 +34,10 @@ export default async function ClientPortalThemeLayout({
         slots={brand.slots}
       >
         <WorkspaceNamesProvider names={names}>
-          <ClientPortalTransitions>{children}</ClientPortalTransitions>
+          {/* A client keeps no unsaved work here. This tells tabs of somebody else on the same browser to stop. */}
+          <Here person="client">
+            <ClientPortalTransitions>{children}</ClientPortalTransitions>
+          </Here>
         </WorkspaceNamesProvider>
         {/* PO release announcements and tours for clients (prompt3 P10 runtime). */}
         <ReleaseHost

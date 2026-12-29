@@ -211,6 +211,12 @@ export function createSync(
   return {
     track,
     flush,
+    /** When everything asked for so far has been tried. */
+    flushed: () =>
+      queue.then(
+        () => undefined,
+        () => undefined,
+      ),
     changed() {
       dirty = true;
       clearTimeout(timer);
@@ -219,6 +225,31 @@ export function createSync(
     /** Published, so the server has moved on by itself. */
     version: (id: Id) => known.get(real.get(id) ?? id)?.version,
     realOf: (id: Id) => real.get(id) ?? id,
+    /** What the server does not have, as it would be sent. Null when some of it could not be sent again later. */
+    unsent():
+      { planId: Id; version: number; document: string; key: string }[] | null {
+      const list = [];
+      for (const p of on.pages()) {
+        const id = real.get(p.id) ?? p.id,
+          k = known.get(id);
+        if (!k) {
+          if (p.blank && !p.name) continue;
+          return null;
+        }
+        if (p.document === k.document) continue;
+        // Changed elsewhere, or not theirs to write: coming back would not bring it back.
+        if (k.stale || k.refused) return null;
+        const key = k.try?.document === p.document ? k.try.key : uuid();
+        k.try = { document: p.document, key };
+        list.push({
+          planId: id,
+          version: k.version,
+          document: p.document,
+          key,
+        });
+      }
+      return list;
+    },
     isDirty: () => dirty || [...known.values()].some((k) => k.stale && k.try),
     isStale: (id: Id) => Boolean(known.get(id)?.stale),
     close() {

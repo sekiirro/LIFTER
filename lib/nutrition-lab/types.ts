@@ -102,8 +102,6 @@ export type LabFood = {
   origin: 'usda' | 'egypt-nni' | 'database' | 'manufacturer' | 'label' | null;
 };
 
-export type LabCatalogue = { version: string; foods: LabFood[] };
-
 /** This coach's own recent use, from their own plans in this workspace. Never names a client. */
 export type LabMemory = {
   foods: {

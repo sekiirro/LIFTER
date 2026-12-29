@@ -1,7 +1,7 @@
 'use server';
 
 /*
- * The Food Library's reads and writes. The list itself is the Nutrition Lab's (`readLabCatalogue`): one catalogue, one
+ * The Food Library's reads and writes. The list itself is the Nutrition Lab's (`readFoodsSince`): one catalogue, one
  * set of rules about what may be offered. The database decides every permission again; these checks only refuse sooner.
  */
 import { getActor } from '../../../lib/auth/actor';
@@ -20,7 +20,8 @@ import {
   type Written,
 } from '../../../lib/food-library/record';
 import type { LibraryFood } from '../../../lib/food-library/ask';
-import { readLabCatalogue } from '../../../lib/nutrition-lab/server';
+import type { Have } from '../../../lib/nutrition-lab/food-parts';
+import { readFoodsSince } from '../../../lib/nutrition-lab/server';
 import { createSessionClient } from '../../../lib/supabase/server';
 
 async function coach() {
@@ -35,20 +36,20 @@ async function coach() {
     : null;
 }
 
-/** The catalogue, skipped when this device already has it, and what only the library shows. */
+/** Of the foods what this device does not have, and what only the library shows. */
 export async function loadLibrary(
-  known?: string,
+  have: Have = null,
   workspaceId: string | null = null,
 ) {
   const ok = await coach();
   if (!ok || (workspaceId !== null && !isUuid(workspaceId))) return null;
-  const [catalogue, desk] = await Promise.all([
-    readLabCatalogue(known),
+  const [foods, desk] = await Promise.all([
+    readFoodsSince(have),
     ok.session.rpc('food_library_desk', { p_workspace_id: workspaceId }),
   ]);
   return {
     person: ok.actor.userId,
-    catalogue,
+    foods,
     desk: desk.error ? null : (desk.data as LibraryDesk),
   };
 }

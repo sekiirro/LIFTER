@@ -3,6 +3,7 @@ import type postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { workoutFixture } from './client-workout-fixture';
 import { sql, twoWorkspaceFixture } from './harness';
+import { foodsSince } from './nutrition-foods-since-fixture';
 
 /*
  * Who may read a food, asked at every door there is: tables, views, searches, functions. A hidden food is only for the
@@ -164,6 +165,8 @@ const DOORS: Record<string, (tx: Tx, id: string) => Promise<boolean>> = {
         foods: { id: string }[];
       }
     ).foods.some((food) => food.id === id),
+  'function nutrition_foods_since': async (t, id) =>
+    (await foodsSince(t))!.some((food) => food.id === id),
   'function food_library_record': async (t, id) =>
     t
       .savepoint((s) => s`select public.food_library_record(${id})`)
@@ -230,6 +233,7 @@ describe('who may read a food', () => {
       const seen = await doorsOpen(tx, staff.po.userId, hidden);
       expect(seen).toContain('function food_library_record');
       expect(seen).not.toContain('function nutrition_lab_catalogue');
+      expect(seen).not.toContain('function nutrition_foods_since');
     }));
   it('a checked food stays open to every coach, and a team keeps what it typed', () =>
     rolledBack(async (tx) => {

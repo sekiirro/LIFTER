@@ -176,31 +176,51 @@ export async function loadTrainerToday(
         });
     }
 
-  // Workspace-wide review deadlines: get_trainer_checkins is assignment-scoped, the directory is not.
-  // One earliest review deadline per client (same value the Clients page shows); deduped.
-  const followupClients = new Set(
+  // Workspace-wide check-ins: get_trainer_checkins is assignment-scoped, the directory is not. It names one check-in per
+  // client. Without a submission nobody has sent it: it waits for the client, and there is nothing to review.
+  const place = (id: string) => items.findIndex((entry) => entry.id === id);
+  const reviewed = new Set(
     items
       .filter((entry) => entry.kind === 'followup')
       .map((entry) => entry.clientId),
   );
+  const seenClients = new Set<string>();
   for (const row of [...mineRows, ...allRows]) {
     if (
       row.urgencyKind !== 'review' ||
       !row.urgencyDueAt ||
-      followupClients.has(row.clientId)
+      seenClients.has(row.clientId)
     )
       continue;
-    followupClients.add(row.clientId);
-    items.push({
-      id: `followup:dir:${row.clientId}`,
-      kind: 'followup',
+    seenClients.add(row.clientId);
+    const week = row.urgencySourceAssignmentId;
+    const known = {
       clientId: row.clientId,
       clientName: displayNameOf(row),
       mine: mineIds.has(row.clientId),
-      dueAt: row.urgencyDueAt,
       eventAt: null,
       href: href(row.clientId, 'checkins'),
-    });
+    };
+    if (!row.urgencySourceSubmissionId) {
+      if (place(`followup:${week}`) < 0 && place(`awaiting:${week}`) < 0)
+        items.push({
+          ...known,
+          id: `awaiting:dir:${row.clientId}`,
+          kind: 'awaiting',
+          dueAt: null,
+        });
+      continue;
+    }
+    /* Sent between the two reads: it waits for the client no longer. */
+    const stale = place(`awaiting:${week}`);
+    if (stale >= 0) items.splice(stale, 1);
+    if (!reviewed.has(row.clientId))
+      items.push({
+        ...known,
+        id: `followup:dir:${row.clientId}`,
+        kind: 'followup',
+        dueAt: row.urgencyDueAt,
+      });
   }
 
   if (food.error || !Array.isArray(food.data)) partial = true;

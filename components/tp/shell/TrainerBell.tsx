@@ -7,15 +7,23 @@
  */
 import { Bell, BellOff, RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useId, useState, useTransition } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ds/Overlays';
 import { useShellCopy } from '../../shell/wo/hooks';
-import {
-  markTrainerNoticeReadAction,
-  readTrainerNoticesAction,
-} from '../../../app/(app)/trainer-actions';
+import { markTrainerNoticeReadAction } from '../../../app/(app)/trainer-actions';
 import { type StaffNotice } from '../../../lib/progress-coaching/food-replacement/notice-projection';
-import { noticeHref, noticeText } from '../../../lib/trainer-portal/notices';
+import {
+  noticeHref,
+  noticesIn,
+  noticeText,
+} from '../../../lib/trainer-portal/notices';
 import { useTpPreview, useTpPreviewData } from './preview';
 
 const bellCopy = {
@@ -36,6 +44,25 @@ const bellCopy = {
     hint: 'قراية الإشعار مش بتقفل المهمة اللي وراه.',
   },
 } as const;
+
+/**
+ * Not the server action itself: the page would not come to life until its answer is there. See the route.
+ * `signed_out`: the session ran out, and the answer would be the sign-in page.
+ */
+async function readNotices(
+  workspaceId?: string,
+): Promise<StaffNotice[] | 'signed_out' | null> {
+  const answer = await fetch(
+    `/api/trainer-notices?workspace=${encodeURIComponent(workspaceId ?? '')}`,
+    {
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30_000),
+    },
+  );
+  if (answer.type === 'opaqueredirect') return 'signed_out';
+  return noticesIn(await answer.json());
+}
 
 export function TrainerBell({
   size,
@@ -68,16 +95,20 @@ export function TrainerBell({
   );
   const [, startTransition] = useTransition();
 
+  /** Then nobody is asked every minute any more. Try again still asks. */
+  const signedOut = useRef(false);
   const fetchNotices = useCallback(() => {
     if (preview) return;
-    readTrainerNoticesAction(workspaceId)
-      .then((result) =>
-        setState(
-          result.status === 'ok'
-            ? { status: 'ok', notices: result.notices }
-            : { status: 'error' },
-        ),
-      )
+    readNotices(workspaceId)
+      .then((notices) => {
+        signedOut.current = notices === 'signed_out';
+        if (notices !== 'signed_out')
+          return setState(
+            notices ? { status: 'ok', notices } : { status: 'error' },
+          );
+        // What is on the screen stays; the next thing they press leads to the sign-in page.
+        setState((was) => (was.status === 'ok' ? was : { status: 'error' }));
+      })
       .catch(() => setState({ status: 'error' }));
   }, [preview, workspaceId]);
 
@@ -91,7 +122,8 @@ export function TrainerBell({
     fetchNotices();
     // Light polling while the tab is visible (same cadence class as the WO bell).
     const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') fetchNotices();
+      if (document.visibilityState === 'visible' && !signedOut.current)
+        fetchNotices();
     }, 60_000);
     return () => window.clearInterval(id);
   }, [fetchNotices, preview]);

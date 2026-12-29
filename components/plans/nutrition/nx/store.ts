@@ -8,6 +8,9 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 import { writeNutritionLab } from '../nutrition-lab-actions';
 import {
   buildFoodIndex,
+  foldedNames,
+  foldingNames,
+  foodIndexing,
   foodKey,
   foodsFromEntries,
   type FoodIndex,
@@ -19,6 +22,9 @@ import {
   undo as undoStep,
   type History,
 } from '../../../../lib/nutrition-lab/history';
+import { openShelf, type Shelf } from '../../../../lib/device/drafts';
+import { isSignOut, stillHere } from '../../../../lib/device/here';
+import { have, listOf } from '../../../../lib/nutrition-lab/food-parts';
 import { mergeDocs, type Conflict } from '../../../../lib/nutrition-lab/merge';
 import {
   days,
@@ -30,12 +36,13 @@ import {
   type ScaleChange,
 } from '../../../../lib/nutrition-lab/ops';
 import {
-  buildSearchIndex,
+  indexing,
   memoryMap,
   type SearchContext,
   type SearchIndex,
 } from '../../../../lib/nutrition-lab/search';
 import { same } from '../../../../lib/nutrition-lab/same';
+import { atOnce, inTurns } from '../../../../lib/nutrition-lab/turns';
 import { normalizeName } from '../../../../lib/nutrition-lab/text';
 import {
   computeTotals,
@@ -44,7 +51,6 @@ import {
 import type {
   ClientNutritionProfile,
   CoachNutritionSettings,
-  LabCatalogue,
   LabFood,
   LabMemory,
 } from '../../../../lib/nutrition-lab/types';
@@ -69,6 +75,7 @@ import {
   loadClientProfile,
   loadDraft,
   loadLabResources,
+  loadMoreFoods,
   loadRevision,
   loadRevisions,
   loadTemplate,
@@ -78,7 +85,7 @@ import {
   type RevisionRow,
 } from './actions';
 import { keptFor } from '../../../../lib/device/kept';
-import { readCachedCatalogue, writeCachedCatalogue } from './cache';
+import { foodNews, readFoods } from './cache';
 import {
   LINES,
   startCalc,
@@ -273,14 +280,13 @@ export type State = {
   reading: { part: string | null } | null;
   /** Another plan is on its way to the screen: this one is no longer to be written in. */
   leaving: boolean;
+  /** False when an edit the server does not have could not be kept on this device either. */
+  kept: boolean;
   /** Counts how often the name was asked for, so its field can answer each time. */
   naming: number;
 };
 
 const PREFS = (userId: string) => `lifter.nx.${userId}`;
-const BACKUP = (userId: string, planId: string) =>
-  `lifter.nx.backup.${userId}.${planId}`;
-
 const PRESETS = (userId: string) => `lifter.nx.goals.${userId}`;
 /** Until the tab closes: a refresh must not lose what was typed, and nothing about a client stays behind. */
 const CALC = (userId: string, clientId: string) =>
@@ -396,6 +402,7 @@ export function createLab(given: LabInit) {
     reading: null,
     leaving: false,
     naming: 0,
+    kept: true,
   };
   /** What the server drew. A part of the page that wakes up late is compared with this, not with what came since. */
   const first = state;
@@ -431,7 +438,13 @@ export function createLab(given: LabInit) {
     keeping = setTimeout(backup, 250);
   };
   /** A template that has no place on the server yet. */
-  const NEW = `new.${init.workspaceId}`;
+  const NEW = 'new';
+  /** Edits the server does not have yet, for this coach only. Open while the page is. */
+  let shelf: Shelf | null = null;
+  const isKept = () => {
+    const kept = shelf?.standing() !== 'lost';
+    if (kept !== state.kept) set({ kept });
+  };
   const backup = () => {
     clearTimeout(keeping);
     const place = state.planId ?? (template ? NEW : null);
@@ -443,12 +456,9 @@ export function createLab(given: LabInit) {
       facts && (facts.goal || facts.tags.length || facts.favourite)
         ? { goal: facts.goal, tags: facts.tags, favourite: facts.favourite }
         : undefined;
-    writeJson(
-      BACKUP(init.userId, place),
-      mine === saved && !chosen
-        ? null
-        : { base: saved, mine, version, facts: chosen },
-    );
+    if (mine === saved && !chosen) shelf?.drop(place);
+    else shelf?.write(place, { base: saved, mine, version, facts: chosen });
+    isKept();
   };
 
   function schedule(delay: number) {
@@ -457,6 +467,8 @@ export function createLab(given: LabInit) {
   }
 
   async function saveOnce(): Promise<boolean> {
+    /* Somebody else is signed in now: nothing of this page may be saved under their name. */
+    if (!stillHere()) return false;
     const doc = state.history.present;
     if (doc === saved) {
       if (state.save !== 'saved') set({ save: 'saved' });
@@ -550,6 +562,7 @@ export function createLab(given: LabInit) {
   async function saveTemplate(): Promise<boolean> {
     if (state.save === 'saving' || state.save === 'conflict' || !free())
       return false;
+    if (!stillHere()) return false;
     const doc = state.history.present;
     const name = nameOf(doc.title, init.locale).trim();
     if (doc === saved && state.planId) {
@@ -599,10 +612,15 @@ export function createLab(given: LabInit) {
               'القالب ما اتحفظش: فيه أكلة أو كمية مش مظبوطة.',
               'Not saved: a food or an amount in it is not valid.',
             )
-          : t(
-              'القالب ما اتحفظش. تعديلك محفوظ على الجهاز، جرّب تاني.',
-              'The template was not saved. Your edit is kept on this device; try again.',
-            ),
+          : state.kept
+            ? t(
+                'القالب ما اتحفظش. تعديلك محفوظ على الجهاز، جرّب تاني.',
+                'The template was not saved. Your edit is kept on this device; try again.',
+              )
+            : t(
+                'القالب ما اتحفظش. ما تقفلش الصفحة، وجرّب تاني.',
+                'The template was not saved. Keep the page open and try again.',
+              ),
         { tone: 'bad' },
       );
       return false;
@@ -611,7 +629,7 @@ export function createLab(given: LabInit) {
     version = result.version;
     saved = doc;
     if (first) {
-      writeJson(BACKUP(init.userId, NEW), null);
+      shelf?.drop(NEW);
       window.history.replaceState(
         window.history.state,
         '',
@@ -1027,7 +1045,7 @@ export function createLab(given: LabInit) {
       return null;
     }
     carried = { clientId: init.clientId, notice };
-    writeJson(BACKUP(init.userId, row.id), null);
+    shelf?.drop(row.id);
     leave();
     return plans[0] ? `${init.base}&plan=${plans[0].id}` : init.base;
   }
@@ -1100,8 +1118,10 @@ export function createLab(given: LabInit) {
   }
 
   /* ---- Foods, memory, client ----------------------------------------------------------------- */
+  /** The list's own index, made once for a list. Foods of the plan and foods met on the way are laid over it. */
+  let listed: FoodIndex | undefined;
   function reindex() {
-    const next = buildFoodIndex(catalogueFoods, extraFoods);
+    const next = atOnce(foodIndexing([], extraFoods, listed));
     show(state.doc, { index: next });
   }
   function learn(foods: readonly LabFood[]) {
@@ -1124,10 +1144,7 @@ export function createLab(given: LabInit) {
       const text = normalizeName(tag.label);
       if (text.length > 2)
         for (const food of catalogueFoods)
-          if (
-            normalizeName(food.names.ar).includes(text) ||
-            normalizeName(food.names.en).includes(text)
-          )
+          if (foldedNames(food).some((name) => name.includes(text)))
             disliked.add(food.id);
     }
     const weighing = state.profile?.weighing?.value ?? '';
@@ -1146,35 +1163,47 @@ export function createLab(given: LabInit) {
     });
   }
 
-  function takeCatalogue(catalogue: LabCatalogue) {
-    catalogueFoods = catalogue.foods;
-    set({
-      search: buildSearchIndex(catalogue.foods),
-      catalogue: 'ready',
-    });
+  let taking = 0;
+  /** A new list of foods. It is made ready beside the page, in short turns, and shown when all of it is. */
+  async function takeFoods(foods: LabFood[]) {
+    const mine = ++taking;
+    const wanted = () => alive && mine === taking;
+    const search = await inTurns(indexing(foods), wanted);
+    const index = search && (await inTurns(foodIndexing(foods), wanted));
+    if (!index || !(await inTurns(foldingNames(foods), wanted))) return;
+    if (!wanted()) return;
+    catalogueFoods = foods;
+    listed = index;
+    set({ search, catalogue: 'ready' });
     reindex();
     refreshContext();
   }
 
   async function loadResources() {
-    const key = `lab:${init.workspaceId}`;
     keptFor(init.userId);
-    const cached = await readCachedCatalogue(init.userId, key);
-    if (cached && alive) takeCatalogue(cached);
-    const answer = await loadLabResources(
-      init.workspaceId,
-      cached?.version,
-    ).catch(() => null);
+    const kept = await readFoods(init.userId);
+    if (!alive) return;
+    const asked = loadLabResources(init.workspaceId, have(kept)).catch(
+      () => null,
+    );
+    // What this device has is there at once, whatever becomes of the question.
+    const old = listOf(kept);
+    if (old) void takeFoods(old);
+    const answer = await asked;
     if (!alive) return;
     // Somebody else signed in from another tab: the answer is theirs, this lab is not.
     const loaded = answer?.person === init.userId ? answer : null;
-    if (!loaded || loaded.catalogue.status !== 'ok') {
-      if (!cached) set({ catalogue: 'failed' });
-    } else if ('catalogue' in loaded.catalogue) {
-      takeCatalogue(loaded.catalogue.catalogue);
-      void writeCachedCatalogue(init.userId, key, loaded.catalogue.catalogue);
-    }
-    if (!loaded) return;
+    if (loaded) takeResources(loaded);
+    const news = loaded?.foods
+      ? await foodNews(init.userId, kept, loaded.foods, loadMoreFoods)
+      : null;
+    if (!alive) return;
+    if (news?.status === 'new') await takeFoods(news.foods);
+    else if (!old) set({ catalogue: 'failed' });
+  }
+  function takeResources(
+    loaded: NonNullable<Awaited<ReturnType<typeof loadLabResources>>>,
+  ) {
     const patch: Partial<State> = { memory: loaded.memory };
     if (loaded.settings.status === 'ok') {
       const fresh = loaded.settings.version === 0;
@@ -1506,13 +1535,25 @@ export function createLab(given: LabInit) {
     }
     carried = null;
     const place = state.planId ?? (template ? NEW : null);
-    if (place) {
-      const kept = readJson<{
+    const own = (shelf = openShelf(
+      init.userId,
+      template
+        ? { kind: 'nutrition_template', workspace: init.workspaceId }
+        : {
+            kind: 'nutrition_plan',
+            workspace: init.workspaceId,
+            client: init.clientId,
+          },
+    ));
+    own.onChange(isKept);
+    const bringBack = () => {
+      if (!place) return;
+      const kept = own.read<{
         base: Doc;
         mine: Doc;
         version: number;
         facts?: Partial<TemplateFacts>;
-      }>(BACKUP(init.userId, place));
+      }>(place);
       if (kept?.facts && state.template && !state.planId)
         set({ template: { ...state.template, ...kept.facts } });
       if (kept?.mine && state.history.present === saved) {
@@ -1540,7 +1581,11 @@ export function createLab(given: LabInit) {
           askAbout(kept);
         } else backup();
       }
-    }
+    };
+    if (place && own.waits(place))
+      void own.ready().then((open) => {
+        if (open && alive && shelf === own) bringBack();
+      });
     const online = () => {
       attempt = 0;
       if (state.history.present !== saved && state.save !== 'conflict')
@@ -1554,6 +1599,16 @@ export function createLab(given: LabInit) {
     const leaving = (event: BeforeUnloadEvent) => {
       if (state.history.present === saved) return;
       backup();
+      /* Signing out: what is kept for this coach alone is still theirs afterwards. */
+      if (isSignOut(event)) {
+        /* A plan that clashes with another version may not come back by itself. */
+        if (
+          own.standing() !== 'kept' ||
+          (!template && state.save === 'conflict')
+        )
+          event.preventDefault();
+        return;
+      }
       /* A template is saved only by its button, so leaving it unsaved is always worth a question. */
       if (template) return event.preventDefault();
       /* The owner's shell asks this too, before its own links. Then the page stays, and what is written is saved on the
@@ -1573,7 +1628,9 @@ export function createLab(given: LabInit) {
     if (!template) void loadProfile();
     return () => {
       keepPlace();
-      void flush().then(keepPlace);
+      void flush()
+        .then(keepPlace)
+        .finally(() => own.close());
       alive = false;
       clearTimeout(timer);
       clearTimeout(noticeTimer);

@@ -50,6 +50,7 @@ import {
   type Screen,
   type Tour,
 } from '../../../lib/platform-owner/releases';
+import { isSignOut } from '../../../lib/device/here';
 import { pageFor } from '../../../lib/platform-owner/tour-pages';
 import {
   mapSet,
@@ -284,10 +285,14 @@ export function Editor({
   }, [save, clash, locked, row, store]);
   useEffect(() => {
     if (save === 'saved' || locked) return;
-    const stay = (e: BeforeUnloadEvent) => e.preventDefault();
+    const stay = (e: BeforeUnloadEvent) => {
+      // Signing out: words kept for this person alone are still theirs afterwards.
+      if (isSignOut(e) && !clash && desk.shelter(row)) return;
+      e.preventDefault();
+    };
     window.addEventListener('beforeunload', stay);
     return () => window.removeEventListener('beforeunload', stay);
-  }, [save, locked]);
+  }, [save, locked, clash, desk, row]);
   // However the page is left (our button, the browser's Back, a link), the last words are saved on the way out.
   const live = useRef({
     row,

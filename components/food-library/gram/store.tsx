@@ -11,8 +11,10 @@ import type { MatchBy } from '../../../lib/nutrition-lab/equivalents';
 import {
   buildSearchIndex,
   type SearchIndex,
+  indexing,
 } from '../../../lib/nutrition-lab/search';
 import { suggestFoods } from '../../../lib/nutrition-lab/equivalents';
+import { inTurns } from '../../../lib/nutrition-lab/turns';
 import type { NutritionQuantity } from '../../../lib/plans/nutrition/types';
 import {
   answerOf,
@@ -148,6 +150,8 @@ export function gather(
   return out;
 }
 
+const offered = (food: LibraryFood) => !food.hidden;
+
 export class LibraryStore {
   private state: State;
   private listeners = new Set<() => void>();
@@ -166,13 +170,26 @@ export class LibraryStore {
   };
 
   fill(foods: LibraryFood[], deskFailed = false) {
-    const offered = foods.filter((food) => !food.hidden);
+    this.filling++;
+    this.show(foods, buildSearchIndex(foods.filter(offered)), deskFailed);
+  }
+  private filling = 0;
+  /** The same for a whole list: made ready in short turns, so nobody waits beside it. False when a newer one came. */
+  async fillInTurns(foods: LibraryFood[], deskFailed = false) {
+    const mine = ++this.filling;
+    const wanted = () => mine === this.filling;
+    const index = await inTurns(indexing(foods.filter(offered)), wanted);
+    if (!index || !wanted()) return false;
+    this.show(foods, index, deskFailed);
+    return true;
+  }
+  private show(foods: LibraryFood[], index: SearchIndex, deskFailed: boolean) {
     this.set((s) => ({
       status: 'ready',
       foods,
       byId: new Map(foods.map((food) => [food.id, food])),
-      index: buildSearchIndex(offered),
-      twoWay: twoWayFamilies(offered),
+      index,
+      twoWay: twoWayFamilies(foods.filter(offered)),
       deskFailed,
       open: s.open && foods.some((food) => food.id === s.open) ? s.open : null,
       beside:

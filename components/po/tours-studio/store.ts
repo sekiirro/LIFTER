@@ -91,18 +91,39 @@ type Trail = {
 };
 /** What the server is known to hold beside the tour itself. */
 type Held = { revision: number; draft: string | null };
-type Kept = Record<string, { tour: Tour; revision: number }>;
+export type Kept = Record<string, { tour: Tour; revision: number }>;
 
 const SAVE_AFTER = 700;
 const RETRY = [2500, 8000];
 const LOST = { ok: false as const, code: 'unavailable' };
+
+/** Edits that are not on the server yet, on this device. */
+export type Keeping = {
+  /** Whether what is here can be read now. If not, `ready` says when. */
+  open: boolean;
+  ready: Promise<boolean>;
+  read: () => Kept;
+  write: (kept: Kept) => void;
+  close?: () => void;
+};
+/** A name in the browser's storage for a sample, which holds nobody's words. The real page brings its own. */
+export type Keep = string | (() => Keeping);
+const sample = (name: string): Keeping => ({
+  open: true,
+  ready: Promise.resolve(true),
+  read: () => JSON.parse(window.localStorage.getItem(name) ?? '{}') as Kept,
+  write: (kept) =>
+    Object.keys(kept).length
+      ? window.localStorage.setItem(name, JSON.stringify(kept))
+      : window.localStorage.removeItem(name),
+});
 
 export function useToursStore(input: {
   tours: readonly GivenTour[];
   releases: Release[];
   port: ToursPort;
   /** Where edits that are not on the server yet are kept on this device. */
-  keep: string;
+  keep: Keep;
 }) {
   const { port, keep } = input;
   /** What people get, as far as this page knows. */
@@ -233,11 +254,15 @@ export function useToursStore(input: {
   }, [heldBy]);
 
   // Unsaved words survive a closed tab.
-  useEffect(() => {
+  const keeping = useRef<Keeping | null>(null);
+  const bringBack = (from: Keeping, before: Record<string, Tour>) => {
     try {
-      const raw = window.localStorage.getItem(keep);
-      const all = Object.entries(raw ? (JSON.parse(raw) as Kept) : {}).filter(
-        ([, k]) => Array.isArray(k?.tour?.steps) && k.tour.steps.length > 0,
+      const all = Object.entries(from.read()).filter(
+        ([id, k]) =>
+          Array.isArray(k?.tour?.steps) &&
+          k.tour.steps.length > 0 &&
+          // Written in again while this was being opened: that is newer.
+          editsRef.current[id] === before[id],
       );
       const mine: Record<string, Tour> = {};
       const met: Record<string, Clash> = {};
@@ -276,6 +301,18 @@ export function useToursStore(input: {
     } catch {
       /* private mode: nothing was kept */
     }
+  };
+  useEffect(() => {
+    const own = typeof keep === 'string' ? sample(keep) : keep();
+    const before = editsRef.current;
+    let on = true;
+    keeping.current = own;
+    if (own.open) bringBack(own, before);
+    else void own.ready.then((open) => open && on && bringBack(own, before));
+    return () => {
+      on = false;
+      own.close?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for what this page was opened with
   }, [keep]);
   useEffect(() => {
@@ -297,9 +334,7 @@ export function useToursStore(input: {
             { tour, revision: held.current.get(id)?.revision ?? 0 },
           ]),
       );
-      if (Object.keys(list).length)
-        window.localStorage.setItem(keep, JSON.stringify(list));
-      else window.localStorage.removeItem(keep);
+      keeping.current?.write(list);
     } catch {
       /* the page still holds them */
     }
