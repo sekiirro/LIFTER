@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { fold } from '../../../lib/exercise-catalog/search';
 import type { Exercise } from '../../../lib/exercise-catalog/types';
 import {
   NUMBER_FIELDS,
@@ -249,6 +250,15 @@ export function Record({
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
+  /** Two exercises under one name cannot be told apart in a plan. */
+  const taken = (v: string) => {
+    const said = fold(v);
+    const other = open.find(
+      (x) =>
+        x.key !== e.key && [x.en, x.ar].some((n) => !!n && fold(n) === said),
+    );
+    return other ? t.nameTaken(nameOf(other, locale)) : null;
+  };
   const canShape = port.owns && !workspace ? true : !!e.workspace;
   const walk = useMemo(
     () =>
@@ -514,6 +524,7 @@ export function Record({
                 label={t.englishName}
                 empty={t.englishName}
                 lang="en"
+                check={taken}
                 onSave={(v) => v && put({ en: v })}
               />
               <Line
@@ -521,6 +532,7 @@ export function Record({
                 label={t.arabicName}
                 empty={t.noArabic}
                 lang="ar"
+                check={taken}
                 onSave={(v) => put({ ar: v || null })}
               />
               <button
