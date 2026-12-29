@@ -56,7 +56,14 @@ import { accentOf, PageMark, Price, Tile } from './ui';
 
 type Step = 'pack' | 'terms' | 'ready' | 'message';
 
-export function RegistrationLinks({ start: asked }: { start?: string }) {
+export function RegistrationLinks({
+  start: asked,
+  onLeave,
+}: {
+  start?: string;
+  /** Put away without a link: back to where it was asked for. */
+  onLeave?: () => void;
+}) {
   const { t, locale } = useWords();
   const c = copyFor(locale);
   const shell = useDeckContext()!;
@@ -78,6 +85,7 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
   const [open, setOpen] = useState(false);
   /* Sent here for one package: until its dialog stands, nothing else is shown. */
   const [coming, setComing] = useState(!!asked);
+  const visit = useRef(!!asked && !!onLeave);
   const [step, setStep] = useState<Step>('pack');
   const [made, setMade] = useState<Link | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -118,7 +126,9 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
     if (tile && made) tile.style.opacity = '0';
     setOpen(false);
     hold(false);
+    if (visit.current && !made) setComing(true);
     if (made) {
+      visit.current = false;
       arrive(made);
       setArrived({
         id: made.id,
@@ -520,6 +530,10 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
         onGone={() => {
           setAddress(null);
           m.close();
+          if (visit.current) {
+            visit.current = false;
+            return onLeave?.();
+          }
           /* Opened with a key, there was nothing to go back to. */
           const at = document.activeElement;
           if (at === document.body || box.current?.contains(at))

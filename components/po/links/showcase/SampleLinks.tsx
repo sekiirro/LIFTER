@@ -24,13 +24,17 @@ function answer(scene: string) {
 export function SampleLinks({
   scene,
   start,
+  onLeave,
 }: {
   scene: string;
   start?: string;
+  onLeave?: () => void;
 }) {
   const [first] = useState(() => {
     if (typeof window !== 'undefined') answer(scene);
     return Promise.resolve(firstFor(scene));
   });
-  return <LiveLinks ws="ws-nile" first={first} start={start} />;
+  return (
+    <LiveLinks ws="ws-nile" first={first} start={start} onLeave={onLeave} />
+  );
 }

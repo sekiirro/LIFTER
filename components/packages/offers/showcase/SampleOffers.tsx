@@ -48,6 +48,7 @@ function Place({
   children: ReactNode;
 }) {
   const path = usePathname();
+  const router = useRouter();
   const q = useSearchParams();
   const ws = useDeckContext()?.ws?.id;
   if (/\/registration-links$/.test(path))
@@ -56,6 +57,7 @@ function Place({
         key={ws}
         scene="full"
         start={q.get('package') ?? undefined}
+        onLeave={() => router.back()}
       />
     );
   return /\/packages$/.test(path) ? (
