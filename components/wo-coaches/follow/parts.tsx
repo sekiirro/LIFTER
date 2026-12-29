@@ -1,15 +1,20 @@
 'use client';
 
 import { ArrowRight, MessageCircleReply } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Item } from '../data';
 import { dayText, Head, useDesk } from '../kit';
 import { firstOf } from '../words';
 import type { useQueue } from './pick';
 
-export function Top({ q }: { q: ReturnType<typeof useQueue> }) {
-  /* The pile's own margin counts; the head does not say it again. */
-  const short = q.d.look === '4';
-  const { d, total, late, coach, from } = q;
+export function Top({
+  q,
+  children,
+}: {
+  q: ReturnType<typeof useQueue>;
+  children?: ReactNode;
+}) {
+  const { d, coach, from } = q;
   const { t } = d;
   return (
     <>
@@ -26,14 +31,10 @@ export function Top({ q }: { q: ReturnType<typeof useQueue> }) {
       <Head
         mark={<MessageCircleReply size={27} strokeWidth={2.2} />}
         title={t.follow}
+        side={children}
       >
-        {short ? null : total.length ? (
-          <span>{t.waitingReview(total.length)}</span>
-        ) : (
-          <span>{t.none}</span>
-        )}
-        {late && !short ? <span>{t.lateN(late)}</span> : null}
         <span>{t.unsent(d.world.unsent)}</span>
+        {d.done.length ? <span>{t.done(d.done.length)}</span> : null}
       </Head>
     </>
   );

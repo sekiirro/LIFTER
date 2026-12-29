@@ -5,25 +5,23 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { OwnerFixtures } from '../po/deck-showcase/OwnerFixtures';
 import { useDeckContext } from '../po/deck/context';
-import { Shelf } from './board/Shelf';
-import { Stage } from './board/Stage';
-import { Steps } from './board/Steps';
+import { Arena } from './board/Arena';
+import { Hall } from './board/Hall';
+import { Stair } from './board/Stair';
 import { worldOf, type Case, type Item } from './data';
-import { DeskBoard } from './follow/Desk';
-import { Names } from './follow/Names';
-import { Pile } from './follow/Pile';
-import { Sheets } from './follow/Sheets';
+import { Bands } from './follow/Bands';
+import { Beside } from './follow/Beside';
+import { Lanes } from './follow/Lanes';
 import { byAge, DeskContext, type Act, type Desk } from './kit';
-import { Days } from './team/Days';
 import { LineUp } from './team/LineUp';
-import { LoadMap } from './team/LoadMap';
 import { wordsFor } from './words';
 import './base.css';
 
+const Grouped = () => <LineUp groups />;
 const PAGES = {
-  team: [LineUp, LoadMap, Days],
-  follow: [Names, Sheets, DeskBoard, Pile],
-  board: [Steps, Shelf, Stage],
+  team: [LineUp, Grouped],
+  follow: [Lanes, Bands, Beside],
+  board: [Arena, Hall, Stair],
 } as const;
 
 export function Sample({
@@ -68,7 +66,7 @@ function Room({
   const [acts, setActs] = useState<Record<string, Act>>({});
   const [done, setDone] = useState<Item[]>([]);
   const l = deck.locale;
-  const look = search.get('look') ?? (/check-ins$/.test(path) ? '4' : '1');
+  const look = search.get('look') ?? '1';
   const lose = search.get('answer') === 'lost';
   const wsId = deck.ws?.id;
   const put = useCallback(

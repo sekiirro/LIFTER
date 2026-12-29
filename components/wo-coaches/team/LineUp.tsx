@@ -1,40 +1,41 @@
 'use client';
 
 /**
- * The coaches stand side by side, all the same size, on the work that waits for them. The ground under the chosen one rises
- * out of that work, so it is clear whose it is; the sentence says which client waits, never who is at fault.
+ * The coaches stand side by side, all the same size, right behind the work that waits for them: whoever is chosen steps up
+ * and the light around them falls on the work below. The sentence says which client waits, never who is at fault, and the
+ * first line of the work is that same client.
  */
 import {
-  ChevronRight,
+  ChevronDown,
   ClipboardList,
+  Layers,
   MessageCircleReply,
   Repeat2,
   UsersRound,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import type { CSSProperties } from 'react';
-import { KINDS, type Kind } from '../data';
-import { Head } from '../kit';
-import { firstOf } from '../words';
+import { motion } from 'motion/react';
+import { useState, type CSSProperties } from 'react';
 import { Peep } from '../../po/people/Peep';
-import { useOpen, useSeats } from './pick';
+import { KINDS, type Item, type Kind } from '../data';
+import { Face, Head, useDesk, useSettle } from '../kit';
+import { firstOf } from '../words';
+import { useOpen, useSeats, type Seat } from './pick';
 import './team.css';
 
 const ICON = {
+  all: Layers,
   checkin: MessageCircleReply,
   plan: ClipboardList,
   swap: Repeat2,
-} satisfies Record<Kind, unknown>;
-const PER = 4;
+} satisfies Record<Kind | 'all', unknown>;
 
-export function LineUp() {
+export function LineUp({ groups }: { groups?: boolean }) {
   const { d, seats, on, choose } = useSeats();
   const { t } = d;
   const open = useOpen();
   const top = on.oldest;
-  const line = top
-    ? t.waitsFor(top.kind, top.name, firstOf(on.c.name), top.hours)
-    : null;
+  const first = firstOf(on.c.name);
+  const say = top ? t.waitsFor(top.kind, first, top.hours) : null;
   return (
     <>
       <Head mark={<UsersRound size={28} strokeWidth={2.2} />} title={t.team}>
@@ -46,147 +47,230 @@ export function LineUp() {
         </span>
       </Head>
       <section
-        className="t1"
+        className="tl"
+        data-groups={groups || undefined}
         style={{ '--seats': seats.length } as CSSProperties}
       >
-        <div className="t1-say" aria-live="polite">
-          {/* The new sentence is there before the old one is gone: at no moment does nobody speak. */}
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={on.c.id + (top?.id ?? '')}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.16 } }}
-              exit={{ opacity: 0, transition: { duration: 0.06 } }}
+        <i className="tl-panel" aria-hidden />
+        <div className="tl-people" role="group" aria-label={t.team}>
+          {seats.map((s) => (
+            <button
+              key={s.c.id}
+              type="button"
+              aria-pressed={s === on}
+              onClick={() => choose(s.c.id)}
+              aria-label={`${s.c.name}. ${t.clients(s.c.clients)}. ${s.oldest ? t.carry(s.items.length, s.oldest.hours) : t.free}`}
             >
+              <span className="tl-body" data-paint="mono">
+                <i />
+                <Peep f={s.c.figure} />
+              </span>
+              <span className="tl-name">
+                <b>
+                  <bdi className="tl-full">
+                    {s.c.name.replaceAll('-', '\u2011')}
+                  </bdi>
+                  <bdi className="tl-first">{firstOf(s.c.name)}</bdi>
+                </b>
+                <strong className="ec-num">{t.count(s.items.length)}</strong>
+                <small className="ec-num">{t.clients(s.c.clients)}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+        {/* Everything below belongs to one person and changes in one go, so nobody's client is ever seen beside another coach. */}
+        <div
+          className="tl-say"
+          key={`say${on.c.id}${top?.id}`}
+          aria-live="polite"
+        >
+          {top && say ? (
+            <>
               <h2>
-                {line ? (
-                  <>
-                    {line[0]} <span>{line[1]}</span>
-                  </>
-                ) : (
-                  t.calm(firstOf(on.c.name))
-                )}
+                <small>{say[0]}</small> <bdi>{top.name}</bdi>{' '}
+                <span>
+                  {say[1]} <em>{say[2]}</em>
+                </span>
               </h2>
-              {top ? (
-                <button
-                  type="button"
-                  className="ec-do"
-                  onClick={() => open(top)}
-                >
-                  {t.open[top.kind]}
-                </button>
-              ) : null}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        <div className="t1-people" role="group" aria-label={t.team}>
-          {seats.map((s) => {
-            const lit = s === on;
-            return (
-              <button
-                key={s.c.id}
-                type="button"
-                aria-pressed={lit}
-                onClick={() => choose(s.c.id)}
-                aria-label={`${s.c.name}. ${t.clients(s.c.clients)}. ${s.oldest ? t.carry(s.items.length, s.oldest.hours) : t.free}`}
-              >
-                <span className="t1-body" data-paint="mono">
-                  <i className="t1-light" />
-                  <Peep f={s.c.figure} />
-                </span>
-                <i className="t1-ground" />
-                <span className="t1-name">
-                  <b>
-                    <bdi className="t1-full">
-                      {s.c.name.replaceAll('-', '\u2011')}
-                    </bdi>
-                    <bdi className="t1-first">{firstOf(s.c.name)}</bdi>
-                  </b>
-                  <strong className="ec-num">
-                    <span>
-                      {s.oldest
-                        ? t.carry(s.items.length, s.oldest.hours)
-                        : t.free}
-                    </span>
-                    <span>{s.oldest ? t.wait(s.oldest.hours) : '✓'}</span>
-                  </strong>
-                  <em className="ec-num">{t.count(s.items.length)}</em>
-                  <small className="ec-num">{t.clients(s.c.clients)}</small>
-                </span>
+              <button type="button" className="ec-do" onClick={() => open(top)}>
+                {t.open[top.kind]}
               </button>
-            );
-          })}
+            </>
+          ) : (
+            <h2>
+              <bdi>{t.calm(first)}</bdi>
+            </h2>
+          )}
         </div>
-        <div className="t1-work" aria-live="polite">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={on.c.id}
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: 1,
-                transition: { duration: 0.18, delay: 0.04 },
-              }}
-              exit={{ opacity: 0, transition: { duration: 0.06 } }}
-            >
-              {on.items.length ? (
-                KINDS.map((k) => {
-                  const list = on.items.filter((i) => i.kind === k);
-                  /* The one in the sentence leads its list as well: a count and its rows must agree. */
-                  const rows = list.slice(0, PER);
-                  const Icon = ICON[k];
-                  return list.length ? (
-                    <section key={k}>
-                      <h3>
-                        <i>
-                          <Icon size={18} strokeWidth={2.2} aria-hidden />
-                        </i>
-                        {t.kinds[k]}{' '}
-                        <span className="ec-num">{list.length}</span>
-                        {k === 'checkin' ? (
-                          <button
-                            type="button"
-                            className="ec-link"
-                            onClick={() =>
-                              d.go('trainer-check-ins', {
-                                coach: on.c.id,
-                                from: 'team',
-                              })
-                            }
-                          >
-                            {t.every(list.length)}
-                          </button>
-                        ) : null}
-                      </h3>
-                      <ul>
-                        {rows.map((i) => (
-                          <li key={i.id} data-top={i === top || undefined}>
-                            <button type="button" onClick={() => open(i)}>
-                              <span>
-                                <bdi>{i.name}</bdi>
-                                {i.handle ? (
-                                  <small dir="ltr">{i.handle}</small>
-                                ) : null}
-                              </span>
-                              <b className="ec-num">{t.wait(i.hours)}</b>
-                              <ChevronRight
-                                size={16}
-                                className="dk-flip"
-                                aria-hidden
-                              />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  ) : null;
-                })
-              ) : (
-                <p className="t1-calm">{d.open.length ? t.free : t.calmAll}</p>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        {on.items.length ? (
+          groups ? (
+            <Groups key={on.c.id} s={on} open={open} />
+          ) : (
+            <Oldest key={on.c.id} s={on} open={open} />
+          )
+        ) : (
+          <p className="tl-calm">{d.open.length ? '' : t.calmAll}</p>
+        )}
       </section>
     </>
+  );
+}
+
+function Line({
+  i,
+  n,
+  top,
+  kind,
+  open,
+}: {
+  i: Item;
+  n: number;
+  top: boolean;
+  kind?: boolean;
+  open: (i: Item) => void;
+}) {
+  const settle = useSettle();
+  const Icon = ICON[i.kind];
+  return (
+    <motion.li
+      data-top={top || undefined}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        ...settle,
+        delay: settle.duration === 0 ? 0 : Math.min(n, 10) * 0.014,
+      }}
+    >
+      <button type="button" onClick={() => open(i)}>
+        <WaitText h={i.hours} />
+        <span>
+          <bdi>{i.name}</bdi>
+          {i.handle ? <small dir="ltr">{i.handle}</small> : null}
+        </span>
+        {kind ? <Icon size={18} strokeWidth={2} aria-hidden /> : null}
+      </button>
+    </motion.li>
+  );
+}
+function WaitText({ h }: { h: number }) {
+  const d = useDesk();
+  return <strong className="ec-num">{d.t.wait(h)}</strong>;
+}
+
+/** The oldest first, whatever they are; one kind at a time is one press away, with its count always in sight. */
+function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
+  const d = useDesk();
+  const { t } = d;
+  const settle = useSettle();
+  const [kind, setKind] = useState<Kind | 'all'>('all');
+  const [whole, setWhole] = useState(false);
+  const has = KINDS.filter((k) => s.items.some((i) => i.kind === k));
+  const tabs = has.length > 1 ? (['all', ...has] as const) : has;
+  const now = has.length > 1 ? kind : has[0]!;
+  const list = s.items.filter((i) => now === 'all' || i.kind === now);
+  const rows = whole ? list : list.slice(0, 10);
+  return (
+    <>
+      <div className="tl-kinds" role="group" aria-label={firstOf(s.c.name)}>
+        {tabs.map((k) => {
+          const mine = s.items.filter((i) => k === 'all' || i.kind === k);
+          const Icon = ICON[k];
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={k === now}
+              onClick={() => {
+                setKind(k);
+                setWhole(false);
+              }}
+            >
+              {k === now ? (
+                <motion.i layoutId="tl-kind" transition={settle} />
+              ) : null}
+              <Icon size={24} strokeWidth={2} aria-hidden />
+              <span>
+                {k === 'all' ? t.allKinds : t.kinds[k]}
+                <small className="ec-num">{t.since1(mine[0]!.hours)}</small>
+              </span>
+              <b className="ec-num">{mine.length}</b>
+            </button>
+          );
+        })}
+      </div>
+      <div className="tl-list">
+        <h3>
+          <Face f={s.c.figure} />
+          {now === 'all' ? t.allKinds : t.kinds[now]}{' '}
+          <bdi>{firstOf(s.c.name)}</bdi>
+        </h3>
+        <ul
+          key={now}
+          data-one={rows.length < 4 || undefined}
+          style={{ '--half': Math.ceil(rows.length / 2) } as CSSProperties}
+        >
+          {rows.map((i, n) => (
+            <Line
+              key={i.id}
+              i={i}
+              n={n}
+              top={i === s.oldest}
+              kind={now === 'all'}
+              open={open}
+            />
+          ))}
+        </ul>
+        {list.length > rows.length || whole ? (
+          <button
+            type="button"
+            className="tl-more ec-link"
+            aria-expanded={whole}
+            onClick={() => setWhole((x) => !x)}
+          >
+            {whole ? t.less : t.more(list.length - rows.length)}
+            <ChevronDown size={17} aria-hidden />
+          </button>
+        ) : null}
+      </div>
+    </>
+  );
+}
+/** Three groups side by side, each with its own oldest first. */
+function Groups({ s, open }: { s: Seat; open: (i: Item) => void }) {
+  const d = useDesk();
+  const { t } = d;
+  const [whole, setWhole] = useState<Kind | null>(null);
+  return (
+    <div className="tl-groups">
+      {KINDS.map((k) => {
+        const list = s.items.filter((i) => i.kind === k);
+        const Icon = ICON[k];
+        const rows = whole === k ? list : list.slice(0, 4);
+        return list.length ? (
+          <section key={k}>
+            <h3>
+              <Icon size={26} strokeWidth={2} aria-hidden />
+              <b className="ec-num">{list.length}</b> {t.kinds[k]}
+            </h3>
+            <ul>
+              {rows.map((i, n) => (
+                <Line key={i.id} i={i} n={n} top={i === s.oldest} open={open} />
+              ))}
+            </ul>
+            {list.length > 4 ? (
+              <button
+                type="button"
+                className="tl-more ec-link"
+                aria-expanded={whole === k}
+                onClick={() => setWhole(whole === k ? null : k)}
+              >
+                {whole === k ? t.less : t.more(list.length - 4)}
+                <ChevronDown size={17} aria-hidden />
+              </button>
+            ) : null}
+          </section>
+        ) : null;
+      })}
+    </div>
   );
 }

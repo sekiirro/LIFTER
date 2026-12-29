@@ -45,15 +45,20 @@ const AR = {
   /** The request is the subject, never the coach and never a guess about who the client is. */
   waitsFor: (
     kind: Kind,
-    who: string,
     coach: string,
     h: number,
-  ): [string, string] => [
+  ): [string, string, string] => [
+    kind === 'swap' ? 'طلب تغيير أكل' : AR.kind[kind],
     kind === 'swap'
-      ? `طلب تغيير الأكل بتاع ${iso(who)} مستني رد ${iso(coach)}`
-      : `${AR.kind[kind]} ${iso(who)} مستنية ${iso(coach)}`,
-    `من ${AR.wait(h)}.`,
+      ? `مستني رد ${iso(coach)}`
+      : kind === 'plan'
+        ? `مستنية ${iso(coach)} يبعتها`
+        : `مستنية ${iso(coach)}`,
+    `من ${AR.wait(h)}`,
   ],
+  allKinds: 'كل الشغل',
+  since1: (h: number) => `أقدمها من ${AR.wait(h)}`,
+  less: 'اعرض أقل',
   rest: (n: number) =>
     `${ar(n, 'حاجة تانية', 'حاجتين تانيين', 'حاجات تانية', 'حاجة تانية')} مستنية`,
   every: (n: number) => (n === 1 ? 'افتحها' : `افتح الـ${n} كلهم`),
@@ -154,7 +159,40 @@ const AR = {
   stop: 'اقفل المقارنة',
   noScore: 'النتيجة نفسها مش بتظهر لحد.',
   alone: 'أول شهر للوحة الصدارة',
+  prevOne: 'اللي قبلها',
+  nobody: 'مفيش متابعة مستنية بالاسم ده.',
+  overWord: 'عدّت 24 ساعة',
+  reviewWord: (n: number): string =>
+    n >= 3 && n <= 10 ? 'متابعات مستنية مراجعة' : 'متابعة مستنية مراجعة',
+  find: 'دوّر على عميل',
+  notFound: 'مش عند المدرب ده',
+  under24: 'لسه ماعدّاش 24 ساعة',
+  lane: (n: number, late: number) =>
+    late ? `${n} مستنية، ${late} عدّت 24 ساعة` : `${n} مستنية، كلها في ميعادها`,
   months: 'الشهور',
+  restOf: 'باقي الترتيب',
+  whyPlace: (n: number) => `ليه المركز ${n}؟`,
+  place: (n: number) => `المركز ${n}`,
+  stage: 'المنصة',
+  ahead: 'نتيجة الشهر أعلى',
+  same: 'نفس النتيجة',
+  won: {
+    score: 'نتيجة الشهر أعلى',
+    adherence: 'إجابات المتابعات أعلى',
+    date: 'بيانات الشهر خلصت الأول',
+    registration: 'التسجيل أقدم',
+    kept: 'الاسم كان ظاهر الشهر اللي قبله',
+  } as Record<Rule, string>,
+  notSaid: 'السبب مش متاح هنا',
+  noOne: 'مفيش مركز بعده',
+  topOne: 'أول الشهر',
+  replay: 'شغّلها تاني',
+  weight: 'الوزن',
+  trial: 'تجريبي',
+  notReason: 'أرقام متخيّلة لتجربة الفكرة. الوزن مش سبب المركز.',
+  oneWeight: 'قياس واحد بس في الشهر، فمفيش خط يترسم.',
+  noWeight: 'مفيش قياسات في الشهر ده.',
+  gap: 'من غير قياس',
   upNext: 'المركز اللي بعده',
   before: 'المركز اللي قبله',
 };
@@ -181,10 +219,18 @@ const EN: Words = {
   oldestIs: (kind, who, h) =>
     `The oldest is ${iso(who)}’s ${EN.kind[kind].toLowerCase()}, ${EN.wait(h)} old.`,
   calm: (who) => `${iso(who)} has nothing waiting.`,
-  waitsFor: (kind, who, coach, h) => [
-    `${iso(who)}’s ${EN.kind[kind].toLowerCase().replace('-', '\u2011')} is with ${iso(coach)},`,
-    `waiting ${EN.wait(h)}.`,
+  waitsFor: (kind, coach, h) => [
+    {
+      checkin: 'The check-in from',
+      plan: 'The plan for',
+      swap: 'A food swap for',
+    }[kind],
+    `has been waiting for ${iso(coach)}`,
+    `for ${EN.wait(h)}`,
   ],
+  allKinds: 'All work',
+  since1: (h) => `oldest ${EN.wait(h)}`,
+  less: 'Show fewer',
   rest: (n) => `${en(n, 'more task', 'more tasks')} waiting`,
   every: (n) => (n === 1 ? 'Open it' : `Open all ${n}`),
   spread: (n) => `See all ${n}`,
@@ -266,7 +312,40 @@ const EN: Words = {
   stop: 'Close comparison',
   noScore: 'The result itself is never shown to anybody.',
   alone: 'The first month of the leaderboard',
+  prevOne: 'Previous one',
+  nobody: 'No waiting check-in under that name.',
+  overWord: 'over 24 hours',
+  reviewWord: (n) => (n === 1 ? 'check-in to review' : 'check-ins to review'),
+  find: 'Find a client',
+  notFound: 'Not with this coach',
+  under24: 'Under 24 hours',
+  lane: (n, late) =>
+    late ? `${n} waiting, ${late} over 24 hours` : `${n} waiting, all in time`,
   months: 'Months',
+  restOf: 'The rest of the order',
+  whyPlace: (n) => `Why place ${n}?`,
+  place: (n) => `Place ${n}`,
+  stage: 'Podium',
+  ahead: 'Higher result this month',
+  same: 'Same result',
+  won: {
+    score: 'Higher result this month',
+    adherence: 'Higher check-in answers',
+    date: 'Finished the month’s entries first',
+    registration: 'Joined earlier',
+    kept: 'Was already public the month before',
+  },
+  notSaid: 'The reason isn’t available here',
+  noOne: 'No place after this one',
+  topOne: 'First this month',
+  replay: 'Play again',
+  weight: 'Weight',
+  trial: 'Trial',
+  notReason:
+    'Invented numbers to try the idea. Weight is not the reason for the place.',
+  oneWeight: 'One measurement this month, so there is no line to draw.',
+  noWeight: 'No measurements this month.',
+  gap: 'No measurement',
   upNext: 'Next place',
   before: 'Place before',
 };

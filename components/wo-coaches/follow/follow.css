@@ -9,10 +9,7 @@
   rotate: 180deg;
 }
 .fo-who h2 {
-  font: var(--t-h);
-}
-.fo-who[data-big] h2 {
-  font: 700 30px/40px var(--font-sans);
+  font: 700 28px/38px var(--font-sans);
 }
 .fo-who small {
   display: block;
@@ -24,722 +21,424 @@
   color: var(--soft);
   font: var(--t-small);
 }
-.fo-x {
-  position: absolute;
-  inset-block-start: 14px;
-  inset-inline-end: 14px;
-  display: grid;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: var(--radius-capsule);
-  background: var(--quiet);
-}
-.fo-none {
-  padding-block: 80px;
-  font: var(--t-h);
-  text-align: center;
-}
-.fo-coaches {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.fo-coaches button {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 52px;
-  padding: 4px 16px 4px 16px;
-  border-radius: var(--radius-capsule);
-  font: var(--t-link);
-}
-.fo-coaches button > :not(i) {
-  position: relative;
-}
-.fo-coaches i {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--gym-wash-strong);
-}
-.fo-coaches .ec-face {
-  inline-size: 36px;
-  block-size: 36px;
-}
-.fo-coaches b {
-  color: var(--soft);
-}
 
-/* ---- 1 the names */
-.f1 {
+/* ---- the whole and its part */
+.la-ratio {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
-  gap: 56px;
-  align-items: start;
-}
-.f1-text {
-  display: grid;
-  gap: 36px;
-}
-.f1-text header {
-  display: flex;
+  grid-template-columns: auto minmax(60px, 420px) auto;
   align-items: center;
-  gap: 12px;
-  padding-block-end: 8px;
+  gap: 18px;
+  justify-content: start;
+  font: var(--t-body);
 }
-.f1-text header h2,
-.f1-text header > span:last-child {
-  font: var(--t-name);
+.la-ratio b {
+  font: 700 30px/36px var(--font-sans);
 }
-.f1-text header > span:last-child {
-  color: var(--soft);
-}
-.f1-text ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 26px;
-}
-.f1-text li button {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-block-size: 40px;
-  border-radius: var(--radius-lg);
-  transition:
-    color var(--gym-quick) var(--gym-ease),
-    opacity var(--gym-quick) var(--gym-ease);
-}
-.f1-text small {
-  white-space: nowrap;
-}
-.f1-text [data-size='4'] {
-  font: 700 38px/54px var(--font-sans);
-}
-.f1-text [data-size='3'] {
-  font: 650 29px/46px var(--font-sans);
-}
-.f1-text [data-size='2'] {
-  font: 500 22px/42px var(--font-sans);
-}
-.f1-text [data-size='1'] {
-  color: var(--soft);
-  font: 400 18px/40px var(--font-sans);
-}
-.f1-text li button:hover {
-  color: var(--gym-text);
-}
-.f1-text button[aria-pressed='true'] {
-  color: var(--gym-text);
-}
-.f1-text button[data-done] bdi {
-  opacity: 0.55;
-}
-.f1-text button[data-done] small {
-  color: var(--gym-text);
-}
-.f1-side {
-  position: sticky;
-  inset-block-start: 84px;
-  border-radius: var(--r);
-  background: var(--card);
-  box-shadow: var(--lift);
+.la-ratio > i {
+  display: block;
+  block-size: 12px;
   overflow: clip;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--label) 16%, transparent);
 }
-.f1-side:not([data-open]) {
-  background: var(--gym-surface);
-  box-shadow: var(--gym-lift);
-  color: var(--gym-ink);
+.la-ratio > i > i {
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--p) * 100%);
+  margin-inline-start: auto;
+  background: var(--gym-data);
+  transition: inline-size var(--gym-move) var(--gym-settle);
 }
-.f1-next {
-  display: grid;
-  gap: 6px;
-  padding: 28px;
+.la-ratio > span:last-child b {
+  color: var(--gym-text);
 }
-.f1-next :is(small, .fo-who p) {
-  color: var(--gym-ink);
-}
-.f1-next > strong {
-  font: 700 60px/72px var(--font-sans);
-}
-.f1-go {
-  justify-self: start;
-  margin-block-start: 18px;
-  background: var(--gym-ink);
-  color: var(--gym-deep);
-}
-.f1-go:hover {
-  background: var(--gym-ink);
-}
-.f1-open {
-  display: grid;
-  gap: 24px;
-  padding: 24px 28px 28px;
-}
-.f1-open .fo-who {
-  padding-inline-end: 48px;
-}
-
-.f1-clear {
-  grid-row: 1;
-  grid-column: 1;
+.la-clear {
   max-inline-size: 22em;
-  padding-block: 24px;
+  padding-block: 12px;
   font: var(--t-big);
   text-wrap: balance;
 }
 
-/* ---- 2 the sheets */
-.f2 {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
-  gap: 48px;
-  padding-block-start: 132px;
-}
-.f2-left {
-  display: grid;
-  align-content: start;
-  justify-items: end;
-}
-.f2-left b {
-  font: 700 60px/72px var(--font-sans);
-}
-.f2-pile {
-  position: relative;
-}
-.f2-sheet {
-  position: relative;
-  z-index: 5;
-  display: grid;
-  gap: 28px;
-  padding: 32px 36px 36px;
-  border-radius: var(--r);
-  background: var(--raised);
-  box-shadow:
-    var(--lift),
-    0 -10px 40px -10px color-mix(in srgb, var(--bg-grouped) 80%, transparent);
-}
-.f2-sheet > header {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-}
-.f2-sheet > header strong {
-  color: var(--gym-text);
-  font: 700 30px/40px var(--font-sans);
-}
-.f2-edge {
-  position: absolute;
-  inset-block-start: calc(var(--k) * -44px);
-  inset-inline: calc(var(--k) * 22px);
-  display: flex;
-  justify-content: space-between;
-  block-size: 120px;
-  padding: 9px 26px;
-  border-radius: var(--r);
-  background: color-mix(
-    in srgb,
-    var(--label) calc(5% - var(--k) * 1%),
-    var(--card)
-  );
-  box-shadow: var(--lift);
-  color: var(--soft);
-  font: var(--t-small);
-}
-.f2-done h3 {
-  padding-block-end: 8px;
-  color: var(--soft);
-  font: var(--t-small);
-}
-.f2-done li {
+/* ---- lanes */
+.la-find {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-block-size: 40px;
-  font: var(--t-name);
-}
-.f2-done svg {
-  color: var(--gym-text);
-}
-
-/* ---- 3 the desk */
-.f3 {
-  display: grid;
-  grid-template-columns: 440px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-.f3-list {
-  max-block-size: 720px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.f3-list button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  inline-size: 100%;
-  min-block-size: 60px;
-  padding: 8px 16px;
-}
-.f3-list button > :not(i) {
-  position: relative;
-}
-.f3-list button > span {
-  display: grid;
-}
-.f3-list b {
-  font: var(--t-name);
-}
-.f3-list strong {
-  font: var(--t-link);
-}
-.f3-list i {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-2xl);
-  background: var(--gym-wash-strong);
-}
-.f3-line {
-  padding: 18px 16px 8px;
+  inline-size: 300px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
   color: var(--soft);
-  font: var(--t-small);
 }
-.f3-read {
-  position: sticky;
-  inset-block-start: 84px;
-  min-block-size: 460px;
-  padding: 36px 44px;
+.la-find:focus-within {
+  outline: 2px solid var(--ring);
+}
+.la-find input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  outline: none;
+}
+.la-heads {
+  display: none;
+}
+.la-lane li {
+  scroll-margin-block: 90px 24px;
+}
+.la {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 16px;
+  align-items: start;
+  transition: grid-template-columns var(--gym-move) var(--gym-settle);
+}
+.la-lane {
+  min-inline-size: 0;
+  padding: 18px 10px 12px;
   border-radius: var(--r);
   background: var(--card);
   box-shadow: var(--lift);
 }
-.f3-read > div {
-  display: grid;
-  gap: 32px;
-  max-inline-size: 760px;
-}
-.f3-first {
-  justify-items: start;
-}
-
-/* ---- 4 the pile */
-.f4 {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 220px;
-  gap: 56px;
-  align-items: start;
-}
-.f4-coaches {
-  display: grid;
-  gap: 4px;
-  margin-inline: -16px;
-}
-.f4-coaches button {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.la-lane > header {
+  display: flex;
   align-items: center;
-  gap: 14px;
-  min-block-size: 68px;
-  padding: 8px 16px;
+  gap: 12px;
+  min-block-size: 58px;
+  padding: 0 10px 12px;
 }
-.f4-coaches button > :not(i) {
-  position: relative;
+.la-lane > header .ec-face {
+  inline-size: 52px;
+  block-size: 52px;
 }
-.f4-coaches i {
-  position: absolute;
-  inset: 0;
+.la-lane h2 {
+  font: var(--t-name);
+}
+.la-lane li,
+.la-open {
+  display: grid;
+}
+.la-lane li > div,
+.la-open > div {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.la-lane li[data-lit] > div {
   border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--label) 7%, var(--card));
+}
+/* The wait as a length, on one scale for all the lanes: whose clients wait longest shows before anything is read. */
+.la-lane li > div > button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 5px 12px;
+  border-radius: var(--radius-2xl);
+}
+.la-lane li > div > button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0;
+  inline-size: calc(var(--d) * 100%);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  content: '';
+}
+.la-lane li[data-late] > div > button::before {
+  background: var(--gym-wash);
+}
+.la-lane li:not([data-lit]) > div > button:hover::before {
   background: var(--gym-wash-strong);
 }
-.f4-coaches em {
-  font: 700 44px/50px var(--font-sans);
-}
-.f4-coaches b {
-  display: block;
-  font: var(--t-name);
-}
-.f4-first {
-  display: none;
-}
-.f4-coaches strong {
-  font: var(--t-h);
-}
-.f4-coaches [aria-pressed='true'] small {
-  color: var(--label);
-}
-.f4-mid {
-  position: relative;
-  min-block-size: 560px;
-}
-.f4-spread {
-  position: absolute;
-  z-index: 8;
-  inset-block-start: -64px;
-  inset-inline-end: 0;
-}
-.f4-pile {
-  position: relative;
-  scroll-margin-block-start: 76px;
-  padding-block-start: calc(var(--n) * 46px);
-}
-.f4-edge {
-  position: absolute;
-  inset-block-start: calc(var(--n) * 46px);
-  inset-inline: calc(var(--k) * 24px);
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  block-size: 140px;
-  padding: 10px 28px;
-  border-radius: var(--r);
-  background: color-mix(
-    in srgb,
-    var(--label) calc(3.5% - var(--k) * 1%),
-    var(--card)
-  );
-  box-shadow: var(--lift);
-  color: var(--soft);
-  font: var(--t-small);
-}
-.f4-edge:hover {
-  color: var(--label);
-}
-.f4-sheet {
-  position: relative;
-  inline-size: 100%;
-  overflow: clip;
-  border-radius: var(--r);
-  background: var(--raised);
-  box-shadow:
-    var(--lift),
-    0 -14px 34px -14px color-mix(in srgb, var(--bg-grouped) 90%, transparent);
-}
-.f4-sheet[data-open] {
-  display: grid;
-  gap: 30px;
-  padding: 32px 40px 36px;
-}
-.f4-sheet > header {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-}
-.f4-age {
-  flex: none;
-  color: var(--soft);
-  font: var(--t-small);
-  white-space: nowrap;
-}
-.f4-age .ec-link {
-  display: block;
-  margin-block-start: 6px;
-  margin-inline-start: auto;
-}
-.f4-age b {
-  color: var(--gym-text);
-  font: var(--t-h);
-}
-.f4-cover {
+.la-lane li > div > button > span {
   display: grid;
   justify-items: start;
-  padding: 36px 44px 40px;
-}
-.f4-cover > p {
+  min-inline-size: 0;
   font: var(--t-body);
 }
-.f4-cover > strong {
-  font: 700 104px/124px var(--font-sans);
+.la-lane li[data-lit] > div > button > span {
+  font: var(--t-h);
+}
+.la-lane strong {
+  color: var(--soft);
+  font: var(--t-link);
   white-space: nowrap;
 }
-.f4-cover .fo-who {
-  padding-block: 28px 26px;
-}
-.f4-cover > :not(i) {
-  position: relative;
-}
-/* The light stands behind the number: the one thing this page is about. */
-.f4-cover > i {
-  position: absolute;
-  inset-block-start: -330px;
-  inset-inline-start: -170px;
-  inline-size: 860px;
-  aspect-ratio: 1;
-  background: var(--gym-halo);
-}
-.f4-cover > strong {
+.la-lane li[data-late] strong {
   color: var(--gym-text);
 }
-
-.f4-done h2 {
-  padding-block: 12px 8px;
-  color: var(--soft);
-  font: var(--t-small);
-}
-.f4-done li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-block-size: 40px;
-  font: var(--t-link);
-}
-.f4-done svg {
-  color: var(--gym-text);
-}
-.f4-all {
-  display: grid;
-  gap: 32px;
-}
-.f4-all h2 {
-  padding-block-end: 4px;
-  color: var(--soft);
-  font: var(--t-name);
-}
-.f4-all ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  column-gap: 44px;
-}
-.f4-all li button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 14px;
-  inline-size: 100%;
-  min-block-size: 50px;
-  border-block-end: 1px solid var(--hair);
-  color: var(--soft);
-  font: var(--t-body);
-}
-.f4-all [data-late] button {
-  color: var(--label);
-  font: var(--t-name);
-}
-.f4-all li bdi {
-  justify-self: start;
-}
-.f4-all li bdi:not(:has(+ em)) {
-  grid-row: 1 / span 2;
-}
-.f4-all li em {
-  grid-row: 2;
-  justify-self: start;
+.la-line {
+  padding: 14px 12px 6px;
   color: var(--soft);
   font: var(--t-meta);
 }
-.f4-all li small {
-  grid-area: 1 / 2 / span 2;
+.la-in {
+  display: grid;
+  gap: 18px;
+  padding: 8px 16px 18px;
+}
+.la-sent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
   color: var(--soft);
   font: var(--t-small);
-  white-space: nowrap;
 }
-.f4-all [data-late] small {
+.la-none {
+  padding: 8px 10px 16px;
+  color: var(--soft);
+}
+
+/* ---- bands */
+.ba-coaches {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.ba-coaches button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-link);
+}
+.ba-coaches button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+}
+.ba-coaches .ec-face {
+  inline-size: 34px;
+  block-size: 34px;
+}
+.ba {
+  display: grid;
+  gap: 24px;
+  max-inline-size: 1080px;
+}
+.ba section {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 24px;
+}
+.ba h2 {
+  position: sticky;
+  inset-block-start: 80px;
+  align-self: start;
+  padding-block-start: 12px;
+  font: var(--t-name);
+}
+.ba h2 span {
+  display: block;
+  color: var(--gym-text);
+  font: 700 40px/48px var(--font-sans);
+}
+.ba ul {
+  border-radius: var(--r);
+  background: var(--card);
+  padding: 8px;
+}
+.ba li {
+  border-radius: var(--radius-2xl);
+}
+.ba li[data-lit] {
+  background: color-mix(in srgb, var(--label) 7%, var(--card));
+}
+.ba li > button {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1.4fr) minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding-inline: 14px;
+}
+.ba li > button > bdi {
+  justify-self: start;
+  font: var(--t-name);
+}
+.ba strong {
   color: var(--gym-text);
   font: var(--t-link);
 }
-.f4-all button:hover,
-.f4-all button[aria-pressed='true'] {
+
+/* ---- the small pile */
+.be {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 360px;
+  gap: 40px;
+  align-items: start;
+}
+.be-coaches button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 58px;
+  padding-inline: 12px;
+  border-radius: var(--radius-2xl);
+  font: var(--t-link);
+}
+.be-coaches button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+}
+.be-coaches b {
+  margin-inline-start: auto;
+}
+.be-pile {
+  position: relative;
+  padding-block-start: 20px;
+}
+.be-pile > i {
+  position: absolute;
+  inset: 0 24px auto;
+  block-size: 80px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--label) 4%, var(--card));
+}
+.be-pile > i + i {
+  inset: 10px 12px auto;
+  background: color-mix(in srgb, var(--label) 7%, var(--card));
+}
+.be-pile article {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+  padding: 30px 34px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--label) 10%, var(--card));
+}
+.be-pile article > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: 100%;
+}
+.be-pile .ec-answer {
+  inline-size: 100%;
+}
+.be-pile header strong {
   color: var(--gym-text);
+  font: var(--t-h);
+  white-space: nowrap;
+}
+.be-next li button {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 46px;
+}
+.be-next li button > bdi {
+  justify-self: start;
+}
+.be-next strong[data-late] {
+  color: var(--gym-text);
+}
+.be-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  color: var(--soft);
 }
 
 @container ec (max-width: 1240px) {
-  .f4 {
-    grid-template-columns: 272px minmax(0, 1fr);
-    gap: 36px;
+  .la {
+    gap: 12px;
   }
-  .f4-done {
-    grid-column: 2;
-  }
-  .f4-cover > strong {
-    font-size: 84px;
-    line-height: 102px;
+  .be {
+    grid-template-columns: 200px minmax(0, 1fr) 240px;
+    gap: 24px;
   }
 }
 @media (max-width: 767px) {
-  .f4 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-  /* Everything first, then the coaches side by side, each with a face, a name and a count. */
-  .f4-coaches {
-    grid-template-columns: repeat(var(--seats, 4), minmax(76px, 1fr));
-    margin-inline: -8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .f4-coaches button {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 2px;
-    min-block-size: 96px;
-    padding: 8px 4px;
-    text-align: center;
-  }
-  .f4-coaches button:first-child {
-    grid-column: 1 / -1;
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    gap: 14px;
-    min-block-size: 64px;
-    padding: 6px 16px;
-    text-align: start;
-  }
-  .f4-coaches em {
-    font-size: 36px;
-    line-height: 42px;
-  }
-  .f4-coaches b {
-    font: var(--t-link);
-  }
-  .f4-coaches strong {
-    font: var(--t-name);
-  }
-  .f4-coaches button:not(:first-child) small,
-  .f4-coaches .f4-full {
-    display: none;
-  }
-  .f4-coaches .f4-first {
-    display: block;
-  }
-  .f4-mid {
-    min-block-size: 0;
-  }
-  .f4-done {
-    grid-column: 1;
-  }
-  /* Reading: the page is the answer. The act comes after its last word, never over it. */
-  .f4[data-open] :is(.f4-edge, .f4-spread) {
-    display: none;
-  }
-  .f4[data-open] .f4-pile {
-    padding-block-start: 0;
-  }
-  .f4-cover > i {
-    inset-block-start: -230px;
-    inline-size: 600px;
-  }
-  .f4 {
-    position: relative;
-  }
-  .f4-mid {
-    position: static;
-  }
-  .f4-spread {
-    inset-block-start: 12px;
-    inset-inline-end: 4px;
-  }
-  .f4-spread .f4-full,
-  .f4-edge[data-far] {
-    display: none;
-  }
-  .f4-spread .f4-first {
-    display: inline;
-  }
-  .f4-pile {
-    padding-block-start: calc(min(var(--n), 2) * 46px);
-  }
-  .f4-edge {
-    inset-block-start: calc(min(var(--n), 2) * 46px);
-  }
-  .f4-edge {
-    inset-inline: calc(var(--k) * 12px);
-    padding-inline: 18px;
-  }
-  .f4-edge bdi {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .f4-edge span {
-    flex: none;
-  }
-  .f4-sheet[data-open] {
-    gap: 22px;
-    padding: 22px 20px 24px;
-  }
-  .f4-sheet > header {
-    display: grid;
-    gap: 6px;
-  }
-  .f4-age .ec-link {
-    display: inline-block;
-    margin-inline-start: 18px;
-  }
-  .f4-cover {
-    padding: 22px 22px 24px;
-  }
-  .f4-cover > strong {
-    font-size: 60px;
-    line-height: 74px;
-  }
-  .f4-cover .fo-who {
-    padding-block: 12px 18px;
-  }
-  .f4-cover .ec-do {
+  .ec-side:has(.la-find),
+  .la-find {
     inline-size: 100%;
   }
-  .f1,
-  .f2,
-  .f3 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+  .la-ratio {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    font: var(--t-small);
   }
-  .f1-side {
-    order: -1;
-    position: relative;
-    inset: auto;
+  .la-ratio b {
+    display: block;
+    font-size: 26px;
   }
-  .f1-side[data-open] {
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    overflow-y: auto;
-    border-radius: 0;
+  .la-heads {
+    position: sticky;
+    z-index: 5;
+    inset-block-start: 58px;
+    display: grid;
+    grid-auto-columns: minmax(76px, 1fr);
+    grid-auto-flow: column;
+    margin-inline: -16px;
+    padding: 6px 12px;
+    overflow-x: auto;
     background: var(--bg-grouped);
+    scrollbar-width: none;
   }
-  .f1-next {
-    padding: 20px;
+  .la-heads button {
+    display: grid;
+    justify-items: center;
+    padding: 8px 4px;
+    border-radius: var(--radius-2xl);
+    font: var(--t-link);
   }
-  .f1-next > strong {
-    font-size: 44px;
-    line-height: 54px;
+  .la-heads button[aria-pressed='true'] {
+    background: var(--gym-wash-strong);
   }
-  .f1-text ul {
-    gap: 0 18px;
+  .la {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .f1-text [data-size='4'] {
-    font-size: 28px;
-    line-height: 46px;
+  .la-lane {
+    scroll-margin-block-start: 190px;
   }
-  .f1-text [data-size='3'] {
-    font-size: 23px;
-    line-height: 44px;
-  }
-  .f1-text [data-size='2'] {
-    font-size: 19px;
-    line-height: 44px;
-  }
-  .f1-text li button {
-    min-block-size: 44px;
-  }
-  .f2-left {
+  .la-lane:not([data-shown]),
+  .la-lane > header {
     display: none;
   }
-  .f2 {
-    padding-block-start: 120px;
+  .la-lane li {
+    scroll-margin-block: 190px 90px;
   }
-  .f2-sheet {
-    padding: 22px 20px 24px;
+  .ba section,
+  .be {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
-  .f3-list {
-    max-block-size: none;
+  .ba h2 {
+    position: static;
+  }
+  .ba h2 span {
+    display: inline;
+    font: var(--t-name);
+  }
+  .ba li > button {
+    grid-template-columns: 70px minmax(0, 1fr) 18px;
+  }
+  .ba li small {
+    display: none;
+  }
+  .be-coaches {
+    display: flex;
+    overflow-x: auto;
+  }
+  .be-coaches button {
+    inline-size: auto;
+    flex: none;
   }
 }

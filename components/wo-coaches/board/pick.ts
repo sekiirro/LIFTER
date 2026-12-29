@@ -7,8 +7,7 @@ import { useDesk } from '../kit';
 export type Row = Place & {
   /** The number everybody sees. A place without a name has none. */
   n: number | null;
-  /** The next place that has a name, and the rule that put this one ahead of it. Absent when a nameless one is between. */
-  below?: string;
+  /** What put this place ahead of the one right after it. Absent when either of the two has no name, or it is the last. */
   how?: Rule;
 };
 /** The published order as it may be read here. */
@@ -17,47 +16,51 @@ export function rowsOf(m: Month): Row[] {
   return m.places.map((p, i) => {
     const under = m.places[i + 1];
     return {
-      ...p,
+      key: p.key,
+      name: p.name,
       n: p.name ? ++n : null,
-      ...(p.name && under?.name && p.rule
-        ? { below: under.name, how: p.rule }
-        : {}),
+      ...(p.name && under?.name && p.rule ? { how: p.rule } : {}),
     };
   });
 }
+/** The month in the address, and who is being explained. */
 export function useMonths() {
   const d = useDesk();
   const { months } = d.world;
-  const [id, set] = useState(() => d.q('month') ?? months[0]!.month);
+  const [id, setId] = useState(() => d.q('month') ?? months[0]!.month);
   const on = months.find((m) => m.month === id) ?? months[0]!;
-  const choose = (m: string) => {
-    set(m);
-    d.go('workspace-leaderboard', { month: m }, true);
-  };
+  const rows = rowsOf(on);
+  const [who, setWho] = useState<string | null>(() => {
+    const n = Number(d.q('place'));
+    return rows.find((r) => r.n === n)?.key ?? null;
+  });
+  const say = (month: string, place?: number | null) =>
+    d.go(
+      'workspace-leaderboard',
+      {
+        month,
+        place: place ? String(place) : undefined,
+        concept: d.q('concept') ?? undefined,
+      },
+      true,
+    );
+  const at = rows.findIndex((r) => r.key === who);
   return {
     d,
     months,
     on,
-    choose,
-    rows: rowsOf(on),
-    named: rowsOf(on).filter((r) => r.name),
+    rows,
+    /** Index in the whole order, -1: nobody, the podium stands. */
+    at,
+    concept: d.q('concept') === 'weight',
+    month: (m: string) => {
+      setId(m);
+      setWho(null);
+      say(m);
+    },
+    pick: (r: Row | null) => {
+      setWho(r?.key ?? null);
+      say(on.month, r?.n);
+    },
   };
-}
-/** Sizes that step down with the place and always fit the line, in % of the list's width. */
-export function stepsOf(
-  rows: readonly Row[],
-  top = 10.2,
-  by = 1.3,
-  room = 84,
-): number[] {
-  const five = rows.filter((r) => r.name).slice(0, 5);
-  let size = top + by;
-  return five.map((r, i) => {
-    /* Even steps say "one place further", nothing else. An equal result is an equal size: there is no step to see. */
-    const tied =
-      i > 0 && five[i - 1]!.how !== undefined && five[i - 1]!.how !== 'score';
-    if (!tied) size -= by;
-    size = Math.min(size, room / (r.name!.length * 0.57));
-    return size;
-  });
 }

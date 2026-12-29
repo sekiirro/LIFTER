@@ -1,0 +1,443 @@
+'use client';
+
+/**
+ * A stage and its list. The first three stand on one floor, everybody else beside it. Press anybody and they walk to the
+ * middle: whoever is one place ahead stands one step above, whoever is one place behind one step below, and what decided it
+ * is written where they meet. One place is always one step, never a distance: how far apart they are is not known here.
+ */
+import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useDesk, useKeys, useSettle } from '../kit';
+import { Out, RULE_ICON, Standings, Top } from './parts';
+import { Handle, Person } from './Person';
+import { useMonths, type Row } from './pick';
+import { Weight } from './Weight';
+import './board.css';
+
+type Spot = {
+  row: Row;
+  /** Middle, as a part of the stage's width counted from the side one starts reading. */
+  x: number;
+  step: number;
+  part: 'podium' | 'me' | 'ahead' | 'behind';
+};
+/** Months whose entrance was already seen: it plays once, coming back finds everybody standing. */
+const seen = new Set<string>();
+
+export function Arena() {
+  const s = useMonths();
+  const { d, on, rows, at, pick, concept } = s;
+  const { t } = d;
+  const me = at < 0 ? null : rows[at]!;
+  const [chapter, setChapter] = useState<'why' | 'weight'>('why');
+  const [glad, setGlad] = useState<string | null>(null);
+  /** How often the tie was asked to be shown again. */
+  const [turn, setTurn] = useState(0);
+  const tie = (r?: Row) => !!r?.how && r.how !== 'score';
+  const weight = concept && chapter === 'weight' && !!me?.name;
+  const step = (by: number) => {
+    const to =
+      rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + by))];
+    if (to) pick(to);
+  };
+  useKeys(t.board, {
+    KeyJ: [t.upNext, () => step(1)],
+    KeyK: [t.before, () => step(-1)],
+  });
+  const back = useRef<string | null>(null);
+  const left = useRef<HTMLDivElement>(null);
+  /** Where the page stood when somebody lower down was pressed. */
+  const from = useRef<number | null>(null);
+  const home = () => {
+    back.current = me?.key ?? null;
+    pick(null);
+  };
+  const key = me?.key;
+  const calm = useSettle().duration === 0;
+  useEffect(() => {
+    const el = left.current!;
+    const smooth = calm ? 'auto' : 'smooth';
+    if (key) {
+      /* On a phone the stage can be far above the row that was pressed: go and see it, and remember the place. */
+      if (el.getBoundingClientRect().top >= 56) return;
+      if (getComputedStyle(el).position === 'sticky') return;
+      from.current ??= scrollY;
+      el.scrollIntoView({ block: 'start', behavior: smooth });
+      return;
+    }
+    /* Back to the podium puts the finger where it came from: that person, wherever they stand. */
+    if (!back.current) return;
+    document
+      .querySelector<HTMLElement>(
+        `[data-row='${back.current}'], [data-who='${back.current}']`,
+      )
+      ?.focus({ preventScroll: true });
+    if (from.current !== null)
+      scrollTo({ top: from.current, behavior: smooth });
+    back.current = from.current = null;
+  }, [key, calm]);
+  useEffect(() => {
+    if (!me) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      home();
+    };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  });
+  return (
+    <>
+      <Top m={on} choose={s.month} />
+      <div className="ar">
+        <div ref={left} className="ar-left">
+          <Floor
+            key={on.id}
+            id={on.id}
+            rows={rows}
+            at={at}
+            weight={weight}
+            glad={glad}
+            turn={turn}
+            setGlad={setGlad}
+            pick={pick}
+          >
+            {me ? (
+              <div className="ar-bar">
+                <button type="button" className="ar-back" onClick={home}>
+                  <ArrowRight
+                    size={18}
+                    className="fo-arrow dk-flip"
+                    aria-hidden
+                  />
+                  {t.stage}
+                </button>
+                {concept && me.name ? (
+                  <span className="ar-tabs" role="group">
+                    {(['why', 'weight'] as const).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        aria-pressed={chapter === c}
+                        onClick={() => setChapter(c)}
+                      >
+                        {c === 'why' ? t.why.replace(/[؟?]/, '') : t.weight}
+                      </button>
+                    ))}
+                  </span>
+                ) : null}
+                {!weight && (tie(me) || tie(rows[at - 1])) ? (
+                  <button
+                    type="button"
+                    className="ar-again"
+                    onClick={() => setTurn((x) => x + 1)}
+                  >
+                    <RotateCcw size={16} aria-hidden />
+                    <span>{t.replay}</span>
+                  </button>
+                ) : null}
+                <span className="ar-step">
+                  <button
+                    type="button"
+                    aria-label={t.before}
+                    aria-disabled={at === 0}
+                    onClick={() => step(-1)}
+                  >
+                    <ChevronRight
+                      size={20}
+                      className="fo-arrow dk-flip"
+                      aria-hidden
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t.upNext}
+                    aria-disabled={at === rows.length - 1}
+                    onClick={() => step(1)}
+                  >
+                    <ChevronRight size={20} className="dk-flip" aria-hidden />
+                  </button>
+                </span>
+              </div>
+            ) : null}
+            <AnimatePresence initial={false}>
+              {weight ? (
+                <motion.section
+                  key={me!.key}
+                  className="ar-weight"
+                  initial={{ opacity: 0 }}
+                  animate={{
+                    opacity: 1,
+                    transition: { delay: 0.14, duration: 0.2 },
+                  }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                >
+                  <p className="ar-trial">{t.notReason}</p>
+                  <Weight key={me!.key} name={me!.name!} month={on.month} />
+                </motion.section>
+              ) : null}
+            </AnimatePresence>
+          </Floor>
+          {me && !weight ? (
+            <div className="ar-say">
+              <h2>{me.n ? t.whyPlace(me.n) : t.hiddenRow}</h2>
+              {!me.name ? (
+                <p>{t.hiddenWhy}</p>
+              ) : at === rows.length - 1 ? (
+                <p>{t.last}</p>
+              ) : !me.how && !rows[at - 1]?.how ? (
+                <p>{t.notSaid}</p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <div className="ar-list">
+          <Standings rows={rows} on={me?.key} pick={pick} hover={setGlad} />
+          <Out m={on} />
+        </div>
+      </div>
+      <p className="ec-sr" aria-live="polite">
+        {me?.n ? `${t.place(me.n)}، ${me.name}` : ''}
+      </p>
+    </>
+  );
+}
+
+function spotsOf(rows: Row[], at: number, weight: boolean): Spot[] {
+  if (at >= 0) {
+    const [a, me, b] = [rows[at - 1], rows[at]!, rows[at + 1]];
+    if (weight) return [{ row: me, x: 0.17, step: 1, part: 'me' }];
+    const side = a && b ? 0.305 : 0;
+    return [
+      ...(a
+        ? [
+            {
+              row: a,
+              x: b ? 0.5 - side : 0.33,
+              step: 2,
+              part: 'ahead' as const,
+            },
+          ]
+        : []),
+      {
+        row: me,
+        x: a && b ? 0.5 : a ? 0.67 : b ? 0.33 : 0.5,
+        step: 1,
+        part: 'me',
+      },
+      ...(b
+        ? [
+            {
+              row: b,
+              x: a ? 0.5 + side : 0.67,
+              step: 0,
+              part: 'behind' as const,
+            },
+          ]
+        : []),
+    ];
+  }
+  /* The first three lines of the order, so a place without a name keeps standing where it was won. */
+  const top = rows.slice(0, 3);
+  if (top.length === 1)
+    return [{ row: top[0]!, x: 0.5, step: 2, part: 'podium' }];
+  if (top.length === 2)
+    return top.map((row, i) => ({
+      row,
+      x: i ? 0.33 : 0.62,
+      step: 2 - i,
+      part: 'podium' as const,
+    }));
+  return top.map((row, i) => ({
+    row,
+    x: [0.5, 0.195, 0.805][i]!,
+    step: 2 - i,
+    part: 'podium' as const,
+  }));
+}
+function Floor({
+  id,
+  rows,
+  at,
+  weight,
+  glad,
+  turn,
+  setGlad,
+  pick,
+  children,
+}: {
+  id: string;
+  rows: Row[];
+  at: number;
+  weight: boolean;
+  glad: string | null;
+  turn: number;
+  setGlad: (k: string | null) => void;
+  pick: (r: Row) => void;
+  children: React.ReactNode;
+}) {
+  const { t, ar } = useDesk();
+  const settle = useSettle();
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const read = () => setSize([el.clientWidth, el.clientHeight]);
+    read();
+    const o = new ResizeObserver(read);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const [fresh] = useState(() => !seen.has(id) && at < 0);
+  useEffect(() => {
+    seen.add(id);
+  }, [id]);
+  /* Equal results stand level for a moment, then what decided lifts one of them a step. Pressing again shows it again. */
+  const tieBelow = at >= 0 && rows[at]!.how && rows[at]!.how !== 'score';
+  const tieAbove = at > 0 && rows[at - 1]!.how && rows[at - 1]!.how !== 'score';
+  const [level, setLevel] = useState<string | null>(null);
+  const scene = `${at}:${turn}`;
+  const still = settle.duration === 0;
+  useEffect(() => {
+    if (still || !(tieBelow || tieAbove)) return;
+    const a = setTimeout(() => setLevel(scene), 0);
+    const b = setTimeout(() => setLevel(null), 950);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [scene, tieBelow, tieAbove, still]);
+  const even = level === scene;
+  const [w, h] = size ?? [0, 0];
+  const phone = w < 560;
+  const small = phone && weight;
+  const bw = small ? 92 : Math.min(phone ? 128 : 260, w * 0.31);
+  const one = Math.round(h * (phone ? 0.115 : 0.125));
+  const base = Math.round(h * (phone ? 0.34 : 0.27));
+  const spots = spotsOf(rows, at, weight);
+  return (
+    <section
+      ref={box}
+      className="ar-stage"
+      data-scene={at < 0 ? 'podium' : weight ? 'weight' : 'why'}
+      aria-label={t.stage}
+    >
+      <i className="ar-light" aria-hidden />
+      {children}
+      {size ? (
+        <AnimatePresence initial={fresh}>
+          {spots.map((s) => {
+            const { row, part } = s;
+            const lit = part === 'me' || (part === 'podium' && row === rows[0]);
+            const drop =
+              even &&
+              ((tieBelow && part === 'me') ||
+                (tieAbove && !tieBelow && part === 'ahead'));
+            const up = small ? h - 172 : base + one * (s.step - (drop ? 1 : 0));
+            const at0 = small ? 0.84 : s.x;
+            const x = (ar ? 1 - at0 : at0) * w - bw / 2;
+            const order =
+              part === 'podium' ? [0.34, 0.17, 0][rows.indexOf(row)]! : 0;
+            const Icon = row.how ? RULE_ICON[row.how] : null;
+            const decides =
+              part === 'me' && row.how
+                ? 'me'
+                : part === 'ahead' && row.how
+                  ? 'ahead'
+                  : null;
+            return (
+              <motion.div
+                key={row.key}
+                className="ar-one"
+                data-part={part}
+                data-lit={lit || undefined}
+                style={{ width: bw }}
+                initial={{ x, y: h + bw * 1.2 }}
+                animate={{
+                  x,
+                  y: h - up,
+                  transition: { ...settle, delay: fresh && at < 0 ? order : 0 },
+                }}
+                exit={{
+                  y: h + bw * 1.3,
+                  transition: {
+                    duration: still ? 0 : 0.26,
+                    ease: [0.4, 0, 1, 1],
+                  },
+                }}
+              >
+                <button
+                  type="button"
+                  data-who={row.key}
+                  aria-label={
+                    row.name ? `${t.place(row.n!)}، ${row.name}` : t.hiddenRow
+                  }
+                  aria-pressed={part === 'me'}
+                  onClick={() => pick(row)}
+                  onPointerEnter={() => setGlad(row.key)}
+                  onPointerLeave={() => setGlad(null)}
+                  onFocus={() => setGlad(row.key)}
+                  onBlur={() => setGlad(null)}
+                >
+                  <motion.span
+                    className="ar-body"
+                    /* They come up from behind their own block once it is nearly there. */
+                    initial={fresh ? { y: '104%' } : false}
+                    animate={{
+                      y: '0%',
+                      transition: {
+                        ...settle,
+                        delay: fresh ? order + 0.26 : 0,
+                      },
+                    }}
+                  >
+                    <Person
+                      name={row.name}
+                      glad={
+                        glad === row.key ||
+                        part === 'me' ||
+                        (part === 'podium' && row === rows[0])
+                      }
+                      cheer={
+                        row === rows[0] && (part === 'podium' || part === 'me')
+                      }
+                    />
+                  </motion.span>
+                  <span className="ar-block">
+                    <strong className="ec-num">{row.n}</strong>
+                    {row.name ? (
+                      <Handle name={row.name} />
+                    ) : (
+                      <em>{t.hiddenRow}</em>
+                    )}
+                  </span>
+                </button>
+                {at >= 0 && !weight && part !== 'behind' && decides ? (
+                  <p
+                    className="ar-why"
+                    data-tie={row.how !== 'score' || undefined}
+                  >
+                    {Icon ? (
+                      <i>
+                        <Icon
+                          size={phone ? 15 : 18}
+                          strokeWidth={2.3}
+                          aria-hidden
+                        />
+                      </i>
+                    ) : null}
+                    <span>
+                      {row.how === 'score' ? null : <b>{t.same}</b>}
+                      {t.won[row.how!]}
+                    </span>
+                  </p>
+                ) : null}
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      ) : null}
+    </section>
+  );
+}

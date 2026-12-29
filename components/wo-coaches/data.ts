@@ -109,6 +109,67 @@ function work(list: Record<string, string>): Item[] {
   return all;
 }
 
+/** Invented faces for invented clients. Nobody chooses one yet: that belongs to the client's own app, later. `null`: none given. */
+const person = (
+  head: string,
+  face: string,
+  body: string,
+  skin: number,
+  hair: number,
+  wear: number,
+  more?: Partial<Figure>,
+): Figure =>
+  ({ head, face, body, skin, hair, wear, ground: 0, ...more }) as Figure;
+const FACES: Record<string, Figure | null> = {
+  'mona.lifts': person('Bun', 'Smile', 'Striped Tee', 1, 3, 1),
+  youssef_h: person('Flat Top', 'Calm', 'Hoodie', 3, 5, 5),
+  'nour.k': person('Hijab', 'Cute', 'Sweater', 1, 5, 2),
+  'mariam.elsayed_2027': person(
+    'Long Curly',
+    'Smile',
+    'Button Shirt 1',
+    2,
+    3,
+    4,
+    { glasses: 'Glasses 2' },
+  ),
+  tarek90: person('Short 4', 'Cheeky', 'Tee 1', 2, 5, 3, { beard: 'Full 2' }),
+  'hana.m': person('Medium Bangs', 'Calm', 'Hoodie', 0, 2, 6),
+  'karim.fit': person('Twists', 'Driven', 'Tee 1', 4, 5, 0),
+  'laila.s': person('Medium 1', 'Smile', 'jacket', 1, 1, 5),
+  'omar.hassan': null,
+  farida_a: person('Buns', 'Cute', 'Tee 1', 2, 4, 3),
+  salma_runs: person('Afro', 'Smile Big', 'Striped Tee', 3, 4, 2),
+  'dina.w': person('Bangs 2', 'Calm', 'Sweater', 0, 1, 4),
+};
+export const faceOf = (name: string | null): Figure | null | undefined =>
+  name === null
+    ? undefined
+    : name in FACES
+      ? FACES[name]!
+      : figureFor(`client-${name}`, name.length);
+/** Kilograms by day of the month. INVENTED, only for trying the idea; never a reason for a place. */
+export const WEIGHTS: Record<string, [day: number, kg: number][]> = {
+  tarek90: [
+    [1, 84.6],
+    [4, 84.1],
+    [8, 83.9],
+    [11, 83.2],
+    [21, 82.6],
+    [24, 82.8],
+    [29, 82.1],
+  ],
+  'mona.lifts': [
+    [2, 63.4],
+    [7, 63.6],
+    [12, 63.9],
+    [16, 63.7],
+    [23, 64.2],
+    [30, 64.5],
+  ],
+  'nour.k': [[14, 58.2]],
+};
+
 const NAMES =
   'mona.lifts|youssef_h|nour.k|mariam.elsayed_2027|tarek90|hana.m|karim.fit|laila.s|omar.hassan|farida_a|salma_runs|dina.w|ziad.ash|aya_m|seif.osama|malak.sh|rana.t|jana.h|heba_saad|adham.n|lina.f|amr.diaa|yara.s|mazen'.split(
     '|',
@@ -289,11 +350,15 @@ export function answersOf(
         'الأسبوع ده كان صعب في الشغل، فاتني تمرين الخميس وعوضته الجمعة. الركبة لسه بتوجعني شوية في السكوات، محتاج أعرف أكمل بنفس الوزن ولا أقلل.',
         'ماشي على النظام، بس الجوع بيزيد بالليل. ممكن نحرك وجبة من الضهر؟',
         'كله تمام، حاسس إن الوزن ثابت بقاله أسبوعين.',
+        'سافرت 3 أيام وأكلت برّه. رجعت للنظام من امبارح.',
+        'التمرين بقى سهل عليّ. ينفع نزوّد الأوزان من الأسبوع الجاي؟',
       ]
     : [
         'Work was heavy this week, so I missed Thursday and trained on Friday instead. My knee still hurts a little in squats. Should I keep the weight or go lower?',
         'Following the plan, but I get hungry at night. Can we move a meal from noon?',
         'All good. My weight has not moved for two weeks.',
+        'I travelled for 3 days and ate out. Back on the plan since yesterday.',
+        'Training feels easy now. Can we add weight from next week?',
       ];
   return ar
     ? [
