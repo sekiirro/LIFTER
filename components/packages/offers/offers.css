@@ -277,7 +277,7 @@
 }
 .of-cost .of-money small {
   color: inherit;
-  font-size: 0.26em;
+  font-size: max(0.26em, 12px);
   letter-spacing: 0;
   opacity: 0.8;
 }
@@ -1058,8 +1058,11 @@
     white-space: nowrap;
   }
   /* Room for its longest answer, so nothing below moves while two are compared. */
-  .of-say {
+  .of-say:has(+ .of-pair:not([data-one])) {
     min-block-size: 3lh;
+  }
+  .of-gets {
+    margin-block-start: 14px;
   }
   .of-lens span {
     font-size: 12px;
