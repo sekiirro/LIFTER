@@ -23,6 +23,7 @@ import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
 import { ClientsTable, type ListShown } from '../../clients-table/ClientsTable';
 import { orderIn } from '../../clients-table/PhoneTools';
 import { useListPort } from '../../clients-table/port';
+import { useAddPeople } from '../../people-in/add/ask';
 import { useDeckPage } from '../deck/context';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Gone } from './back';
@@ -122,7 +123,8 @@ export function Directory({
     router = useRouter(),
     q = useSearchParams(),
     port = useListPort(),
-    frame = useDeckPage();
+    frame = useDeckPage(),
+    adding = useAddPeople();
   /* The browser's Back brings the answer this page once opened with. What the list showed last is kept here, so it stands there
      again at once: the same page, search and rows. Without it the address is asked again, and the rows wait. */
   const [back] = useState(() =>
@@ -395,9 +397,19 @@ export function Directory({
             <Link
               className="cx-go cx-add"
               href={`/clients/add?workspace=${ws.id}`}
+              data-add
+              onPointerEnter={() => adding?.near?.()}
+              onClick={(e) => {
+                if (!adding || e.button || e.ctrlKey || e.metaKey || e.shiftKey)
+                  return;
+                e.preventDefault();
+                adding.open(undefined, e.currentTarget, !e.detail);
+              }}
             >
               <Plus size={17} aria-hidden />
-              {t('Add client', 'ضيف عميل')}
+              <span data-words>
+                {adding?.resume ?? t('Add client', 'ضيف عميل')}
+              </span>
             </Link>
           )}
           <KeysSheet where="list" exports={port.can.data} />

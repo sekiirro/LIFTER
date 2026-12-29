@@ -16,6 +16,7 @@ import {
   LOCALE_COOKIE,
   parseLocale,
 } from '../../../../../../../lib/design/preferences';
+import { phoneCountryOptions } from '../../../../../../../lib/client-accounts/phone';
 import { isShowcaseEnabled } from '../../../../../../../lib/design/showcase';
 
 type Query = Record<string, string | string[] | undefined>;
@@ -46,5 +47,10 @@ export default async function Page({
     );
     return file ? <SampleFile key={rest[1]} {...file} /> : notFound();
   }
-  return <SampleList {...readList(reader, scene, query, done)} />;
+  return (
+    <SampleList
+      {...readList(reader, scene, query, done)}
+      countries={phoneCountryOptions(parseLocale(jar.get(LOCALE_COOKIE)?.value))}
+    />
+  );
 }

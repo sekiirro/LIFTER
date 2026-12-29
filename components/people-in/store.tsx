@@ -139,9 +139,10 @@ export function useNewcomer({
   /* A password is ready from the start and shown as soon as there is somebody to give it to. */
   const [made, setMade] = useState(newPassword);
   const again = useCallback(() => setMade(newPassword()), []);
-  const password = mail ? made : '';
+  const password = made;
   /** The sign-in was taken along. It can't be seen again. */
   const [copied, setCopied] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const whole = useMemo<Person>(
     () => ({
       ...person,
@@ -185,9 +186,9 @@ export function useNewcomer({
 
   const busy = useRef(false);
   const save = async () => {
-    if (busy.current || missing.length || !draft.offer) return;
+    if (busy.current || missing.length || !draft.offer) return null;
     const parts = draft.terms();
-    if (parts === undefined) return;
+    if (parts === undefined) return null;
     busy.current = true;
     setState({ name: 'saving' });
     let a = await port
@@ -199,7 +200,7 @@ export function useNewcomer({
       if (it) {
         setState({ name: 'saved', id: it.id, late: true });
         busy.current = false;
-        return;
+        return 'ok';
       }
       a = { status: 'lost' };
       setState({ name: 'failed', why: 'none' });
@@ -214,6 +215,7 @@ export function useNewcomer({
       setState({ name: 'open' });
     }
     busy.current = false;
+    return a.status;
   };
   const fresh = () => {
     setPerson(NOBODY);
@@ -247,13 +249,16 @@ export function useNewcomer({
     draft,
     state,
     password,
+    setPassword: setMade,
     again,
     copied,
     copy: () =>
       navigator.clipboard
         .writeText(`${whole.email}\n${password}`)
         .then(() => setCopied(true))
-        .catch(() => undefined),
+        .catch(() => setBlocked(true)),
+    /** The browser refused: the words are on the screen to be copied by hand. */
+    blocked,
     land,
     pasted,
     landed,

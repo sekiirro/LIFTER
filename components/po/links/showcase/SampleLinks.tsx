@@ -8,7 +8,7 @@ import { firstFor, OFFERS, pageFor } from './samples';
 import type { LinkOffer } from '../../../../lib/registration-links/list-model';
 import type { LinksQuery } from '../../../../lib/platform-owner/registration-links';
 
-function answer(scene: string) {
+export function answerLinks(scene: string) {
   const real = window.fetch as typeof fetch & { links?: true };
   if (real.links) return;
   window.fetch = Object.assign(
@@ -37,7 +37,7 @@ export function SampleLinks({
 }) {
   const [first] = useState(() => {
     if (typeof window !== 'undefined') {
-      answer(scene);
+      answerLinks(scene);
       /* The tests answer for the server, with the very package that was asked for. */
       Object.assign(window, { sampleOffers: offers ?? OFFERS });
     }

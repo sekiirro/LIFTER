@@ -1,0 +1,816 @@
+'use client';
+
+/** A sheet of up to 500 people. It is read here, in the browser; what is wrong is corrected where it stands; then the
+    right ones are saved a few at a time, and nobody goes in twice. */
+import {
+  Check,
+  CircleAlert,
+  Columns3,
+  Download,
+  FileSpreadsheet,
+  LoaderCircle,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { flushSync } from 'react-dom';
+import type { Locale } from '../../../lib/design/preferences';
+import type { LinkOffer } from '../../../lib/registration-links/list-model';
+import { calm, Money } from '../../po/links/logic';
+import { play } from '../../po/links/motion';
+import { newPassword, spoken } from '../model';
+import { COLS, dayFrom, letters, type Col } from '../read';
+import {
+  cell,
+  judge,
+  MAX_BYTES,
+  onlyThese,
+  open,
+  questions,
+  type Judged,
+  type Refused,
+  type Sheet,
+} from '../sheet';
+import { dayText, num, wordsFor } from '../words';
+import { lengthOf, Ring } from './Agree';
+import type { Hold } from './LinkTab';
+import { Moments } from './Moments';
+import { GLIDE, turn } from './motion';
+import { Choose } from './Pop';
+
+export type Many = {
+  /** Saves a few at a time. A row without an answer is unknown, never failed. */
+  save: (
+    rows: Judged[],
+    passwords: string[],
+  ) => Promise<('in' | 'no')[] | null>;
+  /** Which of these are in the gym already. */
+  find: (rows: Judged[]) => Promise<boolean[]>;
+  waiting: string;
+};
+type Which = 'need' | 'ready' | 'same' | 'all';
+const GROUP = 12;
+const give = (name: string, text: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), {
+    href: url,
+    download: name,
+  }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+/** The rows that stay close up when one of them has gone. */
+const closeUp = (home: HTMLElement | null, change: () => void) => {
+  const all = () =>
+    [...(home?.querySelectorAll<HTMLElement>('.ad-row[data-row]') ?? [])].slice(
+      0,
+      24,
+    );
+  if (calm()) return flushSync(change);
+  const was = new Map(
+    all().map((el) => [el.dataset.row, el.getBoundingClientRect().top]),
+  );
+  flushSync(change);
+  for (const el of all()) {
+    const a = was.get(el.dataset.row),
+      b = el.getBoundingClientRect().top;
+    if (a !== undefined && Math.abs(a - b) > 1)
+      play(
+        el,
+        [{ transform: `translateY(${a - b}px)` }, { transform: 'none' }],
+        { duration: 240, easing: GLIDE },
+      );
+  }
+};
+
+export function SheetTab({
+  offers,
+  many,
+  l,
+  home,
+  active,
+  given,
+  sample,
+  onHold,
+  onAgain,
+}: {
+  offers: LinkOffer[] | null;
+  many: Many;
+  l: Locale;
+  home: RefObject<HTMLElement | null>;
+  active: boolean;
+  /** What was dropped or pasted anywhere on the modal. */
+  given: { file?: File; text?: string; n: number } | null;
+  sample?: () => File;
+  onHold: (h: Hold & { wide: boolean }) => void;
+  onAgain: () => void;
+}) {
+  const t = wordsFor(l);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [no, setNo] = useState<Refused | null>(null);
+  const [reading, setReading] = useState<string | null>(null);
+  const [which, setWhich] = useState<Which>('need');
+  const [ins, setIns] = useState<ReadonlySet<number>>(new Set());
+  const [refused, setRefused] = useState<ReadonlySet<number>>(new Set());
+  const [run, setRun] = useState<{
+    name: 'idle' | 'going' | 'checking' | 'cut' | 'done';
+    unknown: number[];
+  }>({ name: 'idle', unknown: [] });
+  const [got, setGot] = useState(false);
+  const [cols, setCols] = useState(false);
+  const words = useRef(new Map<number, string>());
+  const pick = useRef<HTMLInputElement>(null);
+  const list = useMemo(() => offers ?? [], [offers]);
+  const all = useMemo(() => (sheet ? judge(sheet, list) : []), [sheet, list]);
+  const ask = useMemo(
+    () => (sheet ? questions(sheet, all) : null),
+    [sheet, all],
+  );
+  const good = all.filter((j) => !j.issues.length && j.repeatOf === null);
+  const need = all.filter((j) => j.issues.length);
+  const same = all.filter((j) => j.repeatOf !== null);
+  const started = run.name !== 'idle';
+  const busy = run.name === 'going' || run.name === 'checking';
+
+  const enter = (s: Sheet) => {
+    const first = judge(s, list);
+    setReading(null);
+    turn(
+      home.current,
+      () => {
+        setNo(null);
+        setSheet(s);
+        setWhich(first.some((j) => j.issues.length) ? 'need' : 'ready');
+        hold.current(true, true);
+      },
+      { wide: true },
+    );
+    requestAnimationFrame(() =>
+      home.current
+        ?.querySelector<HTMLElement>(
+          '.ad-method:not([hidden]) .ad-row :is(input, .ad-choose)',
+        )
+        ?.focus({ preventScroll: true }),
+    );
+  };
+  const take = async (f: File | undefined) => {
+    if (!f || started) return;
+    setNo(null);
+    if (f.size > MAX_BYTES) return setNo('big');
+    if (/\.(xlsx?|numbers|pdf|jpe?g|png|zip)$/i.test(f.name))
+      return setNo('kind');
+    setReading(f.name);
+    const s = open(f.name, letters(await f.arrayBuffer()));
+    if (typeof s === 'string') {
+      setReading(null);
+      setNo(s);
+    } else enter(s);
+  };
+  const latest = useRef({ take, enter });
+  useEffect(() => {
+    latest.current = { take, enter };
+  });
+  useEffect(() => {
+    if (!given) return;
+    const go = requestAnimationFrame(() => {
+      if (given.file) void latest.current.take(given.file);
+      else if (given.text) {
+        const s = open(t.sheet, given.text);
+        if (typeof s === 'string') setNo(s);
+        else latest.current.enter(s);
+      }
+    });
+    return () => cancelAnimationFrame(go);
+  }, [given, t.sheet]);
+
+  const hold = useRef((some: boolean, wide: boolean) => {
+    onHold({ some, wide, ask: () => !going.current, back: null });
+  });
+  const going = useRef(false);
+  useEffect(() => {
+    going.current = busy;
+  });
+
+  const edit = (i: number, c: Col, v: string, means?: Record<string, string>) =>
+    setSheet(
+      (s) =>
+        s && {
+          ...s,
+          means: { ...s.means, ...means },
+          edits: { ...s.edits, [i]: { ...s.edits[i], [c]: v } },
+        },
+    );
+  const settle = (change: () => void) => closeUp(home.current, change);
+
+  /* The list goes along with the ones that have just gone in. */
+  const follow = (i: number) =>
+    requestAnimationFrame(() =>
+      home.current?.querySelector(`.ad-row[data-row="${i}"]`)?.scrollIntoView({
+        block: 'center',
+        behavior: calm() ? 'auto' : 'smooth',
+      }),
+    );
+  const go = async (rows: Judged[], already: ReadonlySet<number>) => {
+    setRun({ name: 'going', unknown: [] });
+    const done = new Set(already),
+      out = new Set(refused);
+    for (let k = 0; k < rows.length; k += GROUP) {
+      const part = rows
+        .slice(k, k + GROUP)
+        .filter((j) => !done.has(j.i) && !out.has(j.i));
+      if (!part.length) continue;
+      for (const j of part)
+        if (!words.current.has(j.i)) words.current.set(j.i, newPassword());
+      const answer = await many
+        .save(
+          part,
+          part.map((j) => words.current.get(j.i)!),
+        )
+        .catch(() => null);
+      if (!answer) {
+        setRun({ name: 'cut', unknown: part.map((j) => j.i) });
+        follow(part[0]!.i);
+        return;
+      }
+      part.forEach((j, n) => (answer[n] === 'in' ? done : out).add(j.i));
+      setIns(new Set(done));
+      setRefused(new Set(out));
+      follow(part[part.length - 1]!.i);
+    }
+    turn(home.current, () => setRun({ name: 'done', unknown: [] }), { x: 1 });
+    requestAnimationFrame(() =>
+      home.current
+        ?.querySelector<HTMLElement>('.ad-method:not([hidden]) .ad-go')
+        ?.focus({ preventScroll: true }),
+    );
+  };
+  const again = async () => {
+    const lost = all.filter((j) => run.unknown.includes(j.i));
+    setRun((r) => ({ ...r, name: 'checking' }));
+    const there = await many.find(lost).catch(() => null);
+    if (!there) return setRun({ name: 'cut', unknown: run.unknown });
+    const next = new Set(ins);
+    lost.forEach((j, n) => there[n] && next.add(j.i));
+    setIns(next);
+    await go(good, next);
+  };
+
+  const why = (j: Judged) =>
+    refused.has(j.i)
+      ? t.m.refused(1)
+      : j.repeatOf !== null
+        ? t.repeatOf(num(j.repeatOf))
+        : j.issues
+            .map((x) => `${t.col[x.col]}: ${t.issue[x.issue]}`)
+            .join(t.comma);
+  const shown: Record<Which, Judged[]> = { all, need, ready: good, same };
+  const nextWrong = (from: HTMLElement) => {
+    const wrong = [
+      ...(home.current?.querySelectorAll<HTMLElement>('.ad-row [data-wrong]') ??
+        []),
+    ];
+    const at = wrong.indexOf(from);
+    return wrong[at + 1] ?? wrong[at - 1] ?? null;
+  };
+  const options = list.map((o) => ({
+    id: o.versionId,
+    find: `${o.nameEn} ${lengthOf(o, l)}`,
+    text: (
+      <>
+        <bdi>{o.nameEn}</bdi>
+        {t.comma}
+        {lengthOf(o, l)}
+      </>
+    ),
+    end: (
+      <em>
+        <Money minor={o.priceMinor} currency={o.currency} />
+      </em>
+    ),
+  }));
+
+  const box = (j: Judged, c: Col): ReactNode => {
+    const bad = j.issues.find((x) => x.col === c);
+    const raw = cell(sheet!, j.i, c);
+    if (c === 'package')
+      return bad && !started ? (
+        <Choose
+          className="ad-cell-in"
+          label={`${t.col.package}, ${j.person.name}`}
+          value={null}
+          empty
+          invalid
+          shown={raw ? <bdi>{raw}</bdi> : t.choosePack}
+          options={options}
+          wide={280}
+          onPick={(id) =>
+            settle(() =>
+              edit(j.i, 'package', `#${id}`, { [`#${id}`.toLowerCase()]: id }),
+            )
+          }
+        />
+      ) : j.offer ? (
+        <span>
+          <bdi>{j.offer.nameEn}</bdi>
+          {t.comma}
+          {lengthOf(j.offer, l)}
+        </span>
+      ) : (
+        <bdi>{raw}</bdi>
+      );
+    if (bad && !started)
+      return (
+        <input
+          key={raw}
+          data-wrong
+          className="ad-cell-in"
+          dir={c === 'name' ? 'auto' : 'ltr'}
+          defaultValue={raw}
+          aria-label={`${t.col[c]}, ${t.row(num(j.row))}`}
+          aria-invalid
+          aria-describedby={`ad-why-${j.i}-${c}`}
+          autoComplete="off"
+          spellCheck={false}
+          onFocus={(e) => e.target.select()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.repeat) return;
+            e.preventDefault();
+            const el = e.currentTarget,
+              v = el.value.trim();
+            const next = nextWrong(el);
+            const key = next && [
+              next.closest<HTMLElement>('.ad-row')!.dataset.row,
+              next.closest<HTMLElement>('[data-col]')!.dataset.col,
+            ];
+            if (v !== raw) settle(() => edit(j.i, c, v));
+            const again = home.current?.querySelector<HTMLElement>(
+              `.ad-row[data-row="${j.i}"] [data-col="${c}"] input`,
+            );
+            /* Still wrong: it stays here. Right: on to the next one. */
+            const to =
+              v !== raw && again
+                ? again
+                : key
+                  ? home.current?.querySelector<HTMLElement>(
+                      `.ad-row[data-row="${key[0]}"] [data-col="${key[1]}"] :is(input, button)`,
+                    )
+                  : null;
+            to?.focus({ preventScroll: true });
+            to?.scrollIntoView({ block: 'nearest' });
+          }}
+          onBlur={(e) => {
+            const v = e.target.value.trim();
+            if (v !== raw && e.target.isConnected)
+              requestAnimationFrame(() => settle(() => edit(j.i, c, v)));
+          }}
+        />
+      );
+    if (c === 'phone')
+      return <bdi dir="ltr">{raw ? spoken('EG', raw, '20') : ''}</bdi>;
+    if (c === 'birth') return j.person.birth ? dayText(j.person.birth, l) : raw;
+    return <bdi dir={c === 'email' ? 'ltr' : 'auto'}>{raw}</bdi>;
+  };
+
+  const n = all.length;
+  const counts = (
+    [
+      ['need', need.length, t.m.need2],
+      ['ready', good.length, t.m.ready2],
+      ['same', same.length, t.m.same2],
+      ['all', n, t.m.all],
+    ] as const
+  ).filter(([k, x]) => x || k === 'ready' || k === which);
+  const out = need.length + same.length + refused.size;
+  const rest = () =>
+    give(
+      'not-added.csv',
+      onlyThese(
+        sheet!,
+        [...need, ...same, ...all.filter((j) => refused.has(j.i))],
+        why,
+      ),
+    );
+
+  let body: ReactNode, tells: ReactNode, act: ReactNode;
+  if (!sheet) {
+    body = (
+      <div
+        className="ad-drop"
+        data-no={no ?? undefined}
+        data-reading={reading ? true : undefined}
+      >
+        <span className="ad-paper" aria-hidden>
+          {Array.from({ length: 5 }, (_, i) => (
+            <i key={i} style={{ '--i': i } as React.CSSProperties}>
+              <u />
+              <u />
+              <u />
+            </i>
+          ))}
+        </span>
+        <h3 data-carry="file">{reading ?? (no ? t.bad[no] : t.m.sheetLead)}</h3>
+        <p role={no ? 'alert' : undefined}>
+          {reading ? t.m.reading : no ? t.m.limits : t.m.sheetOr}
+        </p>
+        <button
+          type="button"
+          className="ad-go"
+          data-start
+          onClick={() => pick.current!.click()}
+        >
+          {no ? t.m.tryAnother : t.m.chooseFile}
+        </button>
+        {no ? null : (
+          <small>
+            {t.m.needs}
+            <br />
+            {t.m.limits}
+          </small>
+        )}
+      </div>
+    );
+    tells = null;
+  } else if (run.name === 'done') {
+    body = (
+      <div className="ad-results">
+        <strong role="status">{t.m.results(num(ins.size))}</strong>
+        <p>{t.m.resultsSub}</p>
+        <Moments
+          at={1}
+          of={[
+            [t.m.saved, t.m.savedSub],
+            [t.m.waitsYou, t.m.thenSub],
+            [t.m.money, t.m.onApproval],
+          ]}
+        />
+        {out ? (
+          <p className="ad-rest">
+            <span>
+              {t.m.stayOut(out)}
+              {refused.size ? `${t.comma}${t.m.refused(refused.size)}` : ''}
+            </span>
+            <button type="button" className="ad-text" onClick={rest}>
+              <Download size={16} aria-hidden />
+              {t.m.getThem}
+            </button>
+          </p>
+        ) : null}
+      </div>
+    );
+    tells = <p>{got ? t.m.gotSigns : t.m.signsWhy}</p>;
+    act = got ? (
+      <a className="ad-go" href={many.waiting}>
+        {t.openWaiting}
+      </a>
+    ) : (
+      <button
+        type="button"
+        className="ad-go"
+        onClick={() => {
+          give(
+            'sign-in.csv',
+            `\uFEFFname,email,password\r\n${all
+              .filter((j) => ins.has(j.i))
+              .map(
+                (j) =>
+                  `"${j.person.name.replaceAll('"', '""')}",${j.person.email},${words.current.get(j.i)}`,
+              )
+              .join('\r\n')}`,
+          );
+          setGot(true);
+        }}
+      >
+        <Download size={18} aria-hidden />
+        {t.m.getSigns}
+      </button>
+    );
+  } else {
+    const rows = shown[which];
+    body = (
+      <div className="ad-sheet" data-busy={busy || undefined}>
+        <header className="ad-file">
+          <FileSpreadsheet size={18} aria-hidden />
+          <b dir="auto" data-carry="file">
+            {sheet.file}
+          </b>
+          <button
+            type="button"
+            className="ad-text ad-cols-open"
+            aria-expanded={cols}
+            onClick={() => setCols((v) => !v)}
+          >
+            <Columns3 size={16} aria-hidden />
+            {t.m.columns}
+          </button>
+          {started ? null : (
+            <button
+              type="button"
+              className="ad-text"
+              onClick={() => pick.current!.click()}
+            >
+              {t.m.other}
+            </button>
+          )}
+        </header>
+        <div className="ad-bar" aria-hidden>
+          <i data-part="ready" style={{ flexGrow: good.length }}>
+            <i
+              style={{
+                transform: `scaleX(${good.length ? ins.size / good.length : 0})`,
+              }}
+            />
+          </i>
+          {need.length ? (
+            <i
+              data-part="need"
+              style={{ flexGrow: Math.max(need.length, n * 0.02) }}
+            />
+          ) : null}
+          {same.length ? (
+            <i
+              data-part="same"
+              style={{ flexGrow: Math.max(same.length, n * 0.014) }}
+            />
+          ) : null}
+        </div>
+        {started ? null : (
+          <div className="ad-counts" role="radiogroup" aria-label={t.sheet}>
+            {counts.map(([k, x, w]) => (
+              <label key={k} data-part={k}>
+                <input
+                  type="radio"
+                  name="ad-which"
+                  checked={which === k}
+                  onChange={() => setWhich(k)}
+                />
+                <b>{num(x)}</b>
+                <span>{w}</span>
+              </label>
+            ))}
+            <Ring on={`${which}${counts.map((x) => x[1]).join()}`} />
+          </div>
+        )}
+        {!started && ask?.day ? (
+          <div className="ad-quest">
+            <p>
+              {t.m.whichDate} <bdi dir="ltr">{ask.day}</bdi>
+            </p>
+            {(['dmy', 'mdy'] as const).map((o) => (
+              <button
+                key={o}
+                type="button"
+                className="ad-soft"
+                onClick={() => settle(() => setSheet({ ...sheet, order: o }))}
+              >
+                {dayText(dayFrom(ask.day!, o)!, l)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {started
+          ? null
+          : ask?.packs.map((q) => (
+              <div key={q.key} className="ad-quest">
+                <p>{t.m.whatIs(q.words, q.rows.length)}</p>
+                <Choose
+                  className="ad-soft"
+                  label={t.m.whatIs(q.words, q.rows.length)}
+                  value={null}
+                  shown={t.choosePack}
+                  options={options}
+                  wide={280}
+                  onPick={(id) =>
+                    settle(() =>
+                      setSheet({
+                        ...sheet,
+                        means: { ...sheet.means, [q.key]: id },
+                      }),
+                    )
+                  }
+                />
+              </div>
+            ))}
+        <div
+          className="ad-table"
+          role="table"
+          aria-label={sheet.file}
+          aria-rowcount={rows.length}
+          data-which={which}
+          data-cols={
+            cols || COLS.some((c) => sheet.map[c] === null) || undefined
+          }
+        >
+          <div className="ad-row ad-th" role="row">
+            <span role="columnheader">{t.m.row}</span>
+            {COLS.map((c) => (
+              <span key={c} role="columnheader">
+                {started ? (
+                  t.col[c]
+                ) : (
+                  <Choose
+                    className="ad-th-in"
+                    label={`${t.col[c]}, ${t.m.column}`}
+                    value={sheet.map[c] === null ? null : String(sheet.map[c])}
+                    empty={sheet.map[c] === null}
+                    invalid={sheet.map[c] === null}
+                    wide={260}
+                    shown={
+                      <>
+                        {t.col[c]}
+                        {sheet.map[c] === null ? (
+                          <small>{t.noColumn}</small>
+                        ) : sheet.head[sheet.map[c]!] === t.col[c] ? null : (
+                          <small dir="auto">{sheet.head[sheet.map[c]!]}</small>
+                        )}
+                      </>
+                    }
+                    options={sheet.head.map((h, k) => ({
+                      id: String(k),
+                      find: h,
+                      text: <bdi>{h}</bdi>,
+                      sub: <bdi>{sheet.rows[0]![k] || '…'}</bdi>,
+                    }))}
+                    onPick={(k) =>
+                      settle(() =>
+                        setSheet({
+                          ...sheet,
+                          map: { ...sheet.map, [c]: Number(k) },
+                        }),
+                      )
+                    }
+                  />
+                )}
+              </span>
+            ))}
+          </div>
+          {rows.length ? (
+            rows.map((j) => (
+              <div
+                key={j.i}
+                className="ad-row"
+                role="row"
+                data-row={j.i}
+                data-in={ins.has(j.i) || undefined}
+                data-ask={run.unknown.includes(j.i) || undefined}
+              >
+                <span role="cell">
+                  {ins.has(j.i) ? (
+                    <Check size={16} strokeWidth={2.8} aria-label={t.inNow} />
+                  ) : (
+                    num(j.row)
+                  )}
+                </span>
+                {COLS.map((c) => {
+                  const bad = j.issues.find((x) => x.col === c);
+                  return (
+                    <span
+                      key={c}
+                      role="cell"
+                      data-col={c}
+                      data-label={t.col[c]}
+                      data-bad={bad ? true : undefined}
+                    >
+                      {box(j, c)}
+                      {bad ? (
+                        <small id={`ad-why-${j.i}-${c}`}>
+                          {t.issue[bad.issue]}
+                        </small>
+                      ) : c === 'name' && j.repeatOf !== null ? (
+                        <small>{t.repeatOf(num(j.repeatOf))}</small>
+                      ) : null}
+                    </span>
+                  );
+                })}
+              </div>
+            ))
+          ) : (
+            <div className="ad-none" role="status">
+              <Check size={22} strokeWidth={2.4} aria-hidden />
+              <b>
+                {which === 'same'
+                  ? t.m.noneSame
+                  : which === 'ready'
+                    ? t.m.noneReady
+                    : t.m.noneNeed}
+              </b>
+              {which === 'need' ? <p>{t.m.noneNeedSub}</p> : null}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+    tells =
+      run.name === 'cut' ? (
+        <p className="ad-cut" role="alert">
+          <CircleAlert size={18} aria-hidden />
+          {t.cut(num(ins.size), num(run.unknown.length))}
+        </p>
+      ) : busy ? (
+        <p role="status">{run.name === 'checking' ? t.m.asking : t.m.going}</p>
+      ) : out ? (
+        <p>
+          {t.m.stayOut(out)}
+          <button type="button" className="ad-text" onClick={rest}>
+            <Download size={16} aria-hidden />
+            {t.m.getThem}
+          </button>
+        </p>
+      ) : (
+        <p>{t.passAll}</p>
+      );
+    act = (
+      <button
+        type="button"
+        className="ad-go"
+        aria-busy={busy || undefined}
+        aria-disabled={!good.length || undefined}
+        onKeyDown={(e) => e.repeat && e.preventDefault()}
+        onClick={() => {
+          if (busy) return;
+          if (run.name === 'cut') return void again();
+          if (!good.length) return setWhich('need');
+          setWhich('ready');
+          void go(good, ins);
+        }}
+      >
+        {run.name === 'cut' ? <RefreshCw size={18} aria-hidden /> : null}
+        <span>
+          {busy
+            ? t.addingMany(num(ins.size), num(good.length))
+            : run.name === 'cut'
+              ? t.askAgain
+              : t.addMany(num(good.length))}
+        </span>
+        {busy ? (
+          <LoaderCircle className="ad-spin" size={18} aria-hidden />
+        ) : null}
+      </button>
+    );
+  }
+  return (
+    <section
+      className="ad-method"
+      role="tabpanel"
+      id="ad-panel-sheet"
+      aria-labelledby="ad-tab-sheet"
+      hidden={!active}
+      data-sheet={sheet ? run.name : 'none'}
+    >
+      <input
+        ref={pick}
+        type="file"
+        accept=".csv,.txt,.tsv,text/csv"
+        hidden
+        onChange={(e) => {
+          void take(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <div className="ad-scroll">
+        <div className={active ? 'ad-now' : undefined}>{body}</div>
+      </div>
+      <footer className="ad-foot">
+        {sheet ? (
+          run.name === 'done' ? (
+            <button type="button" className="ad-soft" onClick={onAgain}>
+              {t.m.other}
+            </button>
+          ) : null
+        ) : (
+          <>
+            <button
+              type="button"
+              className="ad-text"
+              onClick={() =>
+                give(
+                  'clients.csv',
+                  '\uFEFFname,mobile,email,birthday,package\r\nمريم عادل السيد,01001234567,mariam@example.com,1998-04-03,Plus 3 months\r\n',
+                )
+              }
+            >
+              <Download size={16} aria-hidden />
+              {t.m.template}
+            </button>
+            {sample ? (
+              <button
+                type="button"
+                className="ad-text"
+                data-sample
+                onClick={() => void take(sample())}
+              >
+                {t.sample}
+              </button>
+            ) : null}
+          </>
+        )}
+        <div className="ad-tells">{tells}</div>
+        {act}
+      </footer>
+    </section>
+  );
+}

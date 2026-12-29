@@ -128,6 +128,7 @@ export function firstName(name: string) {
 /** What signs in is the e-mail; the username only has to exist and fit. */
 export function usernameFor(p: Person, extra = '') {
   if (p.username) return p.username;
+  if (!p.email) return '';
   let u = p.email
     .split('@')[0]!
     .toLowerCase()

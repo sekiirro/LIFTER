@@ -207,6 +207,8 @@ export function Sample({
     const a = (e.target as Element).closest?.('a'),
       href = a?.getAttribute('href');
     if (!href?.startsWith('/') || href.startsWith('/showcase')) return;
+    /* Adding opens over the list. */
+    if (a!.closest('[data-add]')) return;
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     /* Next's own link would leave the sample; a link that does more than lead somewhere pushes for itself. */
     e.preventDefault();
