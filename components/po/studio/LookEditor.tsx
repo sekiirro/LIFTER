@@ -401,7 +401,10 @@ export function LookEditor() {
     : '';
   const held = useRef(mark);
   const waits = useRef<(() => void) | null>(null);
+  /** While it is being published nothing is kept: a draft that arrived after that would come back as a change. */
+  const publishing = useRef(false);
   const keep = () => {
+    if (publishing.current) return;
     waits.current = null;
     if (!port.keep || held.current === mark) return;
     const was = held.current;
@@ -631,6 +634,15 @@ export function LookEditor() {
       return 'changed' as const;
     }
     waits.current = null;
+    publishing.current = true;
+    const got = await sendAndPublish().finally(() => {
+      publishing.current = false;
+    });
+    /* Not out: what the pause held back is kept now, as the page then stands. */
+    if (got !== 'ok') window.setTimeout(() => keepNow.current());
+    return got;
+  };
+  const sendAndPublish = async () => {
     const put = d.images.filter((s) => draft.images[s.id]);
     setLost(false);
     try {

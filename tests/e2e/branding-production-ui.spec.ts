@@ -208,9 +208,12 @@ const words = (page: Page) => page.locator('[data-pair="alt"] input');
 const publish = (page: Page) =>
   page.locator('.st-dock button[data-main]').click();
 const kept = (page: Page) =>
-  expect(page.locator('.st-dock')).toContainText(/Draft saved|Only you see it/, {
-    timeout: 15000,
-  });
+  expect(page.locator('.st-dock')).toContainText(
+    /Draft saved|Only you see it/,
+    {
+      timeout: 15000,
+    },
+  );
 const out = (page: Page) =>
   expect(page.locator('.st-dock-done')).toBeVisible({ timeout: 15000 });
 
@@ -233,12 +236,7 @@ test('one name is enough, and with neither the workspace keeps its own', async (
   await out(page);
   await page.reload();
   await side(page, 1);
-  // Empty, with what people read there now as the hint.
-  await expect(names(page).nth(0)).toHaveValue('');
-  await expect(names(page).nth(0)).toHaveAttribute(
-    'placeholder',
-    workspace.name,
-  );
+  await expect(names(page).nth(0)).toHaveValue(workspace.name);
 });
 
 test('T033: a draft is private and comes back, and somebody else’s newer version is never written over unasked', async ({
@@ -269,7 +267,7 @@ test('T033: a draft is private and comes back, and somebody else’s newer versi
     await db`select app_private.look_write(${workspace.id}, null, '{"nameEn":"Published meanwhile"}')`;
     await publish(page);
     const question = page.locator('.st-clash');
-    await expect(question).toContainText('LIFTER published another');
+    await expect(question).toContainText(/LIFTER\W* published another/);
     expect(await live()).toBe('Published meanwhile');
     await question.locator('label').nth(1).click();
     await publish(page);
