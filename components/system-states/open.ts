@@ -2,12 +2,12 @@ import { cubicBezier } from 'framer-motion';
 
 /**
  * The page comes back through the mark. The state is already gone and the page is real and usable from its first frame;
- * this only uncovers it from where the light was: between the bars, inside the ring, out of the card.
+ * this only uncovers it from where the light was: between the bars, out of the card.
  */
 const MS = 620;
 const EASE = cubicBezier(0.77, 0, 0.175, 1);
 
-export type Way = 'ring' | 'bars' | 'card';
+export type Way = 'bars' | 'card';
 export type Opening = {
   way: Way;
   box: DOMRect;
@@ -39,15 +39,6 @@ export function takeOpening(way: Way, form: HTMLElement): Opening | null {
   });
   art.dataset.state = 'leaving';
   scope.append(art);
-  /* The closing piece goes on where the light is, so the ring is whole and not patched. */
-  const [run, patch] = [form, art].map((x) =>
-    x.querySelectorAll<HTMLElement>('.sy-ring-light'),
-  );
-  if (run?.[0] && patch?.[0] && patch[1]) {
-    const now = getComputedStyle(run[0]).transform;
-    patch[0].style.transform = now;
-    patch[1].style.transform = now;
-  }
   const [one, two] = [...form.querySelectorAll('[data-side]')].map((x) =>
     x.getBoundingClientRect(),
   );
@@ -84,18 +75,6 @@ export function open({ way, box, art, host, gap }: Opening) {
   const bars = art.querySelectorAll<HTMLElement>('[data-side]');
   /* The edge of the page and the edge of the mark are one edge, so both are set in the same frame. */
   const at = (p: number) => {
-    if (way === 'ring') {
-      const r = half * 0.65;
-      const far = Math.hypot(
-        Math.max(x, to.width - x),
-        Math.max(y, innerHeight - to.top - y),
-      );
-      const now = mix(r, far, p);
-      page.style.clipPath = `circle(${now}px at ${x}px ${y}px)`;
-      art.style.transform = `scale(${now / r})`;
-      art.style.opacity = String(Math.max(0, 1 - p * 2.6));
-      return;
-    }
     const w = way === 'bars' ? gap : box.width;
     const start = mix(x - w / 2, 0, p);
     const end = mix(to.width - x - w / 2, 0, p);

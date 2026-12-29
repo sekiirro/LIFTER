@@ -1,7 +1,7 @@
 'use client';
 
 /** One page for every moment a page can't be shown, for every role. The caller says which moment, and what the way on is. */
-import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search, Users } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { buttonVariants } from '../ds/Button';
 import { cn } from '../../lib/utils';
+import { useDeckContext } from '../po/deck/context';
 import { useShellCopy } from '../shell/wo/hooks';
 import { Bars, Blank, Ring, Shut, Trio } from './marks';
 import { open, takeOpening, type Opening, type Way } from './open';
@@ -22,8 +23,8 @@ import './states.css';
 export type Kind =
   'lost' | 'denied' | 'failed' | 'suspended' | 'other' | 'none';
 export type Lay = 'a' | 'b' | 'c';
-const TRIES: Partial<Record<Kind, Way>> = {
-  failed: 'ring',
+/** Where the page comes back through the mark. After "couldn't load" it is simply there. */
+const WAYS: Partial<Record<Kind, Way>> = {
   suspended: 'bars',
   none: 'card',
   other: 'bars',
@@ -55,6 +56,7 @@ export function StateView({
   stopped,
   who,
   alone,
+  client,
 }: {
   kind: Kind;
   lay?: Lay;
@@ -70,6 +72,8 @@ export function StateView({
   /** The reader's own name, where no frame around it says so. */
   who?: string;
   alone?: boolean;
+  /** The dead link was to a client: the frame's own search is the shortest way to them. */
+  client?: boolean;
 }) {
   const { locale, dir } = useShellCopy();
   const w: StateWords = stateWords[locale];
@@ -80,12 +84,13 @@ export function StateView({
   const run = useRef(0);
   const art = useRef<HTMLDivElement>(null);
   const opening = useRef<Opening | null>(null);
-  const way = TRIES[kind];
+  const way = WAYS[kind];
+  const tries = kind === 'failed' || !!way;
   const cut = kind === 'failed' && !net;
   const say = cut ? w.offline : w[kind];
 
   const go = useCallback(async () => {
-    if (!way) return;
+    if (!tries) return;
     if (run.current < 0) return;
     const id = run.current + 1;
     run.current = -id;
@@ -95,13 +100,13 @@ export function StateView({
     run.current = id;
     if (ok) {
       const form = art.current?.querySelector<HTMLElement>('.sy-form');
-      if (form) opening.current = takeOpening(way, form);
+      if (way && form) opening.current = takeOpening(way, form);
       onBack?.();
       return;
     }
     setTimes((n) => n + 1);
     setBusy(false);
-  }, [ask, onBack, way]);
+  }, [ask, onBack, tries, way]);
 
   /* When this page leaves, the next one is already in its place and usable: only then is it uncovered. */
   useLayoutEffect(
@@ -150,9 +155,12 @@ export function StateView({
   const doing = kind === 'failed' ? w.trying : w.checking;
   /* From the ghost, the act lies towards the words. */
   const side = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0.001;
+  const deck = useDeckContext();
+  const find = kind === 'lost' && client && deck ? deck.setCommand : null;
+  const other = find ? say.act : say.other;
   /* Which button asks again: the first one, or, where another gym is open, the second. */
   const second = kind === 'other';
-  const asks = way && !second;
+  const asks = tries && !second;
   const named =
     second && stopped
       ? times > 0
@@ -210,7 +218,7 @@ export function StateView({
             <button
               type="button"
               aria-disabled={(asks && busy) || undefined}
-              onClick={() => (asks ? void go() : onAct?.())}
+              onClick={() => (asks ? void go() : find ? find(true) : onAct?.())}
               onPointerEnter={() => setLean(side)}
               onPointerLeave={() => setLean(0)}
               onFocus={() => setLean(side)}
@@ -224,7 +232,7 @@ export function StateView({
               <span className="sy-two" data-on={asks && busy ? 'b' : 'a'}>
                 <span>
                   <span>
-                    {say.act}
+                    {find ? w.find : say.act}
                     {name && kind === 'other' ? (
                       <>
                         {' '}
@@ -232,17 +240,23 @@ export function StateView({
                       </>
                     ) : null}
                   </span>
-                  {asks ? null : <Fwd size={18} aria-hidden />}
+                  {asks ? null : find ? (
+                    <Search size={18} aria-hidden />
+                  ) : (
+                    <Fwd size={18} aria-hidden className="sy-fwd" />
+                  )}
                 </span>
                 {asks ? <span aria-hidden={!busy}>{doing}</span> : null}
               </span>
             </button>
             {/* Without a net there is nowhere else to go. */}
-            {say.other && !cut ? (
+            {other && !cut ? (
               <button
                 type="button"
                 aria-disabled={(second && busy) || undefined}
-                onClick={() => (second ? void go() : onOther?.())}
+                onClick={() =>
+                  second ? void go() : find ? onAct?.() : onOther?.()
+                }
                 className="sy-other max-lg:min-h-11"
               >
                 {second ? (
@@ -251,7 +265,7 @@ export function StateView({
                     <span aria-hidden={!busy}>{doing}</span>
                   </span>
                 ) : (
-                  say.other
+                  other
                 )}
               </button>
             ) : null}

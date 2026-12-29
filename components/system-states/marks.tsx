@@ -169,8 +169,8 @@ export function Shut() {
 }
 
 /**
- * The return arrow with its break. The light runs the ring and never gets past the break: that is the failure. Pressed,
- * it runs again from where it is; failed again, it goes on to the break and rests there. No net: no light.
+ * The return arrow with its break. The light rests at the break and moves only while the page is being asked for: from
+ * where it is, round and round; failed again, on to the break and at rest. No net: no light.
  */
 export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
   const light = useRef<HTMLSpanElement>(null);
@@ -196,11 +196,9 @@ export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
       };
     }
     el.style.transform = '';
-    /* Seen for the first time: once round to the break, so it is plain where it ended. */
-    const from = first ? 90 : now;
-    if (from < 1 || from > 359) return;
-    const rest = el.animate([at(from), at(360)], {
-      duration: first ? 800 : 260 + (360 - from) * 1.7,
+    if (first || now < 1 || now > 359) return;
+    const rest = el.animate([at(now), at(360)], {
+      duration: 260 + (360 - now) * 1.7,
       easing: 'cubic-bezier(0.23, 0.62, 0.32, 1)',
     });
     return () => rest.cancel();
@@ -209,9 +207,6 @@ export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
     <div className="sy-form sy-ring" data-state={state} aria-hidden="true">
       <span className="sy-ring-arc">
         <span ref={light} className="sy-ring-light" />
-      </span>
-      <span className="sy-ring-gap">
-        <span className="sy-ring-light" />
       </span>
       <span className="sy-ring-head" />
     </div>

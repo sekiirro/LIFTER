@@ -112,6 +112,7 @@ export function Try({
       kind={state}
       lay={look as Lay}
       alone={alone}
+      client={state === 'lost' && !alone}
       name="Nile Strength Club Heliopolis"
       stopped="Nile Strength Club Maadi"
       who="Hossam El-Masry"

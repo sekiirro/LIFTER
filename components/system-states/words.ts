@@ -13,6 +13,8 @@ export type StateWords = {
   none: Say;
   stopped: (name: string) => [string, string, string];
   stillStoppedNamed: (name: string) => [string, string, string];
+  /** On a dead link to a client, inside a frame that has a search. */
+  find: string;
   trying: string;
   still: string;
   back: string;
@@ -71,6 +73,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: (name) => ['الدخول لجيم ', name, ' متوقف'],
     stillStoppedNamed: (name) => ['جيم ', name, ' لسه متوقف'],
+    find: 'دوّر على العميل',
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
     back: 'النت رجع',
@@ -128,6 +131,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: (name) => ['Access to ', name, ' is stopped'],
     stillStoppedNamed: (name) => ['', name, ' is still stopped'],
+    find: 'Search for the client',
     trying: 'Trying…',
     still: 'It still didn’t load',
     back: 'Back online',
