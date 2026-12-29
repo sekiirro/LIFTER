@@ -85,6 +85,9 @@ export function open({ way, copy, box, hole }: Opening) {
     Math.min(1, Math.max(0, (t - a) / (b - a)));
   if (hole)
     copy.style.transformOrigin = `${hole.left + hole.width / 2 - box.left}px ${hole.top + hole.height / 2 - box.top}px`;
+  const words = [
+    ...copy.querySelectorAll<HTMLElement>('.sy-stack > :not(.sy-art), .sy-top'),
+  ];
   const at = (t: number) => {
     if (!hole) return void (copy.style.opacity = String(1 - t));
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.5))) : 0;
@@ -95,7 +98,10 @@ export function open({ way, copy, box, hole }: Opening) {
     const l = hole.left - box.left;
     const b = hole.bottom - box.top;
     copy.style.clipPath = `path(evenodd, "M0 0H${box.width}V${box.height}H0ZM${l} ${b - hole.height * lift}H${l + hole.width}V${b}H${l}Z")`;
-    const p = part(t, way === 'door' ? 0.4 : 0.2, 1);
+    /* The old words are gone before anything of the page shows beside them. */
+    const said = String(1 - part(t, way === 'door' ? 0.14 : 0, 0.4));
+    for (const x of words) x.style.opacity = said;
+    const p = part(t, way === 'door' ? 0.4 : 0.32, 1);
     copy.style.transform = `scale(${1 + 1.6 * NEAR(p)})`;
     copy.style.opacity = String(1 - ROLL(part(p, 0.1, 0.9)));
   };
