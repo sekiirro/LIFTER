@@ -169,32 +169,32 @@ function Everybody({ list, pick, q }: { list: Item[]; pick: (i: Item) => void; q
     .sort((a, b) => b.mine[0]!.hours - a.mine[0]!.hours);
   return (
     <div className="f4-all">
-      {groups.map(({ c, mine }) => (
-        <section key={c.id} aria-label={c.name}>
+      {groups.map(({ c, mine }, g) => (
+        /* The pile opens as a few blocks, not as forty-nine names: the longest wait leads, the others follow a little. */
+        <motion.section
+          key={c.id}
+          aria-label={c.name}
+          initial={{ opacity: 0, y: -28 / (g + 1) }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...settle, delay: g ? 0.03 + g * 0.02 : 0 }}
+        >
           {groups.length > 1 || !q.coach ? (
             <h2>
               <bdi>{c.name}</bdi> <span className="ec-num">{mine.length}</span>
             </h2>
           ) : null}
           <ul>
-            {mine.map((i, k) => (
-              <motion.li
-                key={i.id}
-                data-size={sizeOf(daysOf(i))}
-                /* From the top of the pile down, all by the same small step, so no two names ever cross. */
-                initial={{ opacity: 0, y: -14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...settle, delay: Math.min(k, 16) * 0.012 }}
-              >
+            {mine.map((i) => (
+              <li key={i.id} data-size={sizeOf(daysOf(i))}>
                 <button type="button" aria-pressed={i === on} onClick={() => pick(i)}>
                   <bdi>{i.name}</bdi>
                   {i.handle ? <em dir="ltr">{i.handle}</em> : null}
                   <small className="ec-num">{t.wait(i.hours)}</small>
                 </button>
-              </motion.li>
+              </li>
             ))}
           </ul>
-        </section>
+        </motion.section>
       ))}
     </div>
   );
