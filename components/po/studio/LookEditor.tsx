@@ -1271,7 +1271,7 @@ function Stage({
   const [ref, width] = useWidth<HTMLDivElement>();
   const [w0, h0] = SIZE[wide ? 'wide' : 'phone'];
   const scale = crop
-    ? Math.min(0.52, (width - 136) / w0)
+    ? Math.min(0.52, (width - 152) / w0)
     : Math.min(1, 494 / h0, (width - 8) / w0);
   const edge = wide ? 1 : 6;
   const b = deriveBrand(inkOf(look))[theme];
