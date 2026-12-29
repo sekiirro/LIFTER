@@ -1,7 +1,7 @@
 'use client';
 
 /* The page before it reaches the client: only what changed, old beside new, each one can be put back. */
-import { ArrowLeft, ArrowRight, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, TriangleAlert, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   countChanges,
@@ -407,9 +407,10 @@ export function Review() {
       </div>
       <footer className="ec-rev-end">
         {why && (
-          <div className="ec-gates" role="alert">
-            <GateList list={[{ hard: true, text: NO[why] }]} />
-          </div>
+          <p className="ec-refused" role="alert">
+            <TriangleAlert size={17} aria-hidden />
+            {NO[why]}
+          </p>
         )}
         {all.length > 0 && (
           <div className="ec-gates">

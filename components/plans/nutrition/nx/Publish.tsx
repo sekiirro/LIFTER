@@ -481,7 +481,14 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
       footer={
         done ? undefined : (
           <>
-            <span className="nx-quiet" role="status">
+            <span
+              className="nx-quiet"
+              data-refused={state === 'failed' || undefined}
+              role="status"
+            >
+              {state === 'failed' && (
+                <TriangleAlert size={16} strokeWidth={2.2} aria-hidden />
+              )}
               {state === 'failed'
                 ? problem
                 : published

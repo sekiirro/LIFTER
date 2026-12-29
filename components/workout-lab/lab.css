@@ -2737,6 +2737,24 @@ html[data-ec-drag] * {
   background: var(--well);
 }
 
+/* Why it did not go out, or that nobody knows: the same paper as the line about another version. */
+.ec-rev-end > .ec-refused {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--over-ink) 10%, var(--card));
+  color: var(--ink);
+  font: var(--t-line);
+}
+.ec-refused > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--over-ink);
+}
+
 /* ---- floating ---- */
 .ec-menu,
 .ec-pop {
