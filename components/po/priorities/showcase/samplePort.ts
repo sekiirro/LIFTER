@@ -1,7 +1,7 @@
 /** Answers for the sample as the server would: narrowed, counted and cut over everything that waits, never over what is shown. */
 import { zoneOf } from '../owner/Spread';
 import { FIRST, PAGE, type Board, type BoardPort } from '../owner/store';
-import { DAY, type Item, type Person, type Row } from '../model';
+import { DAY, personOf, type Item, type Person, type Row } from '../model';
 import { cairoDay } from '../parts';
 import { sampleFor, type Scene } from './ownerSamples';
 
@@ -49,7 +49,7 @@ export function samplePort(
       return rows.length
         ? ({
             ...i,
-            rows,
+            rows: rows.toSorted((a, b) => b.days - a.days).slice(0, FIRST),
             n: rows.length,
             fresh: rows.filter((r) => r.fresh).length,
             since: now - Math.max(...rows.map((r) => r.days)) * DAY,
@@ -104,16 +104,7 @@ export function samplePort(
       ? all.items
           .flatMap((i) =>
             'rows' in i
-              ? i.rows.map((r) => ({
-                  key: i.key,
-                  person: {
-                    id: r.id,
-                    name: r.name,
-                    href: r.href ?? '',
-                    event: r.event,
-                    at: null,
-                  } as Person,
-                }))
+              ? i.rows.map((r) => ({ key: i.key, person: personOf(r, now) }))
               : 'people' in i && i.kind !== 'smaller'
                 ? i.people.map((person) => ({ key: i.key, person }))
                 : [],
@@ -151,8 +142,15 @@ export function samplePort(
       await wait(scene === 'slow' ? 1800 : 320);
       if (scene === 'deaf') return null;
       const i = all.items.find((x) => x.key === row);
-      if (!i || !('people' in i) || i.kind === 'smaller') return [];
-      return i.people
+      const list =
+        i && 'rows' in i
+          ? i.rows
+              .toSorted((a, b) => b.days - a.days)
+              .map((r) => personOf(r, now))
+          : i && 'people' in i && i.kind !== 'smaller'
+            ? i.people
+            : [];
+      return list
         .filter((p) => matches(p, q))
         .filter((p) =>
           part === 'all'

@@ -16,7 +16,7 @@ import {
 } from 'react';
 import { useDeckPage } from '../../deck/context';
 import { PrioritiesContext, type Done, type Priorities } from '../context';
-import type { Item, Person } from '../model';
+import { rowOf, type Item, type Person } from '../model';
 import { planFor, type Coach } from './ownerPlan';
 import { ownerWords } from './words';
 
@@ -488,17 +488,16 @@ function withPerson(b: Board, asked: { key: string; person: Person }): Board {
   const { key, person } = asked;
   return {
     ...b,
-    rows: b.rows.map((r) =>
-      r.key !== key ||
-      !('people' in r) ||
-      r.kind === 'smaller' ||
-      r.people.some((p) => p.id === person.id)
-        ? r
-        : ({
-            ...r,
-            people: [...r.people, { ...person, pinned: true }],
-          } as Item),
-    ),
+    rows: b.rows.map((r) => {
+      if (r.key !== key || peopleIn(r).some((p) => p.id === person.id))
+        return r;
+      const here = { ...person, pinned: true };
+      if ('rows' in r)
+        return { ...r, rows: [...r.rows, rowOf(here, b.asOf)] } as Item;
+      return 'people' in r && r.kind !== 'smaller'
+        ? ({ ...r, people: [...r.people, here] } as Item)
+        : r;
+    }),
   };
 }
 

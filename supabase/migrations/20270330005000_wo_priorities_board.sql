@@ -121,7 +121,7 @@ begin
       case w.kind
         when 'swap' then 'replacement:' || w.ref::text
         else case w.kind when 'plan' then 'plan:' else 'review:' end || w.ref::text || ':'
-          || app_private.po_submission_revision_identifier(p_workspace_id, w.ref, w.revision)::text
+          || coalesce(app_private.po_submission_revision_identifier(p_workspace_id, w.ref, w.revision)::text, 'none')
       end as event_key
     from work w
   ), everything as (
@@ -175,6 +175,8 @@ begin
       f.created_at, f.read_at is null, null, null
     from feed f
     where f.vkind = 'review' and f.source_ref like '%:none' and f.created_at <= sampled
+      and not exists (select 1 from app_private.form_submissions sent
+        where sent.workspace_id = p_workspace_id and sent.assignment_id = split_part(f.source_ref, ':', 1)::uuid)
 
     union all
 
@@ -274,10 +276,23 @@ begin
     into result
     from app_private.staff_inbox_notices n
     join public.subscriptions s on s.workspace_id = n.workspace_id and s.id = n.source_key
+    -- The package the client is on now, by the client directory's own rule.
     left join lateral (
-      select r.package_version_id from public.subscription_renewals r
-      where r.workspace_id = s.workspace_id and r.subscription_id = s.id
-      order by r.created_at desc limit 1) latest on true
+      select x.package_version_id from (
+        select r.package_version_id, r.recorded_at, r.id,
+          coalesce((select d.service_start_date from public.subscription_renewal_date_revisions d
+            where d.workspace_id = r.workspace_id and d.subscription_id = r.subscription_id and d.renewal_id = r.id
+            order by d.revision desc limit 1), r.service_start_date) as starts
+        from public.subscription_renewals r where r.workspace_id = s.workspace_id and r.subscription_id = s.id
+        union all
+        select u.package_version_id, u.recorded_at, u.id, u.service_start_date
+        from public.subscription_upgrades u where u.workspace_id = s.workspace_id and u.subscription_id = s.id
+        union all
+        select g.package_version_id, g.recorded_at, g.id, g.effective_on
+        from public.subscription_package_changes g where g.workspace_id = s.workspace_id and g.subscription_id = s.id
+      ) x
+      where x.starts is null or x.starts <= (statement_timestamp() at time zone 'Africa/Cairo')::date
+      order by x.recorded_at desc, x.id desc limit 1) latest on true
     left join public.package_versions pv on pv.workspace_id = s.workspace_id
       and pv.id = coalesce(latest.package_version_id, s.package_version_id)
     where n.workspace_id = p_workspace_id and n.id = p_ref;

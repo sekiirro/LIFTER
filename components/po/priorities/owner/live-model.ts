@@ -98,7 +98,8 @@ export function personFrom(
   const says = maybe(p.says);
   const coach = maybe(p.coach_id);
   return {
-    id: text(p.id),
+    /* One client may owe two instalments: each is a line of its own. */
+    id: kind === 'overdue' ? text(p.ref) : text(p.id),
     event: text(p.event),
     name: text(p.name),
     ...handleOf(p.handle),
@@ -109,6 +110,9 @@ export function personFrom(
     ...(food ? { food } : {}),
     ...(says ? { says } : {}),
     ...(pack ? { pack } : {}),
+    ...(maybe(p.currency) && maybe(p.minor)
+      ? { currency: text(p.currency), minor: text(p.minor) }
+      : {}),
     ...(coach && coaches?.has(coach)
       ? { coach: coaches.get(coach)!.name }
       : {}),
@@ -147,22 +151,7 @@ function itemFrom(
     return {
       ...base,
       kind,
-      rows: people.map((p) => {
-        const at = time(p.at);
-        return {
-          id: kind === 'overdue' ? text(p.ref) : text(p.id),
-          event: text(p.event),
-          name: text(p.name),
-          ...handleOf(p.handle),
-          detail: maybe(p.pack) ?? '',
-          minor: maybe(p.minor) ?? '',
-          currency: maybe(p.currency) ?? '',
-          days: Math.max(0, (now - at) / DAY),
-          ...(maybe(p.due_on) ? { due: maybe(p.due_on) } : {}),
-          href: hrefFor(kind, p, asked.ws),
-          fresh: p.fresh === true,
-        };
-      }),
+      rows: people.map((p) => rowOf(personFrom(kind, p, asked), now)),
       owed:
         x.owed === undefined
           ? []

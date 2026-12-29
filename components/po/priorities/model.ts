@@ -19,6 +19,7 @@ export type Row = {
   handle?: string;
   event?: string;
   fresh?: boolean;
+  pinned?: boolean;
   /** Salaries: incentives less deductions already inside the amount. */
   extra?: string;
 };
@@ -42,12 +43,42 @@ export type Person = {
   says?: string;
   /** Package, always Latin. */
   pack?: string;
+  /** What a payment or a registration is about. */
+  minor?: string;
+  currency?: string;
   /** Named by an address and standing further down than the first few: shown in its place, never counted as a page. */
   pinned?: boolean;
   /** Whose client it is, where the row itself does not say so. */
   coach?: string;
   fresh?: boolean;
 };
+/** A payment or a registration as one line of a card, and back. */
+export const personOf = (r: Row, now: number): Person => ({
+  id: r.id,
+  name: r.name,
+  ...(r.handle ? { handle: r.handle } : {}),
+  href: r.href ?? '',
+  ...(r.event ? { event: r.event } : {}),
+  at: now - r.days * DAY,
+  pack: r.detail,
+  minor: r.minor,
+  currency: r.currency,
+  ...(r.fresh ? { fresh: true } : {}),
+  ...(r.pinned ? { pinned: true } : {}),
+});
+export const rowOf = (p: Person, now: number): Row => ({
+  id: p.id,
+  name: p.name,
+  ...(p.handle ? { handle: p.handle } : {}),
+  detail: p.pack ?? '',
+  minor: p.minor ?? '',
+  currency: p.currency ?? '',
+  days: Math.max(0, (now - (p.at ?? now)) / DAY),
+  href: p.href,
+  ...(p.event ? { event: p.event } : {}),
+  fresh: !!p.fresh,
+  ...(p.pinned ? { pinned: true } : {}),
+});
 /** Whose turn it is. */
 export type Hands = 'you' | 'coach' | 'client';
 /** Work with people in it. `n` counts everybody, `people` is a bounded first part, oldest first. */

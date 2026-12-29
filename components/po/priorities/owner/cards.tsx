@@ -26,7 +26,14 @@ import { Urgent } from '../../../priorities/Urgent';
 import { initialsOf } from '../../../shell/wo/types';
 import { Frame } from '../cards';
 import { usePriorities } from '../context';
-import { countOf, DAY, type Item, type Person, type WorkKind } from '../model';
+import {
+  countOf,
+  DAY,
+  personOf,
+  type Item,
+  type Person,
+  type WorkKind,
+} from '../model';
 import { cairoDay, dayText, tag } from '../parts';
 import { useLine } from '../use';
 import { Spread, zoneCount, zoneOf } from './Spread';
@@ -528,18 +535,19 @@ function Money({
 }: {
   item: Extract<Item, { kind: 'registration' | 'overdue' }>;
 }) {
-  const { t, locale } = useWords();
-  const rows = [...item.rows].sort((a, b) => b.days - a.days);
+  const { t, locale, now } = useWords();
+  const people = usePeople(
+    {
+      ...item,
+      people: item.rows.map((r) => personOf(r, now)),
+    } as unknown as Group,
+    'all',
+    countOf(item),
+    all,
+  );
   const owed = item.kind === 'overdue' && countOf(item) > 1 ? item.owed : null;
   return (
-    <Frame
-      foot={
-        <Foot
-          item={item}
-          first={rows[0] && { ...rows[0], href: rows[0].href ?? '' }}
-        />
-      }
-    >
+    <Frame foot={<Foot item={item} first={people.list[0]} />}>
       <Settled item={item} />
       {owed?.length ? (
         <section className="ln-owed" data-flip>
@@ -553,34 +561,36 @@ function Money({
           </p>
         </section>
       ) : null}
-      <ul className="ln-rows ln-lines-of">
-        {rows.map((r) => (
-          <Line
-            key={r.id}
-            item={item}
-            p={{ id: r.id, name: r.name, handle: r.handle, href: r.href ?? '' }}
-            under={<bdi>{r.detail}</bdi>}
-            end={
-              <>
-                {r.currency ? (
-                  <bdi>{moneyText(r.minor, r.currency, locale)}</bdi>
-                ) : null}
-                <span
-                  data-old={
-                    (item.kind === 'overdue' && r.days >= 30) || undefined
-                  }
-                >
-                  {item.kind === 'overdue'
-                    ? t.late(Math.max(1, Math.floor(r.days)))
-                    : r.days < 1
-                      ? t.justIn
-                      : t.waiting(t.waited(r.days))}
-                </span>
-              </>
-            }
-          />
-        ))}
-      </ul>
+      <List of={people}>
+        {(p) => {
+          const days = Math.max(0, (now - (p.at ?? now)) / DAY);
+          return (
+            <Line
+              item={item}
+              p={p}
+              under={<bdi>{p.pack}</bdi>}
+              end={
+                <>
+                  {p.currency && p.minor ? (
+                    <bdi>{moneyText(p.minor, p.currency, locale)}</bdi>
+                  ) : null}
+                  <span
+                    data-old={
+                      (item.kind === 'overdue' && days >= 30) || undefined
+                    }
+                  >
+                    {item.kind === 'overdue'
+                      ? t.late(Math.max(1, Math.floor(days)))
+                      : days < 1
+                        ? t.justIn
+                        : t.waiting(t.waited(days))}
+                  </span>
+                </>
+              }
+            />
+          );
+        }}
+      </List>
     </Frame>
   );
 }
