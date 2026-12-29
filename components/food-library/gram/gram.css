@@ -2008,6 +2008,15 @@
     grid-template-columns: 20px minmax(0, 1fr) minmax(40px, 64px) 34px 30px;
   }
 }
+/* Narrower still: the figures say it, and a long way of cooking keeps its name instead of a bar over it. */
+@container gm (min-width: 780px) and (max-width: 939px) {
+  .gm .gm-form {
+    grid-template-columns: 20px minmax(0, 1fr) 34px 30px;
+  }
+  .gm .gm-form > .gm-track {
+    display: none;
+  }
+}
 @container gm (max-width: 779px) {
   .gm-desk {
     grid-template-columns: 296px minmax(0, 1fr);

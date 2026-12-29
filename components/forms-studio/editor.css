@@ -1489,7 +1489,7 @@ html[data-fs-lifting] :is(body, button) {
     min-inline-size: 0;
   }
   .fr-ed-tabs button {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     padding-inline: 6px;
   }
