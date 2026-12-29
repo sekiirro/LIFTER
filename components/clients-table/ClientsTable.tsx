@@ -2231,6 +2231,10 @@ export function ClientsTable({
               aria-rowcount={rows.length + 1}
               className="ct-table"
               data-loc={locale}
+              data-long={
+                rows.some((r) => r.lifecycleState === 'awaiting_activation') ||
+                undefined
+              }
               dir={dir}
               style={
                 {

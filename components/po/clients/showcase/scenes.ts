@@ -1,7 +1,14 @@
-export const SCENES = ['day', 'slow', 'failed', 'flaky', 'empty'] as const;
+export const SCENES = [
+  'day',
+  'slow',
+  'failed',
+  'flaky',
+  'empty',
+  'long',
+] as const;
 /**
  * day: the usual one. slow: every answer takes 2.5 s. failed: the list can't be read. flaky: the first page is there and later
- * answers fail until Retry. empty: a gym opened yesterday.
+ * answers fail until Retry. empty: a gym opened yesterday. long: the longest states, package and coach names on the first page.
  */
 export type Scene = (typeof SCENES)[number];
 export const isScene = (x: string): x is Scene =>
