@@ -695,13 +695,13 @@ const front = (v: number, y: number) =>
 /** One drawer has a lock. The one below is the reader's, and it is already a little open. */
 export function Drawers({ lean = false }: { lean?: boolean }) {
   const still = useReducedMotionPref();
-  const out = useMotionValue(0.8);
+  const out = useMotionValue(0.62);
   const shake = useMotionValue(0);
   const drawer = useAttr<SVGGElement>(out, 'transform', (v) => front(v, 42.5));
   const file = useAttr<SVGGElement>(
     out,
     'transform',
-    (v) => `translate(0 ${10 - v * 10})`,
+    (v) => `translate(0 ${3 - v * 5})`,
   );
   const lock = useAttr<SVGGElement>(
     shake,
@@ -709,8 +709,8 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
     (v) => `translate(${v} 0)`,
   );
   useEffect(() => {
-    if (still) return void out.jump(0.8);
-    const go = animate(out, lean ? 1 : 0.8, {
+    if (still) return void out.jump(0.62);
+    const go = animate(out, lean ? 1.15 : 0.62, {
       type: 'spring',
       stiffness: 190,
       damping: 20,
@@ -760,7 +760,7 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
             className="sy-inside"
           />
           <g>
-            <g ref={file} transform="translate(0 2)">
+            <g ref={file} transform="translate(0 0)">
               <path
                 className="sy-b sy-o"
                 d="M24 68V38a2 2 0 0 1 2-2h17l4 4h25V68Z"
@@ -773,7 +773,7 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
             </g>
           </g>
           <g className="sy-slides-out">
-            <g ref={drawer} transform={front(0.8, 42.5)}>
+            <g ref={drawer} transform={front(0.62, 42.5)}>
               <Front y={42.5} handle />
             </g>
           </g>

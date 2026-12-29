@@ -6,6 +6,8 @@
 .sy-leaving {
   --k: 1;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --paper: #fff;
+  --paper-2: #e3e3e3;
   --c-mid: var(--gym-mid, var(--tint-fill));
   --c-deep: var(--gym-deep, var(--tint-fill));
   --c-lit: var(--gym-lit, var(--tint-fill));
@@ -33,12 +35,21 @@
   color: var(--label);
   overflow: clip;
 }
+/* Large white pieces are toned down in the dark; the ghost is a picture and small enough to stay as it is. */
+[data-theme='dark'] :is(.sy, .sy-part) {
+  --paper: #e9e9ea;
+  --paper-2: #c9c9cb;
+}
 [data-theme='dark'] .sy {
   --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
   --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
   --shade: color-mix(in oklab, var(--c-lit) 34%, transparent);
 }
 @media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) :is(.sy, .sy-part) {
+    --paper: #e9e9ea;
+    --paper-2: #c9c9cb;
+  }
   html:not([data-theme='light']) .sy {
     --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
     --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
@@ -129,6 +140,9 @@
   background: var(--c-mid);
   color: var(--gym-ink, var(--on-tint));
 }
+.sy-act[aria-disabled] {
+  opacity: 0.86;
+}
 .sy-act svg {
   flex: none;
 }
@@ -160,13 +174,13 @@
 .sy-two > span {
   grid-area: 1/1;
   transition:
-    opacity 120ms 70ms,
+    opacity 130ms 30ms,
     translate 220ms var(--out);
 }
 .sy-two[data-on='a'] > span:last-child,
 .sy-two[data-on='b'] > span:first-child {
   transition:
-    opacity 80ms,
+    opacity 110ms,
     translate 160ms var(--out);
 }
 .sy-two[data-on='a'] > span:last-child {
@@ -226,10 +240,10 @@
   stop-color: var(--tint-2);
 }
 .sy-b {
-  fill: #fff;
+  fill: var(--paper);
 }
 .sy-s {
-  fill: #e3e3e3;
+  fill: var(--paper-2);
 }
 .sy-inside {
   fill: #c3c8c3;
@@ -243,7 +257,7 @@
 }
 .sy-o {
   stroke: #484848;
-  stroke-width: calc(1.8px * var(--line, 1));
+  stroke-width: calc(1.6px * var(--line, 1));
 }
 .sy-o:not(.sy-b):not([fill]) {
   fill: none;
@@ -251,7 +265,7 @@
 .sy-l {
   fill: none;
   stroke: #484848;
-  stroke-width: calc(1.7px * var(--line, 1));
+  stroke-width: calc(1.5px * var(--line, 1));
 }
 .sy-thin {
   stroke-width: 1.3;
@@ -269,7 +283,7 @@
   stroke-width: 7.4;
 }
 .sy-tube-w {
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 3.9;
 }
 .sy-tube-c {
@@ -353,6 +367,9 @@
   block-size: 100%;
   opacity: 0;
   animation: sy-blink 6.4s 2.6s step-end infinite;
+}
+.sy-blink .sy-b {
+  fill: #fff;
 }
 .sy-blink .sy-l {
   stroke-width: 3;
@@ -554,8 +571,8 @@
   font: 700 17px/22px var(--font-sans);
 }
 .sy-top small {
-  font: 400 14px/22px var(--font-sans);
-  color: var(--label-2);
+  font: 400 15px/22px var(--font-sans);
+  color: var(--label);
   text-align: end;
 }
 

@@ -52,6 +52,15 @@ export const useOnline = () =>
     () => true,
   );
 
+const never = () => () => {};
+/** A link opened in a new window has nothing behind it: no way back is offered then. */
+const useBehind = () =>
+  useSyncExternalStore(
+    never,
+    () => history.length > 1,
+    () => false,
+  );
+
 /** Both words hold the place: the button keeps its width under the finger. */
 function Two({ on, a, b }: { on: boolean; a: ReactNode; b: string }) {
   return (
@@ -227,7 +236,9 @@ export function StateView({
   const find = kind === 'lost' && client && deck ? deck.setCommand : null;
   /* Outside the frame nobody is known, so no list is offered. */
   const act = find ? w.find : kind === 'lost' && alone ? w.home : say.act;
-  const other = find ? say.act : say.other;
+  const behind = useBehind();
+  const goesBack = kind === 'lost' || kind === 'denied';
+  const other = find ? say.act : goesBack && !behind ? null : say.other;
   /* Which button asks again: the first one, or, where another gym is open, the second. */
   const second = kind === 'other';
   const asks = tries && !second;
