@@ -754,7 +754,8 @@ function Ribbon({
       </div>
       <div
         className="rb-bar"
-        role="img"
+        /* A picture while it is only looked at. With the handle in it, a group that holds a slider. */
+        role={cool === null ? 'img' : 'group'}
         aria-label={t(
           `${date(start, 'long')} to ${date(add(end, -1), 'long')}`,
           `من ${date(start, 'long')} لـ ${date(add(end, -1), 'long')}`,

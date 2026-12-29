@@ -79,6 +79,10 @@
   opacity: 0.45;
 }
 
+.pg-num label > i {
+  color: color-mix(in srgb, var(--label) 74%, transparent) !important;
+}
+
 /* ---- what the last press came to */
 .told:not(:has(button)) {
   position: absolute;
