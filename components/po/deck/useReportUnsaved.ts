@@ -8,7 +8,7 @@ import { useDeckContext } from './context';
  * shell it does nothing, so editors shared with other roles behave there exactly as before. Pass a function when the
  * answer lives in a ref rather than in state.
  */
-export function useReportUnsaved(dirty: boolean | (() => boolean)) {
+export function useReportUnsaved(dirty: boolean | ((asked: Event) => boolean)) {
   const inDeck = useDeckContext() !== null;
   const latest = useRef(dirty);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function useReportUnsaved(dirty: boolean | (() => boolean)) {
     if (!inDeck) return;
     const warn = (event: BeforeUnloadEvent) => {
       const now = latest.current;
-      if (typeof now === 'function' ? now() : now) event.preventDefault();
+      if (typeof now === 'function' ? now(event) : now) event.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);

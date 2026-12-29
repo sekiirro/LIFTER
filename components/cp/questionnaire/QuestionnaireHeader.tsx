@@ -56,7 +56,11 @@ export function QuestionnaireHeader({
             keep={!preview}
           />
         </div>
-        <QuestionnaireSignOut label={t('nav.signOut')} inert={preview} />
+        <QuestionnaireSignOut
+          label={t('nav.signOut')}
+          failureLabel={m['states.error.description']}
+          inert={preview}
+        />
       </div>
     </header>
   );

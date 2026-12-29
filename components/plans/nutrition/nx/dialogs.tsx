@@ -979,6 +979,7 @@ export function LeaveWindow({
   const [busy, setBusy] = useState(false);
   const mine = useLab((s) => s.history.present);
   const index = useLab((s) => s.index);
+  const kept = useLab((s) => s.kept);
   const kcal = (doc: Doc) =>
     showKcal(computeTotals(doc, index).days[0]?.all.kcal ?? 0);
   const { planId } = lab.get();
@@ -991,10 +992,17 @@ export function LeaveWindow({
     <Window
       sheet={sheet}
       title={t('تسيب القالب من غير ما تحفظه؟', 'Leave without saving?')}
-      description={t(
-        'تعديلك هيفضل على الجهاز ده بس، وهيرجعلك لما تفتح القالب تاني.',
-        'Your edit stays on this device only, and comes back when you open the template again.',
-      )}
+      description={
+        kept
+          ? t(
+              'تعديلك هيفضل على الجهاز ده بس، وهيرجعلك لما تفتح القالب تاني.',
+              'Your edit stays on this device only, and comes back when you open the template again.',
+            )
+          : t(
+              'تعديلك هيضيع لو سبت القالب دلوقتي.',
+              'Your edit will be lost if you leave the template now.',
+            )
+      }
       onClose={close}
       footer={
         <>

@@ -210,6 +210,7 @@ export function TemplateState() {
   const n = useUnsaved(),
     live = useLab((s) => s.versions[0]?.v),
     taken = useNameTaken(),
+    kept = useLab((s) => s.kept !== false),
     stale = useLab((s) => s.save === 'stale');
   return (
     <>
@@ -239,10 +240,15 @@ export function TemplateState() {
               )}
             </h3>
             <p>
-              {t(
-                'مستنية على الجهاز ده لحد ما تحفظ القالب، حتى لو قفلت الصفحة.',
-                'They wait on this device until you save the template, even if you close the page.',
-              )}
+              {kept
+                ? t(
+                    'مستنية على الجهاز ده لحد ما تحفظ القالب، حتى لو قفلت الصفحة.',
+                    'They wait on this device until you save the template, even if you close the page.',
+                  )
+                : t(
+                    'ما تقفلش الصفحة قبل ما تحفظ القالب.',
+                    'Keep the page open until you save the template.',
+                  )}
             </p>
             <p>
               <button
@@ -510,6 +516,7 @@ function Leaving() {
   const lab = useLabStore();
   const t = lab.t;
   const { locale } = lab.get();
+  const kept = useLab((s) => s.kept !== false);
   const to = useLab((s) => s.leaving),
     busy = useLab((s) => s.publishing === 'busy');
   /* Links of the app round the lab ask as well. */
@@ -569,10 +576,15 @@ function Leaving() {
             </Dialog.Close>
           </header>
           <Dialog.Description>
-            {t(
-              'لو طلعت من غير حفظ، تعديلاتك هتستناك على الجهاز ده، والعملاء هيفضلوا ياخدوا آخر نسخة محفوظة.',
-              'If you leave without saving, your changes wait for you on this device, and clients still get the last saved version.',
-            )}
+            {kept
+              ? t(
+                  'لو طلعت من غير حفظ، تعديلاتك هتستناك على الجهاز ده، والعملاء هيفضلوا ياخدوا آخر نسخة محفوظة.',
+                  'If you leave without saving, your changes wait for you on this device, and clients still get the last saved version.',
+                )
+              : t(
+                  'لو طلعت من غير حفظ، تعديلاتك هتضيع، والعملاء هيفضلوا ياخدوا آخر نسخة محفوظة.',
+                  'If you leave without saving, your changes will be lost, and clients still get the last saved version.',
+                )}
           </Dialog.Description>
           <footer>
             <button
@@ -584,7 +596,9 @@ function Leaving() {
                 lab.go(to!);
               }}
             >
-              {t('اطلع وكمّل بعدين', 'Leave and continue later')}
+              {kept
+                ? t('اطلع وكمّل بعدين', 'Leave and continue later')
+                : t('اطلع من غير حفظ', 'Leave without saving')}
             </button>
             <button
               type="button"
