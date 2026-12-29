@@ -72,8 +72,14 @@ describe("words in a gym's own colour", () => {
     ]);
     expect(deriveBrand(null)).toEqual(blue);
     const { light, dark } = deriveBrand('#F97316');
-    expect([light, dark].map(({ text: _, ...rest }) => rest))
-      .toMatchInlineSnapshot(`
+    expect(
+      [light, dark].map(({ fill, fillHover, onFill, ring }) => ({
+        fill,
+        fillHover,
+        onFill,
+        ring,
+      })),
+    ).toMatchInlineSnapshot(`
       [
         {
           "fill": "#F97316",
