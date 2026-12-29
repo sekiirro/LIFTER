@@ -627,58 +627,171 @@
 }
 
 /* ---- what a client gets */
-.of-gets h2 svg {
-  color: var(--gym-text);
+/* Two rings: as far apart as the two texts are. */
+.of-rings {
+  display: inline-flex;
 }
-.of-gets {
-  animation: of-word 300ms var(--gym-ease);
+.of-rings i {
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2.5px solid var(--gym-text);
+  border-radius: 50%;
+  transition: margin 360ms var(--gym-ease);
 }
-/* What is different stands side by side under its own name; what both have runs under the two of them. */
-.of-own {
+.of-rings i + i {
+  margin-inline-start: -7px;
+}
+.of-rings[data-one] i + i {
+  margin-inline-start: -18px;
+}
+.of-meet {
   display: grid;
-  gap: 16px 48px;
+  grid-template-columns: 1fr 1fr 1fr;
 }
-.of-own[data-two] {
-  grid-template-columns: repeat(2, minmax(0, max-content));
+.of-pan {
+  grid-row: 1;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
 }
-.of-own .of-lines h3 {
+.of-pan[data-hand] {
+  background: var(--gym-wash);
+}
+.of-pan[data-side='p'] {
+  grid-column: 1 / 3;
+}
+.of-pan[data-side='q'] {
+  grid-column: 2 / 4;
+}
+.of-part {
+  grid-row: 1;
+  position: relative;
+  min-inline-size: 0;
+  padding: 18px 20px 20px;
+  animation: of-word 260ms var(--gym-ease);
+}
+.of-part[data-side='p'] {
+  grid-column: 1;
+}
+.of-part[data-side='both'] {
+  grid-column: 2;
+}
+.of-part[data-side='q'] {
+  grid-column: 3;
+}
+.of-meet[data-form='one'] > *,
+.of-meet[data-form='side'] > * {
+  grid-column: 1 / -1;
+}
+.of-meet[data-form='apart'] {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.of-meet[data-form='apart'] > [data-side='p'] {
+  grid-column: 1;
+}
+.of-meet[data-form='apart'] > [data-side='q'] {
+  grid-column: 2;
+}
+/* Whole paragraphs need a line one can read: one under the other. */
+.of-meet[data-form='stack'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.of-meet[data-form='stack'] > * {
+  grid-column: 1;
+}
+.of-meet[data-form='stack'] > [data-side='p'] {
+  grid-row: 1;
+}
+.of-meet[data-form='stack'] > [data-side='q'] {
+  grid-row: 2;
+}
+.of-meet[data-form='stack'] > [data-side='both'] {
+  grid-row: 3;
+}
+.of-gets h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-block-size: 30px;
+  margin-block-end: 8px;
   color: var(--label);
   font: var(--t-name);
 }
-.of-gets:has(.of-both) {
-  grid-template-columns: minmax(0, max-content);
+.of-gets h3 small {
+  color: var(--soft);
+  font: var(--t-meta);
 }
-.of-both {
-  padding-block-start: 14px;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--label) 16%, transparent);
+/* The marks of the range: filled is the link's, outlined the other one. */
+.of-chip {
+  padding: 3px 12px;
+  border-radius: var(--radius-capsule);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 46%, transparent);
 }
-.of-both .of-read:not([data-cut]) {
+.of-chip[data-hand] {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.of-read {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: var(--label);
+  font: 500 17px/26px var(--font-sans);
+  list-style: none;
+}
+.of-read li {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
+}
+.of-meet[data-form='one'] .of-read:not([data-cut]) {
+  font-size: 19px;
+  line-height: 30px;
+}
+.of-read[data-cut] {
+  max-block-size: 6lh;
+  overflow: hidden;
+  mask: linear-gradient(#000 62%, transparent);
+}
+.of-stems {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(
+      0,
+      max-content
+    );
+  gap: 10px 28px;
+}
+.of-stems h3 {
+  margin: 0;
+}
+.of-stem {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block-start: 10px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--label) 12%, transparent);
+  font: 500 17px/26px var(--font-sans);
+}
+.of-stem span {
+  color: var(--soft);
+}
+.of-stem b {
+  font-weight: 650;
+}
+.of-shared {
+  padding: 14px 20px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+.of-shared .of-read {
   display: flex;
   flex-wrap: wrap;
   gap: 0 32px;
-}
-.of-one .of-read {
-  max-inline-size: 60ch;
-  font-size: 1.12em;
-}
-.of-lines h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  color: var(--soft);
-  font: var(--t-link);
-}
-.of-read {
-  margin-block-start: 6px;
-}
-.of-read p {
-  color: var(--label);
-  text-wrap: pretty;
-}
-.of-read[data-cut] {
-  max-block-size: 5lh;
-  overflow: hidden;
-  mask: linear-gradient(#000 62%, transparent);
 }
 .of .of-more {
   min-block-size: 44px;
@@ -1267,5 +1380,35 @@
     display: inline;
     color: var(--label);
     font-weight: 600;
+  }
+}
+@media (max-width: 799px) {
+  .of-meet,
+  .of-meet[data-form='apart'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .of-meet > [data-side='p'],
+  .of-meet > [data-side='q'],
+  .of-meet > [data-side='both'],
+  .of-meet[data-form='apart'] > [data-side='q'] {
+    grid-column: 1;
+  }
+  .of-meet[data-form='meet'] > .of-pan[data-side='p'] {
+    grid-row: 1 / 3;
+  }
+  .of-meet[data-form='meet'] > .of-pan[data-side='q'] {
+    grid-row: 2 / 4;
+  }
+  .of-meet[data-form='meet'] > .of-part[data-side='both'] {
+    grid-row: 2;
+  }
+  .of-meet[data-form='meet'] > .of-part[data-side='q'] {
+    grid-row: 3;
+  }
+  .of-meet[data-form='apart'] > [data-side='q'] {
+    grid-row: 2;
+  }
+  .of-stems {
+    gap: 8px 14px;
   }
 }

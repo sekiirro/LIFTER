@@ -1,9 +1,9 @@
 'use client';
 
-/** The title, LIFTER's share, what a client reads, and the empty page. */
-import { BookOpenText, LockKeyhole, PackageOpen, X } from 'lucide-react';
+/** The title, LIFTER's share, and the empty page. */
+import { LockKeyhole, PackageOpen, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { lines, shareOf, textOf, type Locale, type Offer } from './model';
+import { shareOf, type Locale } from './model';
 import type { Desk } from './shelf';
 import { Money, wordsFor, type Words } from './words';
 
@@ -108,7 +108,7 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
               o ? (
                 <div key={i} data-hand={i === desk.hand || undefined}>
                   <dt>
-                    <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o.days)}
+                    <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o)}
                     {o.season ? `${t.comma} ${t.offerPrice}` : null}
                   </dt>
                   <dd>
@@ -134,133 +134,6 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
   );
 }
 
-/* ---------------------------------------------------- what a client reads */
-function Lines({
-  all,
-  lang,
-  only,
-  head,
-  t,
-}: {
-  all: string[];
-  lang: string;
-  only: boolean;
-  head: ReactNode;
-  t: Words;
-}) {
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const long = all.length > 6 || all.join('').length > 360;
-  return (
-    <div className="of-lines">
-      <h3>
-        <span>{head}</span>
-        {only ? <small>{t.only[lang as Locale]}</small> : null}
-      </h3>
-      <div
-        id={id}
-        className="of-read"
-        lang={lang}
-        dir={lang === 'ar' ? 'rtl' : 'ltr'}
-        data-cut={(long && !open) || undefined}
-      >
-        {all.map((x, i) => (
-          <p key={i}>{x}</p>
-        ))}
-      </div>
-      {long ? (
-        <button
-          type="button"
-          className="of-more"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? t.less : t.more}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-/** LIFTER's own words, the ones a client reads when registering. What both have is said once; nothing written, nothing here. */
-export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
-  const t = wordsFor(l);
-  const [p, q] = desk.pair;
-  const [x, y] = [p ? textOf(p, l) : null, q ? textOf(q, l) : null];
-  if (!x && !y) return null;
-  const name = (o: Offer) => {
-    const other = o === p ? q : p;
-    const level = <bdi>{desk.shelf.levels[o.level]}</bdi>;
-    if (!other || other.level !== o.level) return level;
-    return (
-      <>
-        {level} {t.length(o.days)}
-      </>
-    );
-  };
-  const block = (
-    key: string,
-    all: string[],
-    from: NonNullable<ReturnType<typeof textOf>>,
-    head: ReactNode,
-  ) =>
-    all.length ? (
-      <Lines
-        key={key}
-        all={all}
-        lang={from.lang}
-        only={from.only}
-        head={head}
-        t={t}
-      />
-    ) : null;
-  const [gx, gy] = [x ? lines(x.text) : [], y ? lines(y.text) : []];
-  const twins = !!x && !!y && x.lang === y.lang;
-  const same = twins ? gx.filter((z) => gy.includes(z)) : [];
-  const own = (all: string[]) => all.filter((z) => !same.includes(z));
-  const equal = twins && !own(gx).length && !own(gy).length;
-  /* The names it is true for, said once when it is one level. */
-  const names =
-    p && q && p.level !== q.level ? (
-      <>
-        {name(p)} {l === 'ar' ? 'و' : 'and '}
-        {name(q)}
-      </>
-    ) : p && q && p.days !== q.days ? (
-      <>
-        <bdi>{desk.shelf.levels[p.level]}</bdi> {t.length(p.days)}{' '}
-        {l === 'ar' ? 'و' : 'and '}
-        {t.length(q.days)}
-      </>
-    ) : (
-      <bdi>{desk.shelf.levels[(p ?? q)!.level]}</bdi>
-    );
-  return (
-    <section
-      className="of-gets"
-      key={equal ? 'one' : `${p?.level}${p?.days}-${q?.level}${q?.days}`}
-    >
-      <h2>
-        <BookOpenText size={20} aria-hidden />
-        {t.gets}
-      </h2>
-      {equal ? (
-        <div className="of-one">{block('both', gx, x, names)}</div>
-      ) : (
-        <>
-          {/* Under the half it belongs to: the right one on the right. */}
-          <div className="of-own" data-two={(x && y && true) || undefined}>
-            {p && x ? block('p', own(gx), x, name(p)) : null}
-            {q && y ? block('q', own(gy), y, name(q)) : null}
-          </div>
-          {x && same.length ? (
-            <div className="of-both">{block('same', same, x, t.inBoth)}</div>
-          ) : null}
-        </>
-      )}
-    </section>
-  );
-}
 export const Empty = ({ l }: { l: Locale }) => {
   const t = wordsFor(l);
   return (

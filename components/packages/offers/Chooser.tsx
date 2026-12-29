@@ -3,7 +3,7 @@
 /** Every package on sale: a level reads along its lengths. Two marks travel here, one for each place above. */
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Tag } from 'lucide-react';
-import { differ, twinOf, type Locale, type Offer } from './model';
+import { differ, lengthOf, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { num, spoken, wordsFor } from './words';
 
@@ -23,8 +23,10 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
   /* What the pointer or the keyboard stands on. It is only told here; the link stays where it is. */
   const [near, setNear] = useState<Offer | null>(null);
   if (offers.length < 2) return null;
-  const at = (level: number, days: number): Offer | null => {
-    const here = offers.filter((o) => o.level === level && o.days === days);
+  const at = (level: number, d: Offer): Offer | null => {
+    const here = offers.filter(
+      (o) => o.level === level && lengthOf(o) === lengthOf(d),
+    );
     return here.find((o) => !o.season) ?? here[0] ?? null;
   };
   /* One stop for Tab; the arrows walk the lengths and the levels, over what isn't sold. */
@@ -71,8 +73,10 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
         <div className="of-lens" aria-hidden>
           {lengths.map((d) => (
             <span
-              key={d}
-              data-on={pair.some((o) => o?.days === d) || undefined}
+              key={lengthOf(d)}
+              data-on={
+                pair.some((o) => o && lengthOf(o) === lengthOf(d)) || undefined
+              }
             >
               {t.length(d)}
             </span>
@@ -107,7 +111,9 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                 data-hand={i === hand || undefined}
                 style={
                   {
-                    '--x': lengths.indexOf(o.days),
+                    '--x': lengths.findIndex(
+                      (d) => lengthOf(d) === lengthOf(o),
+                    ),
                     '--y': levels.indexOf(o.level),
                   } as CSSProperties
                 }
@@ -120,19 +126,19 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
               const o = at(x, d);
               if (!o)
                 return (
-                  <span key={`${x}${d}`} className="of-none">
+                  <span key={`${x}${lengthOf(d)}`} className="of-none">
                     {t.notSold}
                   </span>
                 );
               const twin = o.season ? null : twinOf(o, offers);
               const held = pair.findIndex(
-                (z) => z?.level === x && z.days === d,
+                (z) => z?.level === x && lengthOf(z) === lengthOf(d),
               );
               /* The price that is applied above is the one that stands here. */
               const told = held < 0 ? o : pair[held]!;
               return (
                 <button
-                  key={`${x}${d}`}
+                  key={`${x}${lengthOf(d)}`}
                   type="button"
                   className="of-cell"
                   aria-pressed={held === hand}

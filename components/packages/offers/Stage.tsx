@@ -6,7 +6,7 @@
  */
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link2, Tag } from 'lucide-react';
-import { monthly, twinOf, type Locale, type Offer } from './model';
+import { lengthOf, monthly, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { alone, Money, money, num, spoken, wordsFor } from './words';
 
@@ -29,7 +29,7 @@ function Place({
   if (!o) return null;
   const hand = desk.hand === at;
   const level = desk.shelf.levels[o.level];
-  const length = t.length(o.days);
+  const length = t.length(o);
   const twin = twinOf(o, desk.offers);
   const prices = twin ? (o.season ? [twin, o] : [o, twin]) : null;
   const { today } = desk.shelf;
@@ -52,7 +52,7 @@ function Place({
             <Link2 size={22} />
           )}
         </span>
-        <div key={`${o.level}${o.days}`}>
+        <div key={`${o.level}${lengthOf(o)}`}>
           <h2>
             <bdi>{level}</bdi> {length}
           </h2>
@@ -75,7 +75,7 @@ function Place({
       <div className="of-cost" key={o.id}>
         <Money minor={o.minor} currency={o.currency} />
         <p>
-          {o.days === 30 ? (
+          {o.months === 1 ? (
             t.forMonth
           ) : (
             <>

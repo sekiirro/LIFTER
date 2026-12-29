@@ -7,7 +7,8 @@ import { OwnerFixtures } from '../../../po/deck-showcase/OwnerFixtures';
 import { useDeckContext } from '../../../po/deck/context';
 import { SampleLinks } from '../../../po/links/showcase/SampleLinks';
 import { Chooser } from '../Chooser';
-import { Empty, Gets, Head, Share } from '../parts';
+import { Gets } from '../Gets';
+import { Empty, Head, Share } from '../parts';
 import { later, shelfFor, type Case } from '../sample';
 import { useOfferKeys } from '../keys';
 import type { Offer } from '../model';
@@ -16,7 +17,7 @@ import { Stage } from '../Stage';
 import { wordsFor } from '../words';
 import '../offers.css';
 
-export type Look = 'talk';
+export type Look = 'talk' | 'stem';
 
 export function SampleOffers({
   look,
@@ -102,7 +103,7 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
         <Stage desk={desk} l={l} onLink={link} />
         <div className="of-below">
           <Chooser desk={desk} l={l} />
-          <Gets desk={desk} l={l} />
+          <Gets desk={desk} l={l} look={look === 'stem' ? 'stem' : 'meet'} />
         </div>
       </main>
       {asked ? (

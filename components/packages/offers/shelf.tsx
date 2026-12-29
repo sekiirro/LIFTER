@@ -4,7 +4,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   LEVELS,
+  byLength,
   differ,
+  lengthOf,
   listKey,
   listsOf,
   onSale,
@@ -41,7 +43,9 @@ const inList = (offers: Offer[], key: string) =>
 /** The same offer today: itself, its new version, or the regular price once a seasonal one is over. */
 const nowOf = (o: Offer | null, offers: Offer[]) => {
   if (!o) return null;
-  const here = offers.filter((x) => x.level === o.level && x.days === o.days);
+  const here = offers.filter(
+    (x) => x.level === o.level && lengthOf(x) === lengthOf(o),
+  );
   return (
     here.find((x) => x.id === o.id) ??
     here.find((x) => !x.season === !o.season) ??
@@ -95,7 +99,7 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
       x &&
       (x.minor !== o.minor || !x.season !== !o.season) &&
       x.level === o.level &&
-      x.days === o.days
+      lengthOf(x) === lengthOf(o)
       ? x
       : null;
   });
@@ -133,7 +137,12 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
     show,
     offers,
     levels: LEVELS.filter((l) => offers.some((o) => o.level === l)),
-    lengths: [...new Set(offers.map((o) => o.days))].sort((x, y) => x - y),
+    /* One of each length that is sold, shortest first. */
+    lengths: [...offers]
+      .sort(byLength)
+      .filter(
+        (o, i, all) => all.findIndex((x) => lengthOf(x) === lengthOf(o)) === i,
+      ),
     pair,
     moved: chosen,
     before,

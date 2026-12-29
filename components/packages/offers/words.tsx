@@ -1,5 +1,6 @@
 /** Every word of the page. Arabic is written on its own, in Egyptian. Numbers stay in one piece in both directions. */
 import type { ReactNode } from 'react';
+import { durationLabel } from '../../../lib/packages/pricing-model';
 import {
   monthly,
   type Diff,
@@ -40,19 +41,10 @@ const day = {
     timeZone: 'UTC',
   }),
 };
-const arLength = (days: number) => {
-  if (days % 30) return days <= 10 ? `${days} أيام` : `${days} يوم`;
-  const n = days / 30;
-  return n === 1
-    ? 'شهر'
-    : n === 2
-      ? 'شهرين'
-      : n <= 10
-        ? `${n} شهور`
-        : `${n} شهر`;
-};
-const enLength = (days: number) =>
-  days % 30 ? `${days} days` : days === 30 ? '1 month' : `${days / 30} months`;
+/** The product's own way to write a length: months only when it is sold by the month. */
+type Term = Pick<Offer, 'days' | 'months'>;
+const arLength = (o: Term) => durationLabel({ key: '', ...o }, 'ar');
+const enLength = (o: Term) => durationLabel({ key: '', ...o }, 'en');
 
 const ar = {
   title: 'الباقات',
@@ -61,8 +53,12 @@ const ar = {
   lists: 'قايمة الأسعار',
   length: arLength,
   /** With "the", the way it is said. */
-  the: (d: number) =>
-    d === 30 ? 'الشهر الواحد' : d === 60 ? 'الشهرين' : `الـ ${arLength(d)}`,
+  the: (d: Term) =>
+    d.months === 1
+      ? 'الشهر الواحد'
+      : d.months === 2
+        ? 'الشهرين'
+        : `الـ ${arLength(d)}`,
   aMonth: 'في الشهر',
   link: 'اعمل رابط',
   linkFor: (n: string, d: string, p: string) => `اعمل رابط ${n}، ${d}، ${p}`,
@@ -73,7 +69,7 @@ const ar = {
   share: 'نصيب LIFTER',
   shareOwn: 'من السعر، ومش للعميل',
   pick: (o: Offer) =>
-    `${o.name}، ${arLength(o.days)}، ${money(o.minor, o.currency)}`,
+    `${o.name}، ${arLength(o)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
   emptyWhy: 'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتلاقيها هنا.',
   linkIs: 'الرابط للباقة دي',
@@ -119,7 +115,7 @@ const en: typeof ar = {
   less: 'Close',
   share: 'LIFTER’s share',
   shareOwn: 'Part of the price, not for clients',
-  pick: (o) => `${o.name}, ${enLength(o.days)}, ${money(o.minor, o.currency)}`,
+  pick: (o) => `${o.name}, ${enLength(o)}, ${money(o.minor, o.currency)}`,
   empty: 'No packages on sale yet',
   emptyWhy:
     'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
@@ -171,7 +167,7 @@ export function spoken(
   const m = (x: number) => <Say minor={x} c={of.currency} l={l} />;
   const n = (o: Offer) => <bdi>{levels[o.level]}</bdi>;
   const t = wordsFor(l);
-  const oneMonth = of.days === 30;
+  const oneMonth = of.months === 1;
   if (l === 'ar') {
     const way = (x: number) => (x > 0 ? 'أغلى' : 'أرخص');
     if (d.sameLength) {
@@ -194,24 +190,24 @@ export function spoken(
             'للشهر.'
           ) : (
             <>
-              في {t.the(of.days)}، <i>يعني {m(d.month)} كل شهر.</i>
+              في {t.the(of)}، <i>يعني {m(d.month)} كل شهر.</i>
             </>
           )}
         </>
       );
     }
     const who = d.sameLevel ? (
-      t.the(of.days)
+      t.the(of)
     ) : (
       <>
-        {n(of)} {t.length(of.days)}
+        {n(of)} {t.length(of)}
       </>
     );
     const from = d.sameLevel ? (
-      t.the(than.days)
+      t.the(than)
     ) : (
       <>
-        {n(than)} {t.length(than.days)}
+        {n(than)} {t.length(than)}
       </>
     );
     const month = !d.month ? (
@@ -253,27 +249,27 @@ export function spoken(
           'a month.'
         ) : (
           <>
-            for {t.length(of.days)}, <i>that is {m(d.month)} a month.</i>
+            for {t.length(of)}, <i>that is {m(d.month)} a month.</i>
           </>
         )}
       </>
     );
   }
   const who = d.sameLevel ? (
-    t.length(of.days)
+    t.length(of)
   ) : (
     <>
-      {n(of)}, {t.length(of.days)},
+      {n(of)}, {t.length(of)},
     </>
   );
   const from = d.sameLevel ? (
-    t.length(than.days)
+    t.length(than)
   ) : (
     <>
-      {n(than)}, {t.length(than.days)}
+      {n(than)}, {t.length(than)}
     </>
   );
-  const verb = d.sameLevel && of.days > 30 ? 'cost' : 'costs';
+  const verb = d.sameLevel && of.months !== 1 ? 'cost' : 'costs';
   return (
     <>
       {who} {verb}{' '}
@@ -308,8 +304,8 @@ export function alone(
   const m = (x: number) => <Say minor={x} c={o.currency} l={l} />;
   return l === 'ar' ? (
     <>
-      <bdi>{levels[o.level]}</bdi> {t.length(o.days)} بـ {m(o.minor)}
-      {o.days === 30 ? (
+      <bdi>{levels[o.level]}</bdi> {t.length(o)} بـ {m(o.minor)}
+      {o.months === 1 ? (
         '.'
       ) : (
         <>
@@ -319,8 +315,8 @@ export function alone(
     </>
   ) : (
     <>
-      <bdi>{levels[o.level]}</bdi>, {t.length(o.days)}: {m(o.minor)}
-      {o.days === 30 ? (
+      <bdi>{levels[o.level]}</bdi>, {t.length(o)}: {m(o.minor)}
+      {o.months === 1 ? (
         '.'
       ) : (
         <>
