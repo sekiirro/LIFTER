@@ -24,7 +24,7 @@ export type Visit = {
   keep(query: Query, reading: Reading | null): void;
 };
 
-export function visitTo(port: ReviewPort): Visit {
+export function visitTo(port: ReviewPort, sent?: Map<string, string>): Visit {
   const lists = new Map<string, Reading>();
   const key = (q: Query) =>
     JSON.stringify([q.tab, q.q, q.pkg, q.currency, q.sort, q.page]);
@@ -58,7 +58,7 @@ export function visitTo(port: ReviewPort): Visit {
   };
   return {
     port: knowing,
-    stories: new Stories(knowing),
+    stories: new Stories(knowing, sent),
     list: (query) => lists.get(key(query)) ?? null,
     keep,
   };

@@ -21,6 +21,7 @@ import {
   type Receipt,
   type Sum,
   type Tab,
+  type Ways,
 } from '../../../lib/platform-owner/registration-approvals';
 import { cairoIso } from '../../approvals/inbox/format';
 
@@ -38,6 +39,7 @@ export type Approval = {
 };
 /** Everything the page asks of the server. `null` always means "could not be read", never "nothing there". */
 export type ApprovalsPort = {
+  readonly ways: Ways;
   list(query: Query): Promise<Reading | null>;
   detail(id: string): Promise<Detail | null>;
   approve(a: Approval): Promise<Answer<Receipt>>;
@@ -64,10 +66,12 @@ export type Flight = {
 export class Stories {
   private known = new Map<string, { story: Detail; at: number }>();
   private asked = new Map<string, Promise<Detail | null>>();
-  /** Which request already went out for a decision. It outlives the card, so coming back sends the same one. */
-  readonly sent = new Map<string, string>();
   readonly flights = new Map<string, Flight>();
-  constructor(private port: ApprovalsPort) {}
+  constructor(
+    private port: ApprovalsPort,
+    /** Which request already went out for a decision. It outlives the card, and on real data the page: the same one goes again. */
+    readonly sent: Map<string, string> = new Map(),
+  ) {}
   learn(stories: readonly Detail[]) {
     const at = Date.now();
     for (const story of stories) this.known.set(story.id, { story, at });
@@ -380,6 +384,23 @@ export function useReview(
   );
   const [lost, setLost] = useState(false);
   const [turn, setTurn] = useState(0);
+  /** The amount on the screen, and the only one that is ever sent. It changes when somebody asks to see it again. */
+  const [due, setDue] = useState({
+    minor: item.minor,
+    currency: item.currency,
+  });
+  /** What it was before that, if it is another one now. */
+  const [was, setWas] = useState<{ minor: string; currency: string } | null>(
+    null,
+  );
+  const renew = useRef(false);
+  const price = (d: Detail) => {
+    const now = { minor: d.parts[0]!.minor, currency: d.currency };
+    if (now.minor === due.minor && now.currency === due.currency) return false;
+    setWas(due);
+    setDue(now);
+    return true;
+  };
   const [day, put] = useState<string | null>(() => {
     const f = stories.flights.get(item.id);
     return f?.from === item.tab && f.day ? f.day : draft;
@@ -409,6 +430,8 @@ export function useReview(
         : 'rejectUnavailable'
       : null,
   );
+  /** The same request is out again, to hear what became of it. */
+  const [checking, setChecking] = useState(false);
   const live = useRef(true);
   const sending = useRef(false);
   useEffect(() => {
@@ -425,11 +448,16 @@ export function useReview(
       if (!on || sending.current) return;
       /* What was known stays if it can't be read again, and nothing is drawn twice when nothing changed. */
       if (d) setDetail((was) => (same(was, d) ? was : d));
+      if (d && renew.current) {
+        renew.current = false;
+        price(d);
+      }
       setLost(!d && !known);
     });
     return () => {
       on = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `due` only changes in here
   }, [stories, item.id, turn]);
 
   /* After an answer that never came, the same request must go again before anything about it may change. */
@@ -452,6 +480,7 @@ export function useReview(
       return settle(item, { kind: 'taken', detail: now });
     if (!live.current) return;
     setBusy(null);
+    setChecking(false);
     setDetail(now);
     setTrouble(now.leaving ? 'leaving' : 'invalid_input');
   }, [stories, item, settle]);
@@ -499,6 +528,7 @@ export function useReview(
       if (answer.status === 'stale_state') return void taken();
       if (!live.current) return;
       setBusy(null);
+      setChecking(false);
       setTrouble(
         KNOWN[answer.status] ??
           (f.what === 'approve' ? 'unavailable' : 'rejectUnavailable'),
@@ -524,6 +554,7 @@ export function useReview(
       ask: (key: string) => Promise<Answer<Receipt | { id: string }>>,
     ) => {
       sending.current = true;
+      setChecking(!!stories.flights.get(item.id)?.unheard);
       setBusy(what);
       setTrouble(null);
       const f: Flight = {
@@ -556,32 +587,51 @@ export function useReview(
 
   const approve = useCallback(async () => {
     if (!detail || !day || sending.current) return;
-    await send('approve', `${item.tab}:${day}`, day, (key) =>
+    await send('approve', `${item.tab}:${day}:${due.minor}`, day, (key) =>
       port.approve({
         id: item.id,
         key,
         /* The amount on the screen. If it is not the one that is due, this is refused. */
-        minor: item.minor,
-        currency: item.currency,
+        minor: due.minor,
+        currency: due.currency,
         day,
         confirmed: true,
         again: item.tab === 'rejected',
       }),
     );
-  }, [detail, day, port, item, send]);
+  }, [detail, day, due, port, item, send]);
 
   const reject = useCallback(async () => {
     if (sending.current) return;
     await send('reject', 'reject', null, (key) => port.reject(item.id, key));
   }, [port, item, send]);
 
+  const unsure =
+    trouble === 'unavailable' || (checking && busy === 'approve')
+      ? 'approve'
+      : trouble === 'rejectUnavailable' || (checking && busy === 'reject')
+        ? 'reject'
+        : null;
   return {
     detail,
     lost,
+    due,
+    was,
+    /** They were read again elsewhere on the page. Another amount is said, and the day is asked for again. */
+    take: (d: Detail) => {
+      if (sending.current || locked || !price(d)) return;
+      setDetail(d);
+      pick(null);
+    },
+    /** What was sent and never answered. It stays so until an answer comes, however often it is asked for. */
+    unsure,
+    checking,
+    check: unsure === 'reject' ? reject : approve,
     reload: () => {
       setLost(false);
       setTrouble(null);
       pick(null);
+      renew.current = true;
       stories.forget(item.id);
       setTurn((n) => n + 1);
     },

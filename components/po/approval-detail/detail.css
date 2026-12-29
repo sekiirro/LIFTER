@@ -7,7 +7,7 @@
   --rv-head: 650 20px/26px var(--font-sans); /* sectionTitle */
   --rv-label: 600 13px/18px var(--font-sans); /* tableHeader */
   --rv-row: 600 15px/22px var(--font-sans); /* body, at the weight of buttonPrimary */
-  /* The owner's Riptide shades, used by .rv-light and nowhere else. */
+  /* The owner's Riptide shades, used by .rv-light and nowhere else. In a gym's own frame the frame's light stands there. */
   --rv-ice: #d8f5f3;
   --rv-sky: #3ea3e1;
   --rv-blue: #2475c4;
@@ -47,7 +47,7 @@
   gap: 4px;
   min-block-size: 40px;
   margin-inline-start: -5px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   text-decoration: none;
 }
@@ -299,7 +299,11 @@
   inline-size: 820px;
   block-size: 400px;
   border-radius: 50%;
-  background: radial-gradient(
+  background: var(--gym-halo, var(--rv-tide));
+  rotate: 24deg;
+}
+.rv.rv {
+  --rv-tide: radial-gradient(
     closest-side in oklab,
     color-mix(in oklab, var(--rv-ice) 92%, transparent) 0%,
     color-mix(in oklab, var(--rv-sky) 46%, transparent) 30%,
@@ -307,7 +311,6 @@
     color-mix(in oklab, var(--rv-deep) 7%, transparent) 78%,
     transparent 100%
   );
-  rotate: 24deg;
 }
 .rv .rv-light:dir(rtl) {
   transform-origin: 22% 12%;
@@ -315,8 +318,8 @@
 .rv .rv-light:dir(rtl)::before {
   rotate: -24deg;
 }
-[data-theme='dark'] .rv .rv-light::before {
-  background: radial-gradient(
+[data-theme='dark'] .rv.rv {
+  --rv-tide: radial-gradient(
     closest-side in oklab,
     color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
     color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,
@@ -326,8 +329,8 @@
   );
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .rv .rv-light::before {
-    background: radial-gradient(
+  :root:not([data-theme='light']) .rv.rv {
+    --rv-tide: radial-gradient(
       closest-side in oklab,
       color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
       color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,
@@ -430,7 +433,7 @@
   color: var(--label);
 }
 .rv .rv-answer [aria-checked='true'] > svg {
-  color: var(--tint-text);
+  color: var(--link);
 }
 .rv .rv-answer [aria-checked='true']:last-child > svg {
   color: var(--sys-red-text);
@@ -469,8 +472,8 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  background: var(--tint-text);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tint-text) 14%, transparent);
+  background: var(--link);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--link) 14%, transparent);
 }
 .rv .rv-line[data-mark='warn'] dt i {
   color: var(--sys-orange-text);
@@ -597,6 +600,34 @@
 }
 
 /* ---------------------------------------------------------------- foot */
+.rv .rv-foot {
+  order: 1;
+}
+/* Everything is in sight at once here, so what follows by itself stays with what is decided. */
+@container table (min-width: 541px) {
+  .rv .rv-foot {
+    order: 2;
+  }
+  .rv .rv-after {
+    order: 1;
+  }
+  .rv .hd-unheard :is(b, span) {
+    display: inline;
+  }
+}
+/* On a phone the day, the sentence and the button stand together, and the rest comes after them. */
+@container table (max-width: 540px) {
+  /* Whoever is about to hold it already has the room in which an answer that got lost is explained. */
+  .rv .rv-foot.rv-act:not(:has(.hd-again)) {
+    scroll-margin-block-end: calc(210px + env(safe-area-inset-bottom));
+  }
+  .rv .rv-after {
+    order: 2;
+    margin-block-start: 6px;
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--hair) !important;
+  }
+}
 /* What the last try meant is over once the next one begins. Its room stays. */
 .rv .rv-acts:has([data-phase='holding']) + .hd-says {
   visibility: hidden;
@@ -682,9 +713,10 @@
 .rv .rv-line {
   animation: rv-in 220ms ease-out backwards;
 }
+/* Faint, never blank: what is said is there from the first frame. */
 @keyframes rv-in {
   from {
-    opacity: 0;
+    opacity: 0.35;
   }
 }
 .rv .rv-sheet[data-fresh] .rv-line[data-mark='is'] dt i {
@@ -833,7 +865,7 @@
     display: block;
     align-self: center;
     margin: 0;
-    color: var(--tint-text);
+    color: var(--link);
     pointer-events: none;
   }
   .rv .rv-twin:active {

@@ -74,6 +74,7 @@ const en = {
   noDay: 'no day set',
   more: '{n} more',
   schedule: 'Payment schedule',
+  scheduleShort: 'Schedule',
   payN: 'Payment {i} of {n}',
   payNow: 'Now, to confirm',
   approve: 'I received it. Approve',
@@ -95,6 +96,11 @@ const en = {
   againYes: 'Press again to approve',
   againNo: 'Press again to reject',
   turned: 'Rejected',
+  checkYes: 'Check if it was recorded',
+  checkNo: 'Check if it was rejected',
+  checking: 'Checking…',
+  unheardYes: 'No answer yet. Check if it was recorded',
+  unheardNo: 'No answer yet. Check if it was rejected',
   earlyYes: 'Nothing was recorded. Hold until it fills.',
   earlyNo: 'Nothing changed. Hold until it fills.',
   armedYes: 'Nothing is recorded until you press again.',
@@ -127,12 +133,12 @@ const en = {
   reloadPage: 'Load again',
   problems: {
     unavailable: [
-      'We couldn’t confirm it went through',
-      'Try again. It’s sent as the same request, so it can’t be recorded twice.',
+      'No answer came back. It may already be recorded.',
+      'Check first. It can’t be recorded twice.',
     ],
     rejectUnavailable: [
-      'We couldn’t confirm the rejection',
-      'Try again. It’s sent as the same request.',
+      'No answer came back. The rejection may have gone through.',
+      'Check first. Nothing else can happen.',
     ],
     switched: [
       'You’re signed in with another account now',
@@ -141,6 +147,10 @@ const en = {
     suspended: [
       'This workspace is suspended',
       'Resume it, then approve. Nothing was recorded.',
+    ],
+    suspendedAsk: [
+      'This workspace is suspended',
+      'Only LIFTER can start it again. Nothing was recorded.',
     ],
     leaving: [
       'This account is being deleted',
@@ -224,13 +234,15 @@ const en = {
     close: 'Close or go back',
     help: 'This list',
   },
-  paidYou: 'The money from {name} reached you {when}, outside LIFTER.',
+  paidYou: '{amount} from {name} reached you {when}.',
+  final: 'Once it’s recorded, only LIFTER can correct it.',
   firstPay: 'First payment',
   onlyPay: 'The full price, nothing more to pay',
   inAll: (n: number) => `In all, ${n} payments`,
   signedAgo: 'Signed up {n} ago',
   longest: 'Longest wait:',
   notSaved: '{day}. Not saved',
+  dueNow: 'It was {was}. Now it’s {now}.',
   recordedOn: 'Received {day}',
   noneElse: 'Nobody else is waiting',
   seeAll: (n: number) => (n === 1 ? '1 approved' : `${n} approved`),
@@ -326,6 +338,7 @@ const ar: Copy = {
   noDay: 'من غير يوم محدد',
   more: '{n} كمان',
   schedule: 'مواعيد الدفع',
+  scheduleShort: 'مواعيد الدفع',
   payN: 'الدفعة {i} من {n}',
   payNow: 'دلوقتي، مستنية تأكيدك',
   approve: 'تأكيد الاستلام والموافقة',
@@ -347,6 +360,11 @@ const ar: Copy = {
   againYes: 'اضغط تاني للموافقة',
   againNo: 'اضغط تاني للرفض',
   turned: 'اترفض',
+  checkYes: 'اتأكد اتسجّلت ولا لأ',
+  checkNo: 'اتأكد اترفض ولا لأ',
+  checking: 'بنتأكد…',
+  unheardYes: 'الرد لسه ماوصلش. اتأكد اتسجّلت ولا لأ',
+  unheardNo: 'الرد لسه ماوصلش. اتأكد اترفض ولا لأ',
   earlyYes: 'ماتسجّلش حاجة. خليك ضاغط لحد ما الزرار يتملي.',
   earlyNo: 'مافيش حاجة اتغيّرت. خليك ضاغط لحد ما الزرار يتملي.',
   armedYes: 'مافيش حاجة هتتسجّل غير لما تضغط تاني.',
@@ -379,12 +397,12 @@ const ar: Copy = {
   reloadPage: 'حمّل من جديد',
   problems: {
     unavailable: [
-      'ماقدرناش نتأكد إنها اتسجلت',
-      'جرّب تاني. هتتبعت كنفس الطلب، فمش هتتسجل مرتين.',
+      'الرد ماوصلش. ممكن تكون اتسجّلت.',
+      'اتأكد الأول. مش هتتسجّل مرتين.',
     ],
     rejectUnavailable: [
-      'ماقدرناش نتأكد إنه اترفض',
-      'جرّب تاني. هيتبعت كنفس الطلب.',
+      'الرد ماوصلش. ممكن يكون الرفض اتسجّل.',
+      'اتأكد الأول. مش هيحصل حاجة تانية.',
     ],
     switched: [
       'إنت داخل بحساب تاني دلوقتي',
@@ -393,6 +411,10 @@ const ar: Copy = {
     suspended: [
       'مساحة الشغل دي موقوفة',
       'شغّلها تاني وبعدها وافق. ماتسجّلتش أي حاجة.',
+    ],
+    suspendedAsk: [
+      'مساحة الشغل دي موقوفة',
+      'LIFTER بس اللي تقدر ترجّعها. ماتسجّلتش أي حاجة.',
     ],
     leaving: [
       'الحساب ده بيتمسح',
@@ -469,7 +491,8 @@ const ar: Copy = {
     close: 'اقفل أو ارجع',
     help: 'القايمة دي',
   },
-  paidYou: 'فلوس {name} وصلتك {when}، برّه LIFTER.',
+  paidYou: '{amount} من {name} وصلوا {when}.',
+  final: 'بعد ما تتسجّل، LIFTER بس اللي تقدر تصححها.',
   firstPay: 'أول دفعة',
   onlyPay: 'السعر كله، ومافيش دفعات تانية',
   inAll: (n) =>
@@ -477,6 +500,7 @@ const ar: Copy = {
   signedAgo: 'سجّل من {n}',
   longest: 'أطول انتظار:',
   notSaved: '{day}. لسه ماتسجّلش',
+  dueNow: 'كانت {was}، ودلوقتي {now}.',
   recordedOn: 'وصلت {day}',
   noneElse: 'مافيش حد تاني مستني',
   seeAll: (n) =>

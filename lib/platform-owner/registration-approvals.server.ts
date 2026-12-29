@@ -3,24 +3,33 @@ import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
 import {
   aboutFrom,
+  decider,
   pageFrom,
   roomFrom,
   stateOf,
   storyFrom,
   type About,
+  type Decider,
   type Detail,
   type Query,
   type Reading,
   type Room,
 } from './registration-approvals';
 
-async function ask(name: string, args: Record<string, unknown>) {
+/** One workspace, asked by somebody who decides there. The database checks both again. */
+async function ask(
+  name: string | ((who: Decider) => string),
+  args: { p_workspace_id: string } & Record<string, unknown>,
+) {
   try {
-    const actor = await getActor();
-    if (!actor || actor.deleted || actor.role !== 'platform_owner') return null;
+    const who = decider(await getActor(), args.p_workspace_id);
+    if (!who) return null;
     const client = await createSessionClient();
     if (!client) return null;
-    const { data, error } = await client.rpc(name, args);
+    const { data, error } = await client.rpc(
+      typeof name === 'string' ? name : name(who),
+      args,
+    );
     return error ? null : (data as unknown);
   } catch {
     return null;
@@ -78,10 +87,13 @@ export async function readReviewAbout(
   workspaceId: string,
   clientId: string,
 ): Promise<About | null> {
-  const data = await ask('registration_review_context', {
-    p_workspace_id: workspaceId,
-    p_client_id: clientId,
-  });
+  const data = await ask(
+    (who) =>
+      who === 'platform_owner'
+        ? 'registration_review_context'
+        : 'wo_registration_review',
+    { p_workspace_id: workspaceId, p_client_id: clientId },
+  );
   return data ? aboutFrom(data) : null;
 }
 
