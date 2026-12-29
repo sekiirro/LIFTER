@@ -878,6 +878,15 @@
   font: 500 17px/24px var(--font-sans);
   list-style: none;
 }
+/* Arabic letters join: the page's Latin spacing would pull them apart. */
+.of-read:lang(ar) {
+  letter-spacing: 0;
+}
+/* Written in the other language: every line keeps its own direction and stands under its heading. */
+.of-read[data-other] li {
+  justify-self: start;
+  inline-size: fit-content;
+}
 .of-read li {
   max-inline-size: 62ch;
   text-wrap: pretty;

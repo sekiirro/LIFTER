@@ -41,11 +41,13 @@ const Rings = ({ as }: { as: 'one' | 'meet' | 'apart' }) => (
 function Lines({
   all,
   lang,
+  l,
   t,
   more = 6,
 }: {
   all: string[];
   lang: string;
+  l: Locale;
   t: Words;
   more?: number;
 }) {
@@ -58,11 +60,13 @@ function Lines({
         id={id}
         className="of-read"
         lang={lang}
-        dir={lang === 'ar' ? 'rtl' : 'ltr'}
+        data-other={lang !== l || undefined}
         data-cut={(long && !open) || undefined}
       >
         {all.map((x, i) => (
-          <li key={i}>{x}</li>
+          <li key={i} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            {x}
+          </li>
         ))}
       </ul>
       {long ? (
@@ -165,7 +169,7 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
               <span>{names}</span>
               {p && q ? <small>{t.sameText}</small> : null}
             </h3>
-            <Lines all={gx} lang={x.lang} t={t} />
+            <Lines all={gx} lang={x.lang} l={l} t={t} />
           </div>
         ) : (
           <>
@@ -176,13 +180,13 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
                 key={`p${p.level}${lengthOf(p)}`}
               >
                 {chip(p, x.only, x.lang)}
-                <Lines all={parts.x} lang={x.lang} t={t} />
+                <Lines all={parts.x} lang={x.lang} l={l} t={t} />
               </div>
             ) : null}
             {x && parts.both.length ? (
               <div className="of-part" data-side="both" key="both">
                 <h3>{t.inBoth}</h3>
-                <Lines all={parts.both} lang={x.lang} t={t} />
+                <Lines all={parts.both} lang={x.lang} l={l} t={t} />
               </div>
             ) : null}
             {q && y ? (
@@ -192,7 +196,7 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
                 key={`q${q.level}${lengthOf(q)}`}
               >
                 {chip(q, y.only, y.lang)}
-                <Lines all={parts.y} lang={y.lang} t={t} />
+                <Lines all={parts.y} lang={y.lang} l={l} t={t} />
               </div>
             ) : null}
           </>

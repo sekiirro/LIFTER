@@ -1757,3 +1757,8 @@
 .rx[data-over] > :not(dialog, .sr-only) {
   display: none;
 }
+
+/* Arabic letters join, also on an English page. */
+:root[dir='ltr'] .rx [lang='ar'] {
+  letter-spacing: 0;
+}

@@ -120,7 +120,7 @@ const en = {
   stay: 'Stay',
   leaveGo: 'Leave it',
   stale: (was: string, now: string) =>
-    `The price changed from ${was} to ${now} while you were here. Check it, then try again.`,
+    `The price changed from ${was} to ${now} while you were here. Check it before you create the link.`,
   staleOther:
     'This package changed while you were here. Check it, then try again.',
   gone: 'This package isn’t on sale any more. Choose another one.',
@@ -251,6 +251,7 @@ const en = {
   moveJoint: (a: number, b: number) =>
     `Move money between payment ${a} and payment ${b}`,
   makeLink: 'Create link',
+  makeLinkAt: (price: string) => `Create link for ${price}`,
   whoRegistered: 'Who registered',
   waitingShort: 'Waiting',
   making: 'Creating…',
@@ -364,7 +365,7 @@ const ar: Words = {
   stay: 'خليك هنا',
   leaveGo: 'امشي من غيره',
   stale: (was, now) =>
-    `السعر اتغير من ${was} لـ ${now} وإنت هنا. راجعه وجرّب تاني.`,
+    `السعر اتغير من ${was} لـ ${now} وإنت هنا. راجعه قبل ما تعمل الرابط.`,
   staleOther: 'الباقة دي اتغيرت وإنت هنا. راجعها وجرّب تاني.',
   gone: 'الباقة دي مش متاحة للبيع دلوقتي. اختار باقة تانية.',
   daily: 'وصلت لحد النهارده، فالرابط ده ما اتعملش.',
@@ -483,6 +484,7 @@ const ar: Words = {
   back: 'غيّر الباقة',
   moveJoint: (a, b) => `انقل فلوس بين الدفعة ${a} والدفعة ${b}`,
   makeLink: 'اعمل الرابط',
+  makeLinkAt: (price) => `اعمل الرابط بـ ${price}`,
   whoRegistered: 'مين سجّل',
   waitingShort: 'مستني',
   making: 'بنعمل الرابط…',

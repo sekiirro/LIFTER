@@ -32,6 +32,7 @@ import {
   offerName,
   offerOf,
   oncePerPress,
+  moneyIn,
   percent,
   useBack,
   useDraft,
@@ -606,7 +607,12 @@ export function RegistrationLinks({
                 onKeyDown={oncePerPress}
               >
                 <span className="rx-make">
-                  <span>{t.makeLink}</span>
+                  {/* After a change the button itself says which price it is a yes to. */}
+                  <span>
+                    {trouble?.kind === 'stale' && offer
+                      ? t.makeLinkAt(moneyIn(offer.priceMinor, offer.currency))
+                      : t.makeLink}
+                  </span>
                   <span aria-hidden={!busy}>
                     <i className="rx-spin" aria-hidden />
                     {working ? c.creating : ''}

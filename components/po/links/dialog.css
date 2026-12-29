@@ -1712,6 +1712,9 @@ dialog.rx-dialog[open] {
 .rx[data-over] .rx-pass-name > span {
   font: 650 18px/24px var(--font-sans);
 }
+.rx[data-over] .rx-pass :is(.rx-mark-track, .rx-mark-life, .rx-mark-hand) {
+  stroke: var(--gym-ink);
+}
 .rx[data-over] .rx-pass .rx-price {
   font-weight: 700;
 }
