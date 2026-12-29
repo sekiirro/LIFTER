@@ -1,7 +1,6 @@
 'use client';
 
 /** In a Lab the client's own header folds into the bar above it. Nothing of this page's styles reaches the Labs. */
-import { backToList } from '../../../lib/client-directory/list-address';
 import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { CompactClientHeader } from '../../client-record/CompactClientHeader';
 import { StatusPill, type StatusKey } from '../../ds/StatusPill';
@@ -9,7 +8,14 @@ import { useShellCopy } from '../../shell/wo/hooks';
 import { sayIn } from './kit';
 import { LabBar } from './LabBar';
 import type { Life } from './model';
-import { fileHref, lifeWords, sectionNames, TABS } from './Record';
+import {
+  fileHref,
+  lifeWords,
+  sectionNames,
+  TABS,
+  wayBack,
+  type From,
+} from './Record';
 
 const TONE: Record<string, StatusKey> = {
   pending_approval: 'pending',
@@ -25,6 +31,7 @@ export function LabHead({
   life,
   tab,
   list,
+  from,
   place,
 }: {
   id: string;
@@ -33,6 +40,7 @@ export function LabHead({
   life: Life;
   tab: 'nutrition' | 'workout';
   list: string;
+  from: From;
   place: PlaceInList | null;
 }) {
   const { locale } = useShellCopy(),
@@ -41,16 +49,22 @@ export function LabHead({
     word = lifeWords(sayIn(locale))[life];
   const step = (x: PlaceInList['prev'] | undefined, l: string) =>
     x
-      ? { href: fileHref(x.id, x.ws, tab, list), label: `${l}: ${x.name}` }
+      ? {
+          href: fileHref(x.id, x.ws, tab, list, from),
+          label: `${l}: ${x.name}`,
+        }
       : null;
   const back = {
-      href: backToList(list, ws, id),
-      label: t('Clients', 'العملاء'),
+      href: wayBack(list, ws, id, from),
+      label:
+        from === 'priority'
+          ? t('Priorities', 'الأولويات')
+          : t('Clients', 'العملاء'),
     },
     tabs = TABS.map((x) => ({
       id: x,
       label: names[x],
-      href: fileHref(id, ws, x, list),
+      href: fileHref(id, ws, x, list, from),
     })),
     prev = step(place?.prev, t('Previous', 'السابق')),
     next = step(place?.next, t('Next', 'التالي'));

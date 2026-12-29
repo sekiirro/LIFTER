@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,7 +59,8 @@ export function Subscription({ c }: { c: Client }) {
     ),
     [cool, setCool] = useState<number | null>(null),
     /* How many there were when the page opened: one more is a renewal that was just recorded here. */
-    [had] = useState(c.terms.length),
+    /* The newest subscription when the page opened. Older ones can come in later without being news. */
+    [had] = useState(c.terms[c.terms.length - 1]?.id),
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null);
   const asked = q.get('ask'),
@@ -181,7 +183,8 @@ export function Subscription({ c }: { c: Client }) {
     setFailed(null);
   }
   if (!now) return null;
-  const fresh = c.terms.length > had;
+  const newest = c.terms[c.terms.length - 1]?.id,
+    fresh = newest !== had;
   const left = end ? between(TODAY, end) : null,
     usable = usableDays(c);
   /* A freeze stopped on its first day still counts as one. An undone one gives nothing, and never ends a day that has begun. */
@@ -216,7 +219,7 @@ export function Subscription({ c }: { c: Client }) {
       >
         <i className="sky-sun" aria-hidden />
         <i className="sky-far" aria-hidden />
-        {fresh && <i className="dawn" key={c.terms.length} aria-hidden />}
+        {fresh && <i className="dawn" key={newest} aria-hidden />}
         <div className="pass-top">
           <div className="pass-n">
             {now.start && left !== null && left > 0 && now.start <= TODAY ? (
@@ -541,7 +544,7 @@ export function Subscription({ c }: { c: Client }) {
           )}
         </div>
       </section>
-      {c.terms.length > 1 && (
+      {(c.terms.length > 1 || c.past.terms > 0) && (
         <Journey
           c={
             cool === null
@@ -583,7 +586,7 @@ export function Subscription({ c }: { c: Client }) {
         <motion.section
           key={open!.id}
           className="in2"
-          data-from={c.terms.length > 1 ? '' : undefined}
+          data-from={c.terms.length > 1 || c.past.terms > 0 ? '' : undefined}
           aria-label={open!.pack.name}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -860,6 +863,7 @@ function Journey({
   pick: (id: string) => void;
 }) {
   const { t, date, unit, money, n } = useSay(),
+    { past, olderTerms } = useFile(),
     { today: TODAY } = c,
     strip = useRef<HTMLDivElement>(null),
     [box, W] = useWide<HTMLDivElement>(1300);
@@ -870,8 +874,22 @@ function Journey({
     days = between(a, z),
     per = Math.max((W - 8) / days, W < 640 ? 1.5 : 1.7),
     wide = days * per;
-  const here = between(a, TODAY) * per;
+  const here = between(a, TODAY) * per,
+    many = c.past.count,
+    since = c.past.since ?? a;
+  /* Older ones come in on the left. What was in view stays where it was. */
+  const before = useRef(a);
+  useLayoutEffect(() => {
+    if (strip.current && a < before.current)
+      strip.current.scrollLeft += between(a, before.current) * per;
+    before.current = a;
+  }, [a, per]);
+  const shownFor = useRef('');
   useEffect(() => {
+    /* The same subscription in a longer strip: nobody asked to go anywhere. */
+    const same = shownFor.current === `${open.id}${W}`;
+    shownFor.current = `${open.id}${W}`;
+    if (same) return;
     const el = strip.current,
       o = el?.querySelector<HTMLElement>('[aria-pressed=true]');
     if (el && o)
@@ -881,7 +899,7 @@ function Journey({
           ? 'auto'
           : 'smooth',
       });
-  }, [open.id, wide]);
+  }, [open.id, wide, W]);
   /* The unfolded term below points at its place on the track. */
   const point = () => {
     const el = strip.current,
@@ -920,15 +938,41 @@ function Journey({
   };
   return (
     <section className="jr" aria-labelledby="jr" ref={box}>
-      <h3 id="jr">
-        {t('The whole journey', 'الرحلة كلها')}{' '}
-        <small>
-          {t(
-            `${n(list.length)} subscriptions since ${date(a, 'long')}`,
-            `${list.length === 2 ? 'اشتراكين' : `${n(list.length)} ${list.length <= 10 ? 'اشتراكات' : 'اشتراك'}`} من ${date(a, 'long')}`,
-          )}
-        </small>
-      </h3>
+      <div className="jr-head">
+        <h3 id="jr">
+          {t('The whole journey', 'الرحلة كلها')}{' '}
+          <small>
+            {t(
+              `${n(many)} subscriptions since ${date(since, 'long')}`,
+              `${many === 2 ? 'اشتراكين' : `${n(many)} ${many <= 10 ? 'اشتراكات' : 'اشتراك'}`} من ${date(since, 'long')}`,
+            )}
+          </small>
+        </h3>
+        {c.past.terms > 0 && (
+          <span>
+            {past.terms === 'failed' && (
+              <small role="alert">
+                {t('They could not be read.', 'مقدرناش نقراهم.')}
+              </small>
+            )}
+            <button
+              type="button"
+              className="cx-soft"
+              disabled={past.terms === 'busy'}
+              onClick={() => void olderTerms()}
+            >
+              {past.terms === 'busy'
+                ? t('Opening', 'بنفتح')
+                : past.terms === 'failed'
+                  ? t('Try again', 'جرّب تاني')
+                  : t(
+                      `Earlier ones (${n(c.past.terms)})`,
+                      `اللي قبلهم (${n(c.past.terms)})`,
+                    )}
+            </button>
+          </span>
+        )}
+      </div>
       <div className="jr-strip" ref={strip} dir="ltr" onScroll={point}>
         <div style={{ inlineSize: wide }}>
           {years.map((y) => (

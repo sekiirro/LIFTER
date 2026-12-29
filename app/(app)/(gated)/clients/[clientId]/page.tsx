@@ -302,10 +302,11 @@ export default async function ClientDetailsPage({
     );
     if (href) redirect(href);
   }
-  if (actor.role === 'platform_owner')
+  if (isOwner)
     return (
       <FilePage
         session={session}
+        actor={actor}
         ws={workspaceId}
         id={clientId}
         query={query ?? {}}

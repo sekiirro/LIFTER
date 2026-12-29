@@ -508,7 +508,41 @@ export function keptOf(
     },
   };
 }
-export const seen = (k: Kept): Client => clientFrom(k.raw, ME[k.eye], k.more)!;
+const kindsOf = (r: Raw) =>
+  Object.fromEntries(
+    ((r.readings ?? []) as Raw[]).map((x) => [
+      x.type,
+      { unit_en: x.unit_en, unit_ar: x.unit_ar, label: x.label ?? null },
+    ]),
+  );
+/** The sums the database makes over the whole history. An invented file is always here in one piece. */
+const pastOf = (k: Kept): Raw => {
+  const all = terms(k),
+    sums: Record<string, number> = {};
+  for (const t of all)
+    for (const p of t.payments as Raw[])
+      if (p.paid)
+        sums[t.cur as string] =
+          (sums[t.cur as string] ?? 0) +
+          (p.minor as number) -
+          ((p.back as number) ?? 0);
+  return {
+    terms: 0,
+    count: all.length,
+    since: all[0]?.start ?? null,
+    money: Object.entries(sums).map(([cur, minor]) => ({ cur, minor })),
+    pays: 0,
+    reviews: 0,
+    ice: [],
+    readings: null,
+  };
+};
+export const seen = (k: Kept): Client =>
+  clientFrom(
+    { ...k.raw, past: pastOf(k), kinds: kindsOf(k.raw) },
+    ME[k.eye],
+    k.more,
+  )!;
 
 /** The answers of one check-in. */
 export function answersOf(

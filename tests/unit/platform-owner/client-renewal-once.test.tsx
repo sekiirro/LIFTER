@@ -94,19 +94,15 @@ const file = () =>
       ],
     },
   }) as unknown as Client;
-vi.mock('../../../app/(app)/po-clients', () => ({
+vi.mock('../../../app/(app)/client-file-actions', () => ({
   /* Not pressed here. */
   ...Object.fromEntries(
-    'addNote addReading clientAnswers correctReading dropDowngrade dropNote editNote olderNotes pinNote moveToSmaller smallerPackages recoveryLink reviewCheckin searchNotes setCoach setGoal setIntake'
+    'addNote addReading clientAnswers correctReading editNote olderNotes olderReadings olderTerms pinNote recoveryLink reviewCheckin searchNotes setGoal setIntake'
       .split(' ')
       .map((x) => [`${x}Action`, vi.fn()]),
   ),
   readClientAction: async () => file(),
   freezeClientAction: async (_: unknown, __: unknown, ask: Ask) => {
-    at.keys.push(ask.key);
-    throw new Error('no answer');
-  },
-  planDowngradeAction: async (_: unknown, ask: Ask) => {
     at.keys.push(ask.key);
     throw new Error('no answer');
   },
@@ -136,6 +132,17 @@ vi.mock('../../../app/(app)/po-clients', () => ({
     if (wrong === 'answer lost') throw new Error('no answer');
     if (wrong === 'database silent') return { ok: false, why: 'failed' };
     return { ok: true };
+  },
+}));
+vi.mock('../../../app/(app)/po-clients', () => ({
+  ...Object.fromEntries(
+    'dropDowngrade dropNote moveToSmaller setCoach smallerPackages'
+      .split(' ')
+      .map((x) => [`${x}Action`, vi.fn()]),
+  ),
+  planDowngradeAction: async (_: unknown, ask: Ask) => {
+    at.keys.push(ask.key);
+    throw new Error('no answer');
   },
 }));
 

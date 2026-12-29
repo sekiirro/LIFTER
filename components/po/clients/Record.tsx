@@ -108,14 +108,28 @@ export const sectionNames = (
   nutrition: t('Nutrition Lab', 'معمل التغذية'),
   workout: t('Workout Lab', 'معمل التمرين'),
 });
-/** The address of a section of one client. The list they were opened from goes along. */
-export const fileHref = (id: string, ws: string, tab: Tab, list: string) => {
+/** Where this client was opened from, when that was not the clients list. */
+export type From = 'priority' | null;
+/** The address of a section of one client. Where they were opened from goes along. */
+export const fileHref = (
+  id: string,
+  ws: string,
+  tab: Tab,
+  list: string,
+  from: From = null,
+) => {
   const p = new URLSearchParams();
   if (tab !== 'overview') p.set('tab', tab);
   p.set('workspace', ws);
   if (list) p.set('list', list);
+  if (from) p.set('from', from);
   return `/clients/${id}?${p}`;
 };
+/** The way back, and how it is called. Priorities finds the person and the place again by itself. */
+export const wayBack = (list: string, ws: string, id: string, from: From) =>
+  from === 'priority'
+    ? `/priority?${new URLSearchParams({ workspace: ws, at: 'back' })}`
+    : backToList(list, ws, id);
 export const listHref = (list: string, ws: string) =>
   `/clients?${list || new URLSearchParams({ workspace: ws })}`;
 /** A list that was searched or filtered: what it holds is a result, not everybody. */
@@ -128,11 +142,13 @@ export function Record({
   c,
   tab,
   list,
+  from,
   place,
 }: {
   c: Client;
   tab: Tab;
   list: string;
+  from: From;
   place: PlaceInList | null;
 }) {
   const { drafts, act: change, port, told, tell, doubt } = useFile(),
@@ -148,24 +164,30 @@ export function Record({
     total = place?.total ?? 0;
   const go = (
       x: { id: string; ws: string; name: string } | null | undefined,
-    ) => (x ? { href: fileHref(x.id, x.ws, tab, list), name: x.name } : null),
+    ) =>
+      x ? { href: fileHref(x.id, x.ws, tab, list, from), name: x.name } : null,
     prev = go(place?.prev),
     next = go(place?.next);
   const twin = c.twins[0];
   const open = (to: Tab, more: { [k: string]: string | null } = {}) => {
     if (to === 'nutrition' || to === 'workout')
-      return router.push(fileHref(c.id, c.ws, to, list), { scroll: false });
+      return router.push(fileHref(c.id, c.ws, to, list, from), {
+        scroll: false,
+      });
     q.set({
       tab: to === 'overview' ? null : to,
       week: null,
       term: null,
       pay: null,
+      checkin: null,
       ...more,
     });
   };
   const home = () => {
-    sessionStorage.setItem('clients:last', c.id);
-    travelBack(() => router.push(backToList(list, c.ws, c.id)));
+    const go = () => router.push(wayBack(list, c.ws, c.id, from));
+    /* The face and the drawing travel to a row of the list. Priorities has no such row. */
+    if (from) go();
+    else travelBack(go);
   };
   const step1 = useRef<(() => void) | undefined>(undefined);
   useKeys({
@@ -200,6 +222,10 @@ export function Record({
           }
         : undefined,
   });
+  /* The list marks who was on the screen last, also after J and K. */
+  useEffect(() => {
+    sessionStorage.setItem('clients:last', c.id);
+  }, [c.id]);
   /* The page arrives by itself the first time. Only a change of section fades. */
   const [entered, setEntered] = useState(false);
   useEffect(() => {
@@ -208,9 +234,9 @@ export function Record({
     setEntered(true);
   }, []);
   const names = sectionNames(t),
-    owed = c.terms
-      .flatMap((x) => x.checkins)
-      .filter((x) => isOwed(x, c.now)).length;
+    owed =
+      c.terms.flatMap((x) => x.checkins).filter((x) => isOwed(x, c.now))
+        .length + c.past.reviews;
   const Back = ar ? ChevronRight : ChevronLeft,
     Fwd = ar ? ChevronLeft : ChevronRight;
   const [recovery, setRecovery] = useState(false);
@@ -358,7 +384,7 @@ export function Record({
   const back = (
     <Link
       className="cx-back"
-      href={listHref(list, c.ws)}
+      href={from ? wayBack(list, c.ws, c.id, from) : listHref(list, c.ws)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         e.preventDefault();
@@ -366,16 +392,18 @@ export function Record({
       }}
     >
       <Back size={18} aria-hidden />
-      {narrowed && total
-        ? t(
-            `${n(total)} ${total === 1 ? 'result' : 'results'}`,
-            total === 1
-              ? 'نتيجة واحدة'
-              : total === 2
-                ? 'نتيجتين'
-                : `${n(total)} ${total % 100 >= 3 && total % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
-          )
-        : t('Clients', 'العملاء')}
+      {from === 'priority'
+        ? t('Priorities', 'الأولويات')
+        : narrowed && total
+          ? t(
+              `${n(total)} ${total === 1 ? 'result' : 'results'}`,
+              total === 1
+                ? 'نتيجة واحدة'
+                : total === 2
+                  ? 'نتيجتين'
+                  : `${n(total)} ${total % 100 >= 3 && total % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
+            )
+          : t('Clients', 'العملاء')}
     </Link>
   );
   return (

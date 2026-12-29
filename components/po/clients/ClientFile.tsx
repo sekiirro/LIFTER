@@ -6,15 +6,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
-import { FileProvider, LangProvider, sayIn, type File } from './kit';
-import type { Client } from './model';
+import {
+  FileProvider,
+  LangProvider,
+  sayIn,
+  type File,
+  type Older as Past,
+} from './kit';
+import { joined, withReadings, withTerms, type Client } from './model';
 import type { Done, Port } from './port';
 import type { Proof } from './proof';
-import { Record as ClientRecord, TABS } from './Record';
+import { Record as ClientRecord, TABS, type From } from './Record';
 import type { Tab } from './steps';
 
 const OLD = 5 * 60_000;
 
+/** A client whose file was read on the server, and how they were reached. */
+export type Opened = {
+  first: Client;
+  said: Record<string, Said>;
+  place: PlaceInList | null;
+  list: string;
+  from?: From;
+};
 /** One client that is open: what was read last, what can be done, and what the page shows once it was done. Where it is read from is the port's. */
 export function ClientFile({
   make,
@@ -22,13 +36,10 @@ export function ClientFile({
   said,
   place,
   list,
-}: {
+  from: origin = null,
+}: Opened & {
   /** Everything this reader may do. `now` is the file as the page shows it. Must stay the same function while one client is open. */
   make: (now: () => Client) => Port;
-  first: Client;
-  said: Record<string, Said>;
-  place: PlaceInList | null;
-  list: string;
 }) {
   const { locale } = useShellCopy(),
     q = useSearchParams(),
@@ -43,7 +54,7 @@ export function ClientFile({
     [unread, setUnread] = useState<ReadonlySet<string>>(new Set());
   if (from !== first) {
     setFrom(first);
-    if (first.now > c.now || first.id !== c.id) setC(first);
+    if (first.now > c.now || first.id !== c.id) setC(joined(first, c));
   }
   const now = useRef(c);
   useEffect(() => {
@@ -68,9 +79,66 @@ export function ClientFile({
   const again = useCallback(async () => {
     const mine = ++reading.current,
       fresh = await port.read().catch(() => null);
-    if (fresh && mine === reading.current) setC(fresh);
+    if (fresh && mine === reading.current) setC((was) => joined(fresh, was));
     return fresh;
   }, [port]);
+  /* What is older than the file brings, read when somebody looks for it. One question at a time, and never asked again by itself. */
+  const [past, setPast] = useState<Past>({ terms: '', readings: '' }),
+    asking = useRef({ terms: false, readings: false });
+  const olderTerms = useCallback(
+    async (at?: string) => {
+      const before = now.current.terms[0]?.id;
+      if (!before || !now.current.past.terms || asking.current.terms)
+        return null;
+      asking.current.terms = true;
+      setPast((p) => ({ ...p, terms: 'busy' }));
+      const page = await port.olderTerms(before, at).catch(() => null);
+      asking.current.terms = false;
+      setPast((p) => ({ ...p, terms: page ? '' : 'failed' }));
+      /* Read again meanwhile, and it begins with another subscription now: that piece would not fit. */
+      if (page && now.current.terms[0]?.id === before)
+        setC((was) =>
+          was.terms[0]?.id === before ? withTerms(was, page) : was,
+        );
+      return page;
+    },
+    [port],
+  );
+  const olderReadings = useCallback(
+    async (since: string | null) => {
+      const have = now.current.past.readings;
+      if (!have || (since && since >= have) || asking.current.readings) return;
+      asking.current.readings = true;
+      setPast((p) => ({ ...p, readings: 'busy' }));
+      const page = await port.olderReadings(have, since).catch(() => null);
+      asking.current.readings = false;
+      setPast((p) => ({ ...p, readings: page ? '' : 'failed' }));
+      if (page)
+        setC((was) =>
+          was.past.readings === have ? withReadings(was, page) : was,
+        );
+    },
+    [port],
+  );
+  /* A link can name a subscription, a payment or a check-in from long ago. Then the file is read back to it, once. */
+  const named = q.get('term') ?? q.get('pay') ?? q.get('checkin'),
+    looked = useRef(new Set<string>());
+  useEffect(() => {
+    if (
+      !named ||
+      !c.past.terms ||
+      looked.current.has(named) ||
+      c.terms.some(
+        (x) =>
+          x.id === named ||
+          x.payments.some((p) => p.id === named) ||
+          x.checkins.some((y) => y.id === named),
+      )
+    )
+      return;
+    looked.current.add(named);
+    void olderTerms(named);
+  }, [c, named, olderTerms]);
   const act = useCallback(
     async (what: () => Promise<Done>, did?: Proof): Promise<Done> => {
       /* An earlier press may still be on its way in. It is settled first; nothing new is written on top of it. */
@@ -219,14 +287,32 @@ export function ClientFile({
       told,
       tell: setTold,
       look: again,
+      past,
+      olderTerms,
+      olderReadings,
       doubt,
     }),
-    [act, again, answers, ask, c, doubt, draft, drafts, port, told, unread],
+    [
+      act,
+      again,
+      answers,
+      ask,
+      c,
+      doubt,
+      draft,
+      drafts,
+      olderReadings,
+      olderTerms,
+      past,
+      port,
+      told,
+      unread,
+    ],
   );
   return (
     <LangProvider value={locale}>
       <FileProvider value={file}>
-        <ClientRecord c={c} tab={tab} list={list} place={place} />
+        <ClientRecord c={c} tab={tab} list={list} from={origin} place={place} />
       </FileProvider>
     </LangProvider>
   );

@@ -11,10 +11,12 @@ import {
 } from 'react';
 import './dialog.css';
 import type { Said } from './answers';
-import type { Client, Lang } from './model';
+import type { Client, Lang, TermPage } from './model';
 import type { Done, Port, Why } from './port';
 import type { Proof } from './proof';
 
+/** How the reading of older pieces stands. */
+export type Older = { [k in 'terms' | 'readings']: '' | 'busy' | 'failed' };
 /* ---- the file that is open, and what can be done with it */
 export type File = {
   c: Client;
@@ -28,6 +30,11 @@ export type File = {
   doubt: (() => Promise<Done>) | null;
   /** Reads the file again now. Null when it could not be read. */
   look: () => Promise<Client | null>;
+  past: Older;
+  /** Subscriptions before the first one here, or as far back as the subscription, payment or check-in `at`. */
+  olderTerms: (at?: string) => Promise<TermPage | null>;
+  /** Readings back to that day; null: all of them. Does nothing when they are here already. */
+  olderReadings: (since: string | null) => Promise<void>;
   answers: Record<string, Said>;
   /** Check-ins whose answers could not be read. */
   unread: ReadonlySet<string>;

@@ -7,12 +7,14 @@ import { toRequestFilters } from '../../../lib/client-directory/table-filters';
 import {
   readClientAnswers,
   readClientFile,
-  readPlace,
-} from '../../../lib/platform-owner/clients.server';
+} from '../../../lib/client-file/read.server';
+import { readListPlace } from '../../../lib/client-directory/owner-list.server';
+import type { Actor } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
 import { LabSkeleton } from '../../plans/nutrition/nx/Skeleton';
 import { WorkoutLabSkeleton } from '../../workout-lab/Skeleton';
 import { LabHead } from './LabHead';
+import { GymClient } from './GymClient';
 import { LiveClient } from './LiveClient';
 import { isOwed, type Life } from './model';
 import type { createSessionClient } from '../../../lib/supabase/server';
@@ -28,7 +30,13 @@ const parse = (text: string): Query => {
 };
 
 /** Who stands before and after this client in the list they were opened from. */
-async function placeOf(session: Session, list: string, ws: string, id: string) {
+async function placeOf(
+  session: Session,
+  actor: Actor,
+  list: string,
+  ws: string,
+  id: string,
+) {
   const q = parse(list),
     a = readListAddress(q),
     gym = list ? one(q.workspace) : ws;
@@ -45,12 +53,17 @@ async function placeOf(session: Session, list: string, ws: string, id: string) {
       ]),
     );
   }
-  return readPlace(
+  /* The Platform Owner's list can hold every gym. An owner's is one gym, and the question may not name it. */
+  const everywhere = actor.role === 'platform_owner';
+  return readListPlace(
+    session,
+    actor,
+    everywhere ? null : ws,
     {
       searchTokens: a.tokens,
       filters: {
         ...toRequestFilters(a.filters, groups),
-        ...(gym && isUuid(gym) ? { workspaceIds: [gym] } : {}),
+        ...(everywhere && gym && isUuid(gym) ? { workspaceIds: [gym] } : {}),
         ...(a.within ? { expiringHours: a.within } : {}),
       },
       sort: a.sort,
@@ -59,9 +72,10 @@ async function placeOf(session: Session, list: string, ws: string, id: string) {
   );
 }
 
-/** One client, for the Platform Owner. The two Labs are the ones everybody uses; only the bar above them is this page's. */
+/** One client, for both owners. The two Labs are the ones everybody uses; only the bar above them is this page's. */
 export async function FilePage({
   session,
+  actor,
   ws,
   id,
   query,
@@ -69,6 +83,7 @@ export async function FilePage({
   label,
 }: {
   session: Session;
+  actor: Actor;
   ws: string;
   id: string;
   query: Query;
@@ -78,7 +93,8 @@ export async function FilePage({
 }) {
   const tab = one(query.tab),
     list = (one(query.list) ?? '').slice(0, 4000),
-    place = placeOf(session, list, ws, id);
+    from = one(query.from) === 'priority' ? ('priority' as const) : null,
+    place = placeOf(session, actor, list, ws, id);
   if (tab === 'nutrition' || tab === 'workout') {
     const at = await place,
       name = at?.me?.name ?? '';
@@ -95,6 +111,7 @@ export async function FilePage({
             life={(at?.me?.life ?? 'other') as Life}
             tab={tab}
             list={list}
+            from={from}
             place={at}
           />
         </div>
@@ -139,7 +156,16 @@ export async function FilePage({
           waiting.map((x) => x.id),
         )
       : null;
+  /* Each owner's page has only what that owner may do. */
+  const File = actor.role === 'platform_owner' ? LiveClient : GymClient;
   return (
-    <LiveClient key={id} first={c} said={said ?? {}} place={at} list={list} />
+    <File
+      key={id}
+      first={c}
+      said={said ?? {}}
+      place={at}
+      list={list}
+      from={from}
+    />
   );
 }

@@ -1,6 +1,6 @@
 /** What the page can do. The product asks the server; the preview changes its own made-up people. Both answer the same way. */
 import type { Smaller } from '../../../lib/platform-owner/downgrade';
-import type { Client } from './model';
+import type { Client, ReadingPage, TermPage } from './model';
 import type { Said } from './answers';
 
 /** Why something did not happen. `unsure`: the line broke, so it may have. */
@@ -51,6 +51,13 @@ export type Port = {
   abroad?: true;
   /** The file as it is now, or null when it could not be read. */
   read: () => Promise<Client | null>;
+  /** Subscriptions before this one, or as far back as the subscription, payment or check-in in `at`. Null when they could not be read. */
+  olderTerms: (before: string, at?: string) => Promise<TermPage | null>;
+  /** Readings before this day, back to `from` or to the first one. */
+  olderReadings: (
+    before: string,
+    from: string | null,
+  ) => Promise<ReadingPage | null>;
   answers: (ids: string[]) => Promise<Record<string, Said> | null>;
   searchNotes: (word: string) => Promise<Client['notes'] | null>;
   olderNotes: (after: {

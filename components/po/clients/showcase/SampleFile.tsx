@@ -61,6 +61,8 @@ export function samplePort(
         if (fails-- > 0) return null;
         return answersOf(k, ids, ar);
       },
+      olderTerms: async () => null,
+      olderReadings: async () => null,
       searchNotes: async (w) => {
         await pause();
         return k.more.notes.filter((x) => x.text.toLowerCase().includes(w));
@@ -178,6 +180,7 @@ export function SampleFile({
           life={first.life}
           tab={tab}
           list={list}
+          from={null}
           place={place}
         />
         <p style={{ padding: 40, color: 'var(--label-2-solid)' }}>

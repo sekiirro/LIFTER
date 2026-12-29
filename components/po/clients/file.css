@@ -384,3 +384,35 @@
     animation: none;
   }
 }
+
+/* The whole journey, and the way to what is older than it. */
+.jr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.jr-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.jr-head > span > small {
+  color: var(--sys-red-text);
+}
+
+/* What became of the check-in somebody was sent here for. */
+.ck-came {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--label);
+  font-weight: 600;
+}
+.pg-past {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--label-2-solid);
+}

@@ -109,6 +109,16 @@ const makeClient = (overrides: Partial<Client> = {}): Client => ({
   intake: { state: 'none', form: null, choices: [], failed: false },
   sub: null,
   refund: null,
+  past: {
+    terms: 0,
+    count: 1,
+    since: '2026-11-01',
+    money: [],
+    pays: 0,
+    reviews: 0,
+    ice: [],
+    readings: null,
+  },
   events: [],
   ...overrides,
 });
@@ -116,6 +126,8 @@ const makeClient = (overrides: Partial<Client> = {}): Client => ({
 const makePort = (): Port => ({
   read: vi.fn(async () => null),
   answers: vi.fn(async () => null),
+  olderTerms: vi.fn(async () => null),
+  olderReadings: vi.fn(async () => null),
   searchNotes: vi.fn(async () => null),
   olderNotes: vi.fn(async () => null),
   freeze: vi.fn(async () => ({ ok: true as const })),
@@ -430,6 +442,9 @@ describe('Clients keyboard shortcuts', () => {
       tell: vi.fn(),
       doubt: null,
       look: vi.fn(async () => null),
+      past: { terms: '', readings: '' },
+      olderTerms: vi.fn(async () => null),
+      olderReadings: vi.fn(async () => {}),
       drafts: {},
       draft: vi.fn(),
     };
@@ -442,6 +457,7 @@ describe('Clients keyboard shortcuts', () => {
               c={c}
               tab="overview"
               list=""
+              from={null}
               place={{
                 position: 2,
                 cursors: [],
@@ -528,6 +544,9 @@ describe('Clients keyboard shortcuts', () => {
       tell: vi.fn(),
       doubt: null,
       look: vi.fn(async () => null),
+      past: { terms: '', readings: '' },
+      olderTerms: vi.fn(async () => null),
+      olderReadings: vi.fn(async () => {}),
       drafts: { 'c1:note': draftText },
       draft: vi.fn((_k, v) => {
         draftText = v;

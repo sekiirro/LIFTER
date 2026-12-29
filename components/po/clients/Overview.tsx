@@ -1061,10 +1061,8 @@ function Money({ c, open }: { c: Client; open: Open }) {
         .filter((x) => x[1] > 0),
     said = (l: ReturnType<typeof of>) =>
       l.map(([q, v]) => money(v, q)).join(' + '),
-    got = of(
-      all.filter((p) => p.paid),
-      (p) => p.minor - p.back,
-    ),
+    /* The database adds this up over every subscription, also the ones that are not here. */
+    got = c.past.money.map((m) => [m.cur, m.minor] as const),
     paid = got.length,
     late = of(
       all.filter((p) => isLate(c, p)),
@@ -1085,14 +1083,14 @@ function Money({ c, open }: { c: Client; open: Open }) {
       </b>
       <small>
         {t(
-          c.terms.length === 1
+          c.past.count === 1
             ? 'received in one subscription'
-            : `received in ${n(c.terms.length)} subscriptions`,
-          c.terms.length === 1
+            : `received in ${n(c.past.count)} subscriptions`,
+          c.past.count === 1
             ? 'وصلوا في اشتراك واحد'
-            : c.terms.length === 2
+            : c.past.count === 2
               ? 'وصلوا في اشتراكين'
-              : `وصلوا في ${n(c.terms.length)} اشتراكات`,
+              : `وصلوا في ${n(c.past.count)} ${c.past.count <= 10 ? 'اشتراكات' : 'اشتراك'}`,
         )}
       </small>
       {late.length ? (

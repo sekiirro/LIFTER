@@ -49,11 +49,11 @@ const RANK: [RegExp, number][] = [
   [/^(approve|start|ice)$/, 0],
   [/^last$/, 1],
   [/^ended$/, 2],
-  [/^pay/, 3],
+  [/^(old)?pay/, 3],
   [/^late/, 4],
   [/^coach$/, 5],
   [/^ending$/, 6],
-  [/^ci/, 7],
+  [/^(old)?ci/, 7],
   [/^(nutrition|workout)$/, 8],
   [/^goal$/, 9],
 ];
@@ -286,6 +286,39 @@ export function stepsOf(
           tab: k,
         },
       });
+  /* So long ago that it is not on this page yet, and still open. */
+  if (c.past.reviews > 0)
+    out.push({
+      id: 'oldci',
+      say: t(
+        c.past.reviews === 1
+          ? 'An old check-in was never reviewed'
+          : `${s.n(c.past.reviews)} old check-ins were never reviewed`,
+        c.past.reviews === 1
+          ? 'فيه متابعة قديمة ما اتراجعتش'
+          : `فيه ${s.n(c.past.reviews)} متابعات قديمة ما اتراجعتش`,
+      ),
+      why: t('From subscriptions a long time ago.', 'من اشتراكات قديمة.'),
+      act: { label: t('See the check-ins', 'شوف المتابعات'), tab: 'checkins' },
+    });
+  if (c.past.pays > 0)
+    out.push({
+      id: 'oldpay',
+      tone: 'orange',
+      say: t(
+        c.past.pays === 1
+          ? 'An old payment is still open'
+          : `${s.n(c.past.pays)} old payments are still open`,
+        c.past.pays === 1
+          ? 'فيه دفعة قديمة لسه مفتوحة'
+          : `فيه ${s.n(c.past.pays)} دفعات قديمة لسه مفتوحة`,
+      ),
+      why: t('From subscriptions a long time ago.', 'من اشتراكات قديمة.'),
+      act: {
+        label: t('See the subscriptions', 'شوف الاشتراكات'),
+        tab: 'subscription',
+      },
+    });
   const running = c.approved && !c.closed && life !== 'refunded';
   if (!c.coach && running) {
     const any = c.weeks.some((w) => w.sent);
