@@ -126,6 +126,6 @@ describe('P18W BrandPreview', () => {
       createElement(BrandPreview, { color: '#0071E3', name: 'X', messages: m }),
     );
     expect(ok).toContain('data-contrast-note');
-    expect(ok).toContain('#2082F5');
+    expect(ok).toContain('#409CFF');
   });
 });
