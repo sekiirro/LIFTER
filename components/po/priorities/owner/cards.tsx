@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
-  Circle,
   CircleCheck,
   Copy,
 } from 'lucide-react';
@@ -71,6 +70,8 @@ function Line({
   const { w } = useWords();
   const { leave, back } = usePriorities();
   const link = useRef<HTMLAnchorElement>(null);
+  /* Opening the card reads it. The mark stays for as long as the card does, or nobody would have seen it. */
+  const [fresh] = useState(!!p.fresh);
   /* Back from a record: on the same line again, after the card has taken its first focus. */
   const here = back?.key === item.key && back.id === p.id;
   useEffect(() => {
@@ -97,12 +98,12 @@ function Line({
           {face ?? <bdi>{initialsOf(p.name)}</bdi>}
         </span>
         <span className="ln-who">
-          <bdi>
-            {p.name}
-            {p.fresh ? (
+          <span className="ln-who-is">
+            <bdi>{p.name}</bdi>
+            {fresh ? (
               <i className="ln-new" role="img" aria-label={w.fresh} />
             ) : null}
-          </bdi>
+          </span>
           {p.handle ? (
             <span dir="ltr" className="ln-handle">
               {p.handle}
@@ -131,7 +132,13 @@ function usePeople(
   const { load, loaded } = usePriorities();
   const key = `${item.key}|${part}`;
   const [state, setState] = useState<'rest' | 'busy' | 'failed'>('rest');
-  const mine = item.people.filter(here);
+  /* What was not opened when this card was. It stays marked while the card moves between its parts. */
+  const [marks] = useState(
+    () => new Set(item.people.flatMap((p) => (p.fresh ? [p.id] : []))),
+  );
+  const mine = item.people
+    .filter(here)
+    .map((p) => (marks.has(p.id) && !p.fresh ? { ...p, fresh: true } : p));
   const list = [...mine];
   const had = new Set(mine.map((p) => p.id));
   for (const p of loaded?.get(key) ?? [])
@@ -248,7 +255,7 @@ function List({
  * What an owner does next is talk to the coach, somewhere else. The names and the waits go along as a message that is ready
  * to paste. Nothing is sent from here.
  */
-function Remind({ item }: { item: Item }) {
+function Remind({ item, part }: { item: Group; part?: Part }) {
   const { w, t, ago } = useWords();
   const { name } = usePriorities().plan.usePlace(item);
   const [done, setDone] = useState<boolean | null>(null);
@@ -257,14 +264,16 @@ function Remind({ item }: { item: Item }) {
     const id = setTimeout(() => setDone(null), 2400);
     return () => clearTimeout(id);
   }, [done]);
-  if (!('people' in item) || item.kind === 'smaller') return null;
-  const some = item.people.slice(0, 8);
+  const people = part?.people ?? item.people;
+  const n = part?.n ?? item.n;
+  const some = people.slice(0, NAMED);
+  const what = t.short({ ...item, n, people });
   const text = [
-    w.remind(name, t.short(item)),
+    w.remind(name, part ? `${what}، ${part.says}` : what),
     ...some.map(
       (p) => `- ${p.name}${p.handle ? ` (${p.handle})` : ''}: ${ago(p.at)}`,
     ),
-    ...(item.n > some.length ? [w.andMore(item.n - some.length)] : []),
+    ...(n > some.length ? [w.andMore(n - some.length)] : []),
   ].join('\n');
   return (
     <button
@@ -285,9 +294,44 @@ function Remind({ item }: { item: Item }) {
         <Copy size={16} aria-hidden />
       )}
       <span role="status">
-        {done === null ? w.remindCopy : done ? w.copied : w.copyFailed}
+        {done === null
+          ? w.remindCopy(n > some.length ? some.length : 0)
+          : done
+            ? w.copied
+            : w.copyFailed}
       </span>
     </button>
+  );
+}
+
+/** A part of a card's people: one stretch of waiting, or one day. */
+type Part = { n: number; people: Person[]; says: string };
+/** So many are named; the rest is a number. */
+const NAMED = 8;
+
+/** Which part the card shows, out of how many, and everybody again in one press. */
+function Scope({
+  part,
+  of,
+  onAll,
+}: {
+  part?: Part;
+  of: number;
+  onAll: () => void;
+}) {
+  const { w } = useWords();
+  const { t } = useLine();
+  if (!part) return null;
+  return (
+    <p className="ln-only" role="status" data-flip>
+      <span>
+        <b>{w.outOf(part.n, of)}</b>
+        {part.says ? ` ${part.says}` : null}
+      </span>
+      <button type="button" className="ln-text" onClick={onAll}>
+        {t.showAll}
+      </button>
+    </p>
   );
 }
 
@@ -295,8 +339,10 @@ function Remind({ item }: { item: Item }) {
 function Foot({
   item,
   first,
+  part,
 }: {
   item: Item;
+  part?: Part;
   first?: Pick<Person, 'id' | 'name' | 'href'>;
 }) {
   const { w } = useWords();
@@ -310,7 +356,12 @@ function Foot({
           {t.goTo[item.kind]}
         </Link>
       ) : null}
-      {item.hands === 'coach' && n > 1 ? <Remind item={item} /> : null}
+      {item.hands === 'coach' &&
+      n > 1 &&
+      'people' in item &&
+      item.kind !== 'smaller' ? (
+        <Remind item={item as Group} part={part} />
+      ) : null}
       {first ? (
         <Link
           href={first.href}
@@ -340,7 +391,7 @@ function Half({ out, name }: { out: boolean; name: string }) {
       {out ? (
         <Check size={16} strokeWidth={3} aria-hidden />
       ) : (
-        <Circle size={14} strokeWidth={2.5} aria-hidden />
+        <span aria-hidden>{w.not}</span>
       )}
       <span className="sr-only">
         {name}: {out ? w.out : w.not}
@@ -422,8 +473,12 @@ function Work({ item }: { item: Group }) {
     n,
     (p) => zone === null || zoneOf((now - (p.at ?? now)) / DAY) === zone,
   );
+  const part =
+    zone === null
+      ? undefined
+      : { n, people: people.list, says: w.waited[zone]! };
   return (
-    <Frame foot={<Foot item={item} first={people.list[0]} />}>
+    <Frame foot={<Foot item={item} first={people.list[0]} part={part} />}>
       <Settled item={item} />
       {item.kind === 'unsent' ? (
         <p className="ln-says" data-flip>
@@ -433,6 +488,7 @@ function Work({ item }: { item: Group }) {
       {item.kind === 'checkin' && item.spread && item.n >= 5 ? (
         <Spread of={item.spread} zone={zone} onZone={setZone} />
       ) : null}
+      <Scope part={part} of={item.n} onAll={() => setZone(null)} />
       <List key={zone ?? 'all'} of={people}>
         {(p) => (
           <Line
@@ -570,6 +626,7 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
             style={
               {
                 gridColumn: k + 1,
+                '--k': k,
                 '--d': Math.sqrt(d.n / most),
               } as CSSProperties
             }
@@ -583,6 +640,19 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
           </button>
         ))}
       </div>
+      <Scope
+        part={
+          day
+            ? {
+                n,
+                people: people.list,
+                says: '',
+              }
+            : undefined
+        }
+        of={item.n}
+        onAll={() => setDay(null)}
+      />
       <List
         key={day ?? 'all'}
         of={people}

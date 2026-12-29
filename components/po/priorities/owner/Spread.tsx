@@ -57,7 +57,6 @@ export function Spread({
                 {
                   '--x': x(d + 0.5),
                   '--w': x(d) - x(d + 1),
-                  '--k': last - d,
                 } as CSSProperties
               }
             >
@@ -72,6 +71,17 @@ export function Spread({
         <b />
       </div>
       <div className="ln-spread-zones">
+        {/* One light, moving to the stretch that was pressed. */}
+        <i
+          aria-hidden
+          data-on={zone !== null || undefined}
+          style={
+            {
+              '--from': x(zone ? CUTS[zone - 1]! : span),
+              '--to': x(zone === null ? span : CUTS[zone]!),
+            } as CSSProperties
+          }
+        />
         {CUTS.map((cut, k) => {
           const n = zoneCount(of, k);
           const to = k ? CUTS[k - 1]! : span;

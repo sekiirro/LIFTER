@@ -184,14 +184,30 @@ export function TheLine() {
       ? plan.chips.filter((k) => !view.some((i) => i.kind === k))
       : [];
   const [told, setTold] = useState(0);
+  /* While somebody types, the board answers instead of travelling. */
+  const sought = useRef(-Infinity);
+  const search = `${data.find?.text ?? ''}|${data.news?.on ?? ''}`;
+  const searched = useRef(search);
+  useLayoutEffect(() => {
+    if (searched.current === search) return;
+    searched.current = search;
+    sought.current = performance.now();
+  }, [search]);
   useGlide(
     board,
     'data-glide',
     still,
     [line.map((i) => i.key).join(), by, wide, ready, compact, calm.join()],
     ground,
+    () => (performance.now() - sought.current < 3000 ? 0.2 : 0.36),
   );
-  useGlide(page, 'data-slide', still, [told, ready, compact, kinds.length > 1]);
+  useGlide(page, 'data-slide', still, [
+    told,
+    ready,
+    compact,
+    kinds.length > 1,
+    !!data.all && items.length > 0,
+  ]);
 
   const origin = useCallback(
     (key: string) =>
@@ -536,6 +552,7 @@ export function TheLine() {
           />
         </div>
       ) : null}
+      <Only />
       <div
         ref={board}
         className="ln-board"
@@ -960,9 +977,12 @@ function Arrivals({
       ? item.kind === 'payroll'
         ? []
         : item.rows.map((r) => r.days)
-      : 'people' in item && item.kind !== 'smaller' && item.kind !== 'ending'
-        ? item.people.map((p) => (now - (p.at ?? now)) / DAY)
-        : [];
+      : 'spread' in item && item.spread
+        ? /* Everybody in it, not only the first few who came along. */
+          item.spread.flatMap((n, d) => (n ? [d + 0.5] : []))
+        : 'people' in item && item.kind !== 'smaller' && item.kind !== 'ending'
+          ? item.people.map((p) => (now - (p.at ?? now)) / DAY)
+          : [];
   /* The first to arrive is the bar itself. */
   const all = [...new Set(each)]
     .sort((a, b) => b - a)
@@ -978,6 +998,29 @@ function Arrivals({
           <i key={x} className="ln-layer" style={{ width: x }} />
         ))}
     </>
+  );
+}
+
+/** The board shows a part of what waits: which part, how many, and everything again in one press. */
+function Only() {
+  const { t } = useLine();
+  const { find, news, items, all } = usePriorities();
+  const n = items.reduce((x, i) => x + countOf(i), 0);
+  if (!all || !find || find.failed || !n) return null;
+  return (
+    <p className="ln-only" role="status" data-slide="only">
+      {find.busy ? null : <span>{t.only(find.text, !!news?.on, n)}</span>}
+      <button
+        type="button"
+        className="ln-text"
+        onClick={() => {
+          find.set('');
+          news?.set(false);
+        }}
+      >
+        {t.showAll}
+      </button>
+    </p>
   );
 }
 

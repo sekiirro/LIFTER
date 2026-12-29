@@ -195,6 +195,12 @@
 .ln-who .ln-handle {
   justify-self: start;
 }
+.ln-who > .ln-who-is {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font: inherit;
+}
 .ln-new {
   display: inline-block;
   inline-size: 7px;
@@ -259,6 +265,10 @@
   block-size: 32px;
   color: var(--label);
 }
+.ln-half > span[aria-hidden] {
+  color: var(--soft);
+  font: var(--t-meta);
+}
 .ln-half[data-out] {
   color: var(--sys-green-text);
 }
@@ -288,6 +298,7 @@
   padding-block: 10px 10px;
 }
 .ln-spread-days {
+  container-type: inline-size;
   position: relative;
   block-size: 64px;
   margin-inline-end: 1px;
@@ -313,6 +324,16 @@
   translate: -50% 0;
   transition: opacity 160ms ease-out;
 }
+/* The bar opens: everybody leaves now and stops at the day they have waited since. */
+.ln-spread-days > span {
+  animation: ln-out 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+@keyframes ln-out {
+  from {
+    transform: translateX(calc((1 - var(--x)) * 100cqi));
+    opacity: 0;
+  }
+}
 .ln-spread-days i {
   block-size: 4px;
   border-radius: 2px;
@@ -334,7 +355,33 @@
   opacity: 0.3;
 }
 .ln-spread-zones {
+  position: relative;
   display: flex;
+}
+.ln-spread-zones > i {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    0 calc(100% * (1 - var(--to))) 0 calc(100% * var(--from)) round 0 0
+      var(--radius-md) var(--radius-md)
+  );
+  background: var(
+    --gym-wash-strong,
+    color-mix(in srgb, var(--label) 9%, transparent)
+  );
+  opacity: 0;
+  transition:
+    clip-path 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+}
+.ln-spread-zones > i:not([data-on]) {
+  /* It goes out where it is, and comes back where it is asked for. */
+  transition:
+    clip-path 0s 160ms,
+    opacity 160ms ease-out;
+}
+.ln-spread-zones > i[data-on] {
+  opacity: 1;
 }
 .ln-spread-zones button {
   position: relative;
@@ -364,12 +411,6 @@
   color: var(--soft);
   font: var(--t-meta);
   text-align: left;
-}
-.ln-spread-zones button[aria-pressed='true'] {
-  background: var(
-    --gym-wash-strong,
-    color-mix(in srgb, var(--label) 9%, transparent)
-  );
 }
 .ln-spread-zones button:disabled {
   opacity: 0.5;
@@ -411,6 +452,7 @@
   pointer-events: none;
 }
 .ln-week {
+  container-type: inline-size;
   overflow: hidden;
   border-radius: var(--radius-xl);
 }
@@ -438,6 +480,18 @@
   block-size: var(--size);
   border-radius: 50%;
   box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+/* The seven marks of the row spread out into seven days. */
+.ln-week button i {
+  animation: ln-days 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+@keyframes ln-days {
+  from {
+    transform: translateX(calc(var(--k) * (16px - 100cqi / 7)));
+  }
+}
+.ln-week button :is(b, small) {
+  animation: ln-fade 220ms ease-out 220ms backwards;
 }
 .ln-week button[data-hot] i {
   background: var(--sys-red-text);

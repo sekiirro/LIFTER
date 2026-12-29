@@ -43,7 +43,7 @@ export function Find({
           aria-pressed={news.on}
           onClick={() => news.set(!news.on)}
         >
-          <i aria-hidden />
+          {news.on ? <X size={14} aria-hidden /> : <i aria-hidden />}
           <span>{t.news(news.n)}</span>
         </button>
       ) : null}

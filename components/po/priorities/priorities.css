@@ -2442,6 +2442,26 @@
   font: var(--t-badge);
   text-align: center;
 }
+.ln-only {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  min-block-size: 36px;
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-only b {
+  color: var(--label);
+}
+.ln > .ln-only {
+  margin-block: -8px;
+}
+.ln-only > .ln-text {
+  margin-inline-start: auto;
+}
+.ln > .ln-only > .ln-text {
+  margin-inline-start: 0;
+}
 .ln-news {
   display: inline-flex;
   flex: none;

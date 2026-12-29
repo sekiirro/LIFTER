@@ -76,7 +76,7 @@ const more = {
     halves: { workout: 'Workout', nutrition: 'Nutrition' },
     settled: (who: string) => `\u2068${who}\u2069 is settled`,
     out: 'delivered',
-    not: 'missing',
+    not: 'not yet',
     unsentWhy:
       'It’s their turn: these clients haven’t sent this week’s check-in.',
     endsOn: (d: string) => `Last day ${d}`,
@@ -97,7 +97,10 @@ const more = {
     of: (n: number) => `of ${n.toLocaleString('en')}`,
     remind: (who: string, what: string) => `${who}, ${what}:`,
     andMore: (n: number) => `and ${n.toLocaleString('en')} more`,
-    remindCopy: 'Copy a reminder',
+    remindCopy: (some: number) =>
+      some ? `Copy a reminder, oldest ${some}` : 'Copy a reminder',
+    outOf: (n: number, all: number) =>
+      `${n.toLocaleString('en')} of ${all.toLocaleString('en')}`,
     remindHint: 'Names and waits, ready to paste. Nothing is sent.',
     copied: 'Copied',
     copyFailed: 'Couldn’t copy',
@@ -106,6 +109,12 @@ const more = {
     emptyGo: 'Registration links',
     openFirst: { old: 'Open the oldest', next: 'Open the first to end' },
     ages: ['7 days or more', '3 to 6 days', '1 to 2 days', 'under a day'],
+    waited: [
+      'waiting 7 days or more',
+      'waiting 3 to 6 days',
+      'waiting 1 to 2 days',
+      'waiting under a day',
+    ],
     agesPick: 'How long each has waited. Press a part to see its clients.',
     since: (d: string) => `Waiting ${d}`,
     insteadOf: (food: string) => `Instead of \u2068${food}\u2069`,
@@ -167,7 +176,10 @@ const more = {
     of: (n: number) => `من ${n.toLocaleString('en')}`,
     remind: (who: string, what: string) => `${who}، ${what}:`,
     andMore: (n: number) => `و${n.toLocaleString('en')} كمان`,
-    remindCopy: 'انسخ تذكير',
+    remindCopy: (some: number) =>
+      some ? `انسخ تذكير بأقدم ${some}` : 'انسخ تذكير',
+    outOf: (n: number, all: number) =>
+      `${n.toLocaleString('en')} من ${all.toLocaleString('en')}`,
     remindHint: 'الأسماء ومدة الانتظار جاهزة للصق. مفيش حاجة بتتبعت.',
     copied: 'اتنسخ',
     copyFailed: 'ما اتنسخش',
@@ -176,6 +188,12 @@ const more = {
     emptyGo: 'روابط التسجيل',
     openFirst: { old: 'افتح الأقدم', next: 'افتح أول واحد بيخلص' },
     ages: ['7 أيام وأكتر', '3 لـ 6 أيام', 'يوم ويومين', 'أقل من يوم'],
+    waited: [
+      'مستنيين من 7 أيام وأكتر',
+      'مستنيين من 3 لـ 6 أيام',
+      'مستنيين من يوم أو يومين',
+      'مستنيين من أقل من يوم',
+    ],
     agesPick: 'كل واحد مستني من قد إيه. اضغط على جزء تشوف عملاءه.',
     since: (d: string) => `مستني من ${d}`,
     insteadOf: (food: string) => `بدل \u2068${food}\u2069`,

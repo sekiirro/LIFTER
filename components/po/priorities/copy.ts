@@ -257,7 +257,10 @@ const en = {
   findClear: 'Clear',
   findNone: 'Nobody by that name is waiting',
   findFailed: 'The search didn’t get through',
-  news: (n: number) => `${n.toLocaleString('en')} new`,
+  news: (n: number) => `${n.toLocaleString('en')} unopened`,
+  /** What the board was narrowed to, and how many that is. */
+  only: (text: string, fresh: boolean, n: number) =>
+    `${text ? `Results for \u2068${text}\u2069${fresh ? ', unopened only' : ''}` : 'Only what you haven’t opened'}: ${n.toLocaleString('en')}`,
   newsNone: 'You have opened everything here',
   showAll: 'Show everything',
   rowsFail: 'The names didn’t load. The count is still right.',
@@ -526,7 +529,10 @@ const ar: Copy = {
   findClear: 'مسح',
   findNone: 'مفيش حد بالاسم ده مستني',
   findFailed: 'البحث ما وصلش',
-  news: (n) => `${n.toLocaleString('en')} ${n > 2 && n < 11 ? 'جداد' : 'جديد'}`,
+  news: (n) =>
+    `${n.toLocaleString('en')} لسه ${n === 1 ? 'ماتفتحش' : 'ماتفتحوش'}`,
+  only: (text, fresh, n) =>
+    `${text ? `نتايج البحث عن \u2068${text}\u2069${fresh ? ' في اللي لسه ماتفتحش' : ''}` : 'اللي لسه ماتفتحش بس'}: ${n.toLocaleString('en')}`,
   newsNone: 'كل اللي هنا اتفتح',
   showAll: 'عرض الكل',
   rowsFail: 'الأسماء ماظهرتش، بس العدد مظبوط.',
