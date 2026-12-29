@@ -51,6 +51,13 @@ export function SelectionBar({
   onExport: (kind: ExportKind, format: ExportFormat) => void;
 }) {
   const reduced = Boolean(useReducedMotion());
+  /* A short way and no blur: on a slow phone the blur held up the tick that called it. */
+  const away = wide
+      ? { y: 24, opacity: 0 }
+      : { y: 100, opacity: 0, filter: 'blur(8px)' },
+    here = wide
+      ? { y: 0, opacity: 1 }
+      : { y: 0, opacity: 1, filter: 'blur(0px)' };
   return (
     <AnimatePresence>
       {count > 0 ? (
@@ -59,19 +66,9 @@ export function SelectionBar({
           role="region"
           aria-label={copy.bar.region}
           data-testid="selection-bar"
-          initial={
-            reduced
-              ? { opacity: 0 }
-              : { y: 100, opacity: 0, filter: 'blur(8px)' }
-          }
-          animate={
-            reduced ? { opacity: 1 } : { y: 0, opacity: 1, filter: 'blur(0px)' }
-          }
-          exit={
-            reduced
-              ? { opacity: 0 }
-              : { y: 100, opacity: 0, filter: 'blur(8px)' }
-          }
+          initial={reduced ? { opacity: 0 } : away}
+          animate={reduced ? { opacity: 1 } : here}
+          exit={reduced ? { opacity: 0 } : away}
           transition={{
             type: 'spring',
             stiffness: 400,

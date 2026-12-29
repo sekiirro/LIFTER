@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -842,7 +843,8 @@ const rowVariants = {
   },
 } as const;
 
-function Row({
+/** Drawn again only when something of its own changed: a tick or a letter touches one row, not fifteen. */
+const Row = memo(function Row({
   row,
   preview,
   columnIds,
@@ -856,7 +858,7 @@ function Row({
   reduced,
   allowRowIntro,
   selected,
-  onToggleSelected,
+  onToggle,
   showWorkspaceSubtext = false,
 }: {
   row: ClientDirectoryRow;
@@ -876,9 +878,10 @@ function Row({
   reduced: boolean;
   allowRowIntro: boolean;
   selected: boolean;
-  onToggleSelected: () => void;
+  onToggle: (id: string) => void;
   showWorkspaceSubtext?: boolean;
 }) {
+  const onToggleSelected = () => onToggle(row.clientId);
   const router = useRouter();
   const look = useListLook();
   const [hovered, setHovered] = useState(false);
@@ -1016,7 +1019,7 @@ function Row({
       </div>
     </motion.div>
   );
-}
+});
 
 type Phase = 'idle' | 'loading' | 'error';
 
@@ -1198,11 +1201,15 @@ export function ClientsTable({
   const coarse = useCoarsePointer();
   const narrow = useMediaQuery(NARROW);
   const rowsRef = useRef<ClientDirectoryRow[]>(initialRows);
+  const gymOf = useCallback(
+    (clientId: string) =>
+      rowsRef.current.find((item) => item.clientId === clientId)?.workspaceId,
+    [],
+  );
   const exporter = useClientExport({
     workspaceId,
     locale,
-    resolveWorkspaceId: (clientId) =>
-      rowsRef.current.find((item) => item.clientId === clientId)?.workspaceId,
+    resolveWorkspaceId: gymOf,
   });
   const [importing, setImporting] = useState(false);
   const importBtnRef = useRef<HTMLButtonElement>(null);
@@ -1782,6 +1789,7 @@ export function ClientsTable({
     [port, preview, workspaceId],
   );
 
+  const runExport = exporter.run;
   const rowAction = useCallback(
     (row: ClientDirectoryRow, onOpenChange: (open: boolean) => void) =>
       preview ? null : (
@@ -1793,13 +1801,17 @@ export function ClientsTable({
           dir={dir}
           copy={actionsCopy}
           tableCopy={copy}
-          onExport={(id, kind, format) => void exporter.run([id], kind, format)}
+          onExport={(id, kind, format) => void runExport([id], kind, format)}
           onOpenChange={onOpenChange}
         />
       ),
-    [actionsCopy, copy, dir, exporter, locale, preview],
+    [actionsCopy, copy, dir, locale, preview, runExport],
   );
 
+  const toggleRow = useCallback(
+    (id: string) => setSelected((current) => toggleSelected(current, id)),
+    [],
+  );
   const reassign = useMemo<Reassign | undefined>(
     () =>
       canReassignTrainer && trainerState.trainers.length > 0
@@ -2347,11 +2359,7 @@ export function ClientsTable({
                       allowRowIntro={allowRowIntro}
                       showWorkspaceSubtext={narrow && platformMode}
                       selected={selected.has(row.clientId)}
-                      onToggleSelected={() =>
-                        setSelected((current) =>
-                          toggleSelected(current, row.clientId),
-                        )
-                      }
+                      onToggle={toggleRow}
                     />
                   </Fragment>
                 ))}
