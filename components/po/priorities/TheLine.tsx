@@ -457,7 +457,15 @@ export function TheLine() {
                 <Hourglass size={15} aria-hidden />
                 <span>
                   {t.longest} <b>{t.waited(oldest.d)}</b>
-                  {whose ? <bdi className="ln-fact-who">{whose}</bdi> : null}
+                  {whose ? (
+                    /* A sentence of the reader's language, even when it begins with a name of the other one. */
+                    <bdi
+                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                      className="ln-fact-who"
+                    >
+                      {whose}
+                    </bdi>
+                  ) : null}
                 </span>
                 <ChevronRight size={15} className="dk-flip" aria-hidden />
               </button>

@@ -309,9 +309,7 @@ function Foot({
         <Link href={hrefOf(item)} prefetch={false} className="ln-text ln-open">
           {t.goTo[item.kind]}
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {item.hands === 'coach' && n > 1 ? <Remind item={item} /> : null}
       {first ? (
         <Link
@@ -618,7 +616,7 @@ function Settled({ item }: { item: Item }) {
   return (
     <p className="ln-note ln-well" role="status">
       <CircleCheck size={18} aria-hidden />
-      <bdi>{w.settled(back.settled)}</bdi>
+      <span>{w.settled(back.settled)}</span>
     </p>
   );
 }

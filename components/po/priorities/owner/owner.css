@@ -77,6 +77,15 @@
   color: var(--soft);
   font: var(--t-meta);
 }
+.ln-day-of > .urgent-mark {
+  align-items: baseline;
+}
+.ln-day-of > .urgent-mark > svg {
+  align-self: center;
+}
+.ln-commit-row > .ln-go:only-child {
+  margin-inline-start: auto;
+}
 
 /* The two numbers and the bars they are about wear the same colour. */
 .ln-told {
@@ -388,7 +397,7 @@
   grid-row: 1;
   display: flex;
   justify-content: center;
-  padding: 7px 4px 2px;
+  padding: 10px 4px 2px;
   font: var(--t-meta);
   white-space: nowrap;
 }

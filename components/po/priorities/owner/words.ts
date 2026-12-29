@@ -141,7 +141,7 @@ const more = {
     asked: (d: string) => `اتطلب ${d}`,
     signed: (d: string) => `سجّل ${d}`,
     halves: { workout: 'التمرين', nutrition: 'الأكل' },
-    settled: (who: string) => `\u2068${who}\u2069 خلصت من القايمة`,
+    settled: (who: string) => `موضوع \u2068${who}\u2069 خلص`,
     out: 'اتسلّم',
     not: 'لسه',
     unsentWhy: 'الدور على العملاء: لسه ما بعتوش متابعة الأسبوع ده.',
