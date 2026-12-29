@@ -350,6 +350,10 @@
     background-color 140ms ease,
     transform 170ms var(--out);
 }
+.fr-tok > svg {
+  align-self: center;
+  margin-inline-start: -2px;
+}
 .fr-tok[data-state='open'],
 .fr-tok:not([data-flat]):hover {
   background: color-mix(in oklab, var(--tint-fill) 20%, var(--card));
@@ -1078,6 +1082,17 @@
     var(--card)
   );
 }
+.fr-ev-line[data-few] {
+  block-size: 58px;
+}
+.fr-ev-near > small {
+  position: absolute;
+  inset-block-start: 27px;
+  inset-inline: -12px;
+  font: 500 12px/16px var(--font-latin);
+  color: var(--soft);
+  text-align: center;
+}
 .fr-ev-near[data-on] {
   box-shadow: 0 0 0 2px var(--f);
 }
@@ -1435,6 +1450,15 @@
 } /* Not quite 1: Chromium skips drawing the bezel behind a fully opaque frame and leaves its corners open. */
 .fr-try-phone iframe[data-ready] {
   opacity: 0.999;
+}
+.fr-try-late {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-inline-size: 280px;
+  margin-block-start: 12px;
+  text-align: center;
+  color: var(--strong);
 }
 .fr-try-wait {
   position: absolute;

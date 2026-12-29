@@ -13,6 +13,7 @@ import { questionsCount } from '../../lib/forms-studio/dates';
 import { about } from './effort';
 import { StudioTile } from './glyphs';
 import { unfold } from './move';
+import { Btn } from './ui';
 
 const W = 390,
   H = 780;
@@ -54,6 +55,15 @@ function Run({
   const [sent, setSent] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  /** The client's page did not come up: how often it was asked for, and that it is taking too long. */
+  const [asked, setAsked] = useState(0);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setLate(true), 12_000);
+    return () => clearTimeout(timer);
+  }, [ready, asked]);
   // Written before the frame asks for it.
   const [first] = useState(() => {
     window.sessionStorage.setItem(
@@ -79,6 +89,12 @@ function Run({
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
     shut.current?.focus();
+    // The page behind is out of reach for the keyboard and for a screen reader while the phone is open.
+    const behind = [...document.body.children].filter(
+      (x): x is HTMLElement =>
+        x instanceof HTMLElement && x !== root.current && !x.inert,
+    );
+    for (const x of behind) x.inert = true;
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -89,6 +105,7 @@ function Run({
     window.addEventListener('keydown', key, true);
     return () => {
       window.removeEventListener('keydown', key, true);
+      for (const x of behind) x.inert = false;
       back?.focus({ preventScroll: true });
     };
   }, [onClose]);
@@ -117,6 +134,7 @@ function Run({
       : (first ?? { y: 60, scale: 0.9, opacity: 0 });
   return (
     <div
+      ref={root}
       className="fr-studio fr-try"
       dir={dir}
       role="dialog"
@@ -160,14 +178,37 @@ function Run({
         transition={unfold}
       >
         {/* What the small phone was showing stays until the real one is ready. */}
-        <div className="fr-try-wait" data-gone={ready || undefined} aria-hidden>
+        <div
+          className="fr-try-wait"
+          data-gone={ready || undefined}
+          aria-hidden={!late || ready || undefined}
+        >
           <StudioTile />
           <b>{form.title[lang] || form.title.ar || form.title.en}</b>
           <span>
             {questionsCount(form.questions.length, lang)} · {about(form, lang)}
           </span>
+          {late && !ready ? (
+            <div role="alert" className="fr-try-late">
+              <p>
+                {ar
+                  ? 'صفحة العميل ما فتحتش. الاستمارة نفسها محفوظة.'
+                  : 'The client’s page did not open. The form itself is safe.'}
+              </p>
+              <Btn
+                look="main"
+                onClick={() => {
+                  setLate(false);
+                  setAsked((n) => n + 1);
+                }}
+              >
+                {ar ? 'جرّب تاني' : 'Try again'}
+              </Btn>
+            </div>
+          ) : null}
         </div>
         <iframe
+          key={asked}
           ref={frame}
           title={
             ar ? 'شكل الاستمارة عند العميل' : 'The form as the client sees it'

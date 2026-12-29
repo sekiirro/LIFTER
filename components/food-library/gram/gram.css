@@ -666,7 +666,10 @@
 .gm-row[data-on] {
   background: var(--gm-soft);
 }
-.gm-row-name > .gm-row-ours {
+.gm-row-ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--tint-text);
 }
 .gm-row-check {

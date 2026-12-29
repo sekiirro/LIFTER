@@ -312,16 +312,31 @@ function Everyone({ form, a }: { form: StudioForm; a: A }) {
     [form],
   );
   const [on, setOn] = useState<string | null>(null);
+  // While only some of them are here, the heading says so: an average of some is not the average of all.
+  const part =
+    more && tally
+      ? ar
+        ? `${latest.length} عميل من ${many(tally.total)}`
+        : `${latest.length} of ${many(tally.total)} clients`
+      : null;
   return (
     <section className="fr-ev fr-card" onPointerLeave={() => setOn(null)}>
       <header>
-        <h2>{ar ? 'آخر رد من كل واحد' : 'The latest reply from each'}</h2>
+        <h2>
+          {part
+            ? ar
+              ? `آخر رد من ${part}`
+              : `The latest reply from ${part}`
+            : ar
+              ? 'آخر رد من كل واحد'
+              : 'The latest reply from each'}
+        </h2>
         <p>
           {on
             ? personOf(on)?.name[lang]
             : ar
-              ? `${more && tally ? `${latest.length} من ${many(tally.total)} عميل` : clientsCount(latest.length, lang)}، اختار أي حد تشوف إجاباته كلها`
-              : `${more && tally ? `${latest.length} of ${many(tally.total)} clients` : clientsCount(latest.length, lang)}. Point at someone to follow all their answers`}
+              ? `${part ? '' : `${clientsCount(latest.length, lang)}، `}اختار أي حد تشوف إجاباته كلها`
+              : `${part ? '' : `${clientsCount(latest.length, lang)}. `}Point at someone to follow all their answers`}
         </p>
       </header>
       {asked.map((s) => (
@@ -454,7 +469,14 @@ function Spread({
             ? Number(q.choices?.at(-1) ?? 7)
             : Math.max(seen[1], seen[0] + 1);
     // Too many to stand side by side: neighbours are counted together, and only somebody alone keeps their face.
-    const step = got.length > MANY ? (hi - lo) / 12 : 0;
+    // Where only a few answers are possible each keeps its own place, with its name under it.
+    const few =
+      kind !== 'number' &&
+      kind !== 'weight' &&
+      nums.every(Number.isInteger) &&
+      hi - lo <= 12;
+    const slots = few ? hi - lo : 12;
+    const step = got.length > MANY ? (hi - lo) / slots : 0;
     if (step) {
       const near = new Map<number, Seat[]>();
       for (const s of got) {
@@ -468,7 +490,7 @@ function Spread({
       return (
         <div className="fr-ev-run">
           <small dir={ar ? 'rtl' : 'ltr'}>{read(q, lo, lang, true)}</small>
-          <div dir="ltr" className="fr-ev-line">
+          <div dir="ltr" className="fr-ev-line" data-few={few || undefined}>
             <i
               style={{
                 insetInlineStart: `calc(13px + (100% - 26px) * ${(mean - lo) / (hi - lo)})`,
@@ -480,7 +502,7 @@ function Spread({
             </i>
             {[...near].map(([k, seats]) => {
               const at = {
-                insetInlineStart: `calc((100% - 26px) * ${Math.max(0, Math.min(1, k / 12))})`,
+                insetInlineStart: `calc((100% - 26px) * ${Math.max(0, Math.min(1, k / slots))})`,
               };
               if (seats.length === 1) return face(seats[0]!, at);
               const all = seats.map((s) => Number(s.e.answers[q.id]));
@@ -507,6 +529,7 @@ function Spread({
                     }
                   >
                     {seats.length}
+                    {few ? <small aria-hidden>{to}</small> : null}
                   </em>
                 </Tip>
               );

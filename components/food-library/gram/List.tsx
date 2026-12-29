@@ -286,15 +286,6 @@ const Item = memo(function Item({
               aria-hidden
             />
           )}
-          {food.ours && (
-            <Users
-              className="gm-row-ours"
-              size={15}
-              strokeWidth={2.1}
-              aria-label={t('من الجيم ده', 'From this gym')}
-              role="img"
-            />
-          )}
           {food.trust === 'estimated' && !food.team && (
             <Info
               size={14}
@@ -346,6 +337,12 @@ const Item = memo(function Item({
               {t('طعم تاني', more === 1 ? 'more flavour' : 'more flavours')}
             </span>
           ) : null}
+          {food.ours && (
+            <span className="gm-row-ours">
+              <Users size={14} strokeWidth={2.1} aria-hidden />
+              {t('من الجيم ده', 'from this gym')}
+            </span>
+          )}
           {food.team && (
             <span className="gm-quiet">
               {t('لسه متراجعتش', 'not checked yet')}

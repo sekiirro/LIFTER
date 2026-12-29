@@ -4,6 +4,7 @@
 import {
   CalendarDays,
   Check,
+  ChevronDown,
   Pause,
   Play,
   Search,
@@ -668,11 +669,14 @@ function Token({
   title,
   label,
   width,
+  unset = false,
   children,
 }: {
   title: string;
   label: ReactNode;
   width?: number;
+  /** Nothing is chosen yet: it says it opens, where a chosen word reads as part of the sentence. */
+  unset?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -686,6 +690,9 @@ function Token({
         <button type="button" className="fr-tok">
           <span className="sr-only">{title}: </span>
           {label}
+          {unset ? (
+            <ChevronDown aria-hidden size={18} strokeWidth={2.4} />
+          ) : null}
         </button>
       }
     >
@@ -736,6 +743,7 @@ function When({
       title={ar ? 'بتتبعت إمتى' : 'When it is sent'}
       width={420}
       label={label}
+      unset={!rule || !m}
     >
       {(close) => (
         <div

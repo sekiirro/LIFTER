@@ -126,6 +126,27 @@ function readRecent(s: State): string[] {
   }
 }
 
+/** A press whose answer got lost goes out again under its own number: the database then says what it already did. */
+function useNumbered() {
+  const numbers = useRef(new Map<string, string>());
+  return useCallback(
+    async <T extends { status: string }>(
+      what: unknown,
+      ask: (key: string) => Promise<T>,
+    ): Promise<T | { status: 'unavailable' }> => {
+      const of = JSON.stringify(what);
+      const key = numbers.current.get(of) ?? crypto.randomUUID();
+      numbers.current.set(of, key);
+      const result = await ask(key).catch(() => ({
+        status: 'unavailable' as const,
+      }));
+      if (result.status !== 'unavailable') numbers.current.delete(of);
+      return result;
+    },
+    [],
+  );
+}
+
 function Page({ give }: { give: Give }) {
   const store = useStore();
   const s = useFl(whole);
@@ -253,7 +274,7 @@ function Page({ give }: { give: Give }) {
       setSheet(Boolean(food) || address.mode === 'new');
       return address.mode === 'edit' ? food : undefined;
     },
-    [store],
+    [setSheet, store],
   );
 
   useEffect(() => {
@@ -288,7 +309,7 @@ function Page({ give }: { give: Give }) {
       store.set({ mode: 'edit', open: food.id, beside: null });
       setSheet(true);
     },
-    [store, t, toast],
+    [setSheet, store, t, toast],
   );
 
   const ready = s.status === 'ready';
@@ -440,10 +461,13 @@ function Page({ give }: { give: Give }) {
   }, [settle, store]);
 
   /** Leaves the form first when something in it would be lost. */
-  const safely = useCallback((run: () => void) => {
-    if (guardRef.current?.()) setLeaving({ run });
-    else run();
-  }, []);
+  const safely = useCallback(
+    (run: () => void) => {
+      if (guardRef.current?.()) setLeaving({ run });
+      else run();
+    },
+    [setLeaving],
+  );
 
   /* ---- What a press does ------------------------------------------------------------------------ */
 
@@ -479,7 +503,7 @@ function Page({ give }: { give: Give }) {
         if (phone) pushNext.current = !sheet;
         setSheet(true);
       }),
-    [phone, sheet, safely, store, t, toast],
+    [setSheet, phone, sheet, safely, store, t, toast],
   );
   const closeBeside = useCallback(() => {
     store.set((now) =>
@@ -496,7 +520,7 @@ function Page({ give }: { give: Give }) {
           if (fresh) setSheet(false);
         } else window.requestAnimationFrame(() => field.current?.focus());
       }),
-    [safely, store, phone],
+    [setSheet, safely, store, phone],
   );
   const beginNew = useCallback(
     () =>
@@ -514,7 +538,7 @@ function Page({ give }: { give: Give }) {
         });
         setSheet(true);
       }),
-    [safely, store, foodsIn],
+    [setSheet, safely, store, foodsIn],
   );
 
   const actions: StageActions = {
@@ -600,21 +624,7 @@ function Page({ give }: { give: Give }) {
     const at = foodsIn.findIndex((one) => one.row.food.id === id);
     return (foodsIn[at + 1] ?? foodsIn[at - 1])?.row.food.id ?? null;
   };
-  /* A press whose answer got lost goes out again under its own number: the database then says what it already did. */
-  const numbers = useRef(new Map<string, string>());
-  async function numbered<T extends { status: string }>(
-    what: unknown,
-    ask: (key: string) => Promise<T>,
-  ): Promise<T | { status: 'unavailable' }> {
-    const of = JSON.stringify(what);
-    const key = numbers.current.get(of) ?? crypto.randomUUID();
-    numbers.current.set(of, key);
-    const result = await ask(key).catch(() => ({
-      status: 'unavailable' as const,
-    }));
-    if (result.status !== 'unavailable') numbers.current.delete(of);
-    return result;
-  }
+  const numbered = useNumbered();
   async function judge(food: LibraryFood, verdict: Verdict) {
     setBusy(true);
     const result = await numbered(['judge', food.id, verdict], (key) =>
@@ -1003,11 +1013,14 @@ function Page({ give }: { give: Give }) {
       <div className="gm-desk">
         <div className="gm-side">
           {mode === 'new' ? (
-            <p className="gm-side-word">
-              {t(
-                'الموجود قريب من الاسم ده',
-                'Already here with a name like that',
-              )}
+            <p className="gm-side-word" role="status">
+              {/* Said when there is one, never over an empty column. */}
+              {s.draftName.trim() && lines.length
+                ? t(
+                    'الموجود قريب من الاسم ده',
+                    'Already here with a name like that',
+                  )
+                : null}
             </p>
           ) : (
             <>

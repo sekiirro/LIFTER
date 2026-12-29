@@ -55,7 +55,6 @@ export type StudioFirst = {
   replies: StudioReplies | null;
 };
 export type StudioRole = 'po' | 'wo' | 'trainer';
-const NEWS = 'news';
 const VIEWS: readonly string[] = ['edit', 'answers', 'send'];
 
 /** The version sent to the server when a form goes live: nothing a client would never see, and one meaning for each id. */
@@ -741,46 +740,55 @@ function LiveScope({
   const marks = useRef(0);
   const listen = useCallback(
     async (
-      id: string | null,
-      at: { clientId?: string; from?: number } = {},
+      asked: string | null,
+      page: { clientId?: string; from?: number } = {},
     ) => {
-      const turn = marks.current;
-      const answer = await (await actions()).studioReplies(workspaceId, id, at);
-      if (!answer) throw new Error('forms_replies_unavailable');
-      setVersions((v) => new Map([...v, ...versionsOf(answer)]));
-      setNames((n) => new Map([...n, ...Object.entries(answer.people)]));
-      const next = new Map(heardNow.current);
-      for (const e of answer.replies)
-        // One that is only named never takes the place of the whole one.
-        if (!e.brief || !next.has(e.id))
-          next.set(e.id, { ...e, state: marked.current.get(e.id) ?? e.state });
-      heardNow.current = next;
-      setHeard(next);
-      if (turn !== marks.current) {
-        // The counts are from before the last reply was marked: asked again rather than shown wrong.
-        if (answer.fresh || answer.tally) await listenAgain.current(id);
-        return;
-      }
-      if (answer.fresh)
-        setFresh((f) =>
-          id === null ? answer.fresh! : { ...f, [id]: answer.fresh![id] ?? 0 },
-        );
-      if (id !== null && answer.tally)
-        setStanding((all) => {
-          const was = all.get(id);
-          return new Map(all).set(id, {
-            tally: answer.tally!,
-            // Reading the first page again does not forget the pages after it.
-            next: was && !at.from ? was.next : (answer.next ?? null),
+      const read = async (
+        id: string | null,
+        at: { clientId?: string; from?: number } = {},
+      ): Promise<void> => {
+        const turn = marks.current;
+        const answer = await (
+          await actions()
+        ).studioReplies(workspaceId, id, at);
+        if (!answer) throw new Error('forms_replies_unavailable');
+        setVersions((v) => new Map([...v, ...versionsOf(answer)]));
+        setNames((n) => new Map([...n, ...Object.entries(answer.people)]));
+        const next = new Map(heardNow.current);
+        for (const e of answer.replies)
+          // One that is only named never takes the place of the whole one.
+          if (!e.brief || !next.has(e.id))
+            next.set(e.id, {
+              ...e,
+              state: marked.current.get(e.id) ?? e.state,
+            });
+        heardNow.current = next;
+        setHeard(next);
+        if (turn !== marks.current) {
+          // The counts are from before the last reply was marked: asked again rather than shown wrong.
+          if (answer.fresh || answer.tally) await read(id);
+          return;
+        }
+        if (answer.fresh)
+          setFresh((f) =>
+            id === null
+              ? answer.fresh!
+              : { ...f, [id]: answer.fresh![id] ?? 0 },
+          );
+        if (id !== null && answer.tally)
+          setStanding((all) => {
+            const was = all.get(id);
+            return new Map(all).set(id, {
+              tally: answer.tally!,
+              // Reading the first page again does not forget the pages after it.
+              next: was && !at.from ? was.next : (answer.next ?? null),
+            });
           });
-        });
+      };
+      await read(asked, page);
     },
     [workspaceId],
   );
-  const listenAgain = useRef(listen);
-  useEffect(() => {
-    listenAgain.current = listen;
-  }, [listen]);
   const open = forms.find((f) => f.draft.id === formId) ?? null;
   const reading = open?.live && page !== 'library' ? open.draft.id : null;
   const fetched = useRef(new Set<string>());
