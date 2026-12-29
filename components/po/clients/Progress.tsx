@@ -47,6 +47,7 @@ import {
   runs,
   SPRING,
   useKeys,
+  usePhone,
   useWide,
 } from './vis';
 
@@ -101,7 +102,7 @@ export function Progress({ c }: { c: Client }) {
     may = c.asked.find((a) => a.type === m?.type),
     sure = !!may && c.approved && !c.closed;
   const [stack, SW] = useWide<HTMLDivElement>(1376),
-    track = SW < 760 ? SW : SW - GUTTER,
+    track = usePhone() ? SW : SW - GUTTER,
     still = useReducedMotion();
   /* One ruler for all of them: opening another measurement must not move the days. */
   const every = useMemo(

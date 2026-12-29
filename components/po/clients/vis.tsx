@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type RefObject,
 } from 'react';
@@ -37,6 +38,19 @@ export function useWide<T extends HTMLElement>(
   }, [first]);
   return [ref, w];
 }
+
+const phone = '(max-width: 767px)';
+/** The same line where the styles change to one column. */
+export const usePhone = () =>
+  useSyncExternalStore(
+    (f) => {
+      const m = matchMedia(phone);
+      m.addEventListener('change', f);
+      return () => m.removeEventListener('change', f);
+    },
+    () => matchMedia(phone).matches,
+    () => false,
+  );
 
 /** True once a third of it was on the screen, and from then on. A drawing below the fold waits for its reader. */
 export function useSeen<T extends HTMLElement>(): [

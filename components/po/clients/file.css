@@ -79,6 +79,31 @@
   opacity: 0.45;
 }
 
+/* As many numbers as were asked for share one row, and the last answer keeps its distance from the edge. */
+@media (min-width: 1024px) {
+  .cx .ans {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  }
+}
+/* Answers in words: the question small, the answer to be read. */
+.cx .ck-said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+.ck-said dt {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ck-said dd {
+  font: var(--t-card);
+}
+.ck-said dd small {
+  margin-inline-start: 6px;
+}
+.cx .ck-sent:has(> .ck-said:last-child) {
+  padding-block-end: 26px;
+}
 .pg-num label > i {
   color: color-mix(in srgb, var(--label) 74%, transparent) !important;
 }
@@ -261,6 +286,22 @@
   }
   .told .cx-icon {
     flex: none;
+  }
+  .cx .in2-sum {
+    flex-wrap: wrap;
+  }
+  .cx .in2-sum .in2-fill {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .cx .who-goal b {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cx .who p:not(.cx-twin) {
+    padding-inline-end: 4px;
   }
   .told[data-doubt] > div {
     flex-direction: column;
