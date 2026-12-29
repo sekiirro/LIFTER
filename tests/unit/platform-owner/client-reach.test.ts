@@ -27,7 +27,10 @@ function phone(kb = 0, card = false) {
         el,
       ) as never,
   );
-  vi.stubGlobal('visualViewport', { offsetTop: 0, height: 700 - kb });
+  vi.stubGlobal(
+    'visualViewport',
+    Object.assign(new EventTarget(), { offsetTop: 0, height: 700 - kb }),
+  );
 }
 const moved = (top: number, bottom: number) => {
   const by = vi.fn();
