@@ -109,6 +109,8 @@ export type Studio = {
   /** Where the platform owner edits the form every new workspace starts with. Null for everybody else. */
   masterIntake: string | null;
   markSeen: (ids: readonly string[], seen?: boolean) => void;
+  /** Who is signed in: what they copied in this browser is theirs alone. */
+  person: string;
   /** Where "try it" finds the client's page. */
   preview: string;
   /** Workspace colours for the phone, when the page around it does not carry them. */

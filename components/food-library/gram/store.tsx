@@ -40,6 +40,8 @@ export type Setup = {
   locale: Locale;
   role: 'platform_owner' | 'workspace_owner' | 'trainer';
   workspaceId: string | null;
+  /** Who is signed in: the kept list of foods belongs to them alone. */
+  user: string;
   /** Keeps what one person looked at apart from the next one on this device. */
   person: string;
 };

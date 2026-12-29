@@ -78,6 +78,7 @@ export async function loadFormsStudio(
     <LiveStudio
       key={workspace.id}
       workspaceId={workspace.id}
+      person={actor.userId}
       role={role}
       first={{ facts, replies }}
       phoneStyle={

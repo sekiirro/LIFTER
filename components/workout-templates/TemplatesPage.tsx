@@ -74,6 +74,7 @@ export async function TemplatesPage({
       library={read?.library ?? []}
       unreadable={read?.saved.unreadable ?? 0}
       me={read?.names.get(userId) ?? null}
+      person={userId}
       now={new Date().getTime()}
       locale={locale}
       sharing={allowAllWorkspaces}

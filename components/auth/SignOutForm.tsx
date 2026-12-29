@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type FormEvent } from 'react';
 import { LogOut } from 'lucide-react';
 import { signOut } from '../../app/(app)/actions';
+import { forgetKept } from '../../lib/device/kept';
 import { Alert } from '../ui/Alert';
 import { Button, type ButtonProps } from '../ui/Button';
 import { clearAllPaletteRecents } from '../shell/wo/palette-recents';
@@ -22,6 +23,7 @@ export const clearPendingClientNotes = () => {
   } catch {
     // Signing out must continue even when browser storage is unavailable.
   }
+  void forgetKept();
 };
 
 export function SignOutForm({

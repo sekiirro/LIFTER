@@ -62,6 +62,7 @@ const store = (
     locale: 'ar',
     role: 'platform_owner',
     workspaceId: null,
+    user: 'u',
     person: 'x',
   });
   it.fill(foods);

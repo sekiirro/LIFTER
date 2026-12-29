@@ -77,6 +77,7 @@ import {
   restoreDraft,
   type RevisionRow,
 } from './actions';
+import { keptFor } from '../../../../lib/device/kept';
 import { readCachedCatalogue, writeCachedCatalogue } from './cache';
 import {
   LINES,
@@ -1154,19 +1155,22 @@ export function createLab(given: LabInit) {
   }
 
   async function loadResources() {
-    const key = init.workspaceId;
-    const cached = await readCachedCatalogue(key);
+    const key = `lab:${init.workspaceId}`;
+    keptFor(init.userId);
+    const cached = await readCachedCatalogue(init.userId, key);
     if (cached && alive) takeCatalogue(cached);
-    const loaded = await loadLabResources(
+    const answer = await loadLabResources(
       init.workspaceId,
       cached?.version,
     ).catch(() => null);
     if (!alive) return;
+    // Somebody else signed in from another tab: the answer is theirs, this lab is not.
+    const loaded = answer?.person === init.userId ? answer : null;
     if (!loaded || loaded.catalogue.status !== 'ok') {
       if (!cached) set({ catalogue: 'failed' });
     } else if ('catalogue' in loaded.catalogue) {
       takeCatalogue(loaded.catalogue.catalogue);
-      void writeCachedCatalogue(key, loaded.catalogue.catalogue);
+      void writeCachedCatalogue(init.userId, key, loaded.catalogue.catalogue);
     }
     if (!loaded) return;
     const patch: Partial<State> = { memory: loaded.memory };

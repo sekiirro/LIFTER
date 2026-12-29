@@ -36,6 +36,7 @@ import {
   readCachedCatalogue,
   writeCachedCatalogue,
 } from '../../plans/nutrition/nx/cache';
+import { keptFor } from '../../../lib/device/kept';
 import { ToastProvider, useToast } from '../../ui/Toast';
 import { LeaveDialog, RemoveDialog, SameDialog } from './Dialogs';
 import { Find, MeasureLine, Sifted } from './Find';
@@ -221,14 +222,19 @@ function Page({ give }: { give: Give }) {
     const setupNow = store.get().setup;
     const key = `library:${setupNow.role}:${setupNow.workspaceId ?? 'all'}`;
     store.set({ status: store.get().foods.length ? 'ready' : 'loading' });
-    const kept = await readCachedCatalogue(key).catch(() => null);
+    keptFor(setupNow.user);
+    const kept = await readCachedCatalogue(setupNow.user, key).catch(
+      () => null,
+    );
     // The list this device already has is shown at once; what changed since then replaces it.
     const gym = setupNow.role !== 'platform_owner';
     if (kept && !store.get().foods.length)
       store.fill(gather(kept.foods, null, gym));
-    const found = await give(kept?.version, setupNow.workspaceId).catch(
+    const answer = await give(kept?.version, setupNow.workspaceId).catch(
       () => null,
     );
+    // Somebody else signed in from another tab: the answer is theirs, this page is not.
+    const found = answer?.person === setupNow.user ? answer : null;
     if (!found || found.catalogue.status !== 'ok') {
       // What this device kept is still worth reading, as long as it says that it may be old.
       if (store.get().foods.length) setOld(true);
@@ -239,7 +245,7 @@ function Page({ give }: { give: Give }) {
       'unchanged' in found.catalogue ? kept : found.catalogue.catalogue;
     if (!catalogue) return store.set({ status: 'failed' });
     if (!('unchanged' in found.catalogue))
-      void writeCachedCatalogue(key, catalogue);
+      void writeCachedCatalogue(setupNow.user, key, catalogue);
     const was = store.get().open;
     store.fill(gather(catalogue.foods, found.desk, gym), found.desk === null);
     if (was && !store.get().open && store.get().mode === 'read')

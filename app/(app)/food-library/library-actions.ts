@@ -47,6 +47,7 @@ export async function loadLibrary(
     ok.session.rpc('food_library_desk', { p_workspace_id: workspaceId }),
   ]);
   return {
+    person: ok.actor.userId,
     catalogue,
     desk: desk.error ? null : (desk.data as LibraryDesk),
   };
