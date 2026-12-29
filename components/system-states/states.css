@@ -182,6 +182,7 @@
 .sy-when:lang(ar) {
   font-size: 16px;
 }
+.sy-back,
 .sy-new {
   animation: sy-new 220ms var(--out) backwards;
 }
@@ -233,7 +234,7 @@
 }
 .sy-o {
   stroke: #484848;
-  stroke-width: 1.8;
+  stroke-width: calc(1.8px * var(--line, 1));
 }
 .sy-o:not(.sy-b):not([fill]) {
   fill: none;
@@ -241,7 +242,7 @@
 .sy-l {
   fill: none;
   stroke: #484848;
-  stroke-width: 1.7;
+  stroke-width: calc(1.7px * var(--line, 1));
 }
 .sy-thin {
   stroke-width: 1.3;
@@ -300,6 +301,7 @@
 }
 [data-form='sheet-small'] {
   --k: 0.42;
+  --line: 1.7;
   margin-inline-end: 4px;
 }
 
@@ -331,6 +333,38 @@
   inline-size: 100%;
   block-size: auto;
   user-select: none;
+}
+.sy-ghost {
+  position: relative;
+}
+.sy-blink {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  animation: sy-blink 6.4s 2.6s step-end infinite;
+}
+.sy-blink .sy-l {
+  stroke-width: 3;
+}
+.sy-ghost:active .sy-blink {
+  opacity: 1;
+  animation: none;
+}
+@keyframes sy-blink {
+  0% {
+    opacity: 1;
+  }
+  2.1% {
+    opacity: 0;
+  }
+  4.6% {
+    opacity: 1;
+  }
+  6.4% {
+    opacity: 0;
+  }
 }
 /* The chosen component's own movement: it floats, and its shadow knows. */
 .sy-float {
@@ -693,7 +727,7 @@
   max-inline-size: 1240px;
 }
 .sy-sample-grid > section,
-.sy-sample-grid > ul {
+.sy-sample-grid ul {
   margin: 0;
   padding: 0;
   border-radius: 20px;

@@ -177,6 +177,17 @@ export function Lost({ lean = false }: { lean?: boolean }) {
               height={200}
               draggable={false}
             />
+            {/* Its own eyes, closed for a moment now and then. At rest nothing is added to the picture. */}
+            <svg className="sy-blink" viewBox="0 0 161 200">
+              <path
+                className="sy-b"
+                d="M61 38h13.5v24H61ZM83.5 38H97.5v24H83.5Z"
+              />
+              <path
+                className="sy-l"
+                d="M62.5 52q5 4 10.5 0M85 51.5q5.5 4 11 0"
+              />
+            </svg>
           </motion.span>
         </span>
       </span>
@@ -471,7 +482,7 @@ function Shutter({
           x="6"
           y={top}
           width={w - 12}
-          height={H - 14}
+          height={H + 1}
           fill={inside}
           opacity="0.2"
         />

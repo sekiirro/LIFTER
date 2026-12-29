@@ -109,6 +109,7 @@ export function StateView({
   const run = useRef(0);
   const art = useRef<HTMLDivElement>(null);
   const opening = useRef<Opening | null>(null);
+  const here = useRef(false);
   const way = WAYS[kind];
   const tries = !!way;
   const cut = kind === 'failed' && !net;
@@ -153,7 +154,17 @@ export function StateView({
     () => () => {
       const o = opening.current;
       opening.current = null;
-      if (o) queueMicrotask(() => open(o));
+      const had = here.current;
+      queueMicrotask(() => {
+        if (o) open(o);
+        /* Whoever pressed the button is not left standing nowhere: the page that came is where the keyboard goes on. */
+        if (!had || document.activeElement !== document.body) return;
+        const to = document.querySelector<HTMLElement>('#po-content, main');
+        if (!to) return;
+        if (!to.hasAttribute('tabindex')) to.tabIndex = -1;
+        to.style.outline = 'none';
+        to.focus({ preventScroll: true });
+      });
     },
     [],
   );
@@ -249,6 +260,10 @@ export function StateView({
       data-kind={kind}
       data-alone={alone || undefined}
       data-state-page
+      onFocus={() => (here.current = true)}
+      onBlur={(e) => {
+        if (e.relatedTarget) here.current = false;
+      }}
     >
       {alone ? (
         <header className="sy-top">

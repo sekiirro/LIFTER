@@ -87,18 +87,37 @@ export function Try({
         <h1>{locale === 'ar' ? 'الفريق' : 'Team'}</h1>
         <div className="sy-sample-grid">
           <section>
-            <PartFailed
-              title={
-                locale === 'ar'
-                  ? 'شغل المدربين ماتحمّلش'
-                  : 'Your coaches’ work didn’t load'
-              }
-              ask={async () => {
-                await wait(1400);
-                return ++tries.current > 1;
-              }}
-              onBack={() => setNow('page')}
-            />
+            {now === 'gone' ? (
+              <ul className="sy-back">
+                {[
+                  ['Karim Mahmoud', 41],
+                  ['Yasmin Ali', 38],
+                  ['Omar Samy', 27],
+                ].map(([a, n]) => (
+                  <li key={a}>
+                    <bdi>{a}</bdi>
+                    <span>
+                      {ar
+                        ? `${n} متابعة الشهر ده`
+                        : `${n} check-ins this month`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <PartFailed
+                title={
+                  locale === 'ar'
+                    ? 'شغل المدربين ماتحمّلش'
+                    : 'Your coaches’ work didn’t load'
+                }
+                ask={async () => {
+                  await wait(1400);
+                  return ++tries.current > 1;
+                }}
+                onBack={() => setNow('gone')}
+              />
+            )}
           </section>
           <Beside
             rows={[
