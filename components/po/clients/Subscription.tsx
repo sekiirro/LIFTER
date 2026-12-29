@@ -39,15 +39,7 @@ import { Act, Ask, firstName, useFile, useSay } from './kit';
 import { useLife, useQuery } from './Record';
 import { agreedLine, DowngradeAsk, stateLine } from './Downgrade';
 import { airOf, skyAt } from './Sky';
-import {
-  DAY,
-  day,
-  isImeKey,
-  Roll,
-  useDrag,
-  useKeys,
-  useWide,
-} from './vis';
+import { DAY, day, isImeKey, Roll, useDrag, useKeys, useWide } from './vis';
 
 export function Subscription({ c }: { c: Client }) {
   const { t, n, date, unit, ar, why } = useSay(),
