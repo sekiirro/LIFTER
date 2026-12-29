@@ -24,6 +24,7 @@ import { LineUp } from './team/LineUp';
 
 /** Words of the address that ask for a fault: `load`, `answer`, `read`, `more`, `month` = lost, once. `slow` makes every answer take its time. */
 const KEEP = ['load', 'answer', 'read', 'more', 'lose', 'slow'] as const;
+const worlds = new Map<string, ReturnType<typeof sampleOf>>();
 const after = <T,>(ms: number, x: T) =>
   new Promise<T>((done) => setTimeout(() => done(x), ms));
 
@@ -78,7 +79,12 @@ function Room({
 }) {
   const q = useSearchParams();
   const { t, ar } = useWords();
-  const [world] = useState(() => sampleOf(kind, small));
+  /* What was reviewed on one page is gone from the other too, until the page is loaded again. */
+  const [world] = useState(() => {
+    const key = `${kind}.${ws}`;
+    if (!worlds.has(key)) worlds.set(key, sampleOf(kind, small));
+    return worlds.get(key)!;
+  });
   const [faults] = useState(
     () => new Set(KEEP.filter((k) => q.get(k) === 'lost')),
   );

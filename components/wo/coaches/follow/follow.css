@@ -249,8 +249,22 @@
   color: var(--soft);
   font: var(--t-small);
 }
+.gla[data-five] .gla-past > button {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding-block: 6px;
+}
+.gla[data-five] .gla-past em {
+  order: 1;
+  inline-size: 100%;
+  margin: 0;
+}
 .gla-past > button > svg {
   margin-inline-start: auto;
+}
+/* In a narrow lane the two parts stand under each other, never a word under its number. */
+.gla-past > button > :is(span, em) {
+  white-space: nowrap;
 }
 .gla-past em {
   display: inline-flex;

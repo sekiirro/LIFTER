@@ -10,8 +10,9 @@ import { invalidatePriorities } from '../../../lib/priorities/invalidate';
 import type { Item, Reviewed, Work } from '../../../lib/team/work';
 import { Arena } from './board/Arena';
 import type { MonthPort } from './board/pick';
+import { Vacant } from './board/Vacant';
 import { Lanes } from './follow/Lanes';
-import { Empty, Failed, Head, Refused, useWords } from './kit';
+import { Failed, Head, Refused, useWords } from './kit';
 import { WorkDesk, type WorkPort } from './store';
 import { LineUp } from './team/LineUp';
 import { BOARD_MARK, FOLLOW_MARK, TEAM_MARK } from './marks';
@@ -196,11 +197,7 @@ export function Board({
     return (
       <main className="gec">
         <Head mark={BOARD_MARK} title={t.board} />
-        {got.status === 'off' ? (
-          <Empty title={t.off} why={t.offWhy} />
-        ) : (
-          <Empty title={t.noMonth} why={t.noMonthWhy} />
-        )}
+        <Vacant off={got.status === 'off'} />
       </main>
     );
   return (

@@ -549,6 +549,13 @@
 .glo li p > :last-child {
   margin-block-end: 14px;
 }
+/* Many names stand in columns across the whole line instead of one long column. */
+.glo li[data-open][data-long] {
+  flex: 1 0 100%;
+}
+.glo li[data-long] p {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
 .glo-hidden {
   display: flex;
   align-items: center;
@@ -780,5 +787,97 @@
   }
   .gar-bar {
     inset: 10px 10px auto;
+  }
+}
+
+/* ---- the stage before anybody stands on it */
+.gva {
+  display: grid;
+  block-size: min(600px, var(--stage, calc(100dvh - 212px)));
+  min-block-size: 460px;
+}
+.gva .gar-light {
+  inset-block-start: 26%;
+}
+.gva-say {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  gap: 4px;
+  padding: 44px 24px 0;
+  text-align: center;
+}
+.gva-say h2 {
+  font: var(--t-big);
+  text-wrap: balance;
+}
+.gva-say p {
+  color: var(--soft);
+}
+.gva-blocks {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(10px, 4cqi, 70px);
+  block-size: 62%;
+  padding-inline: 14px;
+}
+.gva-blocks > div {
+  --h: 58%;
+  position: relative;
+  flex: 0 1 230px;
+  block-size: var(--h);
+  animation: gva-up 520ms var(--gym-settle) calc(60ms * var(--i)) backwards;
+}
+.gva-blocks > [data-n='2'] {
+  --h: 42%;
+}
+.gva-blocks > [data-n='3'] {
+  --h: 27%;
+}
+.gva-blocks .gar-block {
+  block-size: 100%;
+  padding-block: 14px 0;
+  overflow: visible;
+}
+.gva:not([data-off]) [data-n='1'] .gar-block {
+  background: var(--gym-mid);
+  color: var(--gym-ink);
+}
+.gva:not([data-off]) [data-n='1'] .gar-block::before {
+  background: var(--gym-lit);
+}
+.gva-blocks .gbn {
+  position: absolute;
+  inset-block-end: calc(100% + 28px);
+  inset-inline: 31%;
+}
+.gva[data-off] .gva-blocks {
+  opacity: 0.5;
+}
+@keyframes gva-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gva-blocks > div {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .gva.gva {
+    block-size: 480px;
+    margin-inline: -8px;
+  }
+  .gva-say {
+    padding: 28px 20px 0;
+  }
+  .gva-say h2 {
+    font: var(--t-h);
   }
 }

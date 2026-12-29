@@ -328,7 +328,11 @@ export function Out({ m }: { m: Month }) {
             const rest = x.count - x.named;
             const cut = x.named - x.names.length;
             return (
-              <li key={x.why} data-open={shown || undefined}>
+              <li
+                key={x.why}
+                data-open={shown || undefined}
+                data-long={x.names.length > 9 || undefined}
+              >
                 <button
                   type="button"
                   aria-expanded={shown}

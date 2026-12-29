@@ -337,10 +337,11 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
       expect(g.kinds.checkin!.count).toBe(130);
       expect(g.items).toHaveLength(9);
       const seen = g.items.map((i) => i.ref);
-      for (;;) {
+      /* The moment to the microsecond: cut to milliseconds the same page would come for ever. */
+      for (let page = 0; page < 5; page++) {
         const last = g.items.at(-1)!;
         const [r] =
-          await tx`select public.wo_team_work_rows(${GYM}::uuid, ${COACH}::uuid, 'checkin', null, ${last.at}::timestamptz, ${last.client}::uuid, ${last.kind}) as v`;
+          await tx`select public.wo_team_work_rows(${GYM}::uuid, ${COACH}::uuid, 'checkin', null, ${last.at}::text::timestamptz, ${last.client}::uuid, ${last.kind}) as v`;
         const more = r!.v.items as Item[];
         if (!more.length) break;
         g.items.push(...more);
@@ -432,7 +433,7 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
       await as(tx, OWNER);
       const read = async (before: Item | null = null, limit = 20) => {
         const [r] =
-          await tx`select public.wo_checkins_reviewed(${GYM}::uuid, ${COACH}::uuid, ${before?.at ?? null}::timestamptz, ${before?.ref ?? null}::uuid, ${limit}) as v`;
+          await tx`select public.wo_checkins_reviewed(${GYM}::uuid, ${COACH}::uuid, ${before?.at ?? null}::text::timestamptz, ${before?.ref ?? null}::uuid, ${limit}) as v`;
         return r!.v.items as (Item & {
           state: string;
           reason: string | null;
