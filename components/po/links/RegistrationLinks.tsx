@@ -735,7 +735,14 @@ export function RegistrationLinks({
                 </>
               )}
               {offers.length > 1 ? (
-                <ChevronsUpDown size={17} aria-hidden />
+                over ? (
+                  <span className="rx-swap-word" aria-hidden>
+                    {c.changeShort}
+                    <ChevronsUpDown size={15} />
+                  </span>
+                ) : (
+                  <ChevronsUpDown size={17} aria-hidden />
+                )
               ) : null}
             </button>
             <Payment draft={draft} change={(fn) => morph(box.current, fn)} />

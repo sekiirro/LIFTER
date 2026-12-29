@@ -7,7 +7,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useId, useState, type ReactNode } from 'react';
 import {
-  changed,
   lengthOf,
   lines,
   split,
@@ -20,16 +19,23 @@ import { wordsFor, type Words } from './words';
 
 const SLIDE = { type: 'spring', visualDuration: 0.36, bounce: 0.08 } as const;
 
-/** Two rings that meet, and what they share. */
-const Rings = () => (
-  <span className="of-rings" aria-hidden>
-    <svg viewBox="0 0 34 22" width="34" height="22">
-      <path
-        className="of-lens-fill"
-        d="M17 3.1a9.9 9.9 0 0 1 0 15.8a9.9 9.9 0 0 1 0-15.8"
+/** Two rings: nearly one when the two texts are the same, meeting when they share some, apart when they share none. */
+const Rings = ({ as }: { as: 'one' | 'meet' | 'apart' }) => (
+  <span className="of-rings" data-as={as} aria-hidden>
+    <svg viewBox="0 0 38 22" width="38" height="22">
+      <defs>
+        <clipPath id="of-ring-first">
+          <circle className="of-ring-a" cy="11" r="9.6" />
+        </clipPath>
+      </defs>
+      <circle
+        className="of-ring-b of-ring-both"
+        cy="11"
+        r="9.6"
+        clipPath="url(#of-ring-first)"
       />
-      <circle cx="11" cy="11" r="9.9" />
-      <circle cx="23" cy="11" r="9.9" />
+      <circle className="of-ring-a" cy="11" r="9.6" />
+      <circle className="of-ring-b" cy="11" r="9.6" />
     </svg>
   </span>
 );
@@ -77,15 +83,7 @@ function Lines({
   );
 }
 
-export function Gets({
-  desk,
-  l,
-  look = 'meet',
-}: {
-  desk: Desk;
-  l: Locale;
-  look?: 'meet' | 'stem';
-}) {
+export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
   const t = wordsFor(l);
   const calm = useReducedMotion();
   const [p, q] = desk.pair;
@@ -137,12 +135,6 @@ export function Gets({
     ) : (
       level((p ?? q)!)
     );
-  const head = (
-    <h2>
-      <Rings />
-      {t.gets}
-    </h2>
-  );
   const pan = (side: 'p' | 'q', o: Offer | null) =>
     o ? (
       <motion.i
@@ -155,47 +147,6 @@ export function Gets({
       />
     ) : null;
 
-  if (look === 'stem' && twins && !equal && !long) {
-    const c = changed(parts.x, parts.y);
-    return (
-      <section className="of-gets" data-look="stem">
-        {head}
-        <div className="of-stems">
-          <span />
-          {chip(p!)}
-          {chip(q!)}
-          {c.rows.map((r) => (
-            <div key={r.stem + r.x} className="of-stem" lang={x.lang}>
-              <span>{r.stem}</span>
-              <b>{r.x}</b>
-              <b>{r.y}</b>
-            </div>
-          ))}
-          {c.x.map((z) => (
-            <div key={z} className="of-stem" lang={x.lang}>
-              <span />
-              <b>{z}</b>
-              <span />
-            </div>
-          ))}
-          {c.y.map((z) => (
-            <div key={z} className="of-stem" lang={x.lang}>
-              <span />
-              <span />
-              <b>{z}</b>
-            </div>
-          ))}
-        </div>
-        {parts.both.length ? (
-          <div className="of-shared">
-            <h3>{t.inBoth}</h3>
-            <Lines all={parts.both} lang={x.lang} t={t} />
-          </div>
-        ) : null}
-      </section>
-    );
-  }
-
   const form = equal
     ? 'one'
     : !x || !y
@@ -206,8 +157,11 @@ export function Gets({
           ? 'meet'
           : 'apart';
   return (
-    <section className="of-gets" data-look="meet">
-      {head}
+    <section className="of-gets">
+      <h2>
+        <Rings as={equal ? 'one' : parts.both.length ? 'meet' : 'apart'} />
+        {t.gets}
+      </h2>
       <div className="of-meet" data-form={form}>
         {x || form === 'one' ? pan('p', p) : null}
         {y && form !== 'one' ? pan('q', q) : null}
@@ -215,6 +169,7 @@ export function Gets({
           <div className="of-part" data-side="both" key="both">
             <h3>
               <span>{names}</span>
+              {p && q ? <small>{t.sameText}</small> : null}
             </h3>
             <Lines all={gx} lang={x.lang} t={t} />
           </div>

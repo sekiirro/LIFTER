@@ -130,12 +130,7 @@ export function Ready({
               {level ? (
                 <>
                   <Price minor={link.price_minor} currency={link.currency} />
-                  {level === nameOf(link) ? null : (
-                    <>
-                      {`${comma} `}
-                      <bdi>{nameOf(link)}</bdi>
-                    </>
-                  )}
+                  {level === nameOf(link) ? null : <bdi>{nameOf(link)}</bdi>}
                 </>
               ) : link.note ? (
                 <bdi>{link.note}</bdi>
@@ -150,7 +145,12 @@ export function Ready({
           </span>
         </div>
         <div className="rx-url">
-          <div ref={url} className="rx-url-says" dir="ltr">
+          <div
+            ref={url}
+            className="rx-url-says"
+            data-hidden={!shown || undefined}
+            dir="ltr"
+          >
             <span lang="en">{partsOfAddress(address).host}</span>
             <Address
               address={address}

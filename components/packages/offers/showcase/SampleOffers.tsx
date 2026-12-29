@@ -17,7 +17,7 @@ import { Stage } from '../Stage';
 import { wordsFor } from '../words';
 import '../offers.css';
 
-export type Look = 'talk' | 'stem';
+export type Look = 'talk';
 
 export function SampleOffers({
   look,
@@ -103,7 +103,7 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
         <Stage desk={desk} l={l} onLink={link} />
         <div className="of-below">
           <Chooser desk={desk} l={l} />
-          <Gets desk={desk} l={l} look={look === 'stem' ? 'stem' : 'meet'} />
+          <Gets desk={desk} l={l} />
         </div>
       </main>
       {asked ? (

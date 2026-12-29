@@ -121,30 +121,3 @@ export function split(x: string[], y: string[]) {
     y: y.filter((_, i) => !px.includes(py[i]!)),
   };
 }
-export type Changed = { stem: string; x: string; y: string };
-/** Two lines that begin with the same words and go on differently: the beginning once, and each way it goes on. */
-export function changed(x: string[], y: string[]) {
-  const rows: Changed[] = [];
-  const [ox, oy] = [[...x], [...y]];
-  const begins = (a: string, b: string) => {
-    const [wa, wb] = [a.split(' '), b.split(' ')];
-    let n = 0;
-    while (n < wa.length - 1 && n < wb.length - 1 && wa[n] === wb[n]) n += 1;
-    return n;
-  };
-  for (const a of x) {
-    const best = oy
-      .map((b) => [begins(a, b), b] as const)
-      .sort((p, q) => q[0] - p[0])[0];
-    if (!best?.[0]) continue;
-    const [n, b] = best;
-    rows.push({
-      stem: a.split(' ').slice(0, n).join(' '),
-      x: plain(a.split(' ').slice(n).join(' ')),
-      y: plain(b.split(' ').slice(n).join(' ')),
-    });
-    ox.splice(ox.indexOf(a), 1);
-    oy.splice(oy.indexOf(b), 1);
-  }
-  return { rows, x: ox, y: oy };
-}

@@ -1723,7 +1723,33 @@ dialog.rx-dialog[open] {
   background: color-mix(in srgb, var(--gym-deep) 55%, transparent);
   color: var(--gym-ink);
 }
+.rx[data-over] .rx-pass-name small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.rx-swap-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--gym-deep) 45%, transparent);
+  color: var(--gym-ink);
+  font: var(--t-help);
+  font-weight: 600;
+}
 @media (max-width: 430px) {
+  /* An address that isn't being read needs no more than its end. */
+  .rx-url-says[data-hidden] {
+    overflow: hidden;
+  }
+  .rx-url-says[data-hidden] > :last-child {
+    display: flex;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
   /* A long name and a long price: one under the other. */
   .rx .rx-chosen {
     grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -1739,7 +1765,7 @@ dialog.rx-dialog[open] {
     gap: 0 10px;
     text-align: start;
   }
-  .rx .rx-chosen > svg {
+  .rx .rx-chosen > :is(svg, .rx-swap-word) {
     grid-area: 1 / 3 / 3;
   }
 }
