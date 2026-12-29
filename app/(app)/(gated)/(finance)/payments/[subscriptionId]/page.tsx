@@ -44,8 +44,7 @@ export default async function PaymentDetailPage({
     notFound();
   const { subscriptionId } = await params;
   const query = await searchParams;
-  if (typeof query.workspace !== 'string' || typeof query.client !== 'string')
-    notFound();
+  if (typeof query.workspace !== 'string') notFound();
   // F03-001: a workspace the actor cannot act in is indistinguishable from an unknown payment.
   if (
     actor.role !== 'platform_owner' &&
@@ -60,6 +59,7 @@ export default async function PaymentDetailPage({
     });
     redirect(`/payments?${open}`);
   }
+  if (typeof query.client !== 'string') notFound();
   const result = await cachedSubscriptionPaymentStatus(
     query.workspace,
     query.client,

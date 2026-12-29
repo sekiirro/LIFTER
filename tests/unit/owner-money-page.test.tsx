@@ -143,7 +143,7 @@ it('opens an old link to one client’s payments on the new page', async () => {
   await expect(
     PaymentPage({
       params: Promise.resolve({ subscriptionId: foreign }),
-      searchParams: Promise.resolve({ workspace: own, client: foreign }),
+      searchParams: Promise.resolve({ workspace: own }),
     } as never),
   ).rejects.toThrow(`to /payments?workspace=${own}&who=${foreign}`);
 });
