@@ -198,6 +198,25 @@
   }
 }
 
+.ec-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 36px 40px;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.ec-empty h2 {
+  font: var(--t-big);
+}
+.ec-empty p {
+  color: var(--soft);
+}
+.ec-empty .ec-do {
+  margin-block-start: 16px;
+}
+
 /* ---- reading one check-in */
 .ec-answer {
   display: grid;
@@ -269,6 +288,12 @@
   font-family: 'SF Pro', var(--font-arabic);
 }
 @media (max-width: 767px) {
+  .ec-empty {
+    padding: 24px 20px;
+  }
+  .ec-empty h2 {
+    font: var(--t-h);
+  }
   .ec {
     gap: 18px;
     padding: 4px 16px 40px;

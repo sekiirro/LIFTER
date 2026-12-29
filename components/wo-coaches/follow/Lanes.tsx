@@ -1,21 +1,41 @@
 'use client';
 
 /**
- * A lane for every coach, all of them always in view. The names stand in the order they have waited; a line says where 24
- * hours have passed. An answer opens inside its own lane, at its own name, so a second coach can be read beside it.
+ * A lane for every coach. The names stand in the order they have waited, and under each age is its length on one scale, so
+ * a coach's backlog has a shape without anything running behind a name. An answer opens inside its own lane, at its own
+ * name: one in each lane, so a second coach is read beside the first.
  */
-import { Check, Search, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  MessageCircleReply,
+  Search,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  memo,
+  useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
 } from 'react';
 import { isLate, type Coach, type Item } from '../data';
-import { Answer, dayText, Face, useDesk, useKeys, useSettle } from '../kit';
-import { firstOf } from '../words';
+import {
+  Answer,
+  dayText,
+  Empty,
+  Face,
+  Head,
+  useDesk,
+  useKeys,
+  useSettle,
+} from '../kit';
+import { firstOf, type Words } from '../words';
 import { Top } from './parts';
 import { useQueue } from './pick';
 import './follow.css';
@@ -27,6 +47,8 @@ const fold = (x: string) =>
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي');
+const FOLD = { gridTemplateRows: '0fr', opacity: 0 };
+const OPEN = { gridTemplateRows: '1fr', opacity: 1 };
 
 export function Lanes() {
   const q = useQueue();
@@ -35,6 +57,7 @@ export function Lanes() {
   const [find, setFind] = useState('');
   const needle = fold(useDeferredValue(find).trim());
   const box = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const hit = (i: Item) =>
     !needle || fold(`${i.name} ${i.handle ?? ''}`).includes(needle);
   /* The lanes keep their order for as long as the page is open, the longest wait first. */
@@ -43,11 +66,12 @@ export function Lanes() {
       .sort((a, b) => first(all, b.id) - first(all, a.id))
       .map((c) => c.id),
   );
-  /* One answer open in each lane: a second coach is read beside the first, and the first one is still there. */
   const [read, setRead] = useState<Record<string, string>>(() =>
     on ? { [on.coach]: on.id } : {},
   );
-  const [shown, setShown] = useState(on?.coach ?? coach ?? order[0]!);
+  /** Lanes that show everybody, not only the first few. */
+  const [whole, setWhole] = useState<Record<string, boolean>>({});
+  const [shown, setShown] = useState(on?.coach ?? coach ?? order[0] ?? '');
   const lane = (id: string) => all.filter((i) => i.coach === id);
   const waits = (i: Item) => d.acts[i.id] !== 'done';
   const nextOf = (i: Item) => {
@@ -75,12 +99,48 @@ export function Lanes() {
     KeyK: [t.prevOne, () => step(-1)],
     KeyF: [t.find, () => box.current?.focus()],
   });
+  /* The rows never change because somebody else was pressed: they get one handler for good. */
+  const now = useRef({ toggle, nextOf });
+  useLayoutEffect(() => {
+    now.current = { toggle, nextOf };
+  });
+  const press = useCallback(
+    (i: Item, force?: boolean) => now.current.toggle(i, force),
+    [],
+  );
+  const after = useCallback((i: Item) => {
+    const n = now.current.nextOf(i);
+    if (n) now.current.toggle(n, true);
+  }, []);
+  if (!order.length)
+    return (
+      <>
+        <Head
+          mark={<MessageCircleReply size={27} strokeWidth={2.2} />}
+          title={t.follow}
+        />
+        <Empty title={t.noCoaches} why={t.noCoachesWhy} />
+      </>
+    );
   /* On a phone one lane is in view: a search that only another coach answers opens that coach. */
   const found = needle
     ? order.filter((id) => lane(id).some((i) => waits(i) && hit(i)))
     : order;
   const view = found.includes(shown) ? shown : (found[0] ?? shown);
   const max = all[0]?.hours ?? 1;
+  const many = order.length > 4;
+  const jump = (id: string) => {
+    setShown(id);
+    only(id);
+    const el = root.current?.querySelector<HTMLElement>(`[data-lane='${id}']`);
+    if (el?.offsetParent)
+      el.scrollIntoView({
+        block: 'start',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
+  };
   return (
     <>
       <Top q={q}>
@@ -109,24 +169,27 @@ export function Lanes() {
       ) : (
         <p className="la-clear">{t.clear(d.world.unsent)}</p>
       )}
-      <nav className="la-heads" aria-label={t.team}>
+      <nav
+        className="la-heads"
+        data-many={many || undefined}
+        aria-label={t.jump}
+      >
         {order.map((id) => {
           const c = d.coach(id);
+          const mine = lane(id).filter((i) => waits(i) && hit(i));
           return (
             <button
               key={id}
               type="button"
               aria-pressed={view === id}
-              onClick={() => {
-                setShown(id);
-                only(id);
-              }}
+              data-late={(mine[0] && isLate(mine[0])) || undefined}
+              onClick={() => jump(id)}
             >
               <Face f={c.figure} />
-              <b>{firstOf(c.name)}</b>
-              <span className="ec-num">
-                {lane(id).filter((i) => waits(i) && hit(i)).length}
-              </span>
+              <b>
+                <bdi>{firstOf(c.name)}</bdi>
+              </b>
+              <span className="ec-num">{mine.length}</span>
             </button>
           );
         })}
@@ -137,30 +200,51 @@ export function Lanes() {
         </p>
       ) : null}
       <div
+        ref={root}
         className="la"
+        data-many={many || undefined}
+        data-one={order.length === 1 || undefined}
         style={
           {
-            '--n': order.length,
-            '--cols': order
-              .map((id) => `minmax(0, ${read[id] ? 1.5 : 1}fr)`)
-              .join(' '),
+            '--n': Math.min(4, order.length),
+            '--cols': many
+              ? undefined
+              : order
+                  .map((id) => `minmax(0, ${read[id] ? 1.5 : 1}fr)`)
+                  .join(' '),
           } as CSSProperties
         }
       >
-        {order.map((id) => (
-          <Lane
-            key={id}
-            c={d.coach(id)}
-            all={lane(id)}
-            hit={hit}
-            max={max}
-            read={read[id]}
-            shown={view === id}
-            last={on?.id === read[id]}
-            press={toggle}
-            nextOf={nextOf}
-          />
-        ))}
+        {order.map((id) => {
+          const mine = lane(id);
+          const list = mine.filter(
+            (i) => i.id === read[id] || (waits(i) && hit(i)),
+          );
+          const cap = many ? 5 : 9;
+          const cut = needle || whole[id] || list.length <= cap + 1;
+          const rows = cut
+            ? list
+            : list.filter((i, n) => n < cap || i.id === read[id]);
+          const rest = list.filter((i) => !rows.includes(i));
+          return (
+            <Lane
+              key={id}
+              c={d.coach(id)}
+              wait={mine.filter(waits)}
+              rows={rows}
+              rest={rest}
+              whole={!!whole[id] && list.length > cap + 1}
+              grow={() => setWhole((w) => ({ ...w, [id]: !w[id] }))}
+              max={max}
+              read={read[id]}
+              shown={view === id}
+              last={!!on && on.id === read[id]}
+              press={press}
+              after={after}
+              next={nextOf}
+            />
+          );
+        })}
       </div>
     </>
   );
@@ -191,33 +275,36 @@ export function Ratio({ n, late }: { n: number; late: number }) {
 
 function Lane({
   c,
-  all,
-  hit,
+  wait,
+  rows,
+  rest,
+  whole,
+  grow,
   max,
   read,
   shown,
   last,
   press,
-  nextOf,
+  after,
+  next,
 }: {
   c: Coach;
-  all: Item[];
-  hit: (i: Item) => boolean;
+  wait: Item[];
+  rows: Item[];
+  rest: Item[];
+  whole: boolean;
+  grow: () => void;
   max: number;
   read?: string;
   shown: boolean;
   last: boolean;
   press: (i: Item, force?: boolean) => void;
-  nextOf: (i: Item) => Item | undefined;
+  after: (i: Item) => void;
+  next: (i: Item) => Item | undefined;
 }) {
   const d = useDesk();
   const { t, l } = d;
-  const settle = useSettle();
-  const wait = all.filter((i) => d.acts[i.id] !== 'done');
-  const list = all.filter(
-    (i) => i.id === read || (d.acts[i.id] !== 'done' && hit(i)),
-  );
-  const line = list.find((i) => !isLate(i));
+  const line = rows.find((i) => !isLate(i));
   const el = useRef<HTMLElement>(null);
   /* What opened stays where one pressed; only if its end would be out of sight does the page move, once. */
   useEffect(() => {
@@ -232,12 +319,11 @@ function Lane({
     }, 340);
     return () => clearTimeout(x);
   }, [read, last]);
-  const fold0 = { gridTemplateRows: '0fr', opacity: 0 };
-  const fold1 = { gridTemplateRows: '1fr', opacity: 1 };
   return (
     <section
       ref={el}
       className="la-lane"
+      data-lane={c.id}
       data-shown={shown || undefined}
       aria-label={c.name}
     >
@@ -256,81 +342,219 @@ function Lane({
       </header>
       <ul>
         <AnimatePresence initial={false}>
-          {list.map((i) => {
+          {rows.map((i) => {
             const lit = i.id === read;
-            const done = d.acts[i.id] === 'done';
-            const next = lit ? nextOf(i) : undefined;
             return (
-              <motion.li
+              <Row
                 key={i.id}
-                data-item={i.id}
-                data-lit={lit || undefined}
-                data-late={isLate(i) || undefined}
-                initial={fold0}
-                animate={fold1}
-                exit={fold0}
-                transition={settle}
-              >
-                <div>
-                  {i === line && list[0] !== line ? (
-                    <p className="la-line">{t.under24}</p>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-expanded={lit}
-                    onClick={() => press(i)}
-                    style={{ '--d': i.hours / max } as CSSProperties}
-                  >
-                    <strong className="ec-num">
-                      {done ? (
-                        <Check size={18} strokeWidth={3} aria-hidden />
-                      ) : (
-                        t.wait(i.hours)
-                      )}
-                    </strong>
-                    <span>
-                      <bdi>{t.person(i.name)}</bdi>
-                      {i.handle ? <small dir="ltr">{i.handle}</small> : null}
-                    </span>
-                    {lit ? <X size={18} aria-hidden /> : null}
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {lit ? (
-                      <motion.div
-                        className="la-open"
-                        initial={fold0}
-                        animate={fold1}
-                        exit={fold0}
-                        transition={settle}
-                      >
-                        <div>
-                          <div className="la-in">
-                            <p className="la-sent">
-                              <span>{t.sent(dayText(i.hours, l))}</span>
-                              <button
-                                type="button"
-                                className="ec-link"
-                                onClick={() => d.go(`clients/${i.id}`)}
-                              >
-                                {t.file}
-                              </button>
-                            </p>
-                            <Answer
-                              i={i}
-                              next={next}
-                              onNext={() => next && press(next, true)}
-                            />
-                          </div>
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-              </motion.li>
+                i={i}
+                t={t}
+                l={l}
+                lit={lit}
+                last={lit && last}
+                done={d.acts[i.id] === 'done'}
+                line={i === line && rows[0] !== line}
+                part={i.hours / max}
+                next={lit ? next(i) : undefined}
+                press={press}
+                after={after}
+              />
             );
           })}
         </AnimatePresence>
       </ul>
+      {rest.length || whole ? (
+        <button
+          type="button"
+          className="la-more ec-link"
+          aria-expanded={whole}
+          onClick={grow}
+        >
+          <span>
+            {whole
+              ? t.less
+              : t.restLate(rest.length, rest.filter(isLate).length)}
+          </span>
+          <ChevronDown size={17} aria-hidden />
+        </button>
+      ) : null}
+      <Past c={c} />
     </section>
+  );
+}
+
+const Row = memo(function Row({
+  i,
+  t,
+  l,
+  lit,
+  last,
+  done,
+  line,
+  part,
+  next,
+  press,
+  after,
+}: {
+  i: Item;
+  t: Words;
+  l: string;
+  lit: boolean;
+  last: boolean;
+  done: boolean;
+  line: boolean;
+  part: number;
+  next?: Item;
+  press: (i: Item, force?: boolean) => void;
+  after: (i: Item) => void;
+}) {
+  const settle = useSettle();
+  return (
+    <motion.li
+      data-item={i.id}
+      data-lit={lit || undefined}
+      data-last={last || undefined}
+      data-late={isLate(i) || undefined}
+      initial={FOLD}
+      animate={OPEN}
+      exit={FOLD}
+      transition={settle}
+    >
+      <div>
+        {line ? <p className="la-line">{t.under24}</p> : null}
+        <button
+          type="button"
+          aria-expanded={lit}
+          onClick={() => press(i)}
+          style={{ '--d': part } as CSSProperties}
+        >
+          <strong className="ec-num">
+            {done ? (
+              <Check size={20} strokeWidth={3} aria-hidden />
+            ) : (
+              <>
+                {t.wait(i.hours)}
+                <i aria-hidden />
+              </>
+            )}
+          </strong>
+          <span>
+            <bdi>{t.person(i.name)}</bdi>
+            {i.handle ? <small dir="ltr">{i.handle}</small> : null}
+          </span>
+          {lit ? <X size={18} aria-hidden /> : null}
+        </button>
+        <AnimatePresence initial={false}>
+          {lit ? (
+            <motion.div
+              className="la-open"
+              initial={FOLD}
+              animate={OPEN}
+              exit={FOLD}
+              transition={settle}
+            >
+              <div>
+                <Reading i={i} l={l} next={next} after={after} />
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </motion.li>
+  );
+});
+function Reading({
+  i,
+  l,
+  next,
+  after,
+}: {
+  i: Item;
+  l: string;
+  next?: Item;
+  after: (i: Item) => void;
+}) {
+  const { t, go } = useDesk();
+  return (
+    <div className="la-in">
+      <p className="la-sent">
+        <span>{t.sent(dayText(i.hours, l))}</span>
+        <button
+          type="button"
+          className="ec-link"
+          onClick={() => go(`clients/${i.id}`)}
+        >
+          {t.file}
+        </button>
+      </p>
+      <Answer i={i} next={next} onNext={() => after(i)} />
+    </div>
+  );
+}
+
+/** What was answered lately, quiet at the foot of the lane. A review that was not accepted says so and why: it is never counted as done well. */
+function Past({ c }: { c: Coach }) {
+  const { t, l, done, world } = useDesk();
+  const settle = useSettle();
+  const [open, setOpen] = useState(false);
+  const mine = done.filter((i) => i.coach === c.id).reverse();
+  const old = world.past.filter((i) => i.coach === c.id);
+  const n = mine.length + old.length;
+  if (!n) return null;
+  const bad = old.filter((i) => i.past!.state === 'rejected').length;
+  return (
+    <div className="la-past">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((x) => !x)}
+      >
+        <span>
+          {t.pastT} <b className="ec-num">{n}</b>
+        </span>
+        {bad ? (
+          <em className="ec-num">
+            <CircleAlert size={16} aria-hidden />
+            {t.notTaken(bad)}
+          </em>
+        ) : null}
+        <ChevronDown size={17} aria-hidden />
+      </button>
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.div
+            className="la-open"
+            initial={FOLD}
+            animate={OPEN}
+            exit={FOLD}
+            transition={settle}
+          >
+            <ul>
+              {mine.map((i) => (
+                <li key={i.id}>
+                  <bdi>{t.person(i.name)}</bdi>
+                  <span>{t.pastState[isLate(i) ? 'late' : 'onTime']}</span>
+                  <small>{t.byYou(dayText(0, l))}</small>
+                </li>
+              ))}
+              {old.map((i) => (
+                <li key={i.id} data-state={i.past!.state}>
+                  <bdi>{t.person(i.name)}</bdi>
+                  <span>{t.pastState[i.past!.state]}</span>
+                  <small>
+                    {t.pastBy(firstOf(i.past!.by), dayText(i.past!.ago, l))}
+                  </small>
+                  {i.past!.reason ? (
+                    <p>
+                      {t.whyRejected}: <q dir="auto">{i.past!.reason}</q>
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }

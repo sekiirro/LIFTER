@@ -5,12 +5,19 @@ import {
   ChevronDown,
   ChevronsUp,
   Eye,
+  EyeOff,
   MessageCircleReply,
   Trophy,
   UserRoundPlus,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Month, Rule } from '../data';
 import { Head, useDesk, useSettle } from '../kit';
 import { monthName } from '../words';
@@ -79,15 +86,15 @@ export function Standings({
   rows: Row[];
   from?: number;
   on?: string;
-  pick: (r: Row) => void;
+  pick: (r: Row, el?: HTMLElement) => void;
   hover?: (key: string | null) => void;
 }) {
-  const { t } = useDesk();
+  const { t, drawn } = useDesk();
   const settle = useSettle();
   const list = rows.slice(from);
   if (!list.length) return null;
   return (
-    <ol className="lb-rows">
+    <ol className="lb-rows" data-plain={!drawn || undefined}>
       {list.map((r) => {
         const tied = r.how && r.how !== 'score';
         return (
@@ -97,16 +104,25 @@ export function Standings({
               data-row={r.key}
               aria-pressed={r.key === on}
               aria-label={r.name ? `${t.place(r.n!)}، ${r.name}` : t.hiddenRow}
-              onClick={() => pick(r)}
+              onClick={(e) => pick(r, e.currentTarget)}
               onPointerEnter={() => hover?.(r.key)}
               onPointerLeave={() => hover?.(null)}
+              onFocus={() => hover?.(r.key)}
+              onBlur={() => hover?.(null)}
             >
               {r.key === on ? (
                 <motion.i layoutId="lb-on" transition={settle} />
               ) : null}
               <b className="ec-num">{r.n}</b>
-              <Person name={r.name} glad={r.key === on} />
+              {drawn ? (
+                <span className="lb-face">
+                  <Person name={r.name} glad={r.key === on} />
+                </span>
+              ) : null}
               {r.name ? <Handle name={r.name} /> : <em>{t.hiddenRow}</em>}
+              <span className="lb-ask" aria-hidden>
+                {t.ask}
+              </span>
             </button>
             {tied ? <small>{t.same}</small> : null}
           </li>
@@ -115,6 +131,87 @@ export function Standings({
     </ol>
   );
 }
+/** The order beside the stage: its heading stays, its lines move under it, and the chosen one is always in sight. */
+export function Rail({
+  rows,
+  on,
+  pick,
+  hover,
+  month,
+}: {
+  rows: Row[];
+  on?: string;
+  pick: (r: Row, el?: HTMLElement) => void;
+  hover: (key: string | null) => void;
+  month: string;
+}) {
+  const { t } = useDesk();
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState<[up: boolean, down: boolean]>([
+    false,
+    false,
+  ]);
+  const read = () => {
+    const el = box.current!;
+    const up = el.scrollTop > 4;
+    const down = el.scrollTop + el.clientHeight < el.scrollHeight - 4;
+    setMore((m) => (m[0] === up && m[1] === down ? m : [up, down]));
+  };
+  useLayoutEffect(() => {
+    const el = box.current!;
+    el.scrollTop = 0;
+    read();
+    const o = new ResizeObserver(read);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [month]);
+  useEffect(() => {
+    const el = box.current!;
+    const row =
+      on && el.scrollHeight > el.clientHeight + 4
+        ? el.querySelector<HTMLElement>(`[data-row='${on}']`)
+        : null;
+    if (!row) return;
+    const a = row.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    const by =
+      a.top < b.top + 8
+        ? a.top - b.top - 60
+        : a.bottom > b.bottom - 40
+          ? a.bottom - b.bottom + 60
+          : 0;
+    if (by)
+      el.scrollBy({
+        top: by,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
+  }, [on]);
+  const list = rows.slice(3).filter((r) => r.n);
+  return (
+    <section className="lb" aria-label={t.orderT}>
+      <header>
+        <h2>{t.orderT}</h2>
+        {list.length ? (
+          <span className="ec-num">
+            {t.range(list[0]!.n!, list.at(-1)!.n!)}
+          </span>
+        ) : null}
+      </header>
+      <div
+        ref={box}
+        className="lb-scroll"
+        data-up={more[0] || undefined}
+        data-down={more[1] || undefined}
+        onScroll={read}
+      >
+        <Standings key={month} rows={rows} on={on} pick={pick} hover={hover} />
+      </div>
+    </section>
+  );
+}
+/** Who is not in the order, and why. The parts add up to the number in the heading; the hidden ones are only a number. */
 export function Out({ m }: { m: Month }) {
   const { t } = useDesk();
   const settle = useSettle();
@@ -122,49 +219,59 @@ export function Out({ m }: { m: Month }) {
   const n = m.out.reduce((a, x) => a + x.count, 0);
   if (!n && !m.hidden) return null;
   return (
-    <section className="lo-out">
+    <section className="lo">
       {n ? (
         <h2>
-          {t.outT} <span className="ec-num">{n}</span>
+          {t.outT}
+          <b className="ec-num">{n}</b>
         </h2>
       ) : null}
-      <ul>
-        {m.out.map((x) => {
-          const shown = open === x.why;
-          const rest = x.count - (x.names?.length ?? 0);
-          return (
-            <li key={x.why}>
-              <button
-                type="button"
-                aria-expanded={shown}
-                onClick={() => setOpen(shown ? null : x.why)}
-              >
-                <b className="ec-num">{x.count}</b>
-                <span>{t.outWhy[x.why]}</span>
-                <ChevronDown size={16} aria-hidden />
-              </button>
-              <AnimatePresence initial={false}>
-                {shown ? (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: 'auto' }}
-                    exit={{ height: 0 }}
-                    transition={settle}
-                  >
-                    <p>
-                      {x.names?.map((name) => (
-                        <bdi key={name}>{name}</bdi>
-                      ))}
-                      {rest > 0 ? <small>{t.andHidden(rest)}</small> : null}
-                    </p>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </li>
-          );
-        })}
-      </ul>
-      {m.hidden ? <p>{t.hidden(m.hidden)}</p> : null}
+      {n ? (
+        <ul>
+          {m.out.map((x) => {
+            const shown = open === x.why;
+            const rest = x.count - (x.names?.length ?? 0);
+            return (
+              <li key={x.why} data-open={shown || undefined}>
+                <button
+                  type="button"
+                  aria-expanded={shown}
+                  onClick={() => setOpen(shown ? null : x.why)}
+                >
+                  <b className="ec-num">{x.count}</b>
+                  <span>
+                    {t.outWhy[x.why]}
+                    <ChevronDown size={17} aria-hidden />
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {shown ? (
+                    <motion.div
+                      initial={{ gridTemplateRows: '0fr', opacity: 0 }}
+                      animate={{ gridTemplateRows: '1fr', opacity: 1 }}
+                      exit={{ gridTemplateRows: '0fr', opacity: 0 }}
+                      transition={settle}
+                    >
+                      <p>
+                        {x.names?.map((name) => (
+                          <bdi key={name}>{name}</bdi>
+                        ))}
+                        {rest > 0 ? <small>{t.andHidden(rest)}</small> : null}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {m.hidden ? (
+        <p className="lo-hidden">
+          <EyeOff size={18} aria-hidden />
+          {t.hiddenN(m.hidden)}
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -18,11 +18,11 @@ export function Top({
   const { t } = d;
   return (
     <>
-      {from === 'team' && coach ? (
+      {from?.startsWith('team') && coach ? (
         <button
           type="button"
           className="ec-link fo-back"
-          onClick={() => d.go('team', { coach })}
+          onClick={() => d.go('team', { coach, kind: from.split('.')[1] })}
         >
           <ArrowRight size={16} className="dk-flip fo-arrow" aria-hidden />
           {t.back(firstOf(d.coach(coach).name))}

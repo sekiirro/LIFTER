@@ -9,6 +9,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 import { GYM_SETTLE } from '../../lib/design/gym-light';
@@ -39,6 +40,12 @@ export type Desk = {
   ) => void;
   q: (k: string) => string | null;
   look: string;
+  /** Nobody has a drawing of a client today: this is how the page really starts. */
+  drawn: boolean;
+  /** Two letters of the gym, for marks that stand in for a drawing. */
+  mark: string;
+  /** The first read of the page or of an answer fails, on request. */
+  loseAnswer: boolean;
 };
 export const DeskContext = createContext<Desk | null>(null);
 export const useDesk = () => useContext(DeskContext)!;
@@ -81,6 +88,58 @@ export function Head({
       </div>
       {side ? <div className="ec-side">{side}</div> : null}
     </header>
+  );
+}
+/** The roster did not arrive. Said as what it is, so it can never be read as a gym without coaches or without work. */
+export function Failed({
+  title,
+  mark,
+  onDone,
+}: {
+  title: string;
+  mark: ReactNode;
+  onDone: () => void;
+}) {
+  const { t } = useDesk();
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <Head mark={mark} title={title} />
+      <Empty title={t.failed} why={t.failedWhy} alert>
+        <button
+          type="button"
+          className="ec-do"
+          aria-disabled={busy}
+          onClick={() => {
+            if (busy) return;
+            setBusy(true);
+            setTimeout(onDone, 700);
+          }}
+        >
+          <RotateCw size={17} aria-hidden data-spin={busy || undefined} />
+          {busy ? t.trying : t.again}
+        </button>
+      </Empty>
+    </>
+  );
+}
+export function Empty({
+  title,
+  why,
+  alert,
+  children,
+}: {
+  title: string;
+  why?: string;
+  alert?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="ec-empty" role={alert ? 'alert' : undefined}>
+      <h2>{title}</h2>
+      {why ? <p>{why}</p> : null}
+      {children}
+    </section>
   );
 }
 const at = (h: number) => new Date(NOW - h * 36e5);
@@ -138,18 +197,53 @@ export function Answer({
   onNext?: () => void;
   after?: ReactNode;
 }) {
-  const { t, l, ar, acts, review, check } = useDesk();
+  const { t, l, ar, acts, review, check, loseAnswer } = useDesk();
   const act = acts[i.id] ?? 'idle';
   const settle = useSettle();
+  /* What was not read cannot be marked as read: without the answers there is no act. */
+  const [got, setGot] = useState<'no' | 'busy' | 'yes'>(
+    loseAnswer ? 'no' : 'yes',
+  );
+  if (got !== 'yes')
+    return (
+      <div className="ec-lost" role="alert">
+        <p>
+          <CircleAlert size={18} aria-hidden />
+          {t.answerFailed}
+        </p>
+        <button
+          type="button"
+          className="ec-do"
+          aria-disabled={got === 'busy'}
+          onClick={() => {
+            if (got === 'busy') return;
+            setGot('busy');
+            setTimeout(() => setGot('yes'), 600);
+          }}
+        >
+          <RotateCw
+            size={17}
+            aria-hidden
+            data-spin={got === 'busy' || undefined}
+          />
+          {got === 'busy' ? t.trying : t.again}
+        </button>
+      </div>
+    );
   return (
     <div className="ec-answer">
       <dl>
-        {answersOf(i, ar).map((a, k) => (
-          <div key={k} data-long={a.value.length > 40 || undefined}>
-            <dt>{a.label}</dt>
-            <dd dir="auto">{a.value}</dd>
-          </div>
-        ))}
+        {answersOf(i, ar)
+          /* What the client wrote comes first and large, the facts of the week after it. */
+          .toSorted(
+            (a, b) => Number(b.value.length > 40) - Number(a.value.length > 40),
+          )
+          .map((a, k) => (
+            <div key={k} data-long={a.value.length > 40 || undefined}>
+              <dt>{a.label}</dt>
+              <dd dir="auto">{a.value}</dd>
+            </div>
+          ))}
       </dl>
       <div className="ec-act" aria-live="polite">
         <AnimatePresence mode="popLayout" initial={false}>

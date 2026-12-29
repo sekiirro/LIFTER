@@ -9,7 +9,8 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useDesk, useKeys, useSettle } from '../kit';
-import { Out, RULE_ICON, Standings, Top } from './parts';
+import { useFlight } from './flight';
+import { Out, Rail, RULE_ICON, Top } from './parts';
 import { Handle, Person } from './Person';
 import { useMonths, type Row } from './pick';
 import { Weight } from './Weight';
@@ -46,21 +47,79 @@ export function Arena() {
   });
   const back = useRef<string | null>(null);
   const left = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLDivElement>(null);
   /** Where the page stood when somebody lower down was pressed. */
   const from = useRef<number | null>(null);
+  const { fly, stop } = useFlight();
+  /** A figure that was pressed in its row, or leaves the stage, and where it was at that moment. */
+  const trip = useRef<{ key: string; a: DOMRect; copy?: HTMLElement } | null>(
+    null,
+  );
+  const calm = useSettle().duration === 0;
+  /** Both ends have to be in sight, so never on a phone, and never while stepping with the arrows. */
+  const canFly = () =>
+    !calm &&
+    matchMedia('(min-width: 768px)').matches &&
+    left.current!.getBoundingClientRect().top > -60;
+  const choose = (row: Row, el?: HTMLElement) => {
+    stop();
+    const face = el?.querySelector('.bp, .pl') ?? el?.querySelector('b');
+    if (face && canFly() && !rows.slice(0, 3).includes(row))
+      trip.current = { key: row.key, a: face.getBoundingClientRect() };
+    pick(row);
+  };
   const home = () => {
+    stop();
     back.current = me?.key ?? null;
+    const body = me && at > 2 ? stageBody(room.current!, me.key) : null;
+    if (body && canFly()) {
+      trip.current = {
+        key: me!.key,
+        a: body.getBoundingClientRect(),
+        copy: body.cloneNode(true) as HTMLElement,
+      };
+      body.style.visibility = 'hidden';
+    }
     pick(null);
   };
   const key = me?.key;
-  const calm = useSettle().duration === 0;
+  useLayoutEffect(() => {
+    const go = trip.current;
+    trip.current = null;
+    if (!go) return;
+    const all = room.current!;
+    if (!go.copy) {
+      const one = all.querySelector<HTMLElement>(`[data-one='${go.key}']`);
+      const body = stageBody(all, go.key);
+      if (!one || !body) return;
+      /* Where they will stand, not where their block is now. */
+      const stage = one.offsetParent!.getBoundingClientRect();
+      const b = new DOMRect(
+        stage.left + Number(one.dataset.x) + body.offsetLeft,
+        stage.top + Number(one.dataset.y) + body.offsetTop,
+        body.offsetWidth,
+        body.offsetHeight,
+      );
+      fly(body.cloneNode(true) as HTMLElement, all, go.a, b, body, true);
+      return;
+    }
+    const row = all.querySelector<HTMLElement>(`[data-row='${go.key}']`);
+    const face =
+      row?.querySelector<HTMLElement>('.bp, .pl') ??
+      row?.querySelector<HTMLElement>('b');
+    const list = row?.closest('.lb-scroll')?.getBoundingClientRect();
+    if (!face || !list) return;
+    const b = face.getBoundingClientRect();
+    if (b.top < list.top - 8 || b.bottom > list.bottom + 8) return;
+    /* The copy keeps the size it has on the stage and shrinks on the way: its end is the row. */
+    fly(go.copy, all, go.a, b, face);
+  }, [key, fly]);
   useEffect(() => {
     const el = left.current!;
     const smooth = calm ? 'auto' : 'smooth';
     if (key) {
       /* On a phone the stage can be far above the row that was pressed: go and see it, and remember the place. */
-      if (el.getBoundingClientRect().top >= 56) return;
-      if (getComputedStyle(el).position === 'sticky') return;
+      if (el.getBoundingClientRect().top >= 0) return;
       from.current ??= scrollY;
       el.scrollIntoView({ block: 'start', behavior: smooth });
       return;
@@ -91,10 +150,9 @@ export function Arena() {
   return (
     <>
       <Top m={on} choose={s.month} />
-      <div className="ar">
+      <div className="ar" ref={room} data-alone={rows.length < 4 || undefined}>
         <div ref={left} className="ar-left">
           <Floor
-            key={on.id}
             id={on.id}
             rows={rows}
             at={at}
@@ -103,7 +161,7 @@ export function Arena() {
             turn={turn}
             again={() => setTurn((x) => x + 1)}
             setGlad={setGlad}
-            pick={pick}
+            pick={choose}
           >
             {me ? (
               <div className="ar-bar">
@@ -182,18 +240,24 @@ export function Arena() {
               {!me.name ? (
                 <p>{t.hiddenWhy}</p>
               ) : at === rows.length - 1 ? (
-                <p>{t.last}</p>
+                <p>{at ? t.last : t.onlyOne}</p>
               ) : !me.how && !rows[at - 1]?.how ? (
                 <p>{t.notSaid}</p>
               ) : null}
             </div>
           ) : null}
         </div>
-        <div className="ar-list">
-          <Standings rows={rows} on={me?.key} pick={pick} hover={setGlad} />
-          <Out m={on} />
-        </div>
+        {rows.length > 3 ? (
+          <Rail
+            rows={rows}
+            on={me?.key}
+            pick={choose}
+            hover={setGlad}
+            month={on.id}
+          />
+        ) : null}
       </div>
+      <Out m={on} />
       <p className="ec-sr" aria-live="polite">
         {me?.n ? `${t.place(me.n)}، ${me.name}` : ''}
       </p>
@@ -201,6 +265,10 @@ export function Arena() {
   );
 }
 
+const stageBody = (room: HTMLElement, key: string) =>
+  room.querySelector<HTMLElement>(
+    `[data-one='${key}'][data-part='me'] .ar-body`,
+  );
 function spotsOf(rows: Row[], at: number, weight: boolean): Spot[] {
   if (at >= 0) {
     const [a, me, b] = [rows[at - 1], rows[at]!, rows[at + 1]];
@@ -276,7 +344,7 @@ function Floor({
   pick: (r: Row) => void;
   children: React.ReactNode;
 }) {
-  const { t, ar } = useDesk();
+  const { t, ar, drawn } = useDesk();
   const settle = useSettle();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number] | null>(null);
@@ -289,10 +357,23 @@ function Floor({
     return () => o.disconnect();
   }, []);
   const [fresh, setFresh] = useState(() => !seen.has(id) && at < 0);
+  const [month, setMonth] = useState(id);
+  const [won, setWon] = useState(!fresh);
+  if (id !== month) {
+    setMonth(id);
+    setFresh(!seen.has(id));
+    setWon(seen.has(id));
+  }
   /* The entrance is over the moment somebody is pressed. */
-  if (fresh && at >= 0) setFresh(false);
+  if (fresh && at >= 0) {
+    setFresh(false);
+    setWon(true);
+  }
   useEffect(() => {
     seen.add(id);
+    /* The first place has its own moment, once: they land last, and only then does the arm go up and the light open. */
+    const x = setTimeout(() => setWon(true), 860);
+    return () => clearTimeout(x);
   }, [id]);
   /* Equal results stand level for a moment, then what decided lifts one of them a step. Pressing again shows it again. */
   const tieBelow = at >= 0 && rows[at]!.how && rows[at]!.how !== 'score';
@@ -324,9 +405,14 @@ function Floor({
       ref={box}
       className="ar-stage"
       data-scene={at < 0 ? 'podium' : weight ? 'weight' : 'why'}
+      data-plates={!drawn || undefined}
+      data-won={won || undefined}
       aria-label={t.stage}
     >
       <i className="ar-light" aria-hidden />
+      {at < 0 && rows.length > 1 ? (
+        <p className="ar-hint">{t.askHint}</p>
+      ) : null}
       {children}
       {size ? (
         <AnimatePresence initial={fresh}>
@@ -353,6 +439,9 @@ function Floor({
               <motion.div
                 key={row.key}
                 className="ar-one"
+                data-one={row.key}
+                data-x={x}
+                data-y={h - up}
                 data-part={part}
                 data-lit={lit || undefined}
                 style={{ width: bw }}
@@ -401,13 +490,16 @@ function Floor({
                   >
                     <Person
                       name={row.name}
+                      n={row.n}
                       glad={
                         glad === row.key ||
                         part === 'me' ||
-                        (part === 'podium' && row === rows[0])
+                        (part === 'podium' && row === rows[0] && won)
                       }
                       cheer={
-                        row === rows[0] && (part === 'podium' || part === 'me')
+                        won &&
+                        row === rows[0] &&
+                        (part === 'podium' || part === 'me')
                       }
                     />
                   </motion.span>
@@ -418,6 +510,11 @@ function Floor({
                     ) : (
                       <em>{t.hiddenRow}</em>
                     )}
+                    {part === 'podium' ? (
+                      <span className="ar-ask" aria-hidden>
+                        {t.ask}
+                      </span>
+                    ) : null}
                   </span>
                 </button>
                 {at >= 0 && !weight && part !== 'behind' && decides ? (

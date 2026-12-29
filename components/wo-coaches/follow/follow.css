@@ -133,35 +133,38 @@
 }
 .la-lane li[data-lit] > div {
   border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--label) 7%, var(--card));
+  background: color-mix(in srgb, var(--label) 8%, var(--card));
 }
-/* The wait as a length, on one scale for all the lanes: whose clients wait longest shows before anything is read. */
+/* The one being worked on, when two are open. */
+.la-lane li[data-last] > div {
+  box-shadow: inset 0 0 0 2px var(--gym-data);
+}
 .la-lane li > div > button {
   position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: 48px;
   padding: 5px 12px;
   border-radius: var(--radius-2xl);
 }
-.la-lane li > div > button::before {
-  position: absolute;
-  z-index: -1;
-  inset: 2px 0;
-  inline-size: calc(var(--d) * 100%);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--label) 7%, transparent);
-  content: '';
+.la-lane li:not([data-lit]) > div > button:hover {
+  background: var(--quiet);
 }
-.la-lane li[data-late] > div > button::before {
-  background: var(--gym-wash);
+/* The wait as a length under its own age, on one scale for all the lanes: a backlog has a shape, and no name has anything
+   behind it. */
+.la-lane strong > i {
+  display: block;
+  inline-size: max(4px, calc(var(--d) * 54px));
+  block-size: 4px;
+  margin-block-start: 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--label) 30%, transparent);
 }
-.la-lane li:not([data-lit]) > div > button:hover::before {
-  background: var(--gym-wash-strong);
+.la-lane li[data-late] strong > i {
+  background: var(--gym-data);
 }
 .la-lane li > div > button > span {
   display: grid;
@@ -179,6 +182,78 @@
 }
 .la-lane li[data-late] strong {
   color: var(--gym-text);
+}
+/* Whose names these are stays in sight, however deep the lane is. */
+.la-lane > header {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: var(--stick, 56px);
+  background: var(--card);
+}
+.la-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 12px;
+}
+.la-more[aria-expanded='true'] svg,
+.la-past > button[aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+.la-past {
+  margin-block-start: 8px;
+  border-block-start: 1px solid var(--hair);
+}
+.la-past > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 46px;
+  padding-inline: 12px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.la-past > button > svg {
+  margin-inline-start: auto;
+}
+.la-past em {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: 6px;
+  color: var(--sys-red-text);
+  font-style: normal;
+}
+.la-past ul {
+  min-block-size: 0;
+  overflow: clip;
+}
+.la-past li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  padding: 8px 12px;
+  font: var(--t-small);
+}
+.la-past li bdi {
+  justify-self: start;
+  font: var(--t-link);
+}
+.la-past li > span {
+  color: var(--soft);
+}
+.la-past li[data-state='rejected'] > span {
+  color: var(--sys-red-text);
+}
+.la-past li :is(small, p) {
+  grid-column: 1 / -1;
+}
+.la-past q {
+  quotes: none;
 }
 .la-line {
   padding: 14px 12px 6px;
@@ -215,6 +290,54 @@
 .la-none {
   padding: 8px 10px 16px;
   color: var(--soft);
+}
+
+/* One coach: the lane is the page, and an answer has room for its four facts in a row. */
+.la[data-one] {
+  max-inline-size: 920px;
+}
+.la[data-one] .ec-answer dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* More than four: rows of four lanes, and everybody's face stays above them. */
+.la[data-many] {
+  --stick: 126px;
+}
+.la-lane {
+  scroll-margin-block-start: calc(var(--stick, 56px) + 14px);
+}
+.la-heads[data-many] {
+  position: sticky;
+  z-index: 5;
+  inset-block-start: 56px;
+  display: flex;
+  gap: 0;
+  margin-inline: -12px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--label) 4%, var(--bg-grouped));
+  scrollbar-width: none;
+}
+.la-heads[data-many] button {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 52px;
+  padding-inline: 7px 11px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-link);
+}
+.la-heads[data-many] .ec-face {
+  inline-size: 36px;
+  block-size: 36px;
+}
+.la-heads[data-many] button:hover {
+  background: var(--quiet);
+}
+.la-heads button[data-late] > span {
+  color: var(--gym-text);
 }
 
 /* ---- bands */

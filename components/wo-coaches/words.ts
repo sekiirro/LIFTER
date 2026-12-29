@@ -57,6 +57,35 @@ const AR = {
     `من ${AR.wait(h)}`,
   ],
   allKinds: 'كل الشغل',
+  noKind: (kind: Kind, who: string) =>
+    `مفيش ${{ checkin: 'متابعات مستنية', plan: 'خطط مستنية', swap: 'طلبات أكل مستنية' }[kind]} ${iso(who)}`,
+  seeAll: (n: number) => (n === 1 ? 'شوف الحاجة الباقية' : `شوف كل الـ${n}`),
+  noCoaches: 'مفيش مدربين في الجيم ده',
+  noCoachesWhy: 'أول ما مدرب ينضم، شغله هيظهر هنا.',
+  failed: 'البيانات ماوصلتش',
+  failedWhy: 'ده مش معناه إن مفيش شغل مستني.',
+  again: 'جرّب تاني',
+  trying: 'بيجرّب…',
+  answerFailed: 'الإجابات ماوصلتش',
+  restLate: (n: number, late: number): string =>
+    late ? `كمان ${n}، منهم ${late} عدّت 24 ساعة` : `كمان ${n}`,
+  pastT: 'اتراجعت قريب',
+  pastState: {
+    onTime: 'في ميعادها',
+    late: 'اتأخرت',
+    rejected: 'المراجعة اترفضت',
+  } as Record<'onTime' | 'late' | 'rejected', string>,
+  pastBy: (who: string, d: string) => `راجعها ${iso(who)}، ${d}`,
+  whyRejected: 'سبب الرفض',
+  notTaken: (n: number) =>
+    ar(n, 'واحدة اترفضت', 'اتنين اترفضوا', 'اترفضوا', 'اترفضوا'),
+  jump: 'روح لمدرب',
+  ask: 'ليه؟',
+  askHint: 'اضغط على أي مركز وشوف اتحدد إزاي',
+  orderT: 'باقي الترتيب',
+  range: (a: number, b: number) => `من ${a} لـ ${b}`,
+  hiddenN: (n: number) =>
+    `وكمان ${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} مش ظاهرين هنا لأي سبب`,
   whose: (kind: Kind | 'all', who: string) =>
     ({
       all: `كل اللي مستني ${iso(who)}`,
@@ -190,6 +219,7 @@ const AR = {
     registration: 'التسجيل أقدم',
     kept: 'الاسم كان ظاهر الشهر اللي قبله',
   } as Record<Rule, string>,
+  onlyOne: 'الاسم الوحيد في ترتيب الشهر ده',
   notSaid: 'السبب مش متاح هنا',
   noOne: 'مفيش مركز بعده',
   topOne: 'أول الشهر',
@@ -235,6 +265,34 @@ const EN: Words = {
     `for ${EN.wait(h)}`,
   ],
   allKinds: 'All work',
+  noKind: (kind, who) =>
+    `No ${{ checkin: 'check-ins', plan: 'plans', swap: 'food swaps' }[kind]} waiting for ${iso(who)}`,
+  seeAll: (n) => (n === 1 ? 'See the one that is left' : `See all ${n}`),
+  noCoaches: 'No coaches in this gym',
+  noCoachesWhy: 'As soon as a coach joins, their work shows here.',
+  failed: 'The data did not arrive',
+  failedWhy: 'It does not mean that nothing is waiting.',
+  again: 'Try again',
+  trying: 'Trying…',
+  answerFailed: 'The answers did not arrive',
+  restLate: (n, late) =>
+    late ? `${n} more, ${late} over 24 hours` : `${n} more`,
+  pastT: 'Reviewed lately',
+  pastState: {
+    onTime: 'On time',
+    late: 'Late',
+    rejected: 'Review not accepted',
+  },
+  pastBy: (who, d) => `Reviewed by ${iso(who)}, ${d}`,
+  whyRejected: 'Why it was not accepted',
+  notTaken: (n) => `${n} not accepted`,
+  jump: 'Go to a coach',
+  ask: 'Why?',
+  askHint: 'Press a place to see how it was decided',
+  orderT: 'The rest',
+  range: (a, b) => `${a} to ${b}`,
+  hiddenN: (n) =>
+    `And ${en(n, 'client', 'clients')} not shown here, for any reason`,
   whose: (kind, who) =>
     ({
       all: `Everything waiting for ${iso(who)}`,
@@ -348,6 +406,7 @@ const EN: Words = {
     registration: 'Joined earlier',
     kept: 'Was already public the month before',
   },
+  onlyOne: 'The only name in this month’s order',
   notSaid: 'The reason isn’t available here',
   noOne: 'No place after this one',
   topOne: 'First this month',

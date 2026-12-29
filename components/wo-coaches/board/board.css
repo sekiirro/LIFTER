@@ -47,28 +47,19 @@
 .bp .ptr-pk-cut {
   clip-path: inset(-60% -30% 0);
 }
-.bp[data-blank] .ptr-pk {
-  --ground: transparent;
-}
-.bp[data-blank] .ptr-pk path {
-  fill: color-mix(in srgb, var(--label) 24%, var(--card));
-  stroke: none;
-}
 
 /* ---- the stage */
 .ar {
+  --stage: min(720px, calc(100dvh - 212px));
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
-  gap: 40px;
+  gap: 20px;
   align-items: start;
-}
-.ar-left {
-  position: sticky;
-  inset-block-start: 76px;
 }
 .ar-stage {
   position: relative;
-  block-size: min(720px, calc(100dvh - 190px));
+  block-size: var(--stage);
   min-block-size: 520px;
   overflow: clip;
   border-radius: var(--r);
@@ -350,33 +341,77 @@
   font: var(--t-h);
 }
 
-/* Everybody stands on the stage already: it takes the whole width. */
-.ar:not(:has(.ar-list > *)) {
-  grid-template-columns: minmax(0, 1fr);
+.ar-left {
+  position: relative;
 }
 
-/* ---- the order */
-.ar-list {
-  display: grid;
-  gap: 28px;
+/* ---- the order beside the stage: one room, its heading stays and its lines move under it */
+.ar[data-alone] {
+  grid-template-columns: minmax(0, 1fr);
 }
-.lb-rows {
+.lb {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: var(--stage);
+  min-block-size: 520px;
+  overflow: clip;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.lb > header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 20px 26px 12px;
+}
+.lb h2 {
+  font: var(--t-h);
+}
+.lb > header span {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.lb-scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  padding: 2px 12px 14px;
+  scrollbar-color: color-mix(in srgb, var(--label) 26%, transparent) transparent;
+  scrollbar-width: thin;
+  --up: 0px;
+  --down: 0px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--up),
+    #000 calc(100% - var(--down)),
+    transparent
+  );
+}
+.lb-scroll[data-up] {
+  --up: 34px;
+}
+.lb-scroll[data-down] {
+  --down: 64px;
 }
 .lb-rows li {
   position: relative;
 }
 .lb-rows li button {
-  scroll-margin-block: 80px 24px;
   position: relative;
   display: grid;
-  grid-template-columns: 30px 46px minmax(0, 1fr);
+  grid-template-columns: 30px 46px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   inline-size: 100%;
-  min-block-size: 60px;
+  min-block-size: 58px;
   padding-inline: 14px;
   border-radius: var(--radius-2xl);
+}
+.lb-rows[data-plain] li button {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+}
+.lb-rows li button:focus-visible {
+  outline-offset: -2px;
 }
 .lb-rows li button > :not(i) {
   position: relative;
@@ -397,14 +432,36 @@
   font: var(--t-h);
   text-align: center;
 }
-.lb-rows .bp {
+.lb-rows [aria-pressed='true'] b {
+  color: var(--gym-text);
+}
+/* Without drawings the place itself is the mark of the line. */
+.lb-rows[data-plain] b {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+  font: 650 17px/1 var(--font-sans);
+}
+.lb-rows[data-plain] b:empty {
+  background: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--label) 22%, transparent);
+}
+.lb-face {
+  inline-size: 46px;
+  block-size: 46px;
+}
+.lb-face .bp {
   inline-size: 46px;
   block-size: 46px;
   overflow: clip;
   border-radius: var(--radius-capsule);
   background: color-mix(in srgb, var(--label) 11%, var(--bg-grouped));
 }
-.lb-rows .bp .ptr-pk {
+.lb-face .bp .ptr-pk {
   inline-size: 124%;
   margin: 2px -12%;
 }
@@ -419,68 +476,250 @@
   color: var(--soft);
   font: var(--t-small);
 }
-/* Said between the two rows it is about. */
+/* What pressing gives. Shown by the line one is on; where nothing can hover, by all of them. */
+.lb-ask {
+  color: var(--gym-text);
+  font: var(--t-link);
+  opacity: 0;
+  transition: opacity 140ms var(--gym-ease);
+}
+.lb-rows button:is(:hover, :focus-visible) .lb-ask {
+  opacity: 1;
+}
+.lb-rows button[aria-pressed='true'] .lb-ask.lb-ask {
+  opacity: 0;
+}
+@media (hover: none) {
+  .lb-ask {
+    color: var(--soft);
+    opacity: 1;
+  }
+}
+/* Two lines with one result: said on the seam between them. */
 .lb-rows li > small {
   position: absolute;
   z-index: 1;
   inset-block-end: -11px;
-  inset-inline-end: 14px;
-  padding-inline: 8px;
+  inset-inline-end: 52px;
+  padding-inline: 10px;
   border-radius: var(--radius-capsule);
-  background: color-mix(in srgb, var(--label) 14%, var(--card));
+  background: color-mix(in srgb, var(--label) 16%, var(--card));
   color: var(--label);
   pointer-events: none;
 }
-.lo-out {
-  padding-inline: 14px;
-}
-.lo-out h2 {
-  padding-block-end: 6px;
-  font: var(--t-name);
-}
-.lo-out h2 span {
-  color: var(--soft);
-}
-.lo-out li button {
+
+/* ---- outside the order: another matter, so another place, under both */
+.lo {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 36px;
+  padding: 22px 30px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+}
+.lo h2 {
+  display: flex;
   align-items: center;
   gap: 14px;
+  min-block-size: 56px;
+  font: var(--t-h);
+}
+.lo h2 b {
+  font: 700 38px/44px var(--font-sans);
+}
+.lo ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px;
+}
+.lo li {
+  border-radius: var(--radius-2xl);
+}
+.lo li[data-open] {
+  background: var(--quiet);
+}
+.lo li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: 56px;
+  padding-inline: 18px;
+  border-radius: var(--radius-2xl);
 }
-.lo-out li b {
-  text-align: center;
+@media (hover: hover) {
+  .lo li:not([data-open]) button:hover {
+    background: var(--quiet);
+  }
 }
-.lo-out li svg {
+.lo li b {
+  font: var(--t-h);
+}
+.lo li button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lo li svg {
   color: var(--soft);
   transition: rotate var(--gym-move) var(--gym-settle);
 }
-.lo-out [aria-expanded='true'] svg {
+.lo [aria-expanded='true'] svg {
   rotate: 180deg;
 }
-.lo-out li button:hover {
-  color: var(--gym-text);
+.lo li > div {
+  display: grid;
 }
-.lo-out li > div {
-  overflow: hidden;
-}
-.lo-out li p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  padding: 2px 44px 12px;
+.lo li p {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-block-size: 0;
+  overflow: clip;
+  padding-inline: 44px 18px;
   font: var(--t-link);
 }
-.lo-out > p {
-  padding-block-start: 8px;
+.lo li p > :first-child {
+  margin-block-start: 2px;
+}
+.lo li p > :last-child {
+  margin-block-end: 14px;
+}
+.lo-hidden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 56px;
   color: var(--soft);
   font: var(--t-small);
 }
+.lo:not(:has(h2)) {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 8px;
+}
+
+/* ---- a plate of the gym, where there is no drawing */
+.pl {
+  --rim: color-mix(in srgb, var(--label) 30%, var(--card));
+  --face: color-mix(in srgb, var(--label) 19%, var(--card));
+  --hub: color-mix(in srgb, var(--label) 11%, var(--card));
+  --ink: var(--label);
+  display: block;
+  aspect-ratio: 1;
+}
+.pl svg {
+  display: block;
+  inline-size: 100%;
+}
+.pl-rim {
+  fill: var(--rim);
+}
+.pl-face {
+  fill: var(--face);
+}
+.pl-hub {
+  fill: var(--hub);
+}
+.pl-slot {
+  fill: none;
+  stroke: var(--rim);
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+.pl text {
+  fill: var(--ink);
+  font: 700 62px var(--font-sans);
+}
+.pl text[data-long] {
+  font-size: 46px;
+}
+[data-lit] .pl {
+  --rim: var(--gym-lit);
+  --face: var(--gym-mid);
+  --hub: color-mix(in srgb, var(--gym-mid) 78%, #000);
+  --ink: var(--gym-ink);
+}
+.pl[data-blank] .pl-rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--label) 34%, transparent);
+  stroke-dasharray: 13 12;
+  stroke-width: 4;
+}
+.pl[data-blank] .pl-face {
+  fill: color-mix(in srgb, var(--label) 5%, var(--card));
+}
+.ar-body:has(.pl) {
+  inset-inline: 15%;
+  inset-block-end: calc(100% + 7px);
+}
+.lb-face .pl {
+  inline-size: 46px;
+}
+.ar-fly {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  transform-origin: 0 100%;
+}
+.ar-fly .ar-body {
+  position: static;
+  display: block;
+  transform: none !important;
+  visibility: visible !important;
+}
+/* The plate says the place, so the block says who. */
+.ar-stage[data-plates] .ar-block strong:not(:empty) {
+  display: none;
+}
+.ar-stage[data-plates] .ar-block bdi {
+  font-size: 24px;
+  line-height: 32px;
+}
+.ar-stage[data-plates] .ar-why {
+  inset-block-start: 104px;
+}
+
+.ar-hint {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 22px;
+  inset-inline-start: 28px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.ar-ask {
+  margin-block-start: 14px;
+  padding: 5px 16px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+  font: var(--t-link);
+  transition: background-color 160ms var(--gym-ease);
+}
+.ar-one > button:is(:hover, :focus-visible) .ar-ask {
+  background: color-mix(in srgb, currentcolor 28%, transparent);
+}
+.ar-one > button:active .ar-ask {
+  scale: 0.97;
+}
+/* The first place lands, then the light opens on them, once a month. */
+.ar-light {
+  transition: scale 620ms var(--gym-ease);
+}
+.ar-stage:not([data-won]) .ar-light {
+  scale: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-light {
+    transition: none;
+  }
+}
+
 @container ec (max-width: 1240px) {
   .ar {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 16px;
   }
 }
 @media (max-width: 767px) {
@@ -492,8 +731,57 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
+  .lb {
+    block-size: auto;
+    min-block-size: 0;
+    margin-inline: -8px;
+  }
+  .lb > header {
+    padding: 16px 20px 8px;
+  }
+  .lb-scroll {
+    overflow: visible;
+    padding-inline: 6px;
+    mask-image: none;
+  }
+  .lo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-inline: -8px;
+    padding: 16px 10px;
+  }
+  .lo h2,
+  .lo-hidden {
+    padding-inline: 14px;
+  }
+  .lo ul {
+    display: grid;
+  }
+  .lo li button {
+    padding-inline: 14px;
+  }
+  .lo li button > span {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .ar-hint {
+    inset-block-start: 14px;
+    inset-inline-start: 18px;
+    font: var(--t-meta);
+  }
+  .ar-ask {
+    margin-block-start: 8px;
+    padding: 3px 12px;
+    font: 600 13px/19px var(--font-sans);
+  }
+  .ar-stage[data-plates] .ar-block bdi {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .ar-stage[data-plates] .ar-why {
+    inset-block-start: 56px;
+  }
   .ar-left {
-    position: static;
     scroll-margin-block-start: 66px;
     margin-inline: -8px;
   }

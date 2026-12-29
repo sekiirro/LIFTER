@@ -2,8 +2,8 @@
 
 /**
  * The coaches stand side by side, all the same size, right behind the work that waits for them: whoever is chosen steps up
- * and the light around them falls on the work below. The sentence says which client waits, never who is at fault, and the
- * first line of the work is that same client.
+ * and the light around them falls on the work below. One choice, a coach and a kind of work, decides everything that is
+ * said: the sentence, its button and the first line are always the same client.
  */
 import {
   ChevronDown,
@@ -14,10 +14,10 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Peep } from '../../po/people/Peep';
 import { KINDS, type Item, type Kind } from '../data';
-import { Face, Head, useDesk, useSettle } from '../kit';
+import { Empty, Face, Head, useDesk, useSettle } from '../kit';
 import { firstOf } from '../words';
 import { useOpen, useSeats, type Seat } from './pick';
 import './team.css';
@@ -28,17 +28,33 @@ const ICON = {
   plan: ClipboardList,
   swap: Repeat2,
 } satisfies Record<Kind | 'all', unknown>;
+/** They come up from behind their work once; whoever returns finds them standing. */
+let seen = false;
 
 export function LineUp({ groups }: { groups?: boolean }) {
-  const { d, seats, on, choose } = useSeats();
+  const { d, seats, on, choose, kind, filter, move } = useSeats();
   const { t } = d;
   const open = useOpen();
-  const top = on.oldest;
+  const [enter] = useState(!seen);
+  useEffect(() => {
+    seen = true;
+  }, []);
+  const mark = <UsersRound size={28} strokeWidth={2.2} />;
+  if (!on)
+    return (
+      <>
+        <Head mark={mark} title={t.team} />
+        <Empty title={t.noCoaches} why={t.noCoachesWhy} />
+      </>
+    );
+  const list = on.items.filter((i) => kind === 'all' || i.kind === kind);
+  const top = list[0];
   const first = firstOf(on.c.name);
   const say = top ? t.waitsFor(top.kind, first, top.hours) : null;
+  const change = `${on.c.id}.${kind}.${top?.id}`;
   return (
     <>
-      <Head mark={<UsersRound size={28} strokeWidth={2.2} />} title={t.team}>
+      <Head mark={mark} title={t.team}>
         <span>{t.coaches(seats.length)}</span>
         <span>
           {d.open.length
@@ -50,16 +66,25 @@ export function LineUp({ groups }: { groups?: boolean }) {
         className="tl"
         data-groups={groups || undefined}
         data-calm={!on.items.length || undefined}
-        style={{ '--seats': seats.length } as CSSProperties}
+        data-enter={enter || undefined}
+        data-many={seats.length > 5 || undefined}
+        style={
+          {
+            '--seats': seats.length,
+            '--dx': `${move[0] * 26}px`,
+            '--dy': `${move[1] * 12}px`,
+          } as CSSProperties
+        }
       >
         <i className="tl-panel" aria-hidden />
         <div className="tl-people" role="group" aria-label={t.team}>
-          {seats.map((s) => (
+          {seats.map((s, n) => (
             <button
               key={s.c.id}
               type="button"
               aria-pressed={s === on}
               onClick={() => choose(s.c.id)}
+              style={{ '--n': n } as CSSProperties}
               aria-label={`${s.c.name}. ${t.clients(s.c.clients)}. ${s.oldest ? t.carry(s.items.length, s.oldest.hours) : t.free}`}
             >
               <span className="tl-body" data-paint="mono">
@@ -79,12 +104,8 @@ export function LineUp({ groups }: { groups?: boolean }) {
             </button>
           ))}
         </div>
-        {/* Everything below belongs to one person and changes in one go, so nobody's client is ever seen beside another coach. */}
-        <div
-          className="tl-say"
-          key={`say${on.c.id}${top?.id}`}
-          aria-live="polite"
-        >
+        {/* Everything below belongs to one choice and changes in one go, so nobody's client is ever seen beside another coach. */}
+        <div className="tl-say" key={change} aria-live="polite">
           {top && say ? (
             <>
               <h2>
@@ -93,8 +114,23 @@ export function LineUp({ groups }: { groups?: boolean }) {
                   {say[1]} <em>{say[2]}</em>
                 </span>
               </h2>
-              <button type="button" className="ec-do" onClick={() => open(top)}>
+              <button
+                type="button"
+                className="ec-do"
+                onClick={() => open(top, kind)}
+              >
                 {t.open[top.kind]}
+              </button>
+            </>
+          ) : kind !== 'all' && on.items.length ? (
+            <>
+              <h2 className="tl-quiet">{t.noKind(kind, first)}</h2>
+              <button
+                type="button"
+                className="ec-do"
+                onClick={() => filter('all')}
+              >
+                {t.seeAll(on.items.length)}
               </button>
             </>
           ) : (
@@ -105,7 +141,13 @@ export function LineUp({ groups }: { groups?: boolean }) {
           groups ? (
             <Groups key={on.c.id} s={on} open={open} />
           ) : (
-            <Oldest key={on.c.id} s={on} open={open} />
+            <Oldest
+              s={on}
+              list={list}
+              kind={kind}
+              filter={filter}
+              open={open}
+            />
           )
         ) : null}
       </section>
@@ -126,21 +168,15 @@ function Line({
   kind?: boolean;
   open: (i: Item) => void;
 }) {
-  const settle = useSettle();
   const { t } = useDesk();
   const Icon = ICON[i.kind];
   return (
-    <motion.li
+    <li
       data-top={top || undefined}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        ...settle,
-        delay: settle.duration === 0 ? 0 : Math.min(n, 10) * 0.008,
-      }}
+      style={{ '--n': Math.min(n, 8) } as CSSProperties}
     >
       <button type="button" onClick={() => open(i)}>
-        <WaitText h={i.hours} />
+        <strong className="ec-num">{t.wait(i.hours)}</strong>
         <span>
           <bdi>{i.name}</bdi>
           {i.handle ? <small dir="ltr">{i.handle}</small> : null}
@@ -156,26 +192,35 @@ function Line({
           </Icon>
         ) : null}
       </button>
-    </motion.li>
+    </li>
   );
-}
-function WaitText({ h }: { h: number }) {
-  const d = useDesk();
-  return <strong className="ec-num">{d.t.wait(h)}</strong>;
 }
 
 /** The oldest first, whatever they are; one kind at a time is one press away, with its count always in sight. */
-function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
-  const d = useDesk();
-  const { t } = d;
+function Oldest({
+  s,
+  list,
+  kind,
+  filter,
+  open,
+}: {
+  s: Seat;
+  list: Item[];
+  kind: Kind | 'all';
+  filter: (k: Kind | 'all') => void;
+  open: (i: Item, kind: Kind | 'all') => void;
+}) {
+  const { t, world } = useDesk();
   const settle = useSettle();
-  const [kind, setKind] = useState<Kind | 'all'>('all');
-  const [whole, setWhole] = useState(false);
-  const has = KINDS.filter((k) => s.items.some((i) => i.kind === k));
-  const tabs = has.length > 1 ? (['all', ...has] as const) : has;
-  const now = has.length > 1 ? kind : has[0]!;
-  const list = s.items.filter((i) => now === 'all' || i.kind === now);
-  const rows = whole ? list : list.slice(0, 10);
+  const [whole, setWhole] = useState<string | null>(null);
+  /* A kind that was finished today keeps its place, with nothing in it. */
+  const had = KINDS.filter((k) =>
+    world.items.some((i) => i.coach === s.c.id && i.kind === k),
+  );
+  const tabs = had.length > 1 ? (['all', ...had] as const) : had;
+  const now = had.length > 1 ? kind : had[0]!;
+  const id = `${s.c.id}.${now}`;
+  const rows = whole === id ? list : list.slice(0, 10);
   return (
     <>
       <div className="tl-kinds" role="group" aria-label={firstOf(s.c.name)}>
@@ -187,10 +232,7 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
               key={k}
               type="button"
               aria-pressed={k === now}
-              onClick={() => {
-                setKind(k);
-                setWhole(false);
-              }}
+              onClick={() => filter(k)}
             >
               {k === now ? (
                 <motion.i layoutId="tl-kind" transition={settle} />
@@ -198,7 +240,9 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
               <Icon size={24} strokeWidth={2} aria-hidden />
               <span>
                 {k === 'all' ? t.allKinds : t.kinds[k]}
-                <small className="ec-num">{t.since1(mine[0]!.hours)}</small>
+                <small className="ec-num">
+                  {mine[0] ? t.since1(mine[0].hours) : t.count(0)}
+                </small>
               </span>
               <b className="ec-num">{mine.length}</b>
             </button>
@@ -206,12 +250,14 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
         })}
       </div>
       <div className="tl-list">
-        <h3>
-          <Face f={s.c.figure} />
-          {t.whose(now, firstOf(s.c.name))}
-        </h3>
+        {rows.length ? (
+          <h3>
+            <Face f={s.c.figure} />
+            {t.whose(now, firstOf(s.c.name))}
+          </h3>
+        ) : null}
         <ul
-          key={now}
+          key={id}
           data-one={rows.length < 4 || undefined}
           style={{ '--half': Math.ceil(rows.length / 2) } as CSSProperties}
         >
@@ -220,20 +266,20 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
               key={i.id}
               i={i}
               n={n}
-              top={i === s.oldest}
+              top={!n}
               kind={now === 'all'}
-              open={open}
+              open={(x) => open(x, kind)}
             />
           ))}
         </ul>
-        {list.length > rows.length || whole ? (
+        {list.length > 10 ? (
           <button
             type="button"
             className="tl-more ec-link"
-            aria-expanded={whole}
-            onClick={() => setWhole((x) => !x)}
+            aria-expanded={whole === id}
+            onClick={() => setWhole(whole === id ? null : id)}
           >
-            {whole ? t.less : t.more(list.length - rows.length)}
+            {whole === id ? t.less : t.more(list.length - rows.length)}
             <ChevronDown size={17} aria-hidden />
           </button>
         ) : null}
@@ -241,17 +287,14 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
     </>
   );
 }
-/** Three groups side by side, each with its own oldest first. */
+/** Three groups side by side, each with its own oldest first. Kept from the comparison, ?look=2. */
 function Groups({ s, open }: { s: Seat; open: (i: Item) => void }) {
-  const d = useDesk();
-  const { t } = d;
-  const [whole, setWhole] = useState<Kind | null>(null);
+  const { t } = useDesk();
   return (
     <div className="tl-groups">
       {KINDS.map((k) => {
         const list = s.items.filter((i) => i.kind === k);
         const Icon = ICON[k];
-        const rows = whole === k ? list : list.slice(0, 4);
         return list.length ? (
           <section key={k}>
             <h3>
@@ -259,21 +302,10 @@ function Groups({ s, open }: { s: Seat; open: (i: Item) => void }) {
               <b className="ec-num">{list.length}</b> {t.kinds[k]}
             </h3>
             <ul>
-              {rows.map((i, n) => (
+              {list.slice(0, 4).map((i, n) => (
                 <Line key={i.id} i={i} n={n} top={i === s.oldest} open={open} />
               ))}
             </ul>
-            {list.length > 4 ? (
-              <button
-                type="button"
-                className="tl-more ec-link"
-                aria-expanded={whole === k}
-                onClick={() => setWhole(whole === k ? null : k)}
-              >
-                {whole === k ? t.less : t.more(list.length - 4)}
-                <ChevronDown size={17} aria-hidden />
-              </button>
-            ) : null}
           </section>
         ) : null;
       })}

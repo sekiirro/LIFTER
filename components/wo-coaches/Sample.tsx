@@ -1,9 +1,11 @@
 'use client';
 
 /** The three pages inside the approved frame. Nothing reaches a server; a review is answered here after a moment. */
+import { MessageCircleReply, Trophy, UsersRound } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { OwnerFixtures } from '../po/deck-showcase/OwnerFixtures';
+import { initialsOf } from '../shell/wo/types';
 import { useDeckContext } from '../po/deck/context';
 import { Arena } from './board/Arena';
 import { Hall } from './board/Hall';
@@ -12,11 +14,16 @@ import { worldOf, type Case, type Item } from './data';
 import { Bands } from './follow/Bands';
 import { Beside } from './follow/Beside';
 import { Lanes } from './follow/Lanes';
-import { byAge, DeskContext, type Act, type Desk } from './kit';
+import { byAge, DeskContext, Failed, type Act, type Desk } from './kit';
 import { LineUp } from './team/LineUp';
 import { wordsFor } from './words';
 import './base.css';
 
+const MARK = {
+  team: <UsersRound size={28} strokeWidth={2.2} />,
+  follow: <MessageCircleReply size={27} strokeWidth={2.2} />,
+  board: <Trophy size={27} strokeWidth={2.2} />,
+};
 const Grouped = () => <LineUp groups />;
 const PAGES = {
   team: [LineUp, Grouped],
@@ -68,6 +75,8 @@ function Room({
   const l = deck.locale;
   const look = search.get('look') ?? '1';
   const lose = search.get('answer') === 'lost';
+  /* `?load=lost`: the roster itself does not arrive the first time. */
+  const [arrived, setArrived] = useState(search.get('load') !== 'lost');
   const wsId = deck.ws?.id;
   const put = useCallback(
     (i: Item, a: Act) => setActs((x) => ({ ...x, [i.id]: a })),
@@ -105,11 +114,16 @@ function Room({
       coach: (id) => world.coaches.find((c) => c.id === id)!,
       q: (k) => search.get(k),
       look,
+      drawn: search.get('faces') !== 'none',
+      mark: initialsOf(deck.ws?.label ?? ''),
+      loseAnswer: search.get('read') === 'lost',
       go: (page, q = {}, keep) => {
         const p = new URLSearchParams();
         if (wsId) p.set('workspace', wsId);
         if (keep && search.get('look')) p.set('look', look);
         if (lose) p.set('answer', 'lost');
+        for (const k of ['faces', 'read'])
+          if (search.get(k)) p.set(k, search.get(k)!);
         for (const [k, v] of Object.entries(q)) if (v) p.set(k, v);
         const to = `/showcase/wo-coaches/${kind}/${page}?${p}`;
         if (keep) history.replaceState(null, '', to);
@@ -129,6 +143,7 @@ function Room({
     search,
     world,
     wsId,
+    deck.ws?.label,
   ]);
   const page = /\/team$/.test(path)
     ? 'team'
@@ -142,7 +157,19 @@ function Room({
   return (
     <DeskContext.Provider value={desk}>
       <main className="ec" key={page + look}>
-        <View />
+        {arrived ? (
+          <View />
+        ) : (
+          <Failed
+            title={
+              { team: desk.t.team, follow: desk.t.follow, board: desk.t.board }[
+                page
+              ]
+            }
+            mark={MARK[page]}
+            onDone={() => setArrived(true)}
+          />
+        )}
       </main>
     </DeskContext.Provider>
   );

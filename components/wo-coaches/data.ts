@@ -9,6 +9,10 @@ export const CASES = [
   'quiet',
   'first',
   'twin',
+  'none',
+  'one',
+  'eight',
+  'twelve',
 ] as const;
 export type Case = (typeof CASES)[number];
 export type Kind = 'checkin' | 'plan' | 'swap';
@@ -20,6 +24,14 @@ export type Item = {
   kind: Kind;
   /** Hours since it started to wait. */
   hours: number;
+  /** Answered already. A review the platform owner did not accept is history too: late, with its reason, and never done well. */
+  past?: {
+    state: 'onTime' | 'late' | 'rejected';
+    by: string;
+    /** Hours since the review. */
+    ago: number;
+    reason?: string;
+  };
 };
 export type Coach = {
   id: string;
@@ -45,6 +57,8 @@ export type Month = {
 export type World = {
   coaches: Coach[];
   items: Item[];
+  /** Reviewed these last days, newest first. */
+  past: Item[];
   /** Sent to nobody yet: the client's turn, before the deadline. */
   unsent: number;
   months: Month[];
@@ -248,7 +262,94 @@ const TEAM = [
   coach('salma', 'Salma Ibrahim', 246, 3),
 ];
 
+/** `o` on time, `l` late, `r` not accepted by the platform; then hours since the review. */
+function pastOf(list: Record<string, string>, coaches: Coach[]): Item[] {
+  let n = 0;
+  return Object.entries(list).flatMap(([who, text]) =>
+    text.split(' ').map((x): Item => {
+      const ago = Number(x.slice(1));
+      const k = n++;
+      return {
+        id: `h${k}`,
+        coach: who,
+        name: POOL[(k * 5 + 60) % POOL.length]!,
+        kind: 'checkin',
+        hours: ago + (x[0] === 'l' ? 41 : 9),
+        past: {
+          state: ({ o: 'onTime', l: 'late', r: 'rejected' } as const)[
+            x[0] as 'o' | 'l' | 'r'
+          ],
+          by: coaches.find((c) => c.id === who)!.name,
+          ago,
+          ...(x[0] === 'r'
+            ? { reason: 'الرد عام، ومردّش على سؤال الركبة' }
+            : {}),
+        },
+      };
+    }),
+  );
+}
+const MANY = [
+  ...TEAM,
+  coach('omar', 'Omar Khalil', 211, 4),
+  coach('hoda', 'هدى عبدالرحمن', 190, 5),
+  coach('ahmed', 'Ahmed Samir', 176, 6),
+  coach('nada', 'Nada Fathy', 150, 7),
+  coach('tamer', 'Tamer Lotfy', 121, 8),
+  coach('reem', 'ريم مصطفى', 98, 9),
+  coach('hany', 'Hany Girgis', 64, 10),
+  coach('dalia', 'Dalia Nour', 31, 11),
+];
+const MANY_WORK: Record<string, string> = {
+  karim: 'c12 p11 c10 s10 c10 c9 c9 c8 c8 c7 c7 c6 c6 c5 c4 c4 c3 c2 c1 c20h',
+  yasmin: 'p7 c6 c5 c5 c4 c3 c3 c2 c1 c21h c6h',
+  mohamed: 's3 c2 c2 p1 c1 c18h c4h',
+  salma: 'c2 p1 c8h c3h',
+  omar: 'c9 c4 c4 c3 c2 c2 c1 c12h',
+  hoda: 'c5 c1 c9h',
+  ahmed: 'p2 s1',
+  nada: 'c3 c2 c2 c1 c1 c1 c17h c15h c12h c6h c5h',
+  tamer: 'c1',
+  reem: 'c7 c7 c6 c2',
+  dalia: 'c19h c2h',
+};
 export function worldOf(kind: Case, small = false): World {
+  const w = make(kind, small);
+  const has = (id: string) => w.coaches.some((c) => c.id === id);
+  const past = Object.fromEntries(
+    Object.entries({
+      karim: 'r5 l6 o26 o28 l30 o50',
+      yasmin: 'o3 o4 l27',
+      salma: 'o2 o3 o22 o25',
+    }).filter(([id]) => has(id)),
+  );
+  return { ...w, past: pastOf(past, w.coaches) };
+}
+function make(kind: Case, small: boolean): Omit<World, 'past'> {
+  if (kind === 'none')
+    return { coaches: [], items: [], unsent: 14, months: [NOV] };
+  if (kind === 'one')
+    return {
+      coaches: TEAM.slice(0, 1),
+      items: work({ karim: 'c6 p5 c4 c2 c1 c11h' }),
+      unsent: 9,
+      months: [NOV],
+    };
+  if (kind === 'eight' || kind === 'twelve') {
+    const coaches = MANY.slice(0, kind === 'eight' ? 8 : 12);
+    return {
+      coaches,
+      items: work(
+        Object.fromEntries(
+          coaches.flatMap((c) =>
+            MANY_WORK[c.id] ? [[c.id, MANY_WORK[c.id]!]] : [],
+          ),
+        ),
+      ),
+      unsent: 240,
+      months: HISTORY,
+    };
+  }
   if (small || kind === 'quiet')
     return {
       coaches: [
