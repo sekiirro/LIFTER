@@ -18,7 +18,6 @@ import {
 } from 'react';
 import type { Locale } from '../../lib/design/preferences';
 import { calculateSignupAge } from '../../lib/forms/signup-policy';
-import { CopySign } from './Act';
 import { digits, latin, spoken, whole, type Fact } from './model';
 import type { Newcomer } from './store';
 import { dayText, wordsFor } from './words';
@@ -428,7 +427,12 @@ export function Facts({
         )}
         <div className="pi-say">
           {solid ? (
-            <CopySign who={who} l={l} />
+            who.copied ? (
+              <>
+                <Check size={16} strokeWidth={2.4} aria-hidden />
+                {t.copied}
+              </>
+            ) : null
           ) : who.password ? (
             <button type="button" className="pi-link" onClick={who.again}>
               <RefreshCw size={15} aria-hidden />

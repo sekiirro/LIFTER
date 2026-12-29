@@ -119,9 +119,9 @@ export function People({
     };
   }, [picking, pack]);
 
-  const go = async (rows: Judged[]) => {
+  const go = async (rows: Judged[], already: ReadonlySet<number> = ins) => {
     setRun({ name: 'going', unknown: [] });
-    const done = new Set(ins);
+    const done = new Set(already);
     for (let k = 0; k < rows.length; k += GROUP) {
       const part = rows.slice(k, k + GROUP).filter((j) => !done.has(j.i));
       if (!part.length) continue;
@@ -155,7 +155,10 @@ export function People({
     const next = new Set(ins);
     lost.forEach((j, n) => there[n] && next.add(j.i));
     setIns(next);
-    await go(good.filter((j) => !next.has(j.i)));
+    await go(
+      good.filter((j) => !next.has(j.i)),
+      next,
+    );
   };
   const value = (j: Judged, c: Col) => {
     const raw = cell(sheet, j.i, c);

@@ -11,7 +11,7 @@ import {
   LoaderCircle,
   UserPlus,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Locale } from '../../lib/design/preferences';
 import { moneyIn } from '../po/links/logic';
 import { goTo } from './Facts';
@@ -95,41 +95,11 @@ export function Act({ who, l }: { who: Newcomer; l: Locale }) {
   );
 }
 
-/** E-mail and password in one press. In the record on a desktop, under the act on a phone. */
-export function CopySign({
-  who,
-  l,
-  phone,
-}: {
-  who: Newcomer;
-  l: Locale;
-  phone?: boolean;
-}) {
-  const t = wordsFor(l);
-  const { copied } = who;
-  return (
-    <button
-      type="button"
-      className="pi-copy"
-      data-phone={phone || undefined}
-      onClick={() => void who.copy()}
-    >
-      {copied ? (
-        <Check size={18} aria-hidden />
-      ) : (
-        <Copy size={18} aria-hidden />
-      )}
-      <span aria-live="polite">{copied ? t.copied : t.copySign}</span>
-    </button>
-  );
-}
-
 /** The same person, a moment later: what is true now, and the two things only the owner can do. */
 export function After({ who, l }: { who: Newcomer; l: Locale }) {
   const t = wordsFor(l);
   const head = useRef<HTMLParagraphElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
-  const [asked, setAsked] = useState(false);
   if (who.state.name !== 'saved') return null;
   const to = who.port.approval(who.state.id);
   const { offer, plan } = who.draft;
@@ -145,39 +115,31 @@ export function After({ who, l }: { who: Newcomer; l: Locale }) {
             : null}
         </span>
       </p>
-      {asked ? (
-        <div className="pi-first" role="alert">
-          <p>{t.copyFirst}</p>
+      {/* What can't be seen again comes first; then the act that records money. */}
+      {who.copied ? null : (
+        <>
+          <p className="pi-hand">{t.copyFirst}</p>
           <button
             type="button"
             className="pi-go"
-            onClick={async () => {
-              await who.copy();
-              location.assign(to);
-            }}
+            onClick={() => void who.copy()}
           >
             <Copy size={20} aria-hidden />
-            <span>{t.copyGo}</span>
+            <span>{t.copySign}</span>
           </button>
-          <a className="pi-more" href={to}>
-            {t.goWithout}
-          </a>
-        </div>
-      ) : (
-        <a
-          className="pi-go"
-          href={to}
-          onClick={(e) => {
-            if (who.copied) return;
-            e.preventDefault();
-            setAsked(true);
-          }}
-        >
-          <Check size={20} aria-hidden />
-          <span>{t.approve}</span>
-        </a>
+        </>
       )}
-      <CopySign who={who} l={l} phone />
+      <a
+        className={who.copied ? 'pi-go' : 'pi-gap'}
+        data-centre={!who.copied || undefined}
+        href={to}
+      >
+        <Check size={20} aria-hidden />
+        <span>{t.approve}</span>
+      </a>
+      <p className="sr-only" aria-live="polite">
+        {who.copied ? t.copied : ''}
+      </p>
       <button type="button" className="pi-more" onClick={who.fresh}>
         <UserPlus size={18} aria-hidden />
         {t.addAnother}

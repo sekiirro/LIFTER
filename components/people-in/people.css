@@ -220,8 +220,7 @@
 .pi-under {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 4px 22px;
   min-block-size: 44px;
 }
 /* The hidden copy has the lines; the field lies on it. */
@@ -501,6 +500,12 @@
   border-radius: 28px;
 }
 /* What was there a moment ago: under the light on the way in, over the list on the way back. */
+.pi-act,
+.pi-after {
+  position: relative;
+  border-radius: 0 0 28px 28px;
+  background: var(--card);
+}
 .pi-old {
   position: absolute;
   inset: 0 0 auto;
@@ -774,6 +779,17 @@
 .pi-wait b {
   font: var(--t-num);
 }
+.pi-hand {
+  padding-inline: 4px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.pi-gap[data-centre] {
+  justify-content: center;
+}
+.pi .pi-gap[data-centre] > svg {
+  margin: 0;
+}
 .pi-after .pi-wait b {
   font: var(--t-h);
 }
@@ -792,9 +808,6 @@
   background: var(--wash-2);
   color: var(--word);
   font: var(--t-label);
-}
-.pi-copy[data-phone] {
-  display: none;
 }
 .pi-once {
   grid-column: 2 / -1;
@@ -929,14 +942,6 @@
 .pi-sheet .pi-line[data-bad] input:focus {
   box-shadow: inset 0 0 0 2px var(--ring);
 }
-.pi-first {
-  display: grid;
-  gap: 8px;
-}
-.pi-first p {
-  padding-inline: 4px;
-  font: var(--t-label);
-}
 .pi-col {
   display: inline-flex;
   align-items: center;
@@ -1053,7 +1058,10 @@
 .pi-bar > [data-part='good'] {
   display: flex;
   overflow: clip;
-  background: color-mix(in oklab, var(--word) 34%, var(--card));
+  background: var(
+    --gym-ramp-2,
+    color-mix(in oklab, var(--tint-fill) 40%, var(--card))
+  );
 }
 .pi-bar > [data-part='good'] > i {
   display: block;
@@ -1328,6 +1336,7 @@
   }
   .pi-side > .pi-after {
     padding: 0 0 28px;
+    background: none;
   }
   .pi-act .pi-wait {
     padding: 0 0 2px;
@@ -1472,14 +1481,6 @@
   }
   .pi-after {
     padding-block-end: 28px;
-  }
-  .pi-copy[data-phone] {
-    display: inline-flex;
-    min-block-size: 52px;
-    border-radius: 18px;
-  }
-  .pi-line .pi-copy {
-    display: none;
   }
   .pi-once {
     grid-column: 1 / -1;

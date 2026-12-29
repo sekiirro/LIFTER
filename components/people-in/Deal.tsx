@@ -70,6 +70,8 @@ export function Deal({
     const a = was?.getBoundingClientRect();
     const from = was ? frame(was) : null;
     const old = el.cloneNode(true) as HTMLElement;
+    const act = el.nextElementSibling;
+    const below = act?.getBoundingClientRect().top ?? 0;
     flushSync(change);
     const to = seen();
     if (!a || !from || !to) return;
@@ -85,27 +87,55 @@ export function Deal({
     const x = rtl ? a.right - b.right : a.left - b.left;
     const y = a.top + a.height / 2 - (b.top + b.height / 2);
     const timing = { duration: 440, easing: EASE } as const;
-    to.style.transformOrigin = rtl ? '100% 50%' : '0 50%';
-    play(
-      to,
-      [
-        {
-          transform: `translate(${x}px, ${y}px) scale(${a.height / b.height})`,
-        },
-        { transform: 'none' },
-      ],
-      timing,
-    );
+    const edge = rtl ? '100% 50%' : '0 50%';
+    const lit = el.querySelector<HTMLElement>(':scope > .pi-lit');
+    /* What stands below makes room, it doesn't jump through what is leaving. */
+    const sank = below - (act?.getBoundingClientRect().top ?? 0);
+    if (act && Math.abs(sank) > 1)
+      play(
+        act,
+        [{ transform: `translateY(${sank}px)` }, { transform: 'none' }],
+        timing,
+      );
+    if (lit) {
+      to.style.transformOrigin = edge;
+      play(
+        to,
+        [
+          {
+            transform: `translate(${x}px, ${y}px) scale(${a.height / b.height})`,
+          },
+          { transform: 'none' },
+        ],
+        timing,
+      );
+    } else
+      play(to, [{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], {
+        duration: 440,
+      });
     const home = el.getBoundingClientRect();
     old.inert = true;
     old.ariaHidden = 'true';
     old.classList.add('pi-old');
     for (const n of old.querySelectorAll('[id]')) n.removeAttribute('id');
-    old.querySelector(`[data-price="${id}"]`)?.setAttribute('data-gone', '');
+    const mine = old.querySelector<HTMLElement>(`[data-price="${id}"]`)!;
+    if (lit) mine.setAttribute('data-gone', '');
     el.append(old);
+    if (!lit) {
+      /* On the way back the amount stays inside its own tile while that shrinks into the list. */
+      mine.style.transformOrigin = edge;
+      mine.animate(
+        [
+          { transform: 'none' },
+          {
+            transform: `translate(${-x}px, ${-y}px) scale(${b.height / a.height})`,
+          },
+        ],
+        { ...timing, fill: 'forwards' },
+      );
+    }
     const cut = (r: DOMRect, c: DOMRect) =>
       `inset(${r.top - c.top}px ${c.right - r.right}px ${c.bottom - r.bottom}px ${r.left - c.left}px round 14px)`;
-    const lit = el.querySelector<HTMLElement>(':scope > .pi-lit');
     const run = lit
       ? /* The list stays readable until the light has reached it. */
         old.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -114,12 +144,8 @@ export function Deal({
           fill: 'forwards',
         })
       : old.animate(
-          [
-            { clipPath: cut(from, home), opacity: 1 },
-            { clipPath: cut(frame(to), home), opacity: 1, offset: 0.8 },
-            { clipPath: cut(frame(to), home), opacity: 0 },
-          ],
-          { duration: 420, easing: EASE, fill: 'forwards' },
+          [{ clipPath: cut(from, home) }, { clipPath: cut(frame(to), home) }],
+          { ...timing, fill: 'forwards' },
         );
     run.onfinish = run.oncancel = () => old.remove();
     if (lit)
