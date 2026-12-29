@@ -24,8 +24,9 @@
   --blue: #2475c4;
   --deep: #1a5cac;
   --ink: #080d14;
-  --tint-soft: color-mix(in srgb, #3ea3e1 17%, var(--card));
-  --tint-ink: #134a8c;
+  /* What is chosen or asked for: the gym's colour, as everywhere. */
+  --tint-soft: color-mix(in srgb, var(--tint-fill) 12%, var(--card));
+  --tint-ink: var(--tint-text);
   --bad: #d70015;
   --warn: #b25000;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -85,8 +86,7 @@
   --track: 0;
 }
 [data-theme='dark'] :is(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) {
-  --tint-soft: color-mix(in srgb, #3ea3e1 24%, var(--card));
-  --tint-ink: #a9dcf6;
+  --tint-soft: color-mix(in srgb, var(--tint-fill) 24%, var(--card));
   --bad: #ff8a80;
   --warn: #ffb340;
   --air-1: #101a26;
@@ -291,9 +291,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    var(--sky) 22%,
-    var(--ice) 50%,
-    var(--blue) 78%,
+    var(--tint) 22%,
+    color-mix(in oklab, var(--tint) 40%, var(--card)) 50%,
+    var(--tint) 78%,
     transparent
   );
   opacity: 0;
@@ -1791,16 +1791,16 @@
   border-radius: 4px;
   background: linear-gradient(
     to right,
-    var(--sky),
-    var(--blue) calc(var(--v) * 100%),
+    color-mix(in oklab, var(--tint) 55%, var(--card)),
+    var(--tint) calc(var(--v) * 100%),
     var(--tray) calc(var(--v) * 100%)
   );
 }
 [dir='rtl'] .wd-time input::-webkit-slider-runnable-track {
   background: linear-gradient(
     to left,
-    var(--sky),
-    var(--blue) calc(var(--v) * 100%),
+    color-mix(in oklab, var(--tint) 55%, var(--card)),
+    var(--tint) calc(var(--v) * 100%),
     var(--tray) calc(var(--v) * 100%)
   );
 }
@@ -1812,7 +1812,7 @@
 .wd-time input::-moz-range-progress {
   block-size: 8px;
   border-radius: 4px;
-  background: var(--tint-fill);
+  background: var(--tint);
 }
 .wd-time input::-webkit-slider-thumb {
   inline-size: 24px;
