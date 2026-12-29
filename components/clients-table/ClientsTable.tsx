@@ -166,6 +166,8 @@ export type ClientsTableProps = {
   onRows?: (ids: string[]) => void;
   /** Tells what the list shows now, so the page can say how many and find it again. */
   onShown?: (shown: ListShown) => void;
+  /** An answer takes long enough to be noticed. */
+  onSlow?: (slow: boolean) => void;
   /** The rows come from before something was changed on a client: ask again, quietly, and keep the place. */
   recheck?: boolean;
   /** The address belongs to an answer that is still coming: leave it alone. */
@@ -384,7 +386,8 @@ function ClientCell({
               }}
             >
               <Flip
-                active={flip.active}
+                /* The username tells two people of one name apart: here it only turns when somebody asks it to. */
+                active={look.po ? flip.pinned : flip.active}
                 front={<span dir="ltr">{username}</span>}
                 back={
                   telegram ? (
@@ -1169,6 +1172,7 @@ export function ClientsTable({
   start,
   onRows,
   onShown,
+  onSlow,
   recheck = false,
   hold = false,
   onSteps,
@@ -1878,6 +1882,14 @@ export function ClientsTable({
   const allState = selectAllState(selected, rowIds);
   const filtered = tokens.length > 0 || activeFilterCount(filters) > 0;
   const busy = phase === 'loading';
+  useEffect(() => {
+    if (!busy) return;
+    const wait = setTimeout(() => onSlow?.(true), 350);
+    return () => {
+      clearTimeout(wait);
+      onSlow?.(false);
+    };
+  }, [busy, onSlow]);
   const loading = useRef(busy);
   useEffect(() => {
     loading.current = busy;

@@ -7,7 +7,14 @@ import type { Tab } from './steps';
 import { useKeys } from './vis';
 
 /** Every key this page answers to. The button is always there; ? and H open it: the shell's own keys are in the same list. */
-export function KeysSheet({ where }: { where: Tab | 'list' }) {
+export function KeysSheet({
+  where,
+  exports = true,
+}: {
+  where: Tab | 'list';
+  /** The list's file with everybody in it: only named where its button is. */
+  exports?: boolean;
+}) {
   const deck = useDeckContext();
   const { t, ar } = useSay(),
     [on, setOn] = useState(false),
@@ -35,7 +42,9 @@ export function KeysSheet({ where }: { where: Tab | 'list' }) {
           [['J', 'K'], t('Move between clients', 'اتنقل بين العملاء')],
           [['Enter'], t('Open the client', 'افتح العميل')],
           [['X'], t('Select the client', 'علّم على العميل')],
-          [['E'], t('Export', 'تصدير')],
+          ...(exports
+            ? [[['E'], t('Export', 'تصدير')] as [string[], string]]
+            : []),
         ]
       : [
           [['1', '…', '7'], t('Go to a section', 'روح لقسم')],

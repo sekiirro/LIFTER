@@ -217,6 +217,7 @@ export function Directory({
       order: ListAddress['sort'];
       gone: { id: string; name: string } | null;
     } | null>(null),
+    [slow, setSlow] = useState(false),
     [heard, setHeard] = useState<string | null>(null);
   const onShown = useCallback(
     (x: ListShown) => {
@@ -349,14 +350,16 @@ export function Directory({
               {/* The frame says which gym. Here stands how many, and it follows the search. */}
               {start && total !== null && (
                 <span role="status">
-                  {narrowed
-                    ? found(total)
-                    : ws
-                      ? many(total)
-                      : t(
-                          `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
-                          `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
-                        )}
+                  {slow
+                    ? t('Looking…', 'بندوّر…')
+                    : narrowed
+                      ? found(total)
+                      : ws
+                        ? many(total)
+                        : t(
+                            `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
+                            `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
+                          )}
                 </span>
               )}
               {start && total !== null && total > 1 && (
@@ -392,7 +395,7 @@ export function Directory({
               {t('Add client', 'ضيف عميل')}
             </Link>
           )}
-          <KeysSheet where="list" />
+          <KeysSheet where="list" exports={port.can.data} />
         </header>
         {left && heard !== left.id && (
           <p className="cx-left" role="status">
@@ -427,6 +430,7 @@ export function Directory({
               leave={travel}
               onRows={onRows}
               onShown={onShown}
+              onSlow={setSlow}
               onSteps={onSteps}
               /* The frame is on its way to another gym: this list no longer speaks for the address. */
               hold={old || (!!ws && !!frame.ws && frame.ws.id !== ws.id)}
