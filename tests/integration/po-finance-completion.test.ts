@@ -539,7 +539,6 @@ describe('upgrades and refunds', () => {
     const calls: [string, Raw][] = [
       ['po_finance_purchase', { p_subscription: one.sid }],
       ['po_finance_refund', { p_refund: { ws: f.wsA.id } }],
-      ['po_finance_upgrade', { p_upgrade: { ws: f.wsA.id, add: '1' } }],
       ['po_finance_find', { p_term: 'client' }],
     ];
     for (const who of [
@@ -552,6 +551,18 @@ describe('upgrades and refunds', () => {
         const r = await who.rpc(name, args);
         expect([name, r.error?.code, r.data]).toEqual([name, '42501', null]);
       }
+    // A gym's owner and Sales may upgrade in their own gym (owner decisions 6 and 7; tests/integration/owner-money.test.ts), never in another.
+    for (const [who, ws] of [
+      [anonClient(), f.wsA.id],
+      [f.trainerA.client, f.wsA.id],
+      [f.salesA.client, f.wsB.id],
+      [f.woA.client, f.wsB.id],
+    ] as const) {
+      const r = await who.rpc('po_finance_upgrade', {
+        p_upgrade: { ws, add: '1' },
+      });
+      expect([r.error?.code, r.data]).toEqual(['42501', null]);
+    }
     const open =
       await db`select p.proname, r from pg_proc p cross join unnest(array['anon','authenticated','service_role']) r
         where p.pronamespace='app_private'::regnamespace and has_function_privilege(r,p.oid,'execute')

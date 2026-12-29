@@ -104,6 +104,18 @@ const poFinancePrivate = [
   'po_step_key',
   'seed_upgrade_rate',
 ];
+// A gym owner's Money and Payments (20270330002000, 20270330002100). money_lines and upgrade_options are read by both owners.
+const ownerMoneyPrivate = [
+  'money_lines',
+  'money_open',
+  'upgrade_options',
+  'wo_money_allowed',
+  'wo_money_needle',
+  'wo_money_open_rows',
+  'wo_money_open_shown',
+  'wo_money_rows',
+  'wo_pack_label',
+];
 // The Platform Owner's Packages page.
 const poPackagesPrivate = [
   'po_package_people',
@@ -804,6 +816,7 @@ describe('tenancy security catalog (T007)', () => {
           ...poClientsPrivate,
           ...poSharingPrivate,
           ...poFinancePrivate,
+          ...ownerMoneyPrivate,
           ...planBooksPrivate,
           ...foodLibraryPrivate,
           'f17_has_authoritative_submitted_intake',
@@ -1053,6 +1066,9 @@ describe('tenancy security catalog (T007)', () => {
       const expectedDefiner = ![
         // Union of F15/F16 and client-notes intentionally invoker-mode functions.
         ...planBooksInvoker,
+        // Words only, no data.
+        'wo_money_needle',
+        'wo_pack_label',
         'f23_checkin_reminders_run',
         'f23_weekly_checkin_run',
         'f23_weekly_checkin_schedule_activate',
@@ -1347,7 +1363,8 @@ describe('tenancy security catalog (T007)', () => {
         poPackagesPrivate.includes(row.proname) ||
         poClientsPrivate.includes(row.proname) ||
         poSharingPrivate.includes(row.proname) ||
-        poFinancePrivate.includes(row.proname)
+        poFinancePrivate.includes(row.proname) ||
+        ownerMoneyPrivate.includes(row.proname)
       ) {
         expect(row.authenticated_execute, row.proname).toBe(false);
         expect(row.service_role_execute, row.proname).toBe(false);

@@ -1,11 +1,5 @@
-import { cookies } from 'next/headers';
-import { PortalTourSample } from '../../../../../components/po/showcase/PortalTourSample';
-import {
-  LOCALE_COOKIE,
-  parseLocale,
-} from '../../../../../lib/design/preferences';
+import { TourMoney } from '../../../../../components/money/showcase/TourMoney';
 
-export default async function WorkspaceOwnerPaymentsSample() {
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
-  return <PortalTourSample portal="wo" page="payments" locale={locale} />;
+export default function WorkspaceOwnerPaymentsSample() {
+  return <TourMoney page="payments" />;
 }

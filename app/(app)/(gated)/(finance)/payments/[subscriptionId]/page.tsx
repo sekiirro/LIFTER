@@ -1,7 +1,7 @@
 import { ReceiptText } from 'lucide-react';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireActor } from '../../../../../../lib/auth/actor';
 import { roleHasCapability } from '../../../../../../lib/auth/capabilities';
 import { cachedSubscriptionPaymentStatus } from '../../../../../../lib/route-gate/cached-reads';
@@ -28,7 +28,7 @@ const mainClass =
 const link =
   'inline-flex min-h-11 items-center text-subheadline font-medium text-[var(--tint-text)]';
 
-/** Payment detail: schedule summary, installment stepper and the append-only recording form (PO, WO, Sales). */
+/** Payment detail: schedule summary, installment stepper and the append-only recording form (Platform Owner, Sales). */
 export default async function PaymentDetailPage({
   params,
   searchParams,
@@ -44,14 +44,22 @@ export default async function PaymentDetailPage({
     notFound();
   const { subscriptionId } = await params;
   const query = await searchParams;
-  if (typeof query.workspace !== 'string' || typeof query.client !== 'string')
-    notFound();
+  if (typeof query.workspace !== 'string') notFound();
   // F03-001: a workspace the actor cannot act in is indistinguishable from an unknown payment.
   if (
     actor.role !== 'platform_owner' &&
     !actor.activeWorkspaceIds.includes(query.workspace)
   )
     notFound();
+  /* A gym owner's plan opens over Payments. Old links, notices and bookmarks land on the same client. */
+  if (actor.role === 'workspace_owner') {
+    const open = new URLSearchParams({
+      workspace: query.workspace,
+      who: subscriptionId,
+    });
+    redirect(`/payments?${open}`);
+  }
+  if (typeof query.client !== 'string') notFound();
   const result = await cachedSubscriptionPaymentStatus(
     query.workspace,
     query.client,
@@ -59,8 +67,6 @@ export default async function PaymentDetailPage({
   );
   // F03-001: unknown or foreign payment ids answer HTTP 404 (no denial UI, no data).
   if (result.status === 'not_permitted') notFound();
-  if (result.status === 'unavailable' && actor.role === 'workspace_owner')
-    throw new Error('payment_detail_unavailable');
   const store = await cookies();
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
@@ -92,8 +98,7 @@ export default async function PaymentDetailPage({
         />
       </main>
     );
-  const canSeeCommission =
-    actor.role === 'platform_owner' || actor.role === 'workspace_owner';
+  const canSeeCommission = actor.role === 'platform_owner';
   const commission = canSeeCommission
     ? await subscriptionCommissionAction({
         workspaceId: query.workspace,
