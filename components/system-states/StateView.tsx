@@ -213,17 +213,14 @@ export function StateView({
     ) : (
       <Closed state={asking} lean={lean} />
     );
-  const title = joined
-    ? w.back
-    : times > 0 && !cut
-      ? kind === 'failed'
-        ? w.still
-        : kind === 'suspended' || kind === 'other'
-          ? w.stillStopped
-          : kind === 'none'
-            ? w.stillNone
-            : say.title
-      : say.title;
+  /* Nothing above the button changes after a fruitless try, so nothing moves under the finger: the answer has a line of
+     its own, whose place is kept. */
+  const still =
+    kind === 'failed'
+      ? w.still
+      : kind === 'none'
+        ? w.stillNone
+        : w.stillStopped;
   const doing = kind === 'failed' ? w.trying : w.checking;
   const deck = useDeckContext();
   const find = kind === 'lost' && client && deck ? deck.setCommand : null;
@@ -234,16 +231,9 @@ export function StateView({
   const second = kind === 'other';
   const asks = tries && !second;
   const named = second && stopped;
-  const heading = named && !times ? w.stopped : title;
+  const heading = joined ? w.back : named ? w.stopped : say.title;
   /* Outside the product nothing is known about what was saved, so nothing is said about it. */
-  const body =
-    kind === 'failed' && !cut
-      ? alone
-        ? w.outside
-        : times > 1
-          ? w.later
-          : say.body
-      : say.body;
+  const body = kind === 'failed' && !cut && alone ? w.outside : say.body;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const near = {
     onPointerEnter: (e: React.PointerEvent) =>
@@ -289,10 +279,7 @@ export function StateView({
               <bdi>{stopped}</bdi>
             </span>
           ) : null}
-          <span
-            key={heading}
-            className={times || joined ? 'sy-new' : undefined}
-          >
+          <span key={heading} className={joined ? 'sy-new' : undefined}>
             {heading}
           </span>
         </h1>
@@ -348,9 +335,16 @@ export function StateView({
         {tries ? (
           <small className="sy-when">
             {when && !cut && !joined ? (
-              <span key={times} className="sy-new">
-                {w.tried} <bdi>{when}</bdi>
-              </span>
+              <strong key={times} className="sy-new">
+                {still}
+                {kind === 'failed' && times > 1 && !alone ? (
+                  w.later
+                ) : (
+                  <>
+                    {w.tried} <bdi>{when}</bdi>
+                  </>
+                )}
+              </strong>
             ) : waits ? (
               w.itself
             ) : null}
@@ -360,7 +354,7 @@ export function StateView({
           {busy
             ? doing
             : times > 0
-              ? `${named ? `${stopped} ` : ''}${title} (${times})`
+              ? `${named ? `${stopped} ` : ''}${still} (${times})`
               : ''}
         </span>
       </div>

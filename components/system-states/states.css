@@ -74,6 +74,12 @@
 .sy-art {
   margin-block-end: 28px;
 }
+/* Two drawings take turns here; they stand on one line. */
+.sy[data-kind='failed'] .sy-art {
+  display: grid;
+  place-items: end center;
+  min-block-size: calc(128px * var(--k));
+}
 .sy h1,
 .sy h2 {
   margin: 0;
@@ -186,8 +192,11 @@
 .sy-new {
   animation: sy-new 220ms var(--out) backwards;
 }
-.sy-when .sy-new {
+.sy-when strong {
   display: inline-block;
+  font-weight: 500;
+  color: var(--label);
+  text-wrap: balance;
 }
 @keyframes sy-new {
   from {
