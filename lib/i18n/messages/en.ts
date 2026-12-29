@@ -610,12 +610,7 @@ export const en: Record<keyof typeof ar, string> = {
   'branding.uploadDimensionSuffix':
     ' px. Keep important content inside a generous center-safe margin; the desktop banner is capped at about ',
   'branding.uploadGuidanceSuffix': '.',
-  'branding.nameArabic': 'Workspace name in Arabic',
-  'branding.nameEnglish': 'Workspace name in English',
-  'branding.invalidFields':
-    'Some branding details are invalid. Check the values and try again.',
   'branding.bannerAltArabic': 'Banner description in Arabic',
-  'branding.bannerAltEnglish': 'Banner description in English',
   'branding.clash.live': 'Live now',
   'branding.clash.mine': 'Yours',
   'branding.staleRevision':
@@ -1696,8 +1691,6 @@ export const en: Record<keyof typeof ar, string> = {
   'settings.group.preferences': 'Preferences',
   'settings.group.account': 'Account',
   'settings.item.themeLocale': 'Theme & Language',
-  'settings.toastSuccess': 'Draft saved',
-  'settings.toastSave': 'Save',
   'settings.noWorkspace': 'No workspace available for settings.',
   'settings.accountRole': 'Role',
   'settings.accountEmail': 'Signed-in email',

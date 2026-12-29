@@ -595,12 +595,7 @@ export const ar = {
   'branding.uploadDimensionSuffix':
     ' بكسل. أبقِ العناصر المهمة داخل هامش آمن واسع في الوسط؛ ويُحدد عرض اللافتة على سطح المكتب بنسبة تقارب ',
   'branding.uploadGuidanceSuffix': '.',
-  'branding.nameArabic': 'اسم مساحة العمل بالعربية',
-  'branding.nameEnglish': 'اسم مساحة العمل بالإنجليزية',
-  'branding.invalidFields':
-    'بعض بيانات العلامة التجارية غير صالحة. راجع القيم وحاول مرة أخرى.',
   'branding.bannerAltArabic': 'وصف اللافتة بالعربية',
-  'branding.bannerAltEnglish': 'وصف اللافتة بالإنجليزية',
   'branding.clash.live': 'المنشور دلوقتي',
   'branding.clash.mine': 'بتاعك',
   'branding.staleRevision':
@@ -1644,8 +1639,6 @@ export const ar = {
   'settings.group.preferences': 'التفضيلات',
   'settings.group.account': 'الحساب',
   'settings.item.themeLocale': 'المظهر واللغة',
-  'settings.toastSuccess': 'المسودة اتحفظت',
-  'settings.toastSave': 'حفظ',
   'settings.noWorkspace': 'مفيش مساحة عمل متاحة للإعدادات.',
   'settings.accountRole': 'الدور',
   'settings.accountEmail': 'الإيميل المسجّل',
