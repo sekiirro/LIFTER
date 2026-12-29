@@ -616,17 +616,8 @@ export const en: Record<keyof typeof ar, string> = {
     'Some branding details are invalid. Check the values and try again.',
   'branding.bannerAltArabic': 'Banner description in Arabic',
   'branding.bannerAltEnglish': 'Banner description in English',
-  'branding.colorField': 'Brand color',
-  'branding.clash.title': '{who} published a change while you were editing',
-  'branding.clash.why':
-    'You changed the same thing. Nothing of yours is live yet. Choose what people should see.',
   'branding.clash.live': 'Live now',
   'branding.clash.mine': 'Yours',
-  'branding.clash.go': 'Publish this',
-  'branding.clash.took': 'Nothing changed. What was live stays.',
-  'branding.clash.colour': 'Colour',
-  'branding.clash.logo': 'Logo',
-  'branding.clash.banner': 'Banner',
   'branding.staleRevision':
     'This draft changed elsewhere. Reload the latest draft before continuing.',
   'branding.showcaseNotice':
@@ -1454,7 +1445,6 @@ export const en: Record<keyof typeof ar, string> = {
   'branding.uploadingImage': 'Uploading image…',
   'branding.removingImage': 'Removing image…',
   'branding.imageAttached': 'Image attached to the draft.',
-  'branding.imageRemoved': 'Image removed from the draft.',
   'branding.identityOnlyConfirm':
     'I confirm this banner contains identity content only, without pricing, contact details, calls to action, or links.',
   'branding.identityOnlyRequired':
@@ -1704,25 +1694,13 @@ export const en: Record<keyof typeof ar, string> = {
   // S88 Lane 3: Settings
   'settings.title': 'Settings',
   'settings.navLabel': 'Settings sections',
-  'settings.group.branding': 'Workspace & Branding',
   'settings.group.preferences': 'Preferences',
   'settings.group.account': 'Account',
-  'settings.item.identity': 'Workspace Identity',
-  'settings.item.assets': 'Logo & Banner',
   'settings.item.themeLocale': 'Theme & Language',
-  'settings.item.session': 'Account & Session',
-  'settings.publishedSuccess': 'Branding published.',
-  'settings.toastInitial': 'Unsaved branding changes',
-  'settings.toastLoading': 'Saving draft…',
   'settings.toastSuccess': 'Draft saved',
-  'settings.toastError': 'Could not save draft. Reload and try again.',
-  'settings.toastReset': 'Reset',
   'settings.toastSave': 'Save',
-  'settings.revisionLabel': 'Draft revision',
-  'settings.publishedRevisionLabel': 'Published revision',
   'settings.noWorkspace': 'No workspace available for settings.',
   'settings.accountRole': 'Role',
-  'settings.accountRoleWo': 'Workspace Owner',
   'settings.accountEmail': 'Signed-in email',
   // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
   'wo.ops.greeting': 'Hi, {name}',
