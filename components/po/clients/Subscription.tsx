@@ -139,28 +139,14 @@ export function Subscription({ c }: { c: Client }) {
                 )
               : null;
   const planned = c.sub?.next ?? null,
-    less = !!port.less,
-    owes = c.terms.some((x) => x.payments.some((p) => !p.paid));
+    less = !!port.less;
+  /* Why a client can't be upgraded today is the shared window's to say, with the server's own rule and its numbers. */
   const noUpgrade =
     shut ??
     wait ??
     (!now || life === 'pending_approval'
       ? t('After the registration is approved.', 'بعد الموافقة على التسجيل.')
-      : !now.start || now.start > TODAY
-        ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
-        : ice
-          ? t('End the freeze first.', 'وقّف التجميد الأول.')
-          : !end || end <= TODAY
-            ? t(
-                'The term has ended. Renew it on a bigger package.',
-                'الاشتراك خلص. جدده على باقة أكبر.',
-              )
-            : owes
-              ? t(
-                  'After the open payment is received.',
-                  'بعد ما الدفعة المفتوحة توصل.',
-                )
-              : null);
+      : null);
   const noSmaller = shut
     ? shut
     : !now || life === 'pending_approval'
@@ -500,7 +486,7 @@ export function Subscription({ c }: { c: Client }) {
                   {noFreeze && !wait && <small id="sb-f">{noFreeze}</small>}
                 </span>
               )}
-              {port.upgrade && (
+              {port.upgrade && c.sub && (
                 <span>
                   <button
                     type="button"

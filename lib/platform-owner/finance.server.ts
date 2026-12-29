@@ -60,22 +60,34 @@ export async function readFinance(
       throw new Error(`${name}: ${error?.code ?? 'no answer'}`);
     return data as Raw;
   };
+  /* A large platform answers with sums and a first page, a small one with everything. Which of the two it is stands in the sums, so the
+     first page is asked beside them, not after them: at 10,000 clients that wait was half of the page. */
+  const beside = async (name: string, args: Raw) => {
+    const [answer] = await Promise.allSettled([ask(name, args)]);
+    return () => {
+      if (answer!.status === 'rejected') throw answer!.reason;
+      return answer!.value;
+    };
+  };
   const readMonthMoney = async (m: string): Promise<Raw> => {
-    const summary = await ask('po_finance_month_summary', {
-      p_month: `${m}-01`,
-      p_workspace_id: null,
-    });
-    const totals = (summary.totals ?? {}) as { line_count?: unknown };
-    const lineCount = Number(totals.line_count ?? 0);
-    if (lineCount > BOUNDED_LINE_THRESHOLD) {
-      const page = await ask('po_finance_month_lines', {
+    const [summary, first] = await Promise.all([
+      ask('po_finance_month_summary', {
+        p_month: `${m}-01`,
+        p_workspace_id: null,
+      }),
+      beside('po_finance_month_lines', {
         p_month: `${m}-01`,
         p_workspace_id: null,
         p_kind: null,
         p_search: null,
         p_page: 1,
         p_page_size: BOUNDED_INITIAL_PAGE_SIZE,
-      });
+      }),
+    ]);
+    const totals = (summary.totals ?? {}) as { line_count?: unknown };
+    const lineCount = Number(totals.line_count ?? 0);
+    if (lineCount > BOUNDED_LINE_THRESHOLD) {
+      const page = first();
       return {
         ...page,
         rates: summary.rates ?? {},
@@ -87,7 +99,15 @@ export async function readFinance(
     return ask('po_finance_month', { p_month: `${m}-01` });
   };
   const readOpen = async (): Promise<Raw> => {
-    const summary = await ask('po_finance_open_summary');
+    const [summary, first] = await Promise.all([
+      ask('po_finance_open_summary'),
+      beside('po_finance_open_dues', {
+        p_workspace_id: null,
+        p_search: null,
+        p_page: 1,
+        p_page_size: BOUNDED_OPEN_INITIAL_PAGE_SIZE,
+      }),
+    ]);
     const rawTotal = summary.total_dues;
     if (
       rawTotal === undefined ||
@@ -97,19 +117,12 @@ export async function readFinance(
       throw new Error('bounded_open_summary_missing:total_dues');
     }
     const totalDues = Math.round(Number(rawTotal));
-    if (totalDues > BOUNDED_OPEN_DUES_THRESHOLD) {
-      const page = await ask('po_finance_open_dues', {
-        p_workspace_id: null,
-        p_search: null,
-        p_page: 1,
-        p_page_size: BOUNDED_OPEN_INITIAL_PAGE_SIZE,
-      });
+    if (totalDues > BOUNDED_OPEN_DUES_THRESHOLD)
       return {
-        ...page,
+        ...first(),
         workspaces: summary.workspaces,
         bounded_open_summary: summary,
       };
-    }
     return ask('po_finance_open');
   };
   try {

@@ -16,11 +16,7 @@ export function room(): { top: number; bottom: number } {
       (q) => box(q)?.bottom ?? 0,
     ),
     /* The tabs, and for the Platform Owner the gym's card standing on them. */
-    low = [
-      ...document.querySelectorAll(
-        '.dk-ph-bottom :is(.dk-ph-tabs, .dk-card-in)',
-      ),
-    ]
+    low = [...document.querySelectorAll('.dk-ph-tabs, .dk-sel .dk-card-in')]
       .map((x) => x.getBoundingClientRect())
       .filter((r) => r.height > 0 && r.top > seen / 3 && r.top < seen)
       .map((r) => r.top);
@@ -34,8 +30,13 @@ export function bring(el: Element | null | undefined) {
   if (!el) return;
   const r = el.getBoundingClientRect(),
     { top, bottom } = room(),
-    /* Its end counts more than its beginning: that is where the button is. */
-    by = r.bottom > bottom ? r.bottom - bottom : r.top < top ? r.top - top : 0;
+    /* Its end counts more than its beginning: that is where the button is. What is taller than the room stays at its end. */
+    by =
+      r.bottom > bottom
+        ? r.bottom - bottom
+        : r.top < top
+          ? Math.max(r.top - top, r.bottom - bottom)
+          : 0;
   if (Math.abs(by) < 1) return;
   window.scrollBy({
     top: by,
@@ -53,12 +54,15 @@ export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
   useEffect(() => {
     if (!on || !matchMedia('(max-width: 767px)').matches) return;
     const now = () => bring(ref.current),
-      soon = requestAnimationFrame(now),
-      /* Once more when the opening has come to rest. */
-      late = window.setTimeout(now, 380),
-      typed = () => {
-        if (ref.current?.contains(document.activeElement)) now();
-      };
+      soon = requestAnimationFrame(now);
+    /* Once more when what was opened, and the frame's own bars, have come to rest. */
+    let late = window.setTimeout(now, 380);
+    const typed = () => {
+      if (!ref.current?.contains(document.activeElement)) return;
+      now();
+      clearTimeout(late);
+      late = window.setTimeout(now, 380);
+    };
     window.visualViewport?.addEventListener('resize', typed);
     return () => {
       cancelAnimationFrame(soon);
