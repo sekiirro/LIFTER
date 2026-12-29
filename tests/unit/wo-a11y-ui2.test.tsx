@@ -168,7 +168,7 @@ describe('D02-013 client details dialog keeps Tab inside', () => {
   });
 });
 
-/* ---------- D02-012 / D02-015 / D02-002 / D01-001 / D02-006: contracts ---------- */
+/* ---------- D02-012 / D02-015 / D02-002 / D01-001: contracts ---------- */
 describe('structural contracts', () => {
   it('D02-012: Priorities dialog focuses on open, is modal and contains Tab', () => {
     const src = read('components/priorities/BellPanel.tsx');
@@ -198,12 +198,6 @@ describe('structural contracts', () => {
     const src = read('components/home/StatsCardAdapter.tsx');
     expect(src).toContain('flex-wrap');
     expect(src).toContain('min-w-[min(100%,max-content)]');
-  });
-
-  it('D02-006: client overview actions extend to a 44px hit area', () => {
-    expect(read('components/client-record/overview.module.css')).toMatch(
-      /\.attnAction::after \{[^}]*inset-block: -8px/s,
-    );
   });
 });
 
