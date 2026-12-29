@@ -4,6 +4,7 @@
  * One offer is a surface: as wide as its length, as high as its price a month, so its area is the whole price. A level's offers
  * share one corner and make steps. The offer in hand is lit; the one it is held against is drawn round.
  */
+import { Check } from 'lucide-react';
 import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import { Gets, Head, LinkButton, Share } from './parts';
 import { monthly, steps, type Locale, type Offer } from './model';
@@ -95,6 +96,7 @@ export function Surface({
       onClick={() => take(o)}
     >
       <span>
+        {hand ? <Check size={16} strokeWidth={3} aria-hidden /> : null}
         <bdi>{o.name}</bdi> {t.length(o.days)}
         {o.season
           ? `${l === 'ar' ? '،' : ','} ${t.season(o.season.last, desk.shelf.today)}`
@@ -120,6 +122,11 @@ export function Surface({
                 onClick={() => x !== a.level && take(desk.across(x, a))}
               >
                 {desk.shelf.levels[x]}
+                <LevelPrice
+                  o={x === a.level ? a : desk.across(x, a)}
+                  a={a}
+                  l={l}
+                />
               </button>
             ))}
           </div>
@@ -216,6 +223,13 @@ export function Surface({
                   aria-label={t.pick(o)}
                   data-own={o.level === a.level || undefined}
                   data-sliver={monthly(o) / high - under < 0.09 || undefined}
+                  /* Its seasonal price is marked at the same corner. */
+                  data-twin={
+                    offers.some(
+                      (x) =>
+                        x.season && x.level === o.level && x.days === o.days,
+                    ) || undefined
+                  }
                   hidden={covered(o)}
                   style={{
                     ...box(o),
@@ -224,7 +238,10 @@ export function Surface({
                   }}
                   onClick={() => take(o)}
                 >
-                  {o.level === a.level ? null : <bdi>{o.name}</bdi>}
+                  <span>
+                    {o.level === a.level ? null : <bdi>{o.name}</bdi>}{' '}
+                    {t.length(o.days)}
+                  </span>
                   <b dir="ltr">{num(o.minor)}</b>
                 </button>
               );
@@ -247,7 +264,7 @@ export function Surface({
                 onClick={() => take(o)}
               >
                 <b dir="ltr">{num(o.minor)}</b>
-                <small>{t.season(o.season!.last, desk.shelf.today)}</small>
+                <small>{t.offer(o.season!.last, desk.shelf.today)}</small>
               </button>
             ))}
           {pair.map((o) => label(o, o.id === a.id ? b : a, o.id === a.id))}
@@ -277,33 +294,46 @@ export function Surface({
     </main>
   );
 }
-/** On a phone the steps are too narrow to press: the same offers as a row under the thumb. */
+/** On a phone the other levels have no room in the drawing: their price at this length stands under their name. */
+function LevelPrice({ o, a, l }: { o: Offer; a: Offer; l: Locale }) {
+  const t = wordsFor(l);
+  return (
+    <small className="of-at">
+      <span dir="ltr">{num(o.minor)}</span>
+      {o.days === a.days ? null : ` ${t.length(o.days)}`}
+    </small>
+  );
+}
+/** On a phone the steps are too narrow to press: every length of this level under the thumb, seasonal prices in their own row. */
 export function Picker({ desk, l }: { desk: Desk; l: Locale }) {
   const t = wordsFor(l);
   const { a, b, offers, take } = desk;
   if (!a) return null;
-  const row = offers
+  const own = offers
     .filter((o) => o.level === a.level)
-    .sort((x, y) => x.days - y.days || (x.season ? 1 : 0) - (y.season ? 1 : 0));
+    .sort((x, y) => x.days - y.days);
+  const seasonal = own.filter((o) => o.season);
+  const card = (o: Offer) => (
+    <button
+      key={o.id}
+      type="button"
+      aria-pressed={o.id === a.id}
+      data-other={o.id === b?.id || undefined}
+      onClick={() => take(o)}
+    >
+      <span>{t.length(o.days)}</span>
+      <b dir="ltr">{num(o.minor)}</b>
+    </button>
+  );
   return (
     <div className="of-pick">
-      <div className="of-lengths">
-        {row.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={o.id === a.id}
-            data-other={o.id === b?.id || undefined}
-            onClick={() => take(o)}
-          >
-            <span>{t.length(o.days)}</span>
-            <b dir="ltr">{num(o.minor)}</b>
-            {o.season ? (
-              <small>{t.season(o.season.last, desk.shelf.today)}</small>
-            ) : null}
-          </button>
-        ))}
-      </div>
+      <div className="of-lengths">{own.filter((o) => !o.season).map(card)}</div>
+      {seasonal.length ? (
+        <div className="of-lengths" data-season>
+          <small>{t.offer(seasonal[0]!.season!.last, desk.shelf.today)}</small>
+          {seasonal.map(card)}
+        </div>
+      ) : null}
     </div>
   );
 }

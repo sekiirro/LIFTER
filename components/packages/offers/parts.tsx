@@ -5,7 +5,7 @@ import { Eye, Link2, LockKeyhole, PackageOpen } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { lines, shareOf, textOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
-import { Money, wordsFor, type Words } from './words';
+import { Money, money, num, wordsFor, type Words } from './words';
 
 /** Three steps going down: the page's own drawing, small. */
 const Mark = () => (
@@ -59,7 +59,11 @@ export function LinkButton({
     <button
       type="button"
       className="of-go"
-      aria-label={t.linkFor(o.name, t.length(o.days))}
+      aria-label={t.linkFor(
+        o.name,
+        t.length(o.days),
+        money(o.minor, o.currency),
+      )}
       onClick={() => onLink(o)}
     >
       <Link2 size={19} aria-hidden />
@@ -67,6 +71,9 @@ export function LinkButton({
         {t.link}
         <em>
           <bdi>{o.name}</bdi> {t.length(o.days)}
+        </em>
+        <em className="of-go-price" dir="ltr">
+          {num(o.minor)} {o.currency}
         </em>
       </span>
     </button>

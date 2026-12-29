@@ -195,6 +195,20 @@
   font: var(--t-small);
 }
 
+/* The price a link carries is on the button that makes it. */
+.of .of-go .of-go-price {
+  font: var(--t-name);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-price > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.of-at {
+  display: none;
+}
+
 /* ---- the surface */
 .of-stage {
   position: relative;
@@ -232,7 +246,7 @@
   inline-size: calc((var(--w) - var(--from)) * 100%);
   block-size: calc(var(--h) * 100%);
   border-start-end-radius: 16px;
-  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--label) 26%, transparent);
+  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--label) 42%, transparent);
 }
 .of-body {
   animation: of-body 420ms var(--gym-ease);
@@ -347,6 +361,7 @@
   align-items: baseline;
   align-content: flex-start;
   flex-wrap: wrap;
+  justify-content: end;
   gap: 0 8px;
   inset-block-end: calc(var(--under) * 100%);
   inline-size: calc((var(--w) - var(--from)) * 100%);
@@ -370,6 +385,9 @@
 }
 .of .of-step[data-own] b {
   font: var(--t-name);
+}
+.of .of-step:is([data-twin], [data-sliver]) {
+  justify-content: start;
 }
 .of .of-step[data-sliver] {
   justify-content: start;
@@ -876,11 +894,11 @@
   .of-field {
     position: relative;
     inset: auto;
-    block-size: 160px;
+    block-size: 132px;
     margin-block: 0 28px;
   }
   .of .of-step > *,
-  .of .of-price > *,
+  .of .of-price > :is(span, em, .of-money),
   .of .of-season {
     display: none;
   }
@@ -912,23 +930,54 @@
   }
   .of-lengths {
     display: flex;
+    align-items: stretch;
     gap: 6px;
-    margin-inline: -16px;
-    padding-inline: 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .of .of-lengths button {
-    flex: 1 0 auto;
+    flex: 1 1 0;
     display: grid;
     justify-items: center;
     align-content: center;
-    min-inline-size: 72px;
-    min-block-size: 60px;
-    padding: 6px 10px;
+    min-inline-size: 0;
+    min-block-size: 56px;
+    padding: 4px;
     border-radius: 14px;
     background: var(--quiet);
     font: var(--t-meta);
+    white-space: nowrap;
+  }
+  .of-lengths[data-season] {
+    align-items: center;
+  }
+  .of .of-lengths[data-season] button {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 44px;
+    padding-block-start: 10px;
+  }
+  .of-lengths[data-season] > small {
+    flex: none;
+    max-inline-size: 84px;
+  }
+  .of .of-levels button {
+    display: grid;
+    justify-items: center;
+    padding-block: 4px;
+    border-radius: 16px;
+  }
+  .of-levels {
+    border-radius: 19px;
+  }
+  .of-at {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .of .of-go > span {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 8px;
   }
   .of .of-lengths b {
     font: var(--t-name);
@@ -1005,6 +1054,8 @@
   .of-head {
     flex-wrap: wrap;
   }
+}
+@media (max-width: 799px) {
   .of-ticks span:not([data-on]) {
     display: none;
   }

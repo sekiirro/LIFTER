@@ -59,7 +59,7 @@ const ar = {
     d === 30 ? 'الشهر' : d === 60 ? 'الشهرين' : `الـ ${arLength(d)}`,
   aMonth: 'في الشهر',
   link: 'اعمل رابط',
-  linkFor: (n: string, d: string) => `اعمل رابط ${n}، ${d}`,
+  linkFor: (n: string, d: string, p: string) => `اعمل رابط ${n}، ${d}، ${p}`,
   gets: 'اللي بياخده العميل',
   getsBoth: 'نفس الكلام في الاتنين',
   only: { ar: 'مكتوب بالعربي بس', en: 'مكتوب بالإنجليزي بس' },
@@ -74,6 +74,8 @@ const ar = {
       : last === today
         ? 'آخر يوم النهارده'
         : `لحد ${day.ar.format(new Date(last))}`,
+  offer: (last: string | null, today: string): string =>
+    !last ? 'عرض' : `عرض ${ar.season(last, today)}`,
   pick: (o: Offer) =>
     `${o.name}، ${arLength(o.days)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
@@ -91,7 +93,7 @@ const en: typeof ar = {
   the: (d) => enLength(d),
   aMonth: 'a month',
   link: 'Create a link',
-  linkFor: (n, d) => `Create a link for ${n}, ${d}`,
+  linkFor: (n, d, p) => `Create a link for ${n}, ${d}, ${p}`,
   gets: 'What the client gets',
   getsBoth: 'The same in both',
   only: { ar: 'Written in Arabic only', en: 'Written in English only' },
@@ -106,6 +108,12 @@ const en: typeof ar = {
       : last === today
         ? 'Last day today'
         : `until ${day.en.format(new Date(last))}`,
+  offer: (last, today) =>
+    !last
+      ? 'Seasonal'
+      : last === today
+        ? 'Offer, last day today'
+        : `Offer ${en.season(last, today)}`,
   pick: (o) => `${o.name}, ${enLength(o.days)}, ${money(o.minor, o.currency)}`,
   empty: 'No packages on sale yet',
   emptyWhy:
