@@ -665,6 +665,7 @@ button.cl-row:hover {
 }
 .up-no > .mn-do {
   justify-self: start;
+  margin-block-start: 10px;
 }
 .up-left {
   display: grid;
@@ -675,14 +676,52 @@ button.cl-row:hover {
   color: var(--soft);
   font: var(--t-small);
 }
-.up-no b {
-  color: var(--sys-red-text);
+.up-no .up-left b {
   font: 700 38px/44px var(--font-sans);
+}
+/* Each instalment under its own piece: only the late one is red. */
+.cl-parts {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-parts li {
+  display: grid;
+  flex: 1 1 0;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.cl-parts b {
+  font: 650 16px/22px var(--font-sans);
+}
+.cl-parts span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.cl-parts [data-is='paid'] b {
+  color: var(--soft);
+}
+.cl-parts [data-is='late'] :is(b, span) {
+  color: var(--sys-red-text);
 }
 /* ---- upgraded */
 .up-became {
   display: grid;
   gap: 14px;
+}
+.up-became p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.up-became p span {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.up-became p b {
+  font: 700 26px/32px var(--font-sans);
 }
 .up-became u {
   display: flex;

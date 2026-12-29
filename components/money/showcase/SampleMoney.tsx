@@ -195,6 +195,28 @@ function Place({
         );
         return say('done');
       },
+      upgrade: async (plan, offer, add) => {
+        await wait(620);
+        const o = upgradeOf(plan).offers.find((x) => x.id === offer);
+        if (o?.add !== add) {
+          seen.add(`moved${plan.id}`);
+          return 'changed';
+        }
+        const id = `up-${plan.id}`;
+        const part = [1, 1] as const;
+        const pay: Pay = {
+          id,
+          day: 28,
+          pack: offer,
+          minor: add,
+          fee: add / 10,
+          client: plan.client,
+          part,
+        };
+        const from = { ...pay, late: 0, due: null, part };
+        setAll((s) => ({ ...s, [gym]: [...(s[gym] ?? NONE), { pay, from }] }));
+        return 'done';
+      },
     }),
     [kind, gym, added, seen],
   );
@@ -221,7 +243,7 @@ function reader(
   gym: string,
   added: readonly Added[],
   seen: Set<string>,
-): Omit<MoneyPort, 'record'> {
+): Omit<MoneyPort, 'record' | 'upgrade'> {
   const answer = async <T,>(key: string, x: () => T, ms = 180) => {
     await wait(ms);
     if (kind === 'part' && !seen.has(key)) {
@@ -257,13 +279,6 @@ function reader(
             }
           : u;
       }),
-    upgrade: async (plan, offer, add) => {
-      await wait(620);
-      const o = upgradeOf(plan).offers.find((x) => x.id === offer);
-      if (o?.add === add) return 'done';
-      seen.add(`moved${plan.id}`);
-      return 'changed';
-    },
   };
 }
 /** Another round draws the page behind a link. This one only has to be come back from. */

@@ -35,8 +35,14 @@ export function UpgradeView({
   const [busy, setBusy] = useState(false);
   /* What it was before, kept as it was shown: the plan itself is read again at once. */
   const [done, setDone] = useState<Moved | null>(null);
-  const [moved, setMoved] = useState(false);
+  /* The amount that was on the screen when the price moved: it stays beside the new one. */
+  const [moved, setMoved] = useState<{ id: string; add: number } | null>(null);
+  const said = useRef<HTMLParagraphElement>(null);
   const [lost, setLost] = useState(false);
+  /* On a phone the new amount and the button may stand below the edge. */
+  useEffect(() => {
+    if (moved && got) said.current?.scrollIntoView({ block: 'center' });
+  }, [moved, got]);
   const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
   const o = got?.offers.find((x) => x.id === pick) ?? null;
   const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
@@ -52,7 +58,7 @@ export function UpgradeView({
       setDone({ from: pack, until: plan.until, had: paid, to: o });
       await new Promise((r) => setTimeout(r, 60));
     } else if (a === 'changed') {
-      setMoved(true);
+      setMoved({ id: o.id, add: o.add });
       again();
     } else setLost(true);
   };
@@ -64,6 +70,7 @@ export function UpgradeView({
           className="mn-shut"
           aria-label={t.back2}
           onClick={back}
+          hidden={!!done}
         >
           <ChevronRight
             size={20}
@@ -73,9 +80,13 @@ export function UpgradeView({
           />
         </button>
         <div>
-          <h2 tabIndex={-1}>{t.upgrade}</h2>
+          <h2 tabIndex={-1}>{done ? <bdi>{plan.client}</bdi> : t.upgrade}</h2>
           <p>
-            <bdi>{plan.client}</bdi>
+            {done ? (
+              <bdi dir="ltr">{done.to.name}</bdi>
+            ) : (
+              <bdi>{plan.client}</bdi>
+            )}
           </p>
         </div>
         <Close w={w} />
@@ -86,14 +97,8 @@ export function UpgradeView({
         </b>
         <small>{t.upNow(whole(paid))}</small>
       </div>
-      {moved && !done ? (
-        <p className="up-moved" role="alert">
-          <CircleAlert size={17} aria-hidden />
-          {t.upMoved}
-        </p>
-      ) : null}
       {done ? (
-        <Upgraded w={w} plan={plan} was={done} back={back} />
+        <Upgraded w={w} was={done} back={back} />
       ) : got === undefined ? (
         <>
           <span className="cl-wait" data-k="row" />
@@ -143,7 +148,7 @@ export function UpgradeView({
                   onChange={() => {
                     setPick(x.id);
                     setNote(null);
-                    setMoved(false);
+                    setMoved(null);
                   }}
                 />
                 <i aria-hidden>
@@ -165,7 +170,11 @@ export function UpgradeView({
                   {x.add ? (
                     <>
                       <span dir="ltr">+{whole(x.add)}</span>
-                      <small>{t.upPays}</small>
+                      <small>
+                        {moved?.id === x.id && moved.add !== x.add
+                          ? t.upWas(whole(moved.add))
+                          : t.upPays}
+                      </small>
                     </>
                   ) : (
                     <small>{t.upFree}</small>
@@ -194,6 +203,12 @@ export function UpgradeView({
               <p>{t.upUntil(date(o.until))}</p>
             </dl>
           ) : null}
+          {moved ? (
+            <p className="up-moved" role="alert" ref={said}>
+              <CircleAlert size={17} aria-hidden />
+              {t.upMoved}
+            </p>
+          ) : null}
           {lost ? (
             <div className="mn-fail" role="alert">
               <CircleAlert size={20} aria-hidden />
@@ -220,7 +235,7 @@ export function UpgradeView({
                   words={{
                     blocked: o ? undefined : t.upPick,
                     idle: o?.add ? t.upHold(whole(o.add)) : t.upHoldFree,
-                    idleShort: t.upShort,
+                    idleShort: o?.add ? t.upShort(whole(o.add)) : t.upHoldFree,
                     idleTwice: t.upTwice,
                     holding: t.upHolding,
                     armed: t.upAgain,
@@ -253,12 +268,10 @@ type Moved = { from: string; until: string; had: number; to: Offer };
 /** The receipt of an upgrade: what was added today grows out of what they had paid, and stands over the package it became. */
 function Upgraded({
   w,
-  plan,
   was,
   back,
 }: {
   w: Words;
-  plan: Plan;
   was: Moved;
   back: () => void;
 }) {
@@ -275,7 +288,7 @@ function Upgraded({
           <Check size={18} strokeWidth={3.2} />
         </i>
         <h3 ref={head} tabIndex={-1}>
-          <bdi>{t.upGot(plan.client)}</bdi>
+          {t.upGot}
         </h3>
         {to.add ? (
           <p dir="ltr" className="cl-big">
@@ -293,6 +306,13 @@ function Upgraded({
           } as CSSProperties
         }
       >
+        <p>
+          <span>{t.paidSoFar}</span>
+          <b dir="ltr">
+            {whole(had + to.add)}
+            <small> EGP</small>
+          </b>
+        </p>
         <u aria-hidden />
         <dl>
           <div>

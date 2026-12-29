@@ -186,6 +186,22 @@ export function Length({
           />
         ))}
       </div>
+      {bare ? (
+        <ol className="cl-parts">
+          {plan.steps.map((s) => (
+            <li
+              key={s.seq}
+              data-is={isOf(s, today)}
+              style={{ flexGrow: s.minor } as CSSProperties}
+            >
+              <b dir="ltr">{whole(s.minor)}</b>
+              <span>
+                {s.paid ? w.t.isPaid : s.due ? w.date(s.due) : w.t.isUndated}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }

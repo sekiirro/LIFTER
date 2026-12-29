@@ -175,7 +175,9 @@ const ar = {
   upPick: 'اختار الباقة الأول',
   upHold: (n: string) => `اضغط مطوّل ورقّيه، واستلم \u2066${n}\u2069`,
   upHoldFree: 'اضغط مطوّل ورقّيه',
-  upShort: 'اضغط مطوّل ورقّيه',
+  upShort: (n: string) => `اضغط مطوّل، \u2066${n}\u2069`,
+  upWas: (n: string) => `كان \u2066${n}\u2069`,
+  isPaid: 'اتدفعت',
   upTwice: 'رقّي الباقة',
   upAgain: 'اضغط تاني عشان ترقّيه',
   upBusy: 'بنرقّي…',
@@ -184,7 +186,7 @@ const ar = {
   upEarly: 'ماتغيّرش حاجة. خليك ضاغط لحد ما الزرار يتملي.',
   upArmed: 'لسه ماتغيّرش حاجة. اضغط مرة كمان.',
   upTwiceSay: 'ماتغيّرش حاجة. اضغط مرتين عشان ترقّيه.',
-  upGot: (c: string) => `اترقّى ${c}`,
+  upGot: 'اترقّت الباقة',
   upCame: 'استلمتها النهارده',
   upHad: 'كان معاه',
   upHas: 'بقى معاه',
@@ -369,7 +371,9 @@ const en: typeof ar = {
   upPick: 'Choose a package first',
   upHold: (n) => `Hold to upgrade, ${n} received`,
   upHoldFree: 'Hold to upgrade',
-  upShort: 'Hold to upgrade',
+  upShort: (n) => `Hold, ${n} received`,
+  upWas: (n) => `Was ${n}`,
+  isPaid: 'Paid',
   upTwice: 'Upgrade package',
   upAgain: 'Press again to upgrade',
   upBusy: 'Upgrading…',
@@ -378,7 +382,7 @@ const en: typeof ar = {
   upEarly: 'Nothing changed. Hold until the button is full.',
   upArmed: 'Nothing has changed yet. Press once more.',
   upTwiceSay: 'Nothing changed. Press twice to upgrade.',
-  upGot: (c) => `${c} was upgraded`,
+  upGot: 'Package upgraded',
   upCame: 'Received today',
   upHad: 'Had',
   upHas: 'Has now',
@@ -450,4 +454,4 @@ export function useWords() {
 export type Words = ReturnType<typeof useWords>;
 /** "Level 2" and "60 days" stay together: a package name breaks between its parts, never inside one. */
 export const unbroken = (name: string) =>
-  name.replace(/ (?=\d)|(?<=\d) /g, '\u00a0');
+  name.replace(/ (?=[\d·])|(?<=\d) /g, '\u00a0');

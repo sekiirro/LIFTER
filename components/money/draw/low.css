@@ -523,6 +523,12 @@
   align-self: start;
   block-size: 92px;
 }
+.mn[data-room~='760']
+  .lo-more
+  .pa-list:has(> [data-open])
+  > li:not([data-open]) {
+  block-size: auto;
+}
 .mn[data-room~='760'] .lo-more .pa-list {
   grid-auto-rows: auto;
 }
