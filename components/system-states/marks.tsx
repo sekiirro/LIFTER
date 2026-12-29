@@ -50,7 +50,7 @@ export function Trio({ lean = 0, drop = 0 }: { lean?: number; drop?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const x = useSpring(0, SPRING);
   const y = useSpring(0, SPRING);
-  const turn = useSpring(0, { stiffness: 90, damping: 7, mass: 0.8 });
+  const turn = useMotionValue(0);
   const size = useSpring(1, SPRING);
 
   /* The light is the ghost's: it moves on the fours exactly as far as the ghost does, and rests when it rests. */
@@ -64,32 +64,50 @@ export function Trio({ lean = 0, drop = 0 }: { lean?: number; drop?: number }) {
   useMotionValueEvent(x, 'change', shine);
   useMotionValueEvent(y, 'change', shine);
 
+  /** Back to balance, leaning towards the way on. */
+  const settle = (velocity = turn.getVelocity()) =>
+    animate(turn, lean * 7, {
+      type: 'spring',
+      stiffness: 90,
+      damping: 7,
+      mass: 0.8,
+      velocity,
+    });
   useEffect(() => {
     if (still) return;
     x.set(lean * 22);
     y.set(drop * 14);
-    turn.set(lean * 7);
+    const go = animate(turn, lean * 7, {
+      type: 'spring',
+      stiffness: 90,
+      damping: 9,
+    });
+    return () => go.stop();
   }, [lean, drop, still, x, y, turn]);
 
   const over = (e: PointerEvent) => {
     if (still || e.pointerType !== 'mouse') return;
     size.set(1.1);
     y.set(-10);
-    turn.setVelocity(120);
+    animate(turn, [0, -5, 5, -5, 0], {
+      duration: 2,
+      ease: 'linear',
+      repeat: Infinity,
+      repeatType: 'reverse',
+    });
   };
-  const out = () => {
+  const out = (e: PointerEvent) => {
+    if (still || e.pointerType !== 'mouse') return;
     size.set(1);
-    x.set(lean * 22);
     y.set(drop * 14);
-    turn.set(lean * 7);
+    settle();
   };
   /* A touch tips it away from the finger; it finds its balance by itself. */
   const tap = (e: PointerEvent<HTMLElement>) => {
-    if (still) return;
+    if (still || e.pointerType === 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
-    const side = (e.clientX - r.left) / r.width - 0.5;
-    turn.setVelocity(side * -900);
-    x.setVelocity(side * -500);
+    const from = (e.clientX - r.left) / r.width - 0.5;
+    settle(from < 0 ? 260 : -260);
   };
 
   return (
@@ -150,36 +168,47 @@ export function Shut() {
   );
 }
 
-const REST = 0;
 /**
  * The return arrow with its break. The light runs the ring and never gets past the break: that is the failure. Pressed,
- * it runs again from where it is; failed again, it comes to rest at the break; when the page is back the break closes.
+ * it runs again from where it is; failed again, it goes on to the break and rests there. No net: no light.
  */
-export function Ring({ state }: { state: 'open' | 'trying' | 'whole' }) {
-  const still = useReducedMotionPref();
-  const turn = useMotionValue(REST);
+export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
+  const light = useRef<HTMLSpanElement>(null);
+  const met = useRef(false);
+  /* On the compositor: the light goes on running while the page behind it is being built. */
   useEffect(() => {
-    if (still) return;
+    const el = light.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const first = !met.current;
+    met.current = true;
+    const m = new DOMMatrix(getComputedStyle(el).transform);
+    const now = ((Math.atan2(m.b, m.a) * 180) / Math.PI + 360) % 360;
+    const at = (deg: number) => ({ transform: `rotate(${deg}deg)` });
     if (state === 'trying') {
-      const from = turn.get();
-      const go = animate(turn, from + 3600, { duration: 9, ease: 'linear' });
-      return () => go.stop();
+      const run = el.animate([at(now), at(now + 360)], {
+        duration: 900,
+        iterations: Infinity,
+      });
+      return () => {
+        /* Where it is now is where the next movement begins. */
+        run.commitStyles();
+        run.cancel();
+      };
     }
-    const now = turn.get();
-    if (now === REST) return;
-    /* On to the break, never back. */
-    const rest = Math.ceil((now + 90) / 360) * 360;
-    const go = animate(turn, rest, {
-      duration: 0.35 + (rest - now) / 900,
-      ease: [0.22, 0.6, 0.2, 1],
-      onComplete: () => turn.set(REST),
+    el.style.transform = '';
+    /* Seen for the first time: once round to the break, so it is plain where it ended. */
+    const from = first ? 90 : now;
+    if (from < 1 || from > 359) return;
+    const rest = el.animate([at(from), at(360)], {
+      duration: first ? 800 : 260 + (360 - from) * 1.7,
+      easing: 'cubic-bezier(0.23, 0.62, 0.32, 1)',
     });
-    return () => go.stop();
-  }, [state, still, turn]);
+    return () => rest.cancel();
+  }, [state]);
   return (
     <div className="sy-form sy-ring" data-state={state} aria-hidden="true">
       <span className="sy-ring-arc">
-        <motion.span className="sy-ring-light" style={{ rotate: turn }} />
+        <span ref={light} className="sy-ring-light" />
       </span>
       <span className="sy-ring-gap">
         <span className="sy-ring-light" />
@@ -189,10 +218,15 @@ export function Ring({ state }: { state: 'open' | 'trying' | 'whole' }) {
   );
 }
 
-/** Two bars with the light still on behind them. Access back: they part, and the light is the way in. */
-export function Bars({ state }: { state: 'still' | 'asking' | 'open' }) {
+/** Two bars with the light still on behind them. Access back: they part (open.ts). */
+export function Bars({ state }: { state: 'still' | 'asking' }) {
   return (
-    <div className="sy-form sy-bars" dir="ltr" data-state={state} aria-hidden="true">
+    <div
+      className="sy-form sy-bars"
+      dir="ltr"
+      data-state={state}
+      aria-hidden="true"
+    >
       <i className="sy-between" />
       <span data-side="left" />
       <span data-side="right" />
@@ -201,7 +235,7 @@ export function Bars({ state }: { state: 'still' | 'asking' | 'open' }) {
 }
 
 /** The gym's card, punched and blank: the place for its mark and its two lines are open. A gym found fills it. */
-export function Blank({ state }: { state: 'still' | 'asking' | 'full' }) {
+export function Blank({ state }: { state: 'still' | 'asking' }) {
   return (
     <div className="sy-form sy-blank" data-state={state} aria-hidden="true">
       <span className="sy-blank-behind">
@@ -213,7 +247,6 @@ export function Blank({ state }: { state: 'still' | 'asking' | 'full' }) {
           fillRule="evenodd"
         />
       </svg>
-      <span className="sy-blank-full" />
     </div>
   );
 }

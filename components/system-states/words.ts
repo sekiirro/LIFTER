@@ -8,6 +8,8 @@ export type StateWords = {
   failed: Say;
   offline: Say;
   suspended: Say;
+  /** One of several is stopped. Its name isn't known here; the other one's is the reader's own. */
+  other: Say;
   none: Say;
   trying: string;
   still: string;
@@ -18,6 +20,8 @@ export type StateWords = {
   slow: string;
   home: string;
   goBack: string;
+  part: string;
+  signedIn: string;
 };
 export const stateWords: Record<Locale, StateWords> = {
   ar: {
@@ -51,6 +55,12 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'شوف رجع ولا لسه',
       other: 'تسجيل الخروج',
     },
+    other: {
+      title: 'الدخول للجيم ده متوقف',
+      body: 'بياناته محفوظة زي ما هي. الجيم التاني شغّال عادي.',
+      act: 'افتح',
+      other: 'شوف رجع ولا لسه',
+    },
     none: {
       title: 'حسابك مش مربوط بأي جيم',
       body: 'لما LIFTER تربطه، شوف تاني من هنا.',
@@ -66,6 +76,8 @@ export const stateWords: Record<Locale, StateWords> = {
     slow: 'الصفحة بتاخد وقت أطول من العادي.',
     home: 'الرئيسية',
     goBack: 'ارجع',
+    part: 'الجزء ده ماتحمّلش',
+    signedIn: 'داخل باسم',
   },
   en: {
     lost: {
@@ -98,6 +110,12 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'Check again',
       other: 'Sign out',
     },
+    other: {
+      title: 'Access to this gym is stopped',
+      body: 'Its data is kept as it is. Your other gym works as usual.',
+      act: 'Open',
+      other: 'Check again',
+    },
     none: {
       title: 'Your account has no gym yet',
       body: 'Once LIFTER connects one, check again here.',
@@ -113,5 +131,7 @@ export const stateWords: Record<Locale, StateWords> = {
     slow: 'This page is taking longer than usual.',
     home: 'Home',
     goBack: 'Go back',
+    part: 'This part didn’t load',
+    signedIn: 'Signed in as',
   },
 };

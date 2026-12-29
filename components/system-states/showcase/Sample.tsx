@@ -5,10 +5,8 @@ import type { ReactNode } from 'react';
 import { OwnerFixtures } from '../../po/deck-showcase/OwnerFixtures';
 import type { OwnerCase } from '../../po/deck-showcase/ownerCases';
 import type { Look, Scene } from './SampleStates';
-import { Was } from './Was';
 import { Try } from './Try';
-
-const BARE: readonly Scene[] = ['suspended', 'root', 'none'];
+import { Was } from './Was';
 
 export function SampleStates({
   look,
@@ -21,13 +19,17 @@ export function SampleStates({
   kind: OwnerCase;
   children: ReactNode;
 }) {
-  const view = look === 'was' ? <Was scene={scene} /> : <Try look={look} scene={scene} />;
-  if (BARE.includes(scene) && !(look === 'was' && scene === 'none')) return view;
+  const base = `/showcase/wo-states/${look}/${scene}/${kind}`;
+  if (look !== 'was')
+    return (
+      <Try look={look} scene={scene} kind={kind} base={base}>
+        {children}
+      </Try>
+    );
+  const view = <Was scene={scene} />;
+  if (scene === 'suspended' || scene === 'root') return view;
   return (
-    <OwnerFixtures
-      kind={kind}
-      base={`/showcase/wo-states/${look}/${scene}/${kind}`}
-    >
+    <OwnerFixtures kind={kind} base={base}>
       {view}
       {children}
     </OwnerFixtures>

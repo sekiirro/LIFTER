@@ -4,9 +4,12 @@ export const SCENES = [
   'lost',
   'denied',
   'failed',
+  'journey',
   'waiting',
   'suspended',
+  'other',
   'none',
+  'part',
   'empty',
   'root',
 ] as const;

@@ -1,145 +1,153 @@
 'use client';
 
+/** One page for every moment a page can't be shown, for every role. The caller says which moment, and what the way on is. */
 import { ArrowLeft, ArrowRight, Users } from 'lucide-react';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { buttonVariants } from '../ds/Button';
 import { cn } from '../../lib/utils';
 import { useShellCopy } from '../shell/wo/hooks';
 import { Bars, Blank, Ring, Shut, Trio } from './marks';
+import { open, takeOpening, type Opening, type Way } from './open';
 import { stateWords, type StateWords } from './words';
 import './states.css';
 
-export type Kind = 'lost' | 'denied' | 'failed' | 'suspended' | 'none';
+export type Kind =
+  'lost' | 'denied' | 'failed' | 'suspended' | 'other' | 'none';
 export type Lay = 'a' | 'b' | 'c';
-/** `ask` answers true when the page, or the gym, is there again. */
-type Props = {
-  kind: Kind;
-  lay: Lay;
-  ask?: () => Promise<boolean>;
-  onAct?: () => void;
-  onOther?: () => void;
-  alone?: boolean;
+const TRIES: Partial<Record<Kind, Way>> = {
+  failed: 'ring',
+  suspended: 'bars',
+  none: 'card',
 };
 
-const tries = (k: Kind) => k === 'failed' || k === 'suspended' || k === 'none';
+const online = (notify: () => void) => {
+  addEventListener('online', notify);
+  addEventListener('offline', notify);
+  return () => {
+    removeEventListener('online', notify);
+    removeEventListener('offline', notify);
+  };
+};
+export const useOnline = () =>
+  useSyncExternalStore(
+    online,
+    () => navigator.onLine,
+    () => true,
+  );
 
-export function StateView({ kind, lay, ask, onAct, onOther, alone }: Props) {
+export function StateView({
+  kind,
+  lay = 'a',
+  ask,
+  onBack,
+  onAct,
+  onOther,
+  name,
+  who,
+  alone,
+}: {
+  kind: Kind;
+  lay?: Lay;
+  /** True when the page, or the gym, is there again. */
+  ask?: () => Promise<boolean>;
+  onBack?: () => void;
+  onAct?: () => void;
+  onOther?: () => void;
+  /** The gym the act opens. Always one of the reader's own. */
+  name?: string;
+  /** The reader's own name, where no frame around it says so. */
+  who?: string;
+  alone?: boolean;
+}) {
   const { locale, dir } = useShellCopy();
   const w: StateWords = stateWords[locale];
-  const [phase, setPhase] = useState<'rest' | 'asking' | 'back'>('rest');
+  const net = useOnline();
+  const [busy, setBusy] = useState(false);
   const [times, setTimes] = useState(0);
   const [lean, setLean] = useState(0);
   const run = useRef(0);
-  const say = w[kind];
+  const art = useRef<HTMLDivElement>(null);
+  const opening = useRef<Opening | null>(null);
+  const way = TRIES[kind];
+  const cut = kind === 'failed' && !net;
+  const say = cut ? w.offline : w[kind];
 
   const go = useCallback(async () => {
-    if (!tries(kind)) return onAct?.();
-    if (phase !== 'rest') return;
-    const id = ++run.current;
-    setPhase('asking');
-    const ok = await (ask?.() ?? Promise.resolve(false));
-    if (run.current !== id) return;
-    if (ok) return setPhase('back');
+    if (!way) return onAct?.();
+    if (run.current < 0) return;
+    const id = run.current + 1;
+    run.current = -id;
+    setBusy(true);
+    const ok = await (ask?.() ?? Promise.resolve(false)).catch(() => false);
+    if (run.current !== -id) return;
+    run.current = id;
+    if (ok) {
+      const form = art.current?.querySelector<HTMLElement>('.sy-form');
+      if (form) opening.current = takeOpening(way, form);
+      onBack?.();
+      return;
+    }
     setTimes((n) => n + 1);
-    setPhase('rest');
-  }, [ask, kind, onAct, phase]);
-  useEffect(() => () => void run.current++, []);
+    setBusy(false);
+  }, [ask, onAct, onBack, way]);
 
-  /* From the ghost, the act is towards the words. */
-  const toWords = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0;
+  /* When this page leaves, the next one is already in its place and usable: only then is it uncovered. */
+  useLayoutEffect(
+    () => () => {
+      const o = opening.current;
+      opening.current = null;
+      if (o) queueMicrotask(() => open(o));
+    },
+    [],
+  );
+  useEffect(
+    () => () => {
+      run.current = 1e9;
+    },
+    [],
+  );
+  /* The net is back: try once, by itself. */
+  const was = useRef(net);
+  useEffect(() => {
+    if (net && !was.current && kind === 'failed') void go();
+    was.current = net;
+  }, [net, kind, go]);
+
   const mark: ReactNode =
     kind === 'lost' ? (
-      <Trio lean={lean} drop={lay !== 'a' && lean ? 1 : 0} />
+      <Trio lean={lean} drop={lay !== 'a' && lean ? -1 : 0} />
     ) : kind === 'denied' ? (
       <Shut />
     ) : kind === 'failed' ? (
-      <Ring
-        state={
-          phase === 'asking' ? 'trying' : phase === 'back' ? 'whole' : 'open'
-        }
-      />
-    ) : kind === 'suspended' ? (
-      <Bars
-        state={
-          phase === 'asking' ? 'asking' : phase === 'back' ? 'open' : 'still'
-        }
-      />
+      <Ring state={busy ? 'trying' : cut ? 'dark' : 'open'} />
+    ) : kind === 'none' ? (
+      <Blank state={busy ? 'asking' : 'still'} />
     ) : (
-      <Blank
-        state={
-          phase === 'asking' ? 'asking' : phase === 'back' ? 'full' : 'still'
-        }
-      />
+      <Bars state={busy ? 'asking' : 'still'} />
     );
-
-  const again =
-    times > 0 && kind === 'failed'
-      ? w.still
-      : times > 0 && kind === 'suspended'
-        ? w.stillStopped
-        : times > 0 && kind === 'none'
-          ? w.stillNone
-          : say.title;
-  const busy = phase === 'asking';
+  const title =
+    times > 0 && !cut
+      ? kind === 'failed'
+        ? w.still
+        : kind === 'suspended'
+          ? w.stillStopped
+          : kind === 'none'
+            ? w.stillNone
+            : say.title
+      : say.title;
+  const doing = kind === 'failed' ? w.trying : w.checking;
+  /* From the ghost, the act lies towards the words. */
+  const side = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0.001;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
-  const words = (
-    <div className="sy-words">
-      <h1 tabIndex={-1}>{again}</h1>
-      <p>{say.body}</p>
-      <div className="sy-acts">
-        <button
-          type="button"
-          aria-disabled={busy || undefined}
-          onClick={() => void go()}
-          onPointerEnter={() => setLean(toWords || 0.001)}
-          onPointerLeave={() => setLean(0)}
-          onFocus={() => setLean(toWords || 0.001)}
-          onBlur={() => setLean(0)}
-          className={cn(
-            buttonVariants({ size: 'xl', shape: 'capsule' }),
-            'sy-act max-lg:min-h-11 max-lg:min-w-11',
-          )}
-        >
-          {/* Both words hold the place, so the button never changes its width under the finger. */}
-          <span className="sy-two" data-on={busy ? 'b' : 'a'}>
-            <span>
-              {say.act}
-              {tries(kind) ? null : <Fwd size={18} aria-hidden />}
-            </span>
-            {tries(kind) ? (
-              <span aria-hidden={!busy}>
-                {kind === 'failed' ? w.trying : w.checking}
-              </span>
-            ) : null}
-          </span>
-        </button>
-        {say.other ? (
-          <button
-            type="button"
-            onClick={onOther}
-            className="sy-other max-lg:min-h-11"
-          >
-            {say.other}
-          </button>
-        ) : null}
-      </div>
-      <span role="status" className="sr-only">
-        {busy
-          ? kind === 'failed'
-            ? w.trying
-            : w.checking
-          : times > 0
-            ? `${again} (${times})`
-            : ''}
-      </span>
-    </div>
-  );
+  const place = lay === 'c' && !alone;
 
   return (
     <main
@@ -147,10 +155,23 @@ export function StateView({ kind, lay, ask, onAct, onOther, alone }: Props) {
       data-lay={lay}
       data-kind={kind}
       data-alone={alone || undefined}
-      data-back={phase === 'back' || undefined}
       data-state-page
     >
-      {lay === 'c' && !alone ? (
+      {alone ? (
+        <header className="sy-top">
+          <span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- fixed local mark */}
+            <img src="/lifter-logo.png" alt="" width={32} height={32} />
+            <b lang="en">LIFTER</b>
+          </span>
+          {who ? (
+            <small>
+              {w.signedIn} <bdi>{who}</bdi>
+            </small>
+          ) : null}
+        </header>
+      ) : null}
+      {place ? (
         <header className="sy-place">
           <span>
             <Users size={20} aria-hidden />
@@ -159,10 +180,52 @@ export function StateView({ kind, lay, ask, onAct, onOther, alone }: Props) {
         </header>
       ) : null}
       <div className="sy-stage">
-        <div className="sy-art">{mark}</div>
-        {words}
+        <div className="sy-words">
+          <h1 tabIndex={-1}>{title}</h1>
+          <p>{say.body}</p>
+          <div className="sy-acts">
+            <button
+              type="button"
+              aria-disabled={busy || undefined}
+              onClick={() => void go()}
+              onPointerEnter={() => setLean(side)}
+              onPointerLeave={() => setLean(0)}
+              onFocus={() => setLean(side)}
+              onBlur={() => setLean(0)}
+              className={cn(
+                buttonVariants({ size: 'xl', shape: 'capsule' }),
+                'sy-act max-lg:min-h-11 max-lg:min-w-11',
+              )}
+            >
+              {/* Both words hold the place: the button keeps its width under the finger. */}
+              <span className="sy-two" data-on={busy ? 'b' : 'a'}>
+                <span>
+                  {say.act}
+                  {name && kind === 'other' ? <bdi>{name}</bdi> : null}
+                  {way ? null : <Fwd size={18} aria-hidden />}
+                </span>
+                {way ? <span aria-hidden={!busy}>{doing}</span> : null}
+              </span>
+            </button>
+            {say.other ? (
+              <button
+                type="button"
+                onClick={onOther}
+                className="sy-other max-lg:min-h-11"
+              >
+                {say.other}
+              </button>
+            ) : null}
+          </div>
+          <span role="status" className="sr-only">
+            {busy ? doing : times > 0 ? `${title} (${times})` : ''}
+          </span>
+        </div>
+        <div className="sy-art" ref={art}>
+          {mark}
+        </div>
       </div>
-      {lay === 'c' && !alone ? (
+      {place ? (
         <div className="sy-rows" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
             <span key={i}>
@@ -174,5 +237,77 @@ export function StateView({ kind, lay, ask, onAct, onOther, alone }: Props) {
         </div>
       ) : null}
     </main>
+  );
+}
+
+/** One part of a page that didn't come. The page around it goes on; the same ring, as small as the part. */
+export function PartFailed({
+  title,
+  ask,
+  onBack,
+}: {
+  title?: string;
+  ask: () => Promise<boolean>;
+  onBack?: () => void;
+}) {
+  const { locale } = useShellCopy();
+  const w = stateWords[locale];
+  const [busy, setBusy] = useState(false);
+  const [times, setTimes] = useState(0);
+  return (
+    <div className="sy-part" role="alert">
+      <Ring state={busy ? 'trying' : 'open'} />
+      <p>{title ?? w.part}</p>
+      <button
+        type="button"
+        aria-disabled={busy || undefined}
+        className="sy-part-act max-lg:min-h-11"
+        onClick={async () => {
+          if (busy) return;
+          setBusy(true);
+          const ok = await ask().catch(() => false);
+          setBusy(false);
+          if (ok) onBack?.();
+          else setTimes((n) => n + 1);
+        }}
+      >
+        <span className="sy-two" data-on={busy ? 'b' : 'a'}>
+          <span>{w.failed.act}</span>
+          <span aria-hidden={!busy}>{w.trying}</span>
+        </span>
+      </button>
+      <span role="status" className="sr-only">
+        {busy ? w.trying : times > 0 ? `${w.still} (${times})` : ''}
+      </span>
+    </div>
+  );
+}
+
+/** Under a page's own placeholder. Silent for as long as waiting is ordinary. */
+export function Slow({
+  after = 8000,
+  again,
+}: {
+  after?: number;
+  again: () => void;
+}) {
+  const { locale } = useShellCopy();
+  const w = stateWords[locale];
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), after);
+    return () => clearTimeout(t);
+  }, [after]);
+  return (
+    <div role="status">
+      {late ? (
+        <div className="sy-slow">
+          {w.slow}
+          <button type="button" className="sy-part-act" onClick={again}>
+            {w.failed.act}
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
