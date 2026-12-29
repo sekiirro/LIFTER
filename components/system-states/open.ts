@@ -1,73 +1,69 @@
 import { cubicBezier } from 'framer-motion';
 
 /**
- * Access is back: the page comes through the drawing. The state is already gone and the page is real and usable from its
- * first frame; this only uncovers it, through the rolled up door or out of the pass's own strip.
+ * The page is there again. It stands ready and usable from its first frame; what was here before lies over it as a copy
+ * and gives way: from the rolled up door, from the pass's own strip, or, after a page that didn't load, all at once.
  */
-const MS = 760;
 const ROLL = cubicBezier(0.4, 0, 0.2, 1);
-const GROW = cubicBezier(0.7, 0, 0.15, 1);
+const GROW = cubicBezier(0.6, 0, 0.2, 1);
 
-export type Way = 'door' | 'strip';
+export type Way = 'door' | 'strip' | 'plain';
+const MS: Record<Way, number> = { door: 920, strip: 760, plain: 200 };
+const HOLE = { door: '[data-inside]', strip: '[data-strip]' } as const;
 export type Opening = {
   way: Way;
-  /** Where the page is first seen, on the screen. */
-  hole: DOMRect;
-  art: HTMLElement;
-  host: Element;
-};
-const HOLE: Record<Way, string> = {
-  door: '[data-inside]',
-  strip: '[data-strip]',
+  copy: HTMLElement;
+  box: DOMRect;
+  hole: DOMRect | null;
 };
 
-/** Taken while the drawing still stands. `host` is what holds the page now and will hold the next one. */
+const ground = (from: Element | null) => {
+  for (let e = from; e; e = e.parentElement) {
+    const c = getComputedStyle(e).backgroundColor;
+    if (c && c !== 'transparent' && !/, 0\)$|\/ 0\)$/.test(c)) return c;
+  }
+  return 'Canvas';
+};
+
+/** Taken while the state still stands. `inside`: which part of the drawing the page comes through. */
 export function takeOpening(
   way: Way,
-  form: HTMLElement,
+  page: HTMLElement,
   inside = '',
 ): Opening | null {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const hole = form.querySelector(`${inside} ${HOLE[way]}`.trim());
-  if (!hole) return null;
-  const host =
-    form.closest('[data-state-page]')?.closest('#po-content') ?? document.body;
-  const box = form.getBoundingClientRect();
-  const art = form.cloneNode(true) as HTMLElement;
-  /* The copy leaves the page's own scope, so it takes its size and colours along. */
-  const css = getComputedStyle(form);
-  for (const name of ['--k', '--tint-1', '--tint-2'])
-    art.style.setProperty(name, css.getPropertyValue(name));
-  for (const x of art.querySelectorAll('.sy-shade, .sy-deeper')) x.remove();
-  const door = art.querySelector<SVGElement>(`${inside} ${HOLE[way]}`.trim());
-  if (door && way === 'door') door.style.opacity = '0';
-  Object.assign(art.style, {
-    position: 'absolute',
-    margin: '0',
+  const box = page.getBoundingClientRect();
+  const at = way === 'plain' ? null : `${inside} ${HOLE[way]}`.trim();
+  const hole = at
+    ? (page.querySelector(at)?.getBoundingClientRect() ?? null)
+    : null;
+  if (at && !hole) return null;
+  const copy = page.cloneNode(true) as HTMLElement;
+  /* The copy leaves the page's own scope, so it takes the gym's colours along. */
+  const css = getComputedStyle(page);
+  for (const name of ['--c-mid', '--c-deep', '--c-lit'])
+    copy.style.setProperty(name, css.getPropertyValue(name));
+  copy.removeAttribute('data-state-page');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.inert = true;
+  if (inside) copy.dataset.through = inside;
+  for (const x of copy.querySelectorAll('[role=status], [id]:not(svg *)'))
+    x.remove();
+  copy.classList.add('sy-leaving');
+  Object.assign(copy.style, {
     left: `${box.left}px`,
     top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    background: ground(page),
   });
-  if (inside) art.dataset.through = inside;
-  return { way, hole: hole.getBoundingClientRect(), art, host };
+  return { way, copy, box, hole };
 }
 
-export function open({ way, hole, art, host }: Opening) {
-  const page = host as HTMLElement;
-  const to = page.getBoundingClientRect();
-  /* Outside the body, which may be what is being uncovered; inside the page's own edges, so no menu is crossed. */
-  const frame = document.createElement('div');
-  const top = Math.max(0, to.top);
-  frame.className = 'sy-leaving';
-  frame.style.left = `${to.left}px`;
-  frame.style.top = `${top}px`;
-  frame.style.width = `${to.width}px`;
-  art.style.left = `${parseFloat(art.style.left) - to.left}px`;
-  art.style.top = `${parseFloat(art.style.top) - top}px`;
-  frame.append(art);
-  document.documentElement.append(frame);
-
-  const roll = art.querySelector<SVGGElement>(
-    `${art.dataset.through ?? ''} [data-roll]`.trim(),
+export function open({ way, copy, box, hole }: Opening) {
+  document.documentElement.append(copy);
+  const roll = copy.querySelector<SVGGElement>(
+    `${copy.dataset.through ?? ''} [data-roll]`.trim(),
   );
   const full = Number(roll?.dataset.roll ?? 0) + 4;
   const from = -Number(
@@ -75,26 +71,37 @@ export function open({ way, hole, art, host }: Opening) {
       roll?.getAttribute('transform') ?? '',
     )?.[1] ?? 0,
   );
+  const words = [
+    ...copy.querySelectorAll<HTMLElement>('.sy-stack > :not(.sy-art)'),
+  ];
   const mix = (a: number, b: number, p: number) => a + (b - a) * p;
   const part = (t: number, a: number, b: number) =>
     Math.min(1, Math.max(0, (t - a) / (b - a)));
   const at = (t: number) => {
-    const rolled = way === 'door' ? ROLL(part(t, 0, 0.44)) : 1;
-    const p = GROW(part(t, way === 'door' ? 0.3 : 0.12, 1));
-    roll?.setAttribute('transform', `translate(0 ${-mix(from, full, rolled)})`);
-    page.style.clipPath = `inset(${mix(hole.top - to.top, 0, p)}px ${mix(to.right - hole.right, 0, p)}px ${mix(to.bottom - hole.bottom, 0, p)}px ${mix(hole.left - to.left, 0, p)}px round ${way === 'strip' ? 6 * (1 - p) : 0}px)`;
-    art.style.opacity = String(1 - part(p, 0.02, 0.3));
+    if (!hole) return void (copy.style.opacity = String(1 - t));
+    const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.42))) : 0;
+    roll?.setAttribute('transform', `translate(0 ${-rolled})`);
+    const p = GROW(part(t, way === 'door' ? 0.3 : 0.08, 1));
+    /* Through the door only as far as it is up. */
+    const lift = way === 'door' ? Math.min(1, rolled / (full - 4)) : 1;
+    const w = box.width;
+    const h = box.height;
+    const l = mix(hole.left - box.left, 0, p);
+    const r = mix(hole.right - box.left, w, p);
+    const b = mix(hole.bottom - box.top, h, p);
+    const top = mix(hole.bottom - hole.height * lift - box.top, 0, p);
+    copy.style.clipPath = `path(evenodd, "M0 0H${w}V${h}H0ZM${l} ${top}H${r}V${b}H${l}Z")`;
+    for (const x of words) x.style.opacity = String(1 - part(t, 0.12, 0.5));
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */
   let began = 0;
   const step = (now: number) => {
     began ||= now;
-    const t = Math.min(1, (now - began) / MS);
+    const t = Math.min(1, (now - began) / MS[way]);
     at(t);
-    if (t < 1 && page.isConnected) return void requestAnimationFrame(step);
-    page.style.clipPath = '';
-    frame.remove();
+    if (t < 1) return void requestAnimationFrame(step);
+    copy.remove();
   };
   requestAnimationFrame(() => requestAnimationFrame(step));
 }

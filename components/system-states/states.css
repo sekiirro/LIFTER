@@ -154,8 +154,14 @@
 .sy-two > span {
   grid-area: 1/1;
   transition:
-    opacity 160ms,
+    opacity 120ms 70ms,
     translate 220ms var(--out);
+}
+.sy-two[data-on='a'] > span:last-child,
+.sy-two[data-on='b'] > span:first-child {
+  transition:
+    opacity 80ms,
+    translate 160ms var(--out);
 }
 .sy-two[data-on='a'] > span:last-child {
   opacity: 0;
@@ -170,8 +176,11 @@
   display: block;
   block-size: 24px;
   margin-block-start: 12px;
-  font: 400 14px/24px var(--font-sans);
+  font: 400 15px/24px var(--font-sans);
   color: var(--label-2);
+}
+.sy-when:lang(ar) {
+  font-size: 16px;
 }
 .sy-new {
   animation: sy-new 220ms var(--out) backwards;
@@ -211,9 +220,6 @@
 }
 .sy-s {
   fill: #e3e3e3;
-}
-.sy-deeper {
-  fill: rgb(0 0 0 / 0.16);
 }
 .sy-inside {
   fill: #c3c8c3;
@@ -264,6 +270,8 @@
   opacity: 0;
 }
 .sy-dash {
+  stroke: var(--tint-1);
+  stroke-width: 2.4;
   stroke-dasharray: 7 5;
 }
 .sy-dash[data-asking] {
@@ -291,7 +299,7 @@
   inset-block-end: -8px;
 }
 [data-form='sheet-small'] {
-  --k: 0.36;
+  --k: 0.42;
   margin-inline-end: 4px;
 }
 
@@ -458,24 +466,25 @@
     transform: translateY(-9px);
   }
 }
-.sy-looks-up {
-  animation: sy-looks-up 700ms 320ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+.sy-lies-down {
+  animation: sy-lies-down 620ms 260ms var(--out) backwards;
 }
-@keyframes sy-looks-up {
+@keyframes sy-lies-down {
   from {
-    transform: translateY(44px);
+    opacity: 0;
+    transform: translate(18px, -26px);
   }
 }
 .sy-leaving * {
   animation: none !important;
 }
 
-/* A copy of the drawing on its way out, over the page that is already there. */
-.sy-leaving {
+/* A copy of the state, over the page that is already there. */
+.sy.sy-leaving {
   position: fixed;
   z-index: 28;
-  inset-block-end: 0;
-  overflow: clip;
+  min-block-size: 0;
+  margin: 0;
   pointer-events: none;
 }
 
@@ -668,7 +677,7 @@
   }
 }
 
-/* Sample page around a failed part (showcase only). */
+/* Sample page around a failed part, and one around an empty one (showcase only). */
 .sy-sample-part {
   padding: 32px;
 }
@@ -676,8 +685,39 @@
   margin: 0 0 24px;
   font: 700 32px/44px var(--font-sans);
 }
-.sy-sample-part section {
-  max-inline-size: 560px;
+.sy-sample-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 20px;
+  max-inline-size: 1240px;
+}
+.sy-sample-grid > section,
+.sy-sample-grid > ul {
+  margin: 0;
+  padding: 0;
   border-radius: 20px;
   background: var(--bg-grouped-secondary);
+  list-style: none;
+}
+.sy-sample-grid li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  font: 400 17px/28px var(--font-sans);
+}
+.sy-sample-grid li + li {
+  border-block-start: 1px solid var(--separator);
+}
+.sy-sample-grid li span {
+  color: var(--label-2);
+}
+@media (max-width: 1023px) {
+  .sy-sample-part {
+    padding: 20px;
+  }
+  .sy-sample-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

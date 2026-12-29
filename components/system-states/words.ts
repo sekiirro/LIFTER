@@ -15,6 +15,8 @@ export type StateWords = {
   stopped: string;
   /** On a dead link to a client, inside a frame that has a search. */
   find: string;
+  /** The same, where no frame stands around it. */
+  outside: string;
   /** Tried twice, and it still isn't there. */
   later: string;
   /** When it was last tried: the one new thing a fruitless try can tell. */
@@ -79,6 +81,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: 'الدخول ليه متوقف',
     find: 'دوّر على العميل',
+    outside: 'جرّب تاني. لو فضلت كده، ارجع للرئيسية.',
     later: 'اللي اتسجّل محفوظ. سيبها شوية وجرّب، أو كمّل من الرئيسية.',
     tried: 'آخر محاولة',
     itself: 'وكل ما ترجع للصفحة دي هنشوف لوحدنا.',
@@ -88,7 +91,7 @@ export const stateWords: Record<Locale, StateWords> = {
     checking: 'بنشوف…',
     stillStopped: 'لسه متوقف',
     stillNone: 'لسه مش مربوط بجيم',
-    slow: 'الصفحة بتاخد وقت أطول من العادي.',
+    slow: 'لسه بتتحمّل، واخدة وقت أطول.',
     home: 'الرئيسية',
     goBack: 'ارجع',
     part: 'الجزء ده ماتحمّلش',
@@ -139,6 +142,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: 'Access is stopped',
     find: 'Search for the client',
+    outside: 'Try again. If it stays like this, go back to Home.',
     later:
       'What you saved is safe. Give it a little while, or carry on from Home.',
     tried: 'Last tried',
@@ -149,7 +153,7 @@ export const stateWords: Record<Locale, StateWords> = {
     checking: 'Checking…',
     stillStopped: 'Still stopped',
     stillNone: 'Still no gym connected',
-    slow: 'This page is taking longer than usual.',
+    slow: 'Still loading. It’s taking longer than usual.',
     home: 'Home',
     goBack: 'Go back',
     part: 'This part didn’t load',

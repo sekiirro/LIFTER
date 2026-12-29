@@ -65,6 +65,7 @@ export function Try({
   children: ReactNode;
 }) {
   const { locale } = useShellCopy();
+  const ar = locale === 'ar';
   const [now, setNow] = useState<'waiting' | 'state' | 'page' | 'gone'>(
     scene === 'journey' || scene === 'waiting' ? 'waiting' : 'state',
   );
@@ -84,34 +85,54 @@ export function Try({
     return framed(
       <main className="sy-sample-part">
         <h1>{locale === 'ar' ? 'الفريق' : 'Team'}</h1>
-        <section>
-          <PartFailed
-            title={
-              locale === 'ar'
-                ? 'شغل المدربين ماتحمّلش'
-                : 'Your coaches’ work didn’t load'
-            }
-            ask={async () => {
-              await wait(1400);
-              return ++tries.current > 1;
-            }}
-            onBack={() => setNow('page')}
+        <div className="sy-sample-grid">
+          <section>
+            <PartFailed
+              title={
+                locale === 'ar'
+                  ? 'شغل المدربين ماتحمّلش'
+                  : 'Your coaches’ work didn’t load'
+              }
+              ask={async () => {
+                await wait(1400);
+                return ++tries.current > 1;
+              }}
+              onBack={() => setNow('page')}
+            />
+          </section>
+          <Beside
+            rows={[
+              ['Karim Mahmoud', ar ? '18 عميل' : '18 clients'],
+              ['Yasmin Ali', ar ? '22 عميل' : '22 clients'],
+              ['Omar Samy', ar ? '11 عميل' : '11 clients'],
+            ]}
           />
-        </section>
+        </div>
       </main>,
     );
   if (scene === 'empty')
     return framed(
       <main className="sy-sample-part">
         <h1>{locale === 'ar' ? 'المتابعات' : 'Check-ins'}</h1>
-        <NothingYet
-          title={locale === 'ar' ? 'مفيش متابعات لسه' : 'No check-ins yet'}
-          body={
-            locale === 'ar'
-              ? 'أول متابعة هتظهر هنا.'
-              : 'The first check-in will show here.'
-          }
-        />
+        <div className="sy-sample-grid">
+          <section>
+            <NothingYet
+              title={locale === 'ar' ? 'مفيش متابعات لسه' : 'No check-ins yet'}
+              body={
+                locale === 'ar'
+                  ? 'أول متابعة هتظهر هنا.'
+                  : 'The first check-in will show here.'
+              }
+            />
+          </section>
+          <Beside
+            rows={[
+              [ar ? 'الباقة' : 'Package', 'Pro'],
+              [ar ? 'المدرب' : 'Coach', 'Karim Mahmoud'],
+              [ar ? 'بدأ' : 'Started', ar ? 'امبارح' : 'Yesterday'],
+            ]}
+          />
+        </div>
       </main>,
     );
   if (now === 'waiting')
@@ -158,6 +179,20 @@ export function Try({
     </>
   ) : (
     framed(view)
+  );
+}
+
+/** What else such a page holds, so that a part is seen as a part. */
+function Beside({ rows }: { rows: [string, string][] }) {
+  return (
+    <ul>
+      {rows.map(([a, b]) => (
+        <li key={a}>
+          <bdi>{a}</bdi>
+          <span>{b}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -16,10 +16,10 @@ import { useShellCopy } from '../shell/wo/hooks';
 import {
   Closed,
   Drawers,
+  Log,
   Lost,
   NextDoor,
   Pass,
-  Peek,
   Plug,
   Sheet,
 } from './marks';
@@ -29,8 +29,9 @@ import './states.css';
 
 export type Kind =
   'lost' | 'denied' | 'failed' | 'suspended' | 'other' | 'none';
-/** Where the page comes back through the drawing. After "couldn't load" it is simply there. */
+/** How the page comes back: through the drawing, or, after "couldn't load", plainly. */
 const WAYS: Partial<Record<Kind, Way>> = {
+  failed: 'plain',
   suspended: 'door',
   other: 'door',
   none: 'strip',
@@ -109,14 +110,14 @@ export function StateView({
   const art = useRef<HTMLDivElement>(null);
   const opening = useRef<Opening | null>(null);
   const way = WAYS[kind];
-  const tries = kind === 'failed' || !!way;
+  const tries = !!way;
   const cut = kind === 'failed' && !net;
   const say = cut ? w.offline : w[kind];
 
   const leave = useCallback(
     (through?: string) => {
-      const form = art.current?.querySelector<HTMLElement>('.sy-form');
-      if (way && form) opening.current = takeOpening(way, form, through);
+      const page = art.current?.closest<HTMLElement>('[data-state-page]');
+      if (way && page) opening.current = takeOpening(way, page, through);
     },
     [way],
   );
@@ -170,7 +171,7 @@ export function StateView({
   }, [net, kind, go]);
 
   /* Whoever waits for LIFTER goes away to ask, and comes back. Coming back is the question: a read, never a write. */
-  const waits = !!way;
+  const waits = !!way && way !== 'plain';
   const last = useRef(0);
   useEffect(() => {
     if (!waits) return;
@@ -223,8 +224,15 @@ export function StateView({
   const asks = tries && !second;
   const named = second && stopped;
   const heading = named && !times ? w.stopped : title;
+  /* Outside the product nothing is known about what was saved, so nothing is said about it. */
   const body =
-    kind === 'failed' && !cut && !joined && times > 1 ? w.later : say.body;
+    kind === 'failed' && !cut
+      ? alone
+        ? w.outside
+        : times > 1
+          ? w.later
+          : say.body
+      : say.body;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const near = {
     onPointerEnter: (e: React.PointerEvent) =>
@@ -351,7 +359,7 @@ export function NothingYet({ title, body }: { title: string; body: string }) {
     <section className="sy sy-within" role="status">
       <div className="sy-stack">
         <div className="sy-art">
-          <Peek />
+          <Log />
         </div>
         <h2>{title}</h2>
         <p>{body}</p>
