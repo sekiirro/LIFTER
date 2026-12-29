@@ -163,7 +163,7 @@ describe('fitColumns', () => {
       first,
     );
     expect(untouched.find((c) => c.id === 'client')?.track).toBe(
-      'minmax(256px, 306px)',
+      'minmax(var(--fit-client, 256px), 306px)',
     );
     const sized = fitColumns(
       resolveColumns(
@@ -172,6 +172,6 @@ describe('fitColumns', () => {
       first,
     );
     expect(sized.find((c) => c.id === 'client')?.track).toBe('320px');
-    expect(sized.find((c) => c.id === 'expiry')?.min).toBe(282);
+    expect(sized.find((c) => c.id === 'expiry')?.min).toBe(270);
   });
 });

@@ -1056,6 +1056,142 @@
     block-size: auto;
   }
 }
+/* A small laptop: the list measures itself, not the window, so a closed menu gives the room back. */
+.ct-po .ct-scroll {
+  container: clients / inline-size;
+}
+.ct-action-dots {
+  display: none;
+}
+@media (min-width: 768px) {
+  /* Wider columns or more of them scroll under the row's own actions. */
+  .ct-po .ct-cell-actions {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 2;
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: flex-end;
+    background: linear-gradient(var(--ct-row-bg) 0 0) padding-box;
+  }
+  .ct-po .ct-head .ct-cell-actions {
+    background: var(--bg-grouped-secondary);
+  }
+}
+@container clients (min-width: 700px) and (max-width: 1140px) {
+  .ct-po .ct-table {
+    --fit-actions: 36px;
+    --fit-trainer: 160px;
+    --fit-expiry: 262px;
+    --ct-gap: 10px !important;
+  }
+  .ct-po .ct-body .ct-action {
+    inline-size: 36px;
+    min-block-size: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ct-po .ct-body .ct-action > span {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+  .ct-po .ct-action-icon,
+  .ct-po .ct-trainer-btn > svg {
+    display: none;
+  }
+  .ct-po .ct-action-dots {
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+/* Smaller still: the words of the term stay whole and its drawing waits in the client's file, as on a phone. */
+@container clients (min-width: 700px) and (max-width: 1050px) {
+  .ct-po .ct-table {
+    --fit-client: 256px;
+    --fit-urgency: 154px;
+    --fit-status: 100px;
+    --fit-expiry: 136px;
+    --fit-trainer: 124px;
+  }
+  .ct-po .ct-row {
+    padding-inline: 16px;
+  }
+  .ct-po :is(.tw-term, .ct-body [data-col='trainer'] .face) {
+    display: none;
+  }
+}
+/* The exact last day, one press away on a phone. */
+.tw-lead {
+  display: contents;
+}
+.tw-when {
+  display: none;
+}
+@media (max-width: 767px) {
+  .tw-lead {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .tw-when {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: 18px;
+    block-size: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--label-2-solid);
+  }
+  /* The words and the arrow are one place for the thumb. */
+  .tw-when::after {
+    position: absolute;
+    inset: -13px -8px;
+    content: '';
+  }
+  .tw-when:focus-visible {
+    outline: none;
+  }
+  .tw-when:focus-visible::after {
+    border-radius: var(--radius-md);
+    outline: 2px solid var(--ring);
+  }
+  .tw-when svg {
+    transition: rotate 200ms var(--ease);
+  }
+  .tw-when[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+  .ct-po .tw-term-cell [data-last][data-open] {
+    display: block;
+    order: 1;
+    inline-size: 100%;
+    animation: tw-last 200ms var(--ease) backwards;
+  }
+}
+@keyframes tw-last {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-when svg {
+    transition: none;
+  }
+  .ct-po .tw-term-cell [data-last][data-open] {
+    animation: none;
+  }
+}
 /* Nobody yet, and nothing read: the same words and corners as a list that has people. */
 .cx-list .ct-empty {
   border-radius: var(--radius-2xl);
