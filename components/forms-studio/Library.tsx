@@ -459,6 +459,12 @@ function Row({
               {ar ? 'فيها: ' : 'Has: '}
               {inside}
             </>
+          ) : form.shut ? (
+            <strong className="fr-shut">
+              {ar
+                ? 'العملاء مش قادرين يفتحوها. انشرها تاني.'
+                : 'Clients cannot open it. Publish it again.'}
+            </strong>
           ) : form.live ? (
             tell(form.rule, clients, today, lang)
           ) : ar ? (

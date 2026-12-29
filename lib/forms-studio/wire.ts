@@ -1,6 +1,7 @@
 /** The studio's facts the way the database keeps them, and the way a coach reads them. Pure, no I/O. */
 import type { StaffFormDraft } from '../forms/staff-contracts';
 import type { FormAnswerSet } from '../forms/types';
+import { housed, refused } from './check';
 import { addDays, type Day } from './dates';
 import type { DeliveryClient, Moment, Rule } from './delivery';
 import type { StudioForm } from './model';
@@ -201,11 +202,13 @@ export function formOf(
     : stored
       ? ruleOf(stored, facts.today)
       : null;
+  const live = s.liveVersion
+    ? draftOf(s.id, s.liveVersion, s.live ?? s.draft)
+    : null;
   return {
-    draft: draftOf(s.id, s.revision, s.draft),
-    live: s.liveVersion
-      ? draftOf(s.id, s.liveVersion, s.live ?? s.draft)
-      : null,
+    draft: housed(draftOf(s.id, s.revision, s.draft)),
+    live,
+    ...(live && refused(live) ? { shut: true } : {}),
     publishedOn: s.publishedOn ?? null,
     editedOn: s.editedOn,
     rule,

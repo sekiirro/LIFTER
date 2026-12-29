@@ -243,6 +243,13 @@ export function Editor({ form }: { form: StudioForm }) {
               </button>
             ) : null}
           </p>
+          {form.shut ? (
+            <p className="fr-shut" role="status">
+              {ar
+                ? 'العملاء مش قادرين يفتحوا اللي منشور. راجعها وانشرها تاني.'
+                : 'Clients cannot open the published form. Check it and publish it again.'}
+            </p>
+          ) : null}
         </div>
         {phone ? (
           <div className="fr-ed-head-end">

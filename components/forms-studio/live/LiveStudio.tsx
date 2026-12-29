@@ -609,6 +609,7 @@ function LiveScope({
         change(id, (f) => ({
           ...f,
           live,
+          shut: false,
           publishedOn: today,
           removable: false,
           sends,

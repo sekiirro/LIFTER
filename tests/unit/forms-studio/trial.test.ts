@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { trialOf } from '../../../lib/forms-studio/check';
+import { housed, refused, trialOf } from '../../../lib/forms-studio/check';
 import type { StaffFormDraft } from '../../../lib/forms/staff-contracts';
 
 const draft = (questions: StaffFormDraft['questions']): StaffFormDraft => ({
+  id: 'form',
+  deadlineDays: 3,
+  status: 'draft',
+  revision: 1,
   title: { ar: 'متابعة', en: 'Check-in' },
   sections: [{ id: 's', title: { ar: 'عام', en: 'General' } }],
   questions,
@@ -69,5 +73,20 @@ describe('the part of a draft a client could answer today', () => {
 
   it('ends when nothing is finished', () => {
     expect(trialOf(draft([choice('b', [])])).form.questions).toEqual([]);
+  });
+});
+
+describe('a published form that a client cannot open', () => {
+  const astray = { ...words('b'), sectionId: undefined as unknown as string };
+  it('is recognised, and a sound one is not', () => {
+    expect(refused(draft([words('a')]))).toBe(false);
+    expect(refused(draft([words('a'), astray]))).toBe(true);
+  });
+  it('gets its lost questions back into sight, ready to be published again', () => {
+    const mended = housed(draft([words('a'), astray]));
+    expect(mended.questions.map((q) => q.sectionId)).toEqual(['s', 's']);
+    expect(refused(mended)).toBe(false);
+    const sound = draft([words('a')]);
+    expect(housed(sound)).toBe(sound);
   });
 });

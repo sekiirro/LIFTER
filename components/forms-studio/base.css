@@ -832,6 +832,11 @@
   font: var(--t-body);
 }
 
+.fr-studio .fr-shut {
+  font-weight: 600;
+  color: var(--sys-red-text, var(--sys-red));
+}
+
 /* ── a form as a string ── */
 .fr-st {
   position: relative;
