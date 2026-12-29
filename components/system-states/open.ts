@@ -1,9 +1,11 @@
+import { cubicBezier } from 'framer-motion';
+
 /**
  * The page comes back through the mark. The state is already gone and the page is real and usable from its first frame;
  * this only uncovers it from where the light was: between the bars, inside the ring, out of the card.
  */
 const MS = 620;
-const EASE = 'cubic-bezier(0.77, 0, 0.175, 1)';
+const EASE = cubicBezier(0.77, 0, 0.175, 1);
 
 export type Way = 'ring' | 'bars' | 'card';
 export type Opening = {
@@ -48,79 +50,57 @@ export function takeOpening(way: Way, form: HTMLElement): Opening | null {
 }
 
 export function open({ way, box, art, host }: Opening) {
-  const to = host.getBoundingClientRect();
-  const timing = { duration: MS, easing: EASE, fill: 'both' } as const;
+  const page = host as HTMLElement;
+  const to = page.getBoundingClientRect();
   /* Outside the body, which may be what is being uncovered; inside the page's own edges, so no menu is crossed. */
   const frame = document.createElement('div');
+  const top = Math.max(0, to.top);
   frame.className = 'sy-leaving-frame';
   frame.style.left = `${to.left}px`;
-  frame.style.top = `${Math.max(0, to.top)}px`;
+  frame.style.top = `${top}px`;
   frame.style.width = `${to.width}px`;
   art.style.left = `${box.left - to.left}px`;
-  art.style.top = `${box.top - Math.max(0, to.top)}px`;
+  art.style.top = `${box.top - top}px`;
   frame.append(art);
   document.documentElement.append(frame);
+
   const x = box.left + box.width / 2 - to.left;
   const y = box.top + box.height / 2 - to.top;
-  let from: string, till: string;
-  if (way === 'ring') {
-    const r = (box.width / 2) * 0.65;
-    const far = Math.hypot(
-      Math.max(x, to.width - x),
-      Math.max(y, innerHeight - y),
-    );
-    from = `circle(${r}px at ${x}px ${y}px)`;
-    till = `circle(${far}px at ${x}px ${y}px)`;
-    art.animate(
-      [{ transform: 'none' }, { transform: `scale(${far / r})` }],
-      timing,
-    );
-    art.animate(
-      [{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }],
-      {
-        duration: MS * 0.72,
-        fill: 'both',
-      },
-    );
-  } else {
-    const w = way === 'bars' ? box.width * 0.28 : box.width;
-    const round = way === 'card' ? 28 : 0;
-    from = `inset(${y - box.height / 2}px ${to.width - x - w / 2}px ${to.height - y - box.height / 2}px ${x - w / 2}px round ${round}px)`;
-    till = 'inset(0px 0px 0px 0px round 0px)';
-    if (way === 'card')
-      art.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 260,
-        fill: 'both',
-      });
-    else
-      art.querySelectorAll<HTMLElement>('[data-side]').forEach((bar) =>
-        bar.animate(
-          [
-            { transform: 'none' },
-            {
-              transform: `translateX(${bar.dataset.side === 'left' ? -(box.left + box.width * 0.36) : innerWidth - box.left - box.width * 0.64}px)`,
-            },
-          ],
-          timing,
-        ),
+  const half = box.height / 2;
+  const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+  const bars = art.querySelectorAll<HTMLElement>('[data-side]');
+  /* The edge of the page and the edge of the mark are one edge, so both are set in the same frame. */
+  const at = (p: number) => {
+    if (way === 'ring') {
+      const r = half * 0.65;
+      const far = Math.hypot(
+        Math.max(x, to.width - x),
+        Math.max(y, innerHeight - to.top - y),
       );
-  }
-  const show = (host as HTMLElement).animate(
-    [{ clipPath: from }, { clipPath: till }],
-    { duration: MS, easing: EASE },
-  );
-  /* One clock, and it starts when the page has been painted once: building it takes the time it takes, and nothing of
-     the movement is lost to that. Until then the page is already in the opening. */
-  const all = [show, ...frame.getAnimations({ subtree: true })].filter(
-    (a) => !(a instanceof CSSTransition),
-  );
-  for (const a of all) a.pause();
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      const now = document.timeline.currentTime;
-      for (const a of all) a.startTime = now;
-    }),
-  );
-  const end = () => frame.remove();
-  show.finished.then(end, end);
+      const now = mix(r, far, p);
+      page.style.clipPath = `circle(${now}px at ${x}px ${y}px)`;
+      art.style.transform = `scale(${now / r})`;
+      art.style.opacity = String(Math.min(1, (1 - p) * 2.2));
+      return;
+    }
+    const w = way === 'bars' ? box.width * 0.28 : box.width;
+    const start = mix(x - w / 2, 0, p);
+    const end = mix(to.width - x - w / 2, 0, p);
+    page.style.clipPath = `inset(${mix(y - half, 0, p)}px ${end}px ${mix(to.height - y - half, 0, p)}px ${start}px round ${way === 'card' ? 28 * (1 - p) : 0}px)`;
+    if (way === 'card') art.style.opacity = String(Math.max(0, 1 - p * 5));
+    for (const bar of bars)
+      bar.style.transform = `translateX(${bar.dataset.side === 'left' ? start - (x - w / 2) : to.width - x - w / 2 - end}px)`;
+  };
+  at(0);
+  /* Building the page takes the time it takes. The movement begins with the first frame after that. */
+  let began = 0;
+  const step = (now: number) => {
+    began ||= now;
+    const t = Math.min(1, (now - began) / MS);
+    at(EASE(t));
+    if (t < 1 && page.isConnected) return void requestAnimationFrame(step);
+    page.style.clipPath = '';
+    frame.remove();
+  };
+  requestAnimationFrame(() => requestAnimationFrame(step));
 }
