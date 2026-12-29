@@ -19,12 +19,13 @@ returns text language sql immutable set search_path = '' as $$
     else p_name || ' · ' || p_days || case when p_days = 1 then ' day' else ' days' end end
 $$;
 
+-- Neither of the two definitions here uses parallel workers: a page asks several of these at once, and they share a small memory.
 -- What money is, once: a payment on the day it was recorded, a refund on its effective day, a payment taken back in its own month not at
 -- all. The gym's condition is written into the statement, so that the plan for one gym uses that gym's index.
 create function app_private.money_lines(p_workspace uuid, p_from date, p_to date)
 returns table (id uuid, kind text, workspace_id uuid, subscription_id uuid, obligation_id uuid, revision integer, source_id uuid,
   day date, paid_on date, amount_minor bigint, commission_minor bigint, currency text, rate numeric, egp numeric, share_egp numeric)
-language plpgsql stable security definer set search_path = '' set jit = off as $$
+language plpgsql stable security definer set search_path = '' set jit = off set max_parallel_workers_per_gather = 0 as $$
 begin
   return query execute replace(replace($q$
   with events as materialized (
@@ -263,7 +264,7 @@ end $$;
 create function app_private.money_open(p_workspace uuid, p_ids uuid[] default null)
 returns table (id uuid, workspace_id uuid, client_id uuid, subscription_id uuid, amount_minor bigint, currency text, due_on date, began date,
   package_version_id uuid, rate_bp integer)
-language plpgsql stable security definer set search_path = '' set jit = off as $$
+language plpgsql stable security definer set search_path = '' set jit = off set max_parallel_workers_per_gather = 0 as $$
 begin
   return query execute replace($q$
   select x.id, x.workspace_id, s.client_id, x.subscription_id, x.amount_minor::bigint, x.currency::text,
