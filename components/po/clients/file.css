@@ -369,3 +369,18 @@
     animation: none;
   }
 }
+
+/* The new controls are readable from the first frame; the blue light around them is what moves. */
+.pass-cool {
+  animation: cool-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cool-in {
+  from {
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-cool {
+    animation: none;
+  }
+}

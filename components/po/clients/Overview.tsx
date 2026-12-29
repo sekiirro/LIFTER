@@ -289,7 +289,11 @@ export function Overview({
                   ))}
                 </div>
               )}
-              {term.start && term.checkins.length > 0 && <Halved />}
+              {term.start && term.checkins.length > 0 && (
+                <Halved
+                  late={term.checkins.some((x) => weekState(x, NOW) === 'late')}
+                />
+              )}
             </div>
             {term.start ? (
               <Horizon
@@ -351,12 +355,13 @@ export function Overview({
   );
 }
 /** What the two halves of a week mean, where they stand. */
-export function Halved() {
+export function Halved({ late }: { late: boolean }) {
   const { t } = useSay();
   return (
     <p className="halved">
       <Disc s="answered" size={16} />
       {t('top: sent, bottom: reviewed', 'فوق: اتبعتت، تحت: اتراجعت')}
+      {late && t(', red: late', '، أحمر: متأخرة')}
     </p>
   );
 }

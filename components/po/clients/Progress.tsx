@@ -790,7 +790,9 @@ const Weeks = memo(function Weeks({
     <div className="wk" aria-hidden>
       <span>
         {t('Check-ins', 'المتابعات')}
-        <Halved />
+        <Halved
+          late={cells.some((k) => k.type === 'week' && k.state === 'late')}
+        />
       </span>
       <span dir="ltr">
         <svg width={W} height={34}>

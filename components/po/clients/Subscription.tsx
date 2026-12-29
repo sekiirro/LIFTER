@@ -44,7 +44,6 @@ import {
   day,
   isImeKey,
   Roll,
-  SPRING,
   useDrag,
   useKeys,
   useWide,
@@ -387,13 +386,7 @@ export function Subscription({ c }: { c: Client }) {
         <div className="pass-acts">
           {/* What was offered before is gone at once: two sets of buttons on one place can't be read. */}
           {cool !== null ? (
-            <motion.div
-              key="cool"
-              className="pass-cool"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={SPRING}
-            >
+            <div key="cool" className="pass-cool">
               <div className="cool-step">
                 <button
                   type="button"
@@ -450,7 +443,7 @@ export function Subscription({ c }: { c: Client }) {
                       'الخطط بتتقفل وقت التجميد، ومفيش متابعات مطلوبة.',
                     )}
               </small>
-            </motion.div>
+            </div>
           ) : (
             <motion.div
               key="acts"
