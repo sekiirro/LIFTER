@@ -1012,6 +1012,9 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  .ct-po .ct-body .ct-username span[dir='ltr'] {
+    text-align: match-parent;
+  }
 }
 /* Every tool on one height, in the words' own size. */
 .ct-po .ct-tool,
