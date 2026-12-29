@@ -13,6 +13,10 @@ export type LibraryDesk = {
   }[];
   hidden: LabFood[];
   mine: string[];
+  /** What the open gym put into the library, checked or not. */
+  ours: string[];
+  /** Unchecked foods of this person's other gyms. They have no place on this gym's page. */
+  elsewhere: string[];
 };
 
 type Numbers = {

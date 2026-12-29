@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Info } from 'lucide-react';
+import { Check, Info, Users } from 'lucide-react';
 import {
   memo,
   useCallback,
@@ -337,6 +337,12 @@ const Item = memo(function Item({
               {t('طعم تاني', more === 1 ? 'more flavour' : 'more flavours')}
             </span>
           ) : null}
+          {food.ours && (
+            <span className="gm-row-ours">
+              <Users size={14} strokeWidth={2.1} aria-hidden />
+              {t('من الجيم ده', 'from this gym')}
+            </span>
+          )}
           {food.team && (
             <span className="gm-quiet">
               {t('لسه متراجعتش', 'not checked yet')}
@@ -360,7 +366,7 @@ const Item = memo(function Item({
         ))}
       <span className="gm-sr">
         {answer.ok &&
-          `${kcal(valuesAt(food, answer.basis).kcal)} ${t('سعر', 'kcal')}، ${grams(valuesAt(food, answer.basis).protein)} ${t('جم بروتين', 'g protein')}`}
+          `${kcal(valuesAt(food, answer.basis).kcal)} ${t('سعر،', 'kcal,')} ${grams(valuesAt(food, answer.basis).protein)} ${t('جم بروتين', 'g protein')}`}
       </span>
     </li>
   );

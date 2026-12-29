@@ -575,7 +575,7 @@ export function VideoFilter({ onPress }: { onPress: () => void }) {
             className={place.video ? 'xlb-link' : 'xlb-quiet'}
           >
             {place.video
-              ? `${say[place.video]}, ${count(place.video)}`
+              ? `${say[place.video]}${t.comma}${count(place.video)}`
               : t.videos}
             <ChevronDown aria-hidden size={14} />
           </button>

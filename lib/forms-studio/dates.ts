@@ -60,11 +60,12 @@ export function count(
   en: [one: string, many: string],
   ar: [one: string, two: string, few: string, many: string],
 ): string {
-  if (lang === 'en') return n === 1 ? `1 ${en[0]}` : `${n} ${en[1]}`;
+  const said = n.toLocaleString('en-US');
+  if (lang === 'en') return n === 1 ? `1 ${en[0]}` : `${said} ${en[1]}`;
   if (n === 1) return ar[0];
   if (n === 2) return ar[1];
   const rest = n % 100;
-  return `${n} ${rest >= 3 && rest <= 10 ? ar[2] : ar[3]}`;
+  return `${said} ${rest >= 3 && rest <= 10 ? ar[2] : ar[3]}`;
 }
 export const clientsCount = (n: number, lang: Lang) =>
   n === 0

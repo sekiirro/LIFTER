@@ -44,7 +44,7 @@ export function Editor({ form }: { form: StudioForm }) {
     go,
     clients,
     today,
-    entries,
+    unread,
     canUndo,
     canRedo,
     save,
@@ -85,9 +85,7 @@ export function Editor({ form }: { form: StudioForm }) {
   const [publishing, setPublishing] = useState(false);
   const titleBox = useRef<HTMLTextAreaElement>(null);
   const questions = useRef<QuestionsApi | null>(null);
-  const fresh = entries.filter(
-    (e) => e.formId === draft.id && e.state === 'new',
-  ).length;
+  const fresh = unread(draft.id);
   const turn = useCallback(
     (to: Side) => {
       go({ view: to }, true);
@@ -149,6 +147,9 @@ export function Editor({ form }: { form: StudioForm }) {
       onSend={() => turn('send')}
     />
   );
+  const named = draft.title[lang] || draft.title[two];
+  /** Settled when the writing is over, so nothing moves under the finger that types. */
+  const [long, setLong] = useState(() => isLong(named));
   const [more, setMore] = useState(false);
   const act = (f: () => void) => () => {
     setMore(false);
@@ -161,7 +162,10 @@ export function Editor({ form }: { form: StudioForm }) {
   ];
   return (
     <>
-      <header className="fr-head fr-ed-head">
+      <header
+        className="fr-head fr-ed-head"
+        data-long={long || form.shut || undefined}
+      >
         <Pop
           open={staying}
           onOpenChange={(o) => {
@@ -214,7 +218,7 @@ export function Editor({ form }: { form: StudioForm }) {
           </div>
         </Pop>
         <div className="fr-head-words">
-          <h1 className="sr-only">
+          <h1 className="sr-only" tabIndex={-1}>
             {draft.title[lang] ||
               draft.title[two] ||
               (ar ? 'استمارة جديدة' : 'New form')}
@@ -229,6 +233,7 @@ export function Editor({ form }: { form: StudioForm }) {
               }
               aria-label={ar ? 'اسم الاستمارة' : 'Form name'}
               onChange={(e) => setTitle(lang, e.target.value)}
+              onBlur={() => setLong(isLong(named))}
               onEnter={() => questions.current?.write()}
             />
           </span>
@@ -241,6 +246,7 @@ export function Editor({ form }: { form: StudioForm }) {
               </button>
             ) : null}
           </p>
+          {form.shut ? <Shut form={form} /> : null}
         </div>
         {phone ? (
           <div className="fr-ed-head-end">
@@ -602,6 +608,28 @@ function Guide({
   );
 }
 
+/** Clients meet a closed door: why, where the lost questions stand now, and what opens it again. */
+function Shut({ form }: { form: StudioForm }) {
+  const { ar, lang } = useStudio();
+  const last = form.draft.sections.at(-1)?.title;
+  const place = last?.[lang] || last?.ar || last?.en;
+  const lost = form.lost ?? 0;
+  return (
+    <p className="fr-shut" role="status">
+      {ar
+        ? lost
+          ? `العملاء مش قادرين يفتحوها: ${questionsCount(lost, lang)} من غير قسم. ${lost === 1 ? 'مكانه' : 'مكانهم'} دلوقتي آخر «${place}». انشرها تاني.`
+          : 'العملاء مش قادرين يفتحوها. راجعها وانشرها تاني.'
+        : lost
+          ? `Clients cannot open it: ${questionsCount(lost, lang)} had no section. Now at the end of “${place}”. Publish it again.`
+          : 'Clients cannot open it. Check it and publish it again.'}
+    </p>
+  );
+}
+
+/** A name that would fill a phone's first screen on its own takes a line of its own, and a smaller one. */
+const isLong = (name: string) => name.length > 36;
+
 /** A form nobody has named yet, with nothing on its way in, begins at its name. */
 function Autofocus({
   n,
@@ -618,7 +646,8 @@ function Autofocus({
     once.current = true;
     if (!title && n === 0)
       window.setTimeout(() => {
-        if (document.activeElement === document.body) box.current?.focus();
+        const at = document.activeElement;
+        if (at === document.body || at?.tagName === 'H1') box.current?.focus();
       }, 120);
   }, [n, title, box]);
   return null;
