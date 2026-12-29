@@ -356,12 +356,16 @@ export function Unroll({
     mover.current ??= new Mover<Window>(shut, ['y', 'l', 'r', 'h']);
     if (still || (atOnce.current && !step)) mover.current.jump(open, parts());
     else {
-      /* One set of words at a time: the old ones are gone before the new ones come. */
+      /* One set of words at a time, on a surface that stays: the old ones are gone before the new ones come. */
       if (step)
-        panel.current!.animate(
-          { opacity: [0, 0, 1] },
-          { duration: 220, easing: 'ease-out' },
-        );
+        for (const words of [
+          ...head.current!.children,
+          ...[...panel.current!.children].slice(1),
+        ])
+          words.animate(
+            { opacity: [0, 0, 1] },
+            { duration: 200, easing: 'ease-out' },
+          );
       /* A pointer that only happens to be in the way chooses nothing. */
       const d = dialog.current!;
       d.dataset.moving = '';
