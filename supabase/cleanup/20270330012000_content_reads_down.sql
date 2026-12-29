@@ -1,4 +1,4 @@
--- Puts the reads back exactly as they were before 20270330008000. No stored data is touched.
+-- Puts the reads back exactly as they were before 20270330012000. No stored data is touched.
 begin;
 drop function public.read_form_replies(uuid, uuid, uuid, integer);
 drop function public.read_forms_studio(uuid, boolean);
@@ -214,6 +214,6 @@ AS $function$
   ) plan
   where c.workspace_id = p_workspace_id and c.approval_state = 'approved'
 $function$;
-delete from supabase_migrations.schema_migrations where version = '20270330008000';
+delete from supabase_migrations.schema_migrations where version = '20270330012000';
 notify pgrst, 'reload schema';
 commit;
