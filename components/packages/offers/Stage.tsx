@@ -7,7 +7,14 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link2, Tag } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { lengthOf, monthly, twinOf, type Locale, type Offer } from './model';
+import {
+  calledAt,
+  lengthOf,
+  monthly,
+  twinOf,
+  type Locale,
+  type Offer,
+} from './model';
 import type { Desk } from './shelf';
 import { alone, Money, money, num, spoken, wordsFor } from './words';
 
@@ -34,6 +41,7 @@ function Place({
   const twin = twinOf(o, desk.offers);
   const prices = twin ? (o.season ? [twin, o] : [o, twin]) : null;
   const { today } = desk.shelf;
+  const called = (x: Offer) => calledAt(x, x === o ? twin : o, level);
   const old = desk.before[at];
   return (
     <article className="of-place" data-hand={hand || undefined}>
@@ -69,7 +77,14 @@ function Place({
                 </span>
               </>
             )}
-            {o.name !== level ? `${t.comma} ${o.name}` : null}
+            {o.name !== level ? (
+              <span
+                className="of-own"
+                data-twice={(hand && !!called(o)) || undefined}
+              >
+                {`${t.comma} ${o.name}`}
+              </span>
+            ) : null}
           </p>
         </div>
       </header>
@@ -114,6 +129,11 @@ function Place({
               onClick={() => desk.reprice(at, x)}
             >
               <span>{x.season ? t.offerPrice : t.regular}</span>
+              {called(x) ? (
+                <em>
+                  <bdi>{called(x)}</bdi>
+                </em>
+              ) : null}
               <b dir="ltr">{num(x.minor)}</b>
               {x.season ? (
                 <small>{t.lastDay(x.season.last, today)}</small>
@@ -128,6 +148,11 @@ function Place({
           <Tag size={13} aria-hidden />
           {twin.season ? t.offerPrice : t.regular}{' '}
           <b dir="ltr">{num(twin.minor)}</b>
+          {called(twin) ? (
+            <em>
+              <bdi>{called(twin)}</bdi>
+            </em>
+          ) : null}
           {twin.season ? (
             <span>{t.lastDay(twin.season.last, today)}</span>
           ) : null}

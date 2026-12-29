@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calledAt,
   lengthOf,
   monthly,
   onSale,
@@ -89,6 +90,35 @@ describe('the season', () => {
   });
 });
 
+describe('the name at a price', () => {
+  const season = { last: null };
+  it('is said at both when two packages are called differently', () => {
+    const a = offer({ name: 'Move Better Starter' });
+    const b = offer({ id: 'y', name: 'Strength and Fitness', season });
+    expect(calledAt(a, b, 'Silver')).toBe('Move Better Starter');
+    expect(calledAt(b, a, 'Silver')).toBe('Strength and Fitness');
+  });
+  it('is not said when they share it, when there is no second price, or when it is only the level’s', () => {
+    const a = offer();
+    expect(calledAt(a, offer({ id: 'y', season }), 'Gold')).toBeNull();
+    expect(calledAt(offer({ name: 'Own' }), null, 'Gold')).toBeNull();
+    expect(calledAt(a, offer({ name: 'New Year', season }), 'Plus')).toBeNull();
+    /* The level's own name in both: the level stands above them already. */
+    const year = offer({ name: 'New Year Plus', season });
+    expect(calledAt(year, a, 'Plus')).toBeNull();
+    expect(calledAt(year, offer({ name: 'Starter' }), 'Plus')).toBe(
+      'New Year Plus',
+    );
+  });
+});
+it('opens with two levels where every level has one length', () => {
+  const month = offer({ id: 'm', level: 1, days: 30, months: 1 });
+  const season = offer({ id: 's', level: 1, season: { last: null } });
+  const three = offer({ id: 't', level: 2 });
+  const far = offer({ id: 'f', level: 3 });
+  expect(opening([far, three, season, month])).toEqual([month, three]);
+  expect(opening([month, season])).toEqual([month, null]);
+});
 it('opens with two packages of one level, or with the only one', () => {
   const [a, b] = opening(shelfFor('busy').offers)!;
   expect(b?.level).toBe(a.level);

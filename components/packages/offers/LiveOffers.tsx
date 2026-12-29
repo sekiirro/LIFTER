@@ -40,7 +40,8 @@ export function shelfOf(
             {
               id: o.id,
               level: o.tier,
-              name: o[l],
+              /* In Latin letters in both languages, as in the form and the list (S85-PO-2). */
+              name: o.en,
               market: o.market,
               currency: o.currency,
               days: o.days,

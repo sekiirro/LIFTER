@@ -62,18 +62,43 @@ export const twinOf = (o: Offer, offers: Offer[]) =>
       lengthOf(x) === lengthOf(o) &&
       !!x.season !== !!o.season,
   ) ?? null;
+/**
+ * The name to say at a price while two prices stand together: when the two packages are called differently, so nobody takes one
+ * for the other. Null where both have one name, and where both names carry the level's own ("Plus", "New Year Plus"): the level
+ * stands above them. A name that is only the level's isn't said twice.
+ */
+export function calledAt(o: Offer, other: Offer | null, level: string) {
+  if (!other || o.name === other.name || o.name === level) return null;
+  return o.name.includes(level) && other.name.includes(level) ? null : o.name;
+}
 /** What can be sold today: a seasonal offer ends with its last selling day. */
 export const onSale = (o: Offer, today: string) =>
   !o.season?.last || o.season.last >= today;
 
-/** The two that stand on the page before anybody asks: the level sold in most lengths, its two middle ones. */
+/**
+ * The two that stand on the page before anybody asks: the level sold in most lengths, its two middle ones. Where every level has
+ * one length, it stands beside the nearest one of the next level, so there is something to compare.
+ */
 export function opening(offers: Offer[]): [Offer, Offer | null] | null {
   if (!offers.length) return null;
   const rows = LEVELS.map((l) => steps(offers, l)).sort(
     (a, b) => b.length - a.length,
   );
   const row = rows[0]!.length ? rows[0]! : [...offers].sort(byLength);
-  if (row.length === 1) return [row[0]!, null];
+  if (row.length === 1) {
+    const [only] = row as [Offer];
+    const others = rows.slice(1).flat();
+    const near = others.sort(
+      (a, b) =>
+        Math.abs(a.level - only.level) - Math.abs(b.level - only.level) ||
+        Math.abs(a.days - only.days) - Math.abs(b.days - only.days),
+    )[0];
+    return !near
+      ? [only, null]
+      : near.level < only.level
+        ? [near, only]
+        : [only, near];
+  }
   const i = Math.max(0, Math.floor(row.length / 2) - 1);
   return [row[i]!, row[i + 1]!];
 }

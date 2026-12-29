@@ -3,7 +3,14 @@
 /** Every package on sale: a level reads along its lengths. Two marks travel here, one for each place above. */
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Tag } from 'lucide-react';
-import { differ, lengthOf, twinOf, type Locale, type Offer } from './model';
+import {
+  calledAt,
+  differ,
+  lengthOf,
+  twinOf,
+  type Locale,
+  type Offer,
+} from './model';
 import type { Desk } from './shelf';
 import { num, spoken, wordsFor } from './words';
 
@@ -137,6 +144,16 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
               );
               /* The price that is applied above is the one that stands here. */
               const told = held < 0 ? o : pair[held]!;
+              const other =
+                twin && !told.season
+                  ? [
+                      t.offerPrice,
+                      num(twin.minor),
+                      calledAt(twin, o, desk.shelf.levels[x]),
+                    ]
+                      .filter(Boolean)
+                      .join(' ')
+                  : null;
               return (
                 <button
                   key={`${x}${lengthOf(d)}`}
@@ -144,7 +161,7 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                   className="of-cell"
                   aria-pressed={held === hand}
                   data-held={held < 0 ? undefined : held === hand ? 'link' : ''}
-                  aria-label={`${t.pick(told)}${twin && !told.season ? `${t.comma} ${t.offerPrice} ${num(twin.minor)}` : ''}`}
+                  aria-label={`${t.pick(told)}${other ? `${t.comma} ${other}` : ''}`}
                   data-x={i}
                   data-y={y}
                   tabIndex={held === hand ? 0 : -1}

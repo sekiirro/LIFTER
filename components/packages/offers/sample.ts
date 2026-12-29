@@ -19,6 +19,7 @@ export const CASES = [
   'oneside',
   'wide',
   'promos',
+  'named',
 ] as const;
 export type Case = (typeof CASES)[number];
 export const TODAY = '2026-12-29';
@@ -150,7 +151,17 @@ export function shelfFor(kind: Case): Shelf {
     ([level, months, price, currency = 'EGP', season], i): Offer => ({
       id: `v-${kind === 'one' ? 1 : i}`,
       level,
-      name: season ? `${season} ${names[level]}` : names[level],
+      /* Two packages that share a level and a length and nothing else, one of them with a long name. */
+      name:
+        kind === 'named'
+          ? season
+            ? months === 3
+              ? 'Strength and Fitness'
+              : 'Strength and Fitness for Busy Professionals'
+            : 'Move Better Starter'
+          : season
+            ? `${season} ${names[level]}`
+            : names[level],
       market: currency === 'EGP' ? 'Egypt' : 'International',
       currency,
       days: months * 30,
