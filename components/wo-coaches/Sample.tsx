@@ -11,6 +11,7 @@ import { Steps } from './board/Steps';
 import { worldOf, type Case, type Item } from './data';
 import { DeskBoard } from './follow/Desk';
 import { Names } from './follow/Names';
+import { Pile } from './follow/Pile';
 import { Sheets } from './follow/Sheets';
 import { byAge, DeskContext, type Act, type Desk } from './kit';
 import { Days } from './team/Days';
@@ -21,7 +22,7 @@ import './base.css';
 
 const PAGES = {
   team: [LineUp, LoadMap, Days],
-  follow: [Names, Sheets, DeskBoard],
+  follow: [Names, Sheets, DeskBoard, Pile],
   board: [Steps, Shelf, Stage],
 } as const;
 
@@ -53,7 +54,7 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
   const [acts, setActs] = useState<Record<string, Act>>({});
   const [done, setDone] = useState<Item[]>([]);
   const l = deck.locale;
-  const look = search.get('look') ?? '1';
+  const look = search.get('look') ?? (/check-ins$/.test(path) ? '4' : '1');
   const lose = search.get('answer') === 'lost';
   const wsId = deck.ws?.id;
   const put = useCallback((i: Item, a: Act) => setActs((x) => ({ ...x, [i.id]: a })), []);
@@ -89,7 +90,7 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
       go: (page, q = {}, keep) => {
         const p = new URLSearchParams();
         if (wsId) p.set('workspace', wsId);
-        if (search.get('look')) p.set('look', look);
+        if (keep && search.get('look')) p.set('look', look);
         if (lose) p.set('answer', 'lost');
         for (const [k, v] of Object.entries(q)) if (v) p.set(k, v);
         const to = `/showcase/wo-coaches/${kind}/${page}?${p}`;
@@ -106,7 +107,7 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
         ? 'board'
         : null;
   if (!page) return children;
-  const View = PAGES[page][Math.min(3, Math.max(1, Number(look) || 1)) - 1]!;
+  const View = PAGES[page][(Number(look) || 1) - 1] ?? PAGES[page][0];
   return (
     <DeskContext.Provider value={desk}>
       <main className="ec" key={page + look}>

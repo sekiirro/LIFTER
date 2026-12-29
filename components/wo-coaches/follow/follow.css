@@ -184,6 +184,15 @@
   padding-inline-end: 48px;
 }
 
+.f1-clear {
+  grid-row: 1;
+  grid-column: 1;
+  max-inline-size: 22em;
+  padding-block: 24px;
+  font: var(--t-big);
+  text-wrap: balance;
+}
+
 /* ---- 2 the sheets */
 .f2 {
   display: grid;
@@ -316,7 +325,311 @@
   justify-items: start;
 }
 
+/* ---- 4 the pile */
+.f4 {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 220px;
+  gap: 56px;
+  align-items: start;
+}
+.f4-coaches {
+  display: grid;
+  gap: 4px;
+  margin-inline: -16px;
+}
+.f4-coaches button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 68px;
+  padding: 8px 16px;
+}
+.f4-coaches button > :not(i) {
+  position: relative;
+}
+.f4-coaches i {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--gym-wash-strong);
+}
+.f4-coaches em {
+  font: 700 44px/50px var(--font-sans);
+}
+.f4-coaches b {
+  display: block;
+  font: var(--t-name);
+}
+.f4-coaches strong {
+  font: var(--t-h);
+}
+.f4-coaches [aria-pressed='true'] small {
+  color: var(--label);
+}
+.f4-mid {
+  position: relative;
+  min-block-size: 560px;
+}
+.f4-spread {
+  position: absolute;
+  z-index: 8;
+  inset-block-start: -64px;
+  inset-inline-end: 0;
+}
+.f4-pile {
+  position: relative;
+  padding-block-start: calc(var(--n) * 46px);
+}
+.f4-edge {
+  position: absolute;
+  inset-block-start: calc(var(--n) * 46px);
+  inset-inline: calc(var(--k) * 24px);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  block-size: 140px;
+  padding: 10px 28px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--label) calc(3.5% - var(--k) * 1%), var(--card));
+  box-shadow: var(--lift);
+  color: var(--soft);
+  font: var(--t-small);
+}
+.f4-edge:hover {
+  color: var(--label);
+}
+.f4-sheet {
+  position: relative;
+  inline-size: 100%;
+  overflow: clip;
+  border-radius: var(--r);
+  background: var(--raised);
+  box-shadow:
+    var(--lift),
+    0 -14px 34px -14px color-mix(in srgb, var(--bg-grouped) 90%, transparent);
+}
+.f4-sheet[data-open] {
+  display: grid;
+  gap: 30px;
+  padding: 32px 40px 36px;
+}
+.f4-sheet > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.f4-age {
+  flex: none;
+  color: var(--soft);
+  font: var(--t-small);
+  white-space: nowrap;
+}
+.f4-age b {
+  color: var(--gym-text);
+  font: var(--t-h);
+}
+.f4-cover {
+  display: grid;
+  justify-items: start;
+  padding: 36px 44px 40px;
+}
+.f4-cover > p {
+  font: var(--t-body);
+}
+.f4-cover > strong {
+  font: 700 104px/124px var(--font-sans);
+  white-space: nowrap;
+}
+.f4-cover .fo-who {
+  padding-block: 28px 26px;
+}
+.f4-cover > :not(i) {
+  position: relative;
+}
+/* The light stands behind the number: the one thing this page is about. */
+.f4-cover > i {
+  position: absolute;
+  inset-block-start: -330px;
+  inset-inline-start: -170px;
+  inline-size: 860px;
+  aspect-ratio: 1;
+  background: var(--gym-halo);
+}
+.f4-cover > strong {
+  color: var(--gym-text);
+}
+
+.f4-done h2 {
+  padding-block: 12px 8px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.f4-done li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  font: var(--t-link);
+}
+.f4-done svg {
+  color: var(--gym-text);
+}
+.f4-all {
+  display: grid;
+  gap: 32px;
+}
+.f4-all h2 {
+  padding-block-end: 4px;
+  color: var(--soft);
+  font: var(--t-name);
+}
+.f4-all ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+}
+.f4-all li button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-block-size: 44px;
+}
+.f4-all li small,
+.f4-all li em {
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+.f4-all [data-size='3'] {
+  font: 700 30px/44px var(--font-sans);
+}
+.f4-all [data-size='2'] {
+  font: 600 22px/44px var(--font-sans);
+}
+.f4-all [data-size='1'] {
+  color: var(--soft);
+  font: 400 19px/44px var(--font-sans);
+}
+.f4-all button:hover,
+.f4-all button[aria-pressed='true'] {
+  color: var(--gym-text);
+}
+
+@container ec (max-width: 1240px) {
+  .f4 {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 36px;
+  }
+  .f4-done {
+    grid-column: 2;
+  }
+  .f4-cover > strong {
+    font-size: 84px;
+    line-height: 102px;
+  }
+}
 @media (max-width: 767px) {
+  .f4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .f4-coaches {
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .f4-coaches button {
+    min-block-size: 56px;
+    padding: 6px 14px;
+    gap: 10px;
+  }
+  .f4-coaches em {
+    font-size: 32px;
+    line-height: 36px;
+  }
+  .f4-coaches b {
+    max-inline-size: 9.5em;
+    overflow: hidden;
+    font: var(--t-link);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .f4-mid {
+    min-block-size: 0;
+  }
+  .f4-done {
+    grid-column: 1;
+  }
+  /* Reading: the page is the answer, and the one act stays under the thumb, above the menu. */
+  .f4[data-open] :is(.f4-edge, .f4-spread) {
+    display: none;
+  }
+  .f4[data-open] .f4-pile {
+    padding-block-start: 0;
+  }
+  .f4-sheet[data-open] {
+    overflow: visible;
+  }
+  .f4-sheet .ec-act {
+    position: sticky;
+    z-index: 2;
+    inset-block-end: 88px;
+    margin: 0 -8px;
+    padding: 8px;
+    border-radius: 34px;
+    background: var(--raised);
+  }
+  .f4-cover > i {
+    inset-block-start: -230px;
+    inline-size: 600px;
+  }
+  .f4-spread {
+    position: static;
+    margin-block-end: 14px;
+  }
+  .f4-edge {
+    inset-inline: calc(var(--k) * 12px);
+    padding-inline: 18px;
+  }
+  .f4-edge bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .f4-edge span {
+    flex: none;
+  }
+  .f4-sheet[data-open] {
+    gap: 22px;
+    padding: 22px 20px 24px;
+  }
+  .f4-sheet > header {
+    display: grid;
+    gap: 6px;
+  }
+  .f4-cover {
+    padding: 22px 22px 24px;
+  }
+  .f4-cover > strong {
+    font-size: 68px;
+    line-height: 84px;
+  }
+  .f4-cover .fo-who {
+    padding-block: 12px 18px;
+  }
+  .f4-cover .ec-do {
+    inline-size: 100%;
+  }
+  .f4-all [data-size='3'] {
+    font-size: 25px;
+  }
   .f1,
   .f2,
   .f3 {

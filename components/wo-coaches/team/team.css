@@ -1,125 +1,160 @@
-/* ---- 1 the people */
+/* ---- 1 the people, standing on their work */
 .t1 {
-  position: relative;
   display: grid;
-  gap: 8px;
-  padding: 32px 36px 0;
-  overflow: clip;
-  border-radius: var(--r);
-  background: var(--card);
-  box-shadow: var(--lift);
 }
 .t1-say {
   position: relative;
-  z-index: 2;
-  min-block-size: 210px;
+  min-block-size: 200px;
+  padding-block: 4px 12px;
 }
 .t1-say h2 {
-  max-inline-size: 21em;
+  max-inline-size: 24em;
   margin-block-end: 20px;
   font: var(--t-big);
   text-wrap: balance;
 }
 .t1-say h2 span {
   color: var(--gym-text);
+  white-space: nowrap;
 }
 .t1-people {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 12px;
+  grid-template-columns: repeat(var(--seats), minmax(0, 1fr));
+  max-inline-size: calc(var(--seats) * 400px);
 }
 .t1-people button {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  padding-block-end: 22px;
   text-align: center;
+  border-radius: var(--r);
 }
 .t1-body {
   position: relative;
   display: block;
-  inline-size: min(236px, 88%);
+  inline-size: 156px;
   margin-inline: auto;
-  opacity: 0.55;
-  transition: opacity 240ms var(--gym-ease);
 }
 .t1-body .ptr-pk {
-  transform-origin: 50% 100%;
-  scale: 0.86;
-  transition: scale var(--gym-move) var(--gym-settle);
+  opacity: 0.62;
+  transition: opacity 200ms var(--gym-ease);
 }
 .t1-body .ptr-pk-cut {
   clip-path: inset(-60% -20% 0);
 }
-button[aria-pressed='true'] > .t1-body {
-  opacity: 1;
-}
-button[aria-pressed='true'] > .t1-body .ptr-pk {
-  scale: 1.06;
-}
-button:hover > .t1-body {
+.t1-people button:hover .ptr-pk {
   opacity: 0.85;
 }
+.t1-people button[aria-pressed='true'] .ptr-pk {
+  opacity: 1;
+}
+/* The light goes on where somebody is chosen and off where they were. It never passes over anybody else. */
 .t1-light {
   position: absolute;
-  inset: -30% -55% -12%;
+  inset: -34% -62% -24%;
   background: var(--gym-halo);
+  opacity: 0;
+  transition: opacity 260ms var(--gym-ease);
+}
+.t1-people button[aria-pressed='true'] .t1-light {
+  opacity: 1;
+}
+/* The raised ground: the top of the work below, as wide as one person. */
+/* Under everybody's name: on its way it must not cover a neighbour. */
+.t1-ground {
+  position: absolute;
+  z-index: -1;
+  inset: 192px 0 0;
+  border-radius: var(--r) var(--r) 0 0;
+  background: var(--card);
+  box-shadow: inset 0 3px 0 var(--gym-data);
 }
 .t1-name {
+  position: relative;
   display: grid;
   align-content: start;
   justify-items: center;
-  padding-block-start: 14px;
+  padding: 14px 12px 18px;
 }
 .t1-name b {
   font: var(--t-name);
 }
-.t1-people strong {
+.t1-name .t1-first,
+.t1-name strong > span + span {
+  display: none;
+}
+.t1-name strong {
   color: var(--soft);
-  font: var(--t-link);
+  font: var(--t-small);
 }
 .t1-people button[aria-pressed='true'] strong {
   color: var(--gym-text);
-}
-.t1-people button::before {
-  position: absolute;
-  z-index: 1;
-  inset: auto -6px 0;
-  block-size: 0;
-  content: '';
-}
-.t1-people button > .t1-name {
-  position: relative;
-  z-index: 2;
+  font: var(--t-link);
 }
 .t1-work {
+  position: relative;
+  min-block-size: 220px;
+  border-radius: var(--r);
+  background: var(--card);
+}
+.t1:has(.t1-people > button:first-child[aria-pressed='true']) .t1-work {
+  border-start-start-radius: 0;
+}
+.t1-work > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px 48px;
-  padding-inline: 36px;
+  gap: 24px 56px;
+  padding: 28px 32px 24px;
 }
 .t1-work h3 {
-  padding-block-end: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block-end: 8px;
   font: var(--t-h);
+}
+.t1-work h3 i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
 }
 .t1-work h3 span {
   color: var(--soft);
 }
+.t1-work h3 .ec-link {
+  margin-inline-start: auto;
+}
 .t1-work li button {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  inline-size: 100%;
-  min-block-size: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
   align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 48px;
+}
+.t1-work li + li {
+  border-block-start: 1px solid var(--hair);
+}
+.t1-work li svg {
+  color: var(--soft);
+}
+.t1-work li span {
+  display: grid;
+  justify-items: start;
 }
 .t1-work li button:hover bdi {
   color: var(--gym-text);
 }
-.t1-work p {
+.t1-calm {
   color: var(--soft);
-  font: var(--t-small);
 }
 
 /* ---- 2 load against delay */
@@ -328,27 +363,60 @@ button:hover > .t1-body {
   color: inherit;
 }
 
+@container ec (max-width: 1180px) {
+  .t1-work > div {
+    gap: 20px 32px;
+    padding-inline: 24px;
+  }
+}
 @media (max-width: 767px) {
-  .t1 {
-    padding: 20px 18px 0;
+  .t1-people {
+    order: -1;
+  }
+  .t1-body {
+    inline-size: 68px;
+  }
+  .t1-ground {
+    inset-block-start: 84px;
+  }
+  .t1-name {
+    padding: 8px 2px 12px;
+  }
+  .t1-name b {
+    font: var(--t-link);
+  }
+  .t1-name .t1-first,
+  .t1-name strong > span + span {
+    display: block;
+  }
+  .t1-name :is(.t1-full, small),
+  .t1-name strong > span:first-child {
+    display: none;
+  }
+  .t1-say {
+    min-block-size: 0;
+    padding: 20px 18px 22px;
+    background: var(--card);
+    border-radius: var(--r) var(--r) 0 0;
   }
   .t1-say h2 {
-    font-size: 26px;
-    line-height: 38px;
+    margin-block-end: 16px;
+    font: 700 26px/38px var(--font-sans);
   }
-  .t1-people {
-    grid-auto-columns: 58%;
-    margin-inline: -18px;
-    padding-inline: 18px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .t1-say .ec-do {
+    inline-size: 100%;
   }
-  .t1-people button {
-    scroll-snap-align: center;
+  .t1:has(.t1-people > button:first-child[aria-pressed='true']) .t1-say {
+    border-start-start-radius: 0;
   }
-  .t1-work {
-    padding-inline: 4px;
+  .t1:has(.t1-people > button:last-child[aria-pressed='true']) .t1-say {
+    border-start-end-radius: 0;
+  }
+  .t1 .t1-work {
+    border-radius: 0 0 var(--r) var(--r);
+  }
+  .t1-work > div {
+    padding: 4px 18px 18px;
   }
   .t2 {
     padding: 16px;

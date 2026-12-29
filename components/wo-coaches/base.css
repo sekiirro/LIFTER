@@ -264,14 +264,23 @@
   margin-block-start: 3px;
   color: var(--sys-red-text);
 }
-@container ec (max-width: 700px) {
-  .ec {
-    gap: 18px;
-  }
+/* Arabic names inside English sentences keep the house's own Arabic. */
+.ec:not(:lang(ar)) :is(bdi, h2) {
+  font-family: 'SF Pro', var(--font-arabic);
 }
 @media (max-width: 767px) {
   .ec {
     gap: 18px;
     padding: 4px 16px 40px;
+  }
+  .ec-receipt {
+    gap: 10px;
+    font: var(--t-link);
+  }
+  .ec-receipt .ec-do {
+    flex: none;
+    padding-inline: 18px;
+    font: var(--t-link);
+    white-space: nowrap;
   }
 }

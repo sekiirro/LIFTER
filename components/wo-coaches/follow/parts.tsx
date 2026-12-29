@@ -7,6 +7,8 @@ import { firstOf } from '../words';
 import type { useQueue } from './pick';
 
 export function Top({ q }: { q: ReturnType<typeof useQueue> }) {
+  /* The pile's own margin counts; the head does not say it again. */
+  const short = q.d.look === '4';
   const { d, total, late, coach, from } = q;
   const { t } = d;
   return (
@@ -18,8 +20,8 @@ export function Top({ q }: { q: ReturnType<typeof useQueue> }) {
         </button>
       ) : null}
       <Head mark={<MessageCircleReply size={27} strokeWidth={2.2} />} title={t.follow}>
-        {total.length ? <span>{t.waitingReview(total.length)}</span> : <span>{t.none}</span>}
-        {late ? <span>{t.lateN(late)}</span> : null}
+        {short ? null : total.length ? <span>{t.waitingReview(total.length)}</span> : <span>{t.none}</span>}
+        {late && !short ? <span>{t.lateN(late)}</span> : null}
         <span>{t.unsent(d.world.unsent)}</span>
       </Head>
     </>

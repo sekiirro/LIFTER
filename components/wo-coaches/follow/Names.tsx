@@ -63,6 +63,7 @@ export function Names() {
             ) : null,
           )}
         </div>
+        {d.open.some((i) => i.kind === 'checkin') || on ? null : <p className="f1-clear">{t.clear(d.world.unsent)}</p>}
         {lead ? (
           <aside className="f1-side" data-open={on ? '' : undefined}>
             <AnimatePresence mode="popLayout" initial={false}>
