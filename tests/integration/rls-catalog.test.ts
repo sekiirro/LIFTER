@@ -1184,6 +1184,7 @@ describe('tenancy security catalog (T007)', () => {
         'release_write_ok',
         // Only turn one shape of a look into another.
         'look_branding_parts',
+        'look_own_parts',
         'branding_part_from',
         // Only turns one word into another.
         'food_weighing_of',
