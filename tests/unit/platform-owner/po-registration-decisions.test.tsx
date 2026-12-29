@@ -56,6 +56,7 @@ function world() {
   const answers: ((x: unknown) => void)[] = [];
   const detail = vi.fn(async (): Promise<Detail | null> => story());
   const port = {
+    ways: { resume: true, seats: true, correct: true },
     list: async () => null,
     detail,
     approve: (a: Approval) => {
@@ -143,6 +144,34 @@ describe('a decision on its way', () => {
     expect(w.stories.flights.size).toBe(0);
   });
 
+  it('says "checking" only while it asks again, and stays unsure however often no answer comes', async () => {
+    w = world();
+    const { seen } = await w.open();
+    await act(async () => void seen.now.approve());
+    expect(seen.now).toMatchObject({ unsure: null, checking: false });
+    for (const i of [0, 1, 2]) {
+      await act(async () => w.answers[i]!(new Error('no_answer')));
+      expect(seen.now).toMatchObject({
+        unsure: 'approve',
+        checking: false,
+        locked: true,
+        day: DAY,
+      });
+      await act(async () => void seen.now.check());
+      expect(seen.now).toMatchObject({ unsure: 'approve', checking: true });
+    }
+    expect(w.outcomes).toEqual([]);
+    expect(
+      new Set(w.sent.map((a) => `${a.key} ${a.day} ${a.minor}`)).size,
+    ).toBe(1);
+    await act(async () =>
+      w.answers[3]!({
+        status: 'ok',
+        value: { id: 'p1', minor: '1', currency: 'EGP', day: DAY, at: 1 },
+      }),
+    );
+    expect(w.outcomes).toHaveLength(1);
+  });
   it('is heard once, by whoever has the person open when the answer comes', async () => {
     w = world();
     const first = await w.open();
@@ -168,6 +197,53 @@ describe('a decision on its way', () => {
     await act(async () => void card.seen.now.approve());
     await act(async () => w.answers[0]!({ status: 'stale_state' }));
     expect(w.outcomes).toEqual([{ kind: 'taken', detail: null }]);
+  });
+
+  it('shows a corrected amount before it can be sent, and sends it as a new request', async () => {
+    w = world();
+    const { seen } = await w.open();
+    await act(async () => void seen.now.approve());
+    await act(async () => w.answers[0]!({ status: 'invalid_input' }));
+    expect(seen.now.due.minor).toBe('1000');
+    w.detail.mockResolvedValue(
+      story({ total: '900', parts: [{ seq: 1, minor: '900', offset: 0 }] }),
+    );
+    await act(async () => seen.now.reload());
+    expect(seen.now).toMatchObject({
+      due: { minor: '900' },
+      was: { minor: '1000' },
+      day: null,
+    });
+    expect(w.sent).toHaveLength(1);
+    await act(async () => seen.now.setDay(DAY));
+    await act(async () => void seen.now.approve());
+    expect(w.sent.map((a) => a.minor)).toEqual(['1000', '900']);
+    expect(w.sent[1]!.key).not.toBe(w.sent[0]!.key);
+  });
+
+  it('asks for the day again when the page reads another amount, and changes nothing about an open request', async () => {
+    w = world();
+    const dearer = story({
+      total: '900',
+      parts: [{ seq: 1, minor: '900', offset: 0 }],
+    });
+    const { seen } = await w.open();
+    await act(async () => seen.now.take(story()));
+    expect(seen.now).toMatchObject({ day: DAY, was: null });
+    await act(async () => void seen.now.approve());
+    await act(async () => seen.now.take(dearer));
+    expect(seen.now.due.minor).toBe('1000');
+    await act(async () => w.answers[0]!(new Error('no_answer')));
+    await act(async () => seen.now.take(dearer));
+    expect(seen.now).toMatchObject({ due: { minor: '1000' }, day: DAY });
+    w = world();
+    const other = await w.open();
+    await act(async () => other.seen.now.take(dearer));
+    expect(other.seen.now).toMatchObject({
+      due: { minor: '900' },
+      was: { minor: '1000' },
+      day: null,
+    });
   });
 
   it('sends the amount that is on the screen', async () => {

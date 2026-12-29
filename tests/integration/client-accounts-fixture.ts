@@ -474,6 +474,7 @@ export async function pendingHttpAccess(
           'registration_approval_page', // 20270227000000
           'registration_approval_story',
           'registration_review_context', // 20270321000000
+          'wo_registration_review', // 20270330003000
           'workspace_payments_ledger', // 20270113100000
           'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',

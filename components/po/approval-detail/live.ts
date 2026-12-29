@@ -8,6 +8,8 @@ import {
   readReviewAboutAction,
   rejectRegistrationForAction,
 } from '../../../app/(app)/po-registration-approvals';
+import type { Ways } from '../../../lib/platform-owner/registration-approvals';
+import { KeptKeys } from './keys';
 import { clearTrail } from './place';
 import { visitTo, type ReviewPort, type Visit } from './visit';
 
@@ -22,7 +24,8 @@ function inTime<T>(answer: Promise<T>): Promise<T> {
     }),
   ]).finally(() => window.clearTimeout(id));
 }
-const portOf = (who: string, ws: string): ReviewPort => ({
+const portOf = (who: string, ws: string, ways: Ways): ReviewPort => ({
+  ways,
   list: (query) => inTime(readRegistrationsAction(ws, query)).catch(() => null),
   detail: (id) => inTime(readRegistrationAction(ws, id)).catch(() => null),
   approve: (a) => inTime(approveRegistrationForAction(who, ws, a)),
@@ -37,15 +40,19 @@ let owner = '';
  * Only in the browser is anything kept: on the server every request gets its own. `who` is the account the server made the
  * page for. When that changes, everything the last one had opened, chosen or sent is gone.
  */
-export function liveVisit(who: string, ws: string): Visit {
-  if (typeof window === 'undefined') return visitTo(portOf(who, ws));
+export function liveVisit(who: string, ws: string, ways: Ways): Visit {
+  if (typeof window === 'undefined') return visitTo(portOf(who, ws, ways));
   if (owner !== who) {
     owner = who;
     visits = new Map();
     clearTrail();
   }
   let visit = visits.get(ws);
-  if (!visit) visits.set(ws, (visit = visitTo(portOf(who, ws))));
+  if (!visit)
+    visits.set(
+      ws,
+      (visit = visitTo(portOf(who, ws, ways), new KeptKeys(who, ws))),
+    );
   return visit;
 }
 /** Someone this visit has already read, while their page is on its way. */
