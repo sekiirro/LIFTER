@@ -3940,9 +3940,10 @@ button.rv-week:active > svg {
   display: grid;
   justify-items: center;
 }
+/* The desk stays where it is while the notes pass by, so it has to fit above a keyboard: the portrait gives way first, then empty lines. */
 .nw-desk > .face {
-  --w: 178px;
-  margin-block-end: -30px;
+  --w: clamp(0px, calc(100dvh - var(--kb, 0px) - 400px), 178px);
+  margin-block-end: calc(var(--w) * -30 / 178);
   transition: transform 420ms var(--ease);
 }
 .nw-desk:is(:focus-within, [data-has]) > .face {
@@ -3982,9 +3983,9 @@ button.rv-week:active > svg {
 }
 .nw-sheet textarea {
   inline-size: 100%;
-  min-block-size: 112px;
+  min-block-size: clamp(64px, calc(100dvh - var(--kb, 0px) - 270px), 112px);
   field-sizing: content;
-  max-block-size: 380px;
+  max-block-size: clamp(112px, calc(100dvh - var(--kb, 0px) - 430px), 380px);
   padding: 0;
   border: 0;
   background: none;
