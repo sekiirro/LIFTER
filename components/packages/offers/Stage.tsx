@@ -58,7 +58,7 @@ function Place({
           </h2>
           <p>
             {hand ? t.linkIs : t.heldTo}
-            {o.name !== level && !o.season ? `، ${o.name}` : null}
+            {o.name !== level && !o.season ? `${t.comma} ${o.name}` : null}
           </p>
         </div>
       </header>
@@ -75,7 +75,8 @@ function Place({
           {o.season && !prices ? (
             <span className="of-last">
               <Tag size={15} aria-hidden />
-              {t.offerPrice}، {t.lastDay(o.season.last, today)}
+              {t.offerPrice}
+              {t.comma} {t.lastDay(o.season.last, today)}
             </span>
           ) : null}
         </p>

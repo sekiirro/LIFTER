@@ -137,7 +137,7 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                   className="of-cell"
                   aria-pressed={held === hand}
                   data-held={held < 0 ? undefined : held === hand ? 'link' : ''}
-                  aria-label={`${t.pick(told)}${twin && !told.season ? `، ${t.offerPrice} ${num(twin.minor)}` : ''}`}
+                  aria-label={`${t.pick(told)}${twin && !told.season ? `${t.comma} ${t.offerPrice} ${num(twin.minor)}` : ''}`}
                   data-x={i}
                   data-y={y}
                   tabIndex={held === hand ? 0 : -1}
@@ -154,7 +154,10 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                 >
                   <b dir="ltr">{num(told.minor)}</b>
                   {told.season ? (
-                    <small>{t.offerPrice}</small>
+                    <small>
+                      <Tag size={12} aria-hidden />
+                      {t.offer}
+                    </small>
                   ) : twin ? (
                     <small>
                       <Tag size={12} aria-hidden />

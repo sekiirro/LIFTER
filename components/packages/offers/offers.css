@@ -447,6 +447,7 @@
   padding-block-start: 8px;
 }
 .of-below > * {
+  min-inline-size: 0;
   padding-inline: 32px;
 }
 .of-all,
@@ -463,7 +464,7 @@
 }
 .of-all-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
@@ -471,11 +472,13 @@
   flex: none;
 }
 .of-all-head p {
-  overflow: hidden;
+  /* Two lines at most, in the room its own row already has. */
+  margin-block: -8px;
   color: var(--soft);
   font: var(--t-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 20px;
+  text-align: end;
+  text-wrap: balance;
   opacity: 0;
   transition: opacity var(--gym-quick) var(--gym-ease);
 }
@@ -588,7 +591,7 @@
 .of-none {
   display: grid;
   place-items: center;
-  color: color-mix(in srgb, var(--label) 48%, var(--card));
+  color: color-mix(in srgb, var(--label) 66%, var(--card));
   font: var(--t-meta);
   white-space: nowrap;
 }
@@ -1139,5 +1142,10 @@
     58% {
       translate: -30px 0;
     }
+  }
+}
+@media (min-width: 560px) and (max-width: 799px) {
+  .of-say:has(+ .of-pair:not([data-one])) {
+    min-block-size: 2lh;
   }
 }

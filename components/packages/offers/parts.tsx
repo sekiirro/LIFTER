@@ -109,9 +109,7 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
                 <div key={i} data-hand={i === desk.hand || undefined}>
                   <dt>
                     <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o.days)}
-                    {o.season
-                      ? `${l === 'ar' ? '،' : ','} ${t.offerPrice}`
-                      : null}
+                    {o.season ? `${t.comma} ${t.offerPrice}` : null}
                   </dt>
                   <dd>
                     <Money minor={shareOf(o)} currency={o.currency} />
@@ -238,7 +236,10 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
       <bdi>{desk.shelf.levels[(p ?? q)!.level]}</bdi>
     );
   return (
-    <section className="of-gets" key={equal ? 'one' : `${p?.id}${q?.id}`}>
+    <section
+      className="of-gets"
+      key={equal ? 'one' : `${p?.level}${p?.days}-${q?.level}${q?.days}`}
+    >
       <h2>
         <BookOpenText size={20} aria-hidden />
         {t.gets}

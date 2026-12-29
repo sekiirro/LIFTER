@@ -92,6 +92,8 @@ const ar = {
   forMonth: 'لشهر واحد',
   regular: 'السعر العادي',
   offerPrice: 'سعر العرض',
+  offer: 'عرض',
+  comma: '،',
   priceMoved: (was: string): ReactNode => (
     <>
       السعر اتغيّر دلوقتي، كان <b dir="ltr">{was}</b>
@@ -156,6 +158,8 @@ const en: typeof ar = {
   forMonth: 'for one month',
   regular: 'Regular price',
   offerPrice: 'Offer price',
+  offer: 'Offer',
+  comma: ',',
   priceMoved: (was) => (
     <>
       The price just changed from <b dir="ltr">{was}</b>
