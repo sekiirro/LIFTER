@@ -2444,7 +2444,11 @@
 }
 .pg-rows ol {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* two columns only while each has room for a whole reading and its pencil (368px) */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(368px, 50% - 7px)), 1fr)
+  );
   gap: 6px 14px;
 }
 .pg-rows li {
@@ -5039,6 +5043,12 @@ html[data-travel='back']::view-transition-new(cx-sky) {
   .nw {
     grid-template-columns: 320px minmax(0, 1fr);
     gap: 24px;
+  }
+}
+/* beside the sidebar a term's dates and its way to Payments need the whole card */
+@media (max-width: 1239px) {
+  .in2 {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 1023px) {
