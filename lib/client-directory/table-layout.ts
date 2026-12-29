@@ -233,6 +233,36 @@ export function resolveColumns(
   });
 }
 
+/** The narrowest a first look still reads at: two names, a whole sentence, the term with its words beside it. */
+const FIT_WIDTH: Record<ClientsColumnId, number> = {
+  client: 256,
+  workspace: 130,
+  status: 102,
+  package: 140,
+  trainer: 152,
+  expiry: 282,
+  urgency: 160,
+  joined: 88,
+};
+
+/** Columns still at the first look's width give way together on a smaller screen. One the person sized stays as sized. */
+export function fitColumns(
+  columns: readonly ResolvedColumn[],
+  first: ClientTablePreferencesShape,
+): ResolvedColumn[] {
+  const own = new Map(first.columns.map((c) => [c.id, c.width]));
+  return columns.map((column) => {
+    const least = FIT_WIDTH[column.id];
+    return own.get(PREF_ID[column.id]) === column.width && least < column.width
+      ? {
+          ...column,
+          track: `minmax(${least}px, ${column.width}px)`,
+          min: least,
+        }
+      : column;
+  });
+}
+
 /** Template for the grid: when no column is fluid a trailing spacer absorbs the free space. */
 export function gridTemplate(columns: readonly ResolvedColumn[]): string {
   const tracks = columns.map((column) => column.track);

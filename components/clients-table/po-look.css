@@ -1016,3 +1016,81 @@
     overflow-wrap: anywhere;
   }
 }
+/* Every tool on one height, in the words' own size. */
+.ct-po .ct-tool,
+.ct-po .ct-toolbar-actions [aria-haspopup='menu']:not([role^='menuitem']) {
+  min-block-size: 40px;
+  padding-block: 0;
+  font: var(--t-button) !important;
+}
+.ct-po .ct-body .ct-action {
+  font: var(--t-meta);
+}
+@media (min-width: 768px) {
+  .ct-bar[data-wide] :is(.ct-bar-btn, .ct-bar-count) {
+    font: var(--t-button);
+  }
+  .ct-bar[data-wide] .ct-bar-btn {
+    min-block-size: 36px;
+  }
+}
+/* Without the legend the button still stands at the end of the title, where it always is. */
+.cx-title > div + .cx-add {
+  margin-inline-start: auto;
+}
+.cx-title > .cx-add + .cx-round {
+  margin-inline-start: 0;
+}
+/* The term gives way before its words do. */
+@media (min-width: 768px) {
+  .ct-po .tw-term-cell {
+    gap: 12px;
+  }
+  .ct-po .tw-term-cell .tw-two {
+    flex: none;
+    inline-size: 136px;
+  }
+  .ct-po .tw-term {
+    flex: 0 1 252px;
+    min-inline-size: 0;
+    block-size: auto;
+  }
+}
+/* Nobody yet, and nothing read: the same words and corners as a list that has people. */
+.cx-list .ct-empty {
+  border-radius: var(--radius-2xl);
+}
+.cx-list .ct-empty-head {
+  visibility: hidden;
+  border: 0;
+}
+.cx-list :is(.ct-empty-title, .ct-state-page .ct-state-title) {
+  font: var(--t-section);
+}
+.cx-list :is(.ct-empty-body, .ct-state-page .ct-state-body) {
+  font: var(--t-item);
+}
+.cx-list .ct-empty-actions > :is(a, button) {
+  min-block-size: 40px;
+  border-radius: var(--radius-lg);
+  corner-shape: round;
+  background: var(--fill-3);
+  color: var(--label);
+  font: var(--t-button);
+}
+.cx-list .ct-empty-actions > a {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.cx-list .ct-state-page .ct-more {
+  min-block-size: 40px;
+  font: var(--t-button);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .ct-po .ct-tool,
+  .ct-po .ct-toolbar-actions [aria-haspopup='menu']:not([role^='menuitem']),
+  .cx-list .ct-empty-actions > :is(a, button),
+  .cx-list .ct-state-page .ct-more {
+    min-block-size: 44px;
+  }
+}

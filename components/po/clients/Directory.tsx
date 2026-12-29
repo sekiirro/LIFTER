@@ -329,7 +329,8 @@ export function Directory({
               ? 'نتيجتين'
               : `${n(v)} ${v % 100 >= 3 && v % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
       ),
-    gyms = options.workspaces.length;
+    gyms = options.workspaces.length,
+    nobody = !!ws && !!list && !list.total && !isNarrow(shownAddress);
   return (
     <LangProvider value={locale}>
       <main className="cx cx-list" data-tour="wo-clients-title">
@@ -386,7 +387,8 @@ export function Directory({
               </li>
             </ul>
           ) : null}
-          {ws && (
+          {/* An empty gym is offered it once, in the middle of the page. */}
+          {ws && !(start && nobody) && (
             <Link
               className="cx-go cx-add"
               href={`/clients/add?workspace=${ws.id}`}
@@ -418,7 +420,7 @@ export function Directory({
         )}
         {!start || !list ? (
           <ClientsLoadError locale={locale} />
-        ) : ws && !list.total && !isNarrow(shownAddress) ? (
+        ) : nobody ? (
           <ClientsEmptyState locale={locale} workspaceId={ws.id} canAdd />
         ) : (
           <div className="contents" aria-busy={old || undefined}>

@@ -81,6 +81,7 @@ import {
   COLUMN_IDS,
   GRID_GAP,
   PINNED_COLUMN,
+  fitColumns,
   gridTemplate,
   tableMinWidth,
   type ClientTablePreferencesShape,
@@ -1861,26 +1862,30 @@ export function ClientsTable({
     [look, preview],
   );
 
-  const renderedColumns = useMemo(
-    () =>
+  const renderedColumns = useMemo(() => {
+    const columns =
       narrow && platformMode
         ? layout.columns.filter((column) => column.id !== 'workspace')
-        : layout.columns,
-    [layout.columns, narrow, platformMode],
-  );
+        : layout.columns;
+    return look === 'po' && initialLook
+      ? fitColumns(columns, initialLook)
+      : columns;
+  }, [initialLook, layout.columns, look, narrow, platformMode]);
   const columnIds = useMemo(
     () => renderedColumns.map((column) => column.id),
     [renderedColumns],
   );
   const showActionsCol = !columnIds.includes('joined');
+  const actionsWidth = look === 'po' ? 92 : 108;
   const template = useMemo(() => {
     const base = gridTemplate(renderedColumns);
-    return showActionsCol ? `${base} minmax(108px, auto)` : base;
-  }, [renderedColumns, showActionsCol]);
+    return showActionsCol ? `${base} minmax(${actionsWidth}px, auto)` : base;
+  }, [actionsWidth, renderedColumns, showActionsCol]);
   const minWidth = useMemo(
     () =>
-      tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
-    [renderedColumns, showActionsCol],
+      tableMinWidth(renderedColumns) +
+      (showActionsCol ? actionsWidth + GRID_GAP : 0),
+    [actionsWidth, renderedColumns, showActionsCol],
   );
   const rowIds = useMemo(() => rows.map((row) => row.clientId), [rows]);
   const allState = selectAllState(selected, rowIds);

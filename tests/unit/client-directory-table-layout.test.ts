@@ -5,6 +5,7 @@ import {
   DEFAULT_WIDTH,
   MAX_WIDTH,
   defaultLayout,
+  fitColumns,
   gridTemplate,
   isDefaultLayout,
   layoutFromPreferences,
@@ -146,5 +147,31 @@ describe('table layout engine (CT-CTL-1, CT-CTL-2)', () => {
     expect(ids(partial)).not.toContain('status');
     expect(partial.find((c) => c.id === 'status')!.width).toBe(MAX_WIDTH);
     expect(ids(partial)[0]).toBe('client');
+  });
+});
+
+describe('fitColumns', () => {
+  const first = {
+    columns: [
+      { id: 'name', visible: true, width: 306, order: 0 },
+      { id: 'expiry', visible: true, width: 480, order: 1 },
+    ],
+  };
+  it('lets untouched columns give way and keeps a sized one', () => {
+    const untouched = fitColumns(
+      resolveColumns(layoutFromPreferences(first)),
+      first,
+    );
+    expect(untouched.find((c) => c.id === 'client')?.track).toBe(
+      'minmax(256px, 306px)',
+    );
+    const sized = fitColumns(
+      resolveColumns(
+        setColumnWidth(layoutFromPreferences(first), 'client', 320),
+      ),
+      first,
+    );
+    expect(sized.find((c) => c.id === 'client')?.track).toBe('320px');
+    expect(sized.find((c) => c.id === 'expiry')?.min).toBe(282);
   });
 });
