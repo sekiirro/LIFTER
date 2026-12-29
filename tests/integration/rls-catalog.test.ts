@@ -423,6 +423,8 @@ const brandingFunctionOwners: Record<string, string> = {
   // S65-R42: terminalize deletes the staged storage row, which no role policy
   // grants, so postgres owns it; authorization mirrors the upload RPCs.
   branding_upload_terminalize: 'postgres',
+  // Asks about the person and the published parts, like the other look functions.
+  look_picture_read_allowed: 'postgres',
 };
 const assignmentPrivate = [
   // TP-PO-1 (TP-BG-07) notice helpers: trigger-only, no API role executes them.

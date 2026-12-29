@@ -682,10 +682,6 @@ export function LookEditor() {
                   : screen === 'staff'
                     ? x.teamNow
                     : w.look.live}
-                {/* The two pages whose pictures are not this person's to choose. */}
-                {(screen === 'signin' || screen === 'wait') && !can('signin')
-                  ? ` · ${x.lifterHere}`
-                  : null}
               </span>
             </span>
           </p>
@@ -753,6 +749,11 @@ export function LookEditor() {
             <p role="status" data-news>
               {news}
             </p>
+          </footer>
+        ) : (screen === 'signin' || screen === 'wait') && !can('signin') ? (
+          /* The two pages whose pictures are not this person's to choose. */
+          <footer>
+            <p data-note>{x.lifterHere}</p>
           </footer>
         ) : null}
       </section>

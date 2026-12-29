@@ -40,6 +40,12 @@
   color: color-mix(in srgb, var(--label) 76%, transparent);
   font: var(--t-compact);
 }
+@media (max-width: 1023px) {
+  /* A phone has the same sentence above the picture, and no room for it twice. */
+  .st-look-stage > footer:has([data-note]) {
+    display: none;
+  }
+}
 .st-look-stage > footer p[data-new] {
   color: var(--label);
   font: var(--t-go);
