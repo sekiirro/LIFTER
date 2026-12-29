@@ -36,10 +36,12 @@ export function gather(
   }
   const list = [...groups].map(([key, items]) => ({ key, items }));
   if (by === 'kind') return list;
-  if (plan.oldestFirst)
+  if (plan.oldestFirst) {
+    /* What still comes stands before what is only told about the past. */
+    const at = (i: Item) =>
+      plan.look(i) === 'ahead' ? -Infinity : (i.since ?? Infinity);
     for (const g of list)
-      g.items.sort(
-        (a, b) => (a.since ?? Infinity) - (b.since ?? Infinity) || 0,
-      );
+      g.items.sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)));
+  }
   return plan.places ? list.sort(plan.places) : list;
 }

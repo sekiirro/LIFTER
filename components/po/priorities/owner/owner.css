@@ -359,9 +359,16 @@
 }
 
 .ln-note.ln-well {
+  margin-block-end: 12px;
   background: color-mix(in srgb, var(--sys-green-text) 10%, transparent);
   color: var(--label);
 }
 .ln-note.ln-well > svg {
   color: var(--sys-green-text);
+}
+@media (max-width: 1023px) {
+  .ln-fact-who {
+    display: block;
+    margin: 0;
+  }
 }
