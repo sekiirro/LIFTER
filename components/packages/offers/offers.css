@@ -159,6 +159,8 @@
   --big: clamp(44px, 6.3cqi, 98px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  min-block-size: clamp(348px, 39dvh, 420px);
   border-radius: 28px;
   background: var(--card);
   box-shadow: var(--lift);
@@ -171,10 +173,13 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  /* Both halves share their rows: name beside name, price beside price. */
+  grid-row: span 3;
+  grid-template-rows: subgrid;
   min-inline-size: 0;
-  min-block-size: clamp(348px, 39dvh, 420px);
   padding: 26px var(--edge) 28px;
   color: var(--soft);
 }
@@ -207,6 +212,10 @@
   transition:
     clip-path 520ms cubic-bezier(0.3, 0.7, 0.2, 1),
     opacity 60ms linear;
+}
+.of-place > :is(.of-who, footer),
+.of-cost:not(:has(+ .of-prices)) {
+  grid-column: 1 / -1;
 }
 .of-who {
   display: flex;
@@ -247,7 +256,7 @@
   color: var(--gym-deep);
 }
 .of-cost {
-  align-self: center;
+  min-inline-size: 0;
   animation: of-word 300ms var(--gym-ease);
 }
 @keyframes of-word {
@@ -282,12 +291,93 @@
 .of-cost p b {
   font-variant-numeric: tabular-nums;
 }
+.of-cost .of-moved {
+  display: inline-flex;
+  margin-block-start: 8px;
+  padding: 3px 14px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  font: var(--t-link);
+  animation: of-word 300ms var(--gym-ease);
+}
 .of-last {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   margin-inline-start: 16px;
   font: var(--t-link);
+}
+
+/* ---- a package with two prices: both stand here, the lit one goes into the link */
+.of-prices {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  inline-size: 264px;
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--quiet);
+}
+.of-place[data-hand] .of-prices {
+  background: color-mix(in srgb, var(--gym-deep) 34%, transparent);
+}
+.of-prices::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px 4px 50%;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition: translate 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  content: '';
+}
+.of-prices[data-at='1']::before {
+  translate: 0 100%;
+}
+.of-place[data-hand] .of-prices::before {
+  background: var(--gym-deep);
+  box-shadow: none;
+}
+.of .of-prices button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  min-block-size: 58px;
+  padding: 6px 18px;
+  border-radius: 20px;
+  color: var(--soft);
+  font: var(--t-link);
+  text-align: start;
+  transition: scale var(--gym-quick) var(--gym-ease);
+}
+.of .of-prices button:active {
+  scale: 0.98;
+}
+.of .of-prices button:hover,
+.of .of-prices button[aria-pressed='true'] {
+  color: var(--label);
+}
+.of .of-prices small {
+  grid-area: 2 / 1;
+  color: inherit;
+  font: var(--t-meta);
+}
+.of-prices button:has(small) b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+.of .of-prices button:last-child :is(b, small) {
+  color: var(--gym-text);
+}
+.of-prices b {
+  font: 650 20px/26px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-place[data-hand] .of-prices :is(button, b, small) {
+  color: var(--gym-ink);
 }
 
 /* ---- its buttons */
@@ -337,30 +427,6 @@
 .of-place:has(.of-turn:hover) .of-socket {
   background: var(--gym-wash-strong);
   color: var(--gym-text);
-}
-.of .of-place footer .of-offer {
-  position: relative;
-  z-index: 1;
-  padding-inline: 18px 22px;
-  background: transparent;
-  color: var(--gym-text);
-  box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, currentcolor 45%, transparent);
-  text-align: start;
-}
-.of .of-offer span {
-  line-height: 1.25;
-}
-.of .of-offer small {
-  display: block;
-  color: inherit;
-  font: 500 13px/18px var(--font-sans);
-}
-.of .of-offer:hover {
-  background: color-mix(in srgb, currentcolor 12%, transparent);
-}
-.of .of-place[data-hand] footer .of-offer {
-  color: var(--gym-ink);
 }
 
 /* ---- all of them */
@@ -549,6 +615,9 @@
   color: var(--soft);
   font: var(--t-link);
 }
+.of-read {
+  margin-block-start: 6px;
+}
 .of-read p {
   color: var(--label);
   text-wrap: pretty;
@@ -724,12 +793,12 @@
   .of-pair,
   .of-pair[data-one] {
     --big: 52px;
+    min-block-size: 0;
     grid-template-columns: minmax(0, 1fr);
     border-radius: 24px;
   }
   .of-place {
     --edge: 16px;
-    min-block-size: 0;
     padding: 12px var(--edge) 14px;
   }
   .of-place::before {
@@ -784,13 +853,6 @@
   .of .of-place footer .of-go {
     flex: 1 1 auto;
   }
-  .of .of-place footer .of-offer {
-    flex: 1 1 auto;
-    padding-inline: 12px 14px;
-  }
-  .of .of-offer svg {
-    display: none;
-  }
   .of-last {
     margin-inline-start: 0;
     inline-size: 100%;
@@ -813,9 +875,6 @@
     justify-content: flex-end;
     font: var(--t-meta);
     line-height: 18px;
-  }
-  .of-place:not([data-hand]) :is(.of-offer, .of-last) {
-    display: none;
   }
   .of .of-place:not([data-hand]) footer {
     display: contents;
@@ -880,6 +939,51 @@
     animation: none;
   }
 }
+/* No room beside the price: under it, one beside the other. */
+@container (max-width: 1240px) {
+  .of-pair {
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .of-place {
+    grid-row: span 4;
+    row-gap: 14px;
+  }
+  .of-place > * {
+    grid-column: 1 / -1;
+  }
+  .of-place > footer {
+    grid-row: 4;
+  }
+  .of-prices {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    inline-size: 100%;
+  }
+  .of-prices::before {
+    inset: 4px;
+    inset-inline-end: 50%;
+  }
+  .of-prices[data-at='1']::before {
+    translate: -100% 0;
+  }
+  :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 100% 0;
+  }
+  .of .of-prices button {
+    column-gap: 6px;
+    padding-inline: 14px;
+  }
+  .of .of-prices small {
+    grid-column: 1 / -1;
+  }
+  .of-prices b {
+    font-size: 18px;
+  }
+  .of-prices button:has(small) b {
+    grid-row: 1;
+  }
+}
+
 /* No room beside the title: a card under its button. */
 @media (max-width: 1239px) {
   .of-secret {
@@ -915,5 +1019,80 @@
   }
   .of-head {
     position: relative;
+  }
+}
+@media (max-width: 799px) {
+  .of-pair,
+  .of-pair[data-one] {
+    grid-template-rows: none;
+  }
+  .of-place {
+    grid-row: auto;
+    grid-template-rows: none;
+    row-gap: 10px;
+  }
+  .of-place:not([data-hand]) {
+    column-gap: 10px;
+  }
+  .of-place:not([data-hand]) > :is(.of-who, .of-cost) {
+    grid-column: auto;
+  }
+  .of-place > footer {
+    grid-row: auto;
+  }
+  .of-place:not([data-hand]) .of-prices {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .of-prices {
+    border-radius: 20px;
+  }
+  .of-prices::before,
+  .of .of-prices button {
+    border-radius: 16px;
+  }
+  .of .of-prices button {
+    min-block-size: 50px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  /* Room for its longest answer, so nothing below moves while two are compared. */
+  .of-say {
+    min-block-size: 3lh;
+  }
+  .of-lens span {
+    font-size: 12px;
+  }
+  .of-prices b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 359px) {
+  .of-grid {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+  .of .of-cell b {
+    font-size: 14px;
+  }
+  .of :is(.of-names, .of-lens span) {
+    font-size: 12px;
+  }
+  /* The number above its word, in every column. */
+  .of-lens span {
+    word-spacing: 100vw;
+  }
+}
+/* Too narrow for two prices in one row: one above the other. */
+@media (max-width: 359px), (min-width: 800px) and (max-width: 1160px) {
+  .of-prices {
+    grid-auto-flow: row;
+  }
+  .of-prices::before {
+    inset: 4px 4px 50%;
+  }
+  .of-prices[data-at='1']::before,
+  :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 0 100%;
   }
 }

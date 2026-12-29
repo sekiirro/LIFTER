@@ -11,6 +11,7 @@ export const CASES = [
   'twin',
   'dates',
   'odd',
+  'moves',
 ] as const;
 export type Case = (typeof CASES)[number];
 export const TODAY = '2026-12-29';
@@ -61,6 +62,25 @@ const ODD: Row[] = [
   [2, 3, 680, 'SAR'],
   [3, 12, 4200, 'SAR'],
 ];
+/** The last selling day of the 3- and of the 6-month offer. */
+const LAST: Partial<Record<Case, [string | null, string | null]>> = {
+  today: [TODAY, TODAY],
+  dates: ['2027-01-03', '2027-01-10'],
+  odd: [null, '2026-12-20'],
+};
+/** The same list after LIFTER changed it while the page was open: 6 months cost more, the 3-month offer is over. */
+export function later(shelf: Shelf): Shelf {
+  return {
+    ...shelf,
+    offers: shelf.offers
+      .filter((o) => !(o.season && o.days === 90))
+      .map((o) =>
+        o.level === 2 && o.days === 180 && o.currency === 'EGP' && !o.season
+          ? { ...o, id: `${o.id}-new`, minor: 650_000 }
+          : o,
+      ),
+  };
+}
 export function shelfFor(kind: Case): Shelf {
   const rows =
     kind === 'empty'
@@ -79,7 +99,14 @@ export function shelfFor(kind: Case): Shelf {
       currency,
       days: months * 30,
       minor: price * 100,
-      season: season ? { last: kind === 'today' ? TODAY : '2027-01-10' } : null,
+      season: season
+        ? {
+            last:
+              (LAST[kind] ?? ['2027-01-10', '2027-01-10'])[
+                months === 3 ? 0 : 1
+              ] ?? null,
+          }
+        : null,
       ar:
         kind === 'notext' || kind === 'one' || level === 1
           ? ''

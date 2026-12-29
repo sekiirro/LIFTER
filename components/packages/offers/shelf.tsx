@@ -1,7 +1,7 @@
 'use client';
 
 /** What is being talked about: a price list, two places with an offer in each, and the one the link is for. */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   LEVELS,
   differ,
@@ -13,14 +13,15 @@ import {
   type Shelf,
 } from './model';
 
-type Places = { ids: [string, string | null]; hand: 0 | 1 };
+/** Each place keeps the offer as it was when it was put there, so a price that changes meanwhile can be told. */
+type Places = { held: [Offer, Offer | null]; hand: 0 | 1 };
 
 /** Which two were talked about is part of the address, so Back and a reload find them again. */
 function keep(p: Places | null) {
   const url = new URL(window.location.href);
   for (const [name, id] of [
-    ['link', p?.ids[p.hand]],
-    ['with', p?.ids[p.hand ? 0 : 1]],
+    ['link', p?.held[p.hand]?.id],
+    ['with', p?.held[p.hand ? 0 : 1]?.id],
   ] as const)
     if (id) url.searchParams.set(name, id);
     else url.searchParams.delete(name);
@@ -30,6 +31,24 @@ function keep(p: Places | null) {
     window.history.replaceState(window.history.state, '', url);
 }
 export type Kept = { link?: string; with?: string; at?: string };
+
+const begin = (offers: Offer[]): Places | null => {
+  const first = opening(offers);
+  return first ? { held: first, hand: first[1] ? 1 : 0 } : null;
+};
+const inList = (offers: Offer[], key: string) =>
+  offers.filter((o) => listKey(o) === key);
+/** The same offer today: itself, its new version, or the regular price once a seasonal one is over. */
+const nowOf = (o: Offer | null, offers: Offer[]) => {
+  if (!o) return null;
+  const here = offers.filter((x) => x.level === o.level && x.days === o.days);
+  return (
+    here.find((x) => x.id === o.id) ??
+    here.find((x) => !x.season === !o.season) ??
+    here.find((x) => !x.season) ??
+    null
+  );
+};
 
 export function useShelf(shelf: Shelf, kept: Kept = {}) {
   const sold = useMemo(
@@ -46,65 +65,67 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
     const hand = kept.at === '0' || !y ? 0 : 1;
     return {
       key: listKey(x),
-      places: {
-        ids: hand ? [y!.id, x.id] : [x.id, y?.id ?? null],
-        hand,
-      } as Places,
+      places: { held: hand ? [y!, x] : [x, y ?? null], hand } as Places,
     };
   });
-  const [key, setKey] = useState(was?.key ?? lists[0]?.key ?? '');
-  const offers = useMemo(
-    () => sold.filter((o) => listKey(o) === key),
-    [sold, key],
+  const [picked, setKey] = useState(was?.key ?? lists[0]?.key ?? '');
+  const key = lists.some((x) => x.key === picked)
+    ? picked
+    : (lists[0]?.key ?? '');
+  const offers = useMemo(() => inList(sold, key), [sold, key]);
+  const [stood, setStood] = useState<Places | null>(
+    () => was?.places ?? begin(offers),
   );
-  const begin = useMemo((): Places | null => {
-    const first = opening(offers);
-    return first
-      ? { ids: [first[0].id, first[1]?.id ?? null], hand: first[1] ? 1 : 0 }
-      : null;
-  }, [offers]);
-  const [moved, setMoved] = useState<Places | null>(was?.places ?? null);
-  useEffect(() => keep(moved), [moved]);
-  const places = moved ?? begin;
-  const pair = [0, 1].map(
-    (i) => offers.find((o) => o.id === places?.ids[i]) ?? null,
-  ) as [Offer | null, Offer | null];
+  /* Only what somebody chose goes into the address. */
+  const [chosen, setChosen] = useState(!!was);
+  const places = useMemo((): Places | null => {
+    const now = stood?.held.map((o) => nowOf(o, offers));
+    if (!now?.[0] || (stood!.held[1] && !now[1])) return begin(offers);
+    return { held: now as Places['held'], hand: stood!.hand };
+  }, [stood, offers]);
+  useEffect(() => keep(chosen ? places : null), [chosen, places]);
+  const pair: [Offer | null, Offer | null] = places?.held ?? [null, null];
   const hand = places?.hand ?? 0;
   const a = pair[hand];
   const b = pair[hand ? 0 : 1];
+  /** What stood there before LIFTER changed it, until something is chosen again. */
+  const before = pair.map((o, i) => {
+    const x = stood?.held[i];
+    return o &&
+      x &&
+      (x.minor !== o.minor || !x.season !== !o.season) &&
+      x.level === o.level &&
+      x.days === o.days
+      ? x
+      : null;
+  });
 
+  const put = (next: Places) => {
+    setStood(next);
+    setChosen(true);
+  };
   /* What was in hand stays where it stands; the new one comes to the other place. */
-  const take = useCallback(
-    (o: Offer) =>
-      setMoved((was) => {
-        const p = was ?? begin;
-        if (!p) return was;
-        const at = p.ids.indexOf(o.id);
-        if (at >= 0) return { ...p, hand: at as 0 | 1 };
-        const to = p.hand ? 0 : 1;
-        const ids: Places['ids'] = [...p.ids];
-        ids[to] = o.id;
-        return { ids, hand: to };
-      }),
-    [begin],
-  );
+  const take = (o: Offer) => {
+    if (!places) return;
+    const at = places.held.findIndex((x) => x?.id === o.id);
+    if (at >= 0) return put({ ...places, hand: at as 0 | 1 });
+    const to = places.hand ? 0 : 1;
+    const held: Places['held'] = [...places.held];
+    held[to] = o;
+    put({ held, hand: to });
+  };
   /** Another price for the package that already stands there. */
-  const reprice = useCallback(
-    (place: 0 | 1, o: Offer) =>
-      setMoved((was) => {
-        const p = was ?? begin;
-        if (!p) return was;
-        const ids: Places['ids'] = [...p.ids];
-        ids[place] = o.id;
-        /* Both prices of one package may be compared, but not one with itself. */
-        return ids[0] === ids[1] ? p : { ...p, ids };
-      }),
-    [begin],
-  );
-  const show = useCallback((k: string) => {
+  const reprice = (place: 0 | 1, o: Offer) => {
+    if (!places || places.held.some((x) => x?.id === o.id)) return;
+    const held: Places['held'] = [...places.held];
+    held[place] = o;
+    put({ ...places, held });
+  };
+  const show = (k: string) => {
     setKey(k);
-    setMoved(null);
-  }, []);
+    setStood(begin(inList(sold, k)));
+    setChosen(false);
+  };
   return {
     shelf,
     lists,
@@ -114,6 +135,7 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
     levels: LEVELS.filter((l) => offers.some((o) => o.level === l)),
     lengths: [...new Set(offers.map((o) => o.days))].sort((x, y) => x - y),
     pair,
+    before,
     hand,
     a,
     b,

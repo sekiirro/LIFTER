@@ -5,7 +5,7 @@
  * the one it is for, and the light opens where it lands.
  */
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link2, Tag, Undo2 } from 'lucide-react';
+import { Link2, Tag } from 'lucide-react';
 import { monthly, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { alone, Money, money, num, spoken, wordsFor } from './words';
@@ -31,9 +31,9 @@ function Place({
   const level = desk.shelf.levels[o.level];
   const length = t.length(o.days);
   const twin = twinOf(o, desk.offers);
-  /* Not offered here when it already stands in the other half. */
-  const other = twin && twin.id !== desk.pair[at ? 0 : 1]?.id ? twin : null;
+  const prices = twin ? (o.season ? [twin, o] : [o, twin]) : null;
   const { today } = desk.shelf;
+  const old = desk.before[at];
   return (
     <article className="of-place" data-hand={hand || undefined}>
       <header className="of-who">
@@ -70,14 +70,44 @@ function Place({
               <b dir="ltr">{num(monthly(o))}</b> {t.aMonth}
             </>
           )}
-          {o.season ? (
+          {o.season && !prices ? (
             <span className="of-last">
               <Tag size={15} aria-hidden />
               {t.offerPrice}، {t.lastDay(o.season.last, today)}
             </span>
           ) : null}
         </p>
+        {old ? (
+          <p className="of-moved" role="status">
+            {old.season && !o.season
+              ? t.offerOver
+              : t.priceMoved(num(old.minor))}
+          </p>
+        ) : null}
       </div>
+      {prices ? (
+        <div
+          className="of-prices"
+          role="group"
+          aria-label={`${level} ${length}`}
+          data-at={prices.indexOf(o)}
+        >
+          {prices.map((x) => (
+            <button
+              key={x.season ? 'offer' : 'regular'}
+              type="button"
+              aria-pressed={x === o}
+              onClick={() => desk.reprice(at, x)}
+            >
+              <span>{x.season ? t.offerPrice : t.regular}</span>
+              <b dir="ltr">{num(x.minor)}</b>
+              {x.season ? (
+                <small>{t.lastDay(x.season.last, today)}</small>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <footer>
         {hand ? (
           <button
@@ -101,27 +131,6 @@ function Place({
             {t.makeIt}
           </button>
         )}
-        {other ? (
-          <button
-            type="button"
-            className="of-offer"
-            data-back={!!o.season || undefined}
-            onClick={() => desk.reprice(at, other)}
-          >
-            {o.season ? (
-              <Undo2 size={18} aria-hidden />
-            ) : (
-              <Tag size={18} aria-hidden />
-            )}
-            <span>
-              {o.season ? t.backTo : t.apply}{' '}
-              <b dir="ltr">{num(other.minor)}</b>
-              {other.season ? (
-                <small>{t.lastDay(other.season.last, today)}</small>
-              ) : null}
-            </span>
-          </button>
-        ) : null}
       </footer>
     </article>
   );

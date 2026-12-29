@@ -2,13 +2,13 @@
 
 /** The gym owner's Packages on invented offers, inside the approved frame. Nothing reaches a server. */
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { OwnerFixtures } from '../../../po/deck-showcase/OwnerFixtures';
 import { useDeckContext } from '../../../po/deck/context';
 import { SampleLinks } from '../../../po/links/showcase/SampleLinks';
 import { Chooser } from '../Chooser';
 import { Empty, Gets, Head, Share } from '../parts';
-import { shelfFor, type Case } from '../sample';
+import { later, shelfFor, type Case } from '../sample';
 import { useOfferKeys } from '../keys';
 import type { Offer } from '../model';
 import { useShelf } from '../shelf';
@@ -67,7 +67,12 @@ function Place({
 function Page({ look, kind }: { look: Look; kind: Case }) {
   const deck = useDeckContext()!;
   const router = useRouter();
-  const [shelf] = useState(() => shelfFor(kind));
+  const [shelf, setShelf] = useState(() => shelfFor(kind));
+  useEffect(() => {
+    if (kind !== 'moves') return;
+    const id = setTimeout(() => setShelf(later), 6000);
+    return () => clearTimeout(id);
+  }, [kind]);
   const q = useSearchParams();
   const [kept] = useState(() => ({
     link: q.get('link') ?? undefined,

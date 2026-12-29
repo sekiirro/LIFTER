@@ -90,9 +90,14 @@ const ar = {
   heldTo: 'بتقارنها بـ',
   makeIt: 'خلّي الرابط ليها',
   forMonth: 'لشهر واحد',
-  apply: 'طبّق العرض',
-  backTo: 'ارجع للسعر العادي',
+  regular: 'السعر العادي',
   offerPrice: 'سعر العرض',
+  priceMoved: (was: string): ReactNode => (
+    <>
+      السعر اتغيّر دلوقتي، كان <b dir="ltr">{was}</b>
+    </>
+  ),
+  offerOver: 'العرض خلص، ده السعر العادي',
   lastDay: (last: string | null, today: string): string =>
     !last
       ? 'من غير آخر يوم'
@@ -149,15 +154,20 @@ const en: typeof ar = {
   heldTo: 'Compared with',
   makeIt: 'Link this one instead',
   forMonth: 'for one month',
-  apply: 'Apply the offer',
-  backTo: 'Back to the regular price',
+  regular: 'Regular price',
   offerPrice: 'Offer price',
+  priceMoved: (was) => (
+    <>
+      The price just changed from <b dir="ltr">{was}</b>
+    </>
+  ),
+  offerOver: 'The offer ended. This is the regular price',
   lastDay: (last, today) =>
     !last
       ? 'No last day set'
       : last === today
-        ? 'Last day to buy is today'
-        : `Last day to buy ${day.en.format(new Date(last))}`,
+        ? 'Buy by today'
+        : `Buy by ${day.en.format(new Date(last))}`,
   choose: 'All packages',
   notSold: 'Not sold',
   hasOffer: 'offer',
