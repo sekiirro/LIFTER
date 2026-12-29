@@ -366,7 +366,7 @@ const Item = memo(function Item({
         ))}
       <span className="gm-sr">
         {answer.ok &&
-          `${kcal(valuesAt(food, answer.basis).kcal)} ${t('سعر', 'kcal')}، ${grams(valuesAt(food, answer.basis).protein)} ${t('جم بروتين', 'g protein')}`}
+          `${kcal(valuesAt(food, answer.basis).kcal)} ${t('سعر،', 'kcal,')} ${grams(valuesAt(food, answer.basis).protein)} ${t('جم بروتين', 'g protein')}`}
       </span>
     </li>
   );

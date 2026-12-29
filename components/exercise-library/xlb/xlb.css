@@ -3107,3 +3107,8 @@ body:has(.xlb-keys, .xlb-dock-place[data-on]) .xlb-thumb {
     animation-name: xlb-fade;
   }
 }
+
+/* What people typed can be Arabic inside an English page: any tracking pulls its joined letters apart. */
+.xlb bdi {
+  letter-spacing: 0;
+}

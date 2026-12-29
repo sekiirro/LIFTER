@@ -251,6 +251,8 @@ const en = {
   separate: 'Add it as a separate exercise',
   otherName: 'If this is a different exercise, give it another name.',
   isNewMovement: 'The first of a new movement',
+  /** Between two things on one line. */
+  comma: ', ',
   place: (n: number, m: number) => `${n} of ${m}`,
   keepBoth: 'Two different exercises',
   sameOne: 'The same exercise',
@@ -591,6 +593,7 @@ const ar: Words = {
   separate: 'ضيفه كتمرين لوحده',
   otherName: 'لو ده تمرين مختلف، اكتبله اسم تاني.',
   isNewMovement: 'أول تمرين في حركة جديدة',
+  comma: '، ',
   place: (n, m) => `${n} من ${m}`,
   later: 'بعدين',
   keepBoth: 'تمرينين مختلفين',

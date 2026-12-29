@@ -832,6 +832,10 @@
   font: var(--t-body);
 }
 
+/* What people typed can be Arabic inside an English page: any tracking pulls its joined letters apart. */
+.fr-studio :is(bdi, .fr-face, [dir='auto'], .fr-ev, .fr-sm, .fr-bg) {
+  letter-spacing: 0;
+}
 /* The mark that travels between choices passes under every word on its way, the one it leaves included. */
 :is(
   .fr-ed-tabs,

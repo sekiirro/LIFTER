@@ -2591,3 +2591,8 @@
     outline: 2px solid Highlight;
   }
 }
+
+/* What people typed can be Arabic inside an English page: any tracking pulls its joined letters apart. */
+.gm bdi {
+  letter-spacing: 0;
+}

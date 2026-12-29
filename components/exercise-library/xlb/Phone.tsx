@@ -404,7 +404,8 @@ export function BodySheet({
                 {MUSCLE_NAMES[m][locale]}
                 {state && (
                   <span className="xlb-sr">
-                    , {state === 'main' ? t.main : t.helping}
+                    {t.comma}
+                    {state === 'main' ? t.main : t.helping}
                   </span>
                 )}
               </button>

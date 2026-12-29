@@ -92,7 +92,7 @@ function FillCell({
         dir="ltr"
         value={text}
         placeholder={t.fillShort(blanks)}
-        aria-label={`${t.fill(t[field])}, ${name}`}
+        aria-label={`${t.fill(t[field])}${t.comma}${name}`}
         title={t.fill(t[field])}
         onChange={(c) => (setText(c.target.value), setBad(null))}
         onBlur={() => !bad && setText('')}
@@ -157,7 +157,7 @@ const NumberRow = memo(function NumberRow({
           e={e}
           field={f}
           grid
-          label={`${t[f]}, ${nameOf(e, locale)}`}
+          label={`${t[f]}${t.comma}${nameOf(e, locale)}`}
           move={move}
           paste={paste}
         />
