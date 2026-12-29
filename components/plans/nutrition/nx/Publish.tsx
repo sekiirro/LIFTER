@@ -440,10 +440,15 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                   'تنبيهات السلامة اتغيرت. اقفل وافتح المراجعة تاني.',
                   'The safety warnings changed. Close and review again.',
                 )
-              : t(
-                  'النشر ما كملش، والعميل لسه عنده النسخة القديمة. جرّب تاني.',
-                  'Publishing did not finish. The client still has the old version. Try again.',
-                ),
+              : result === 'unavailable'
+                ? t(
+                    'الرد ما وصلش، فمش معروف الخطة اتنشرت ولا لأ. جرّب تاني، ومش هتتنشر مرتين.',
+                    'No answer came back, so it is not known whether the plan went out. Try again. It will not go out twice.',
+                  )
+                : t(
+                    'النشر ما كملش. جرّب تاني.',
+                    'Publishing did not finish. Try again.',
+                  ),
     );
     setState('failed');
   };

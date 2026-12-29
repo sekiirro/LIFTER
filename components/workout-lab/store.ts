@@ -65,7 +65,7 @@ export type Live = {
   changed(): void;
   publish(): Promise<
     | { v: number; id: string }
-    | { why: Block | PublishStop | 'stale' | 'failed' }
+    | { why: Block | PublishStop | 'stale' | 'lost' | 'failed' }
   >;
   /** Plans and habits from outside this client. Asked for when the lab is open, not before. */ more(): void;
   /** The plan was changed somewhere else: what is here goes on as a plan of its own, or the newer one is opened. */ keepMine(): void;
@@ -73,6 +73,8 @@ export type Live = {
   /** Whether it is this plan that was changed somewhere else, and when this coach left what is shown of it. */
   behind(plan: Id): boolean;
   leftAt(plan: Id): number | null;
+  /** When the other version was written, and how much differs from this one. Null when only the server knows. */
+  newest(plan: Id): { at: number; changes: number } | null;
   again(): void;
   print(revision: string): void;
   excel(
@@ -692,7 +694,7 @@ export function createLab(data: SceneData, scene: string, locale: Locale) {
     /** The same coach changed something on another device. */ showMine,
     /** The number the client has now, or why they do not have it. */
     async publish(): Promise<
-      { v: number } | { why: Block | PublishStop | 'stale' | 'failed' }
+      { v: number } | { why: Block | PublishStop | 'stale' | 'lost' | 'failed' }
     > {
       const { program, planId, name } = state;
       if (live) {

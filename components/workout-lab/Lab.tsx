@@ -419,7 +419,8 @@ export function Toast() {
     if (!toast || over === toast.at) return;
     const timer = setTimeout(
       () => lab.set({ toast: null }),
-      toast.undo ? 5200 : 3600,
+      /* A long sentence stays as long as it takes to read. */
+      Math.max(toast.undo ? 5200 : 3600, toast.text.length * 80),
     );
     return () => clearTimeout(timer);
   }, [toast, over, lab]);

@@ -122,6 +122,17 @@ export function gates(lab: Lab): Gate[] {
     ...(lab.get().save === 'stale' && lab.live()?.behind(lab.get().planId)
       ? [{ hard: true, text: t('اختار نسختك الأول', 'Choose a version first') }]
       : []),
+    ...(lab.get().save === 'refused' && !lab.get().template
+      ? [
+          {
+            hard: true,
+            text: t(
+              'مش مسموحلك تعدّل الخطة دي',
+              'You may not change this plan',
+            ),
+          },
+        ]
+      : []),
     ...(blocked.includes('intake')
       ? [
           {
@@ -251,7 +262,7 @@ function Publish({ short }: { short?: boolean }) {
     publishing = useLab((s) => s.publishing),
     name = useLab((s) => s.name);
   useLab((s) => s.blocked);
-  useLab((s) => s.save === 'stale');
+  useLab((s) => (s.save === 'stale' || s.save === 'refused' ? s.save : ''));
   const [open, setOpen] = useState(false);
   const key = useKey('publish');
   const n =
@@ -402,7 +413,7 @@ const at = (size: number) => ({
 /** Everything about the plan as a whole, read again whenever one of its parts changes. */
 export function usePlanEntries(size = 16) {
   const lab = useLabStore();
-  useLab((s) => s.save === 'stale');
+  useLab((s) => (s.save === 'stale' || s.save === 'refused' ? s.save : ''));
   useLab((s) => s.shelf);
   useLab((s) => s.versions);
   useLab((s) => s.name);

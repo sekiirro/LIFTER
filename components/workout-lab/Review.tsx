@@ -251,6 +251,10 @@ export function Review() {
       'الخطة اتعدلت من مكان تاني، فما اتنشرتش',
       'The plan was changed somewhere else, so it was not published',
     ),
+    lost: t(
+      'الرد ما وصلش، فمش معروف الخطة اتنشرت ولا لأ. دوس تاني، ومش هتتنشر مرتين',
+      'No answer came back, so it is not known whether the plan went out. Press again. It will not go out twice',
+    ),
     failed: t(
       'الخطة ما اتنشرتش. اللي كتبته محفوظ هنا، جرّب تاني',
       'The plan was not published. What you wrote is still here. Try again',

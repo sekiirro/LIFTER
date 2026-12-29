@@ -1238,14 +1238,15 @@ export function GoneWindow({ sheet }: { sheet?: boolean }) {
   const lab = useLabStore();
   const t = useT();
   const router = useRouter();
+  const seen = useLab((s) => s.revisions.length > 0);
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   return (
     <Window
       sheet={sheet}
       title={t('الخطة دي مابقتش مفتوحة للتعديل', 'This plan is no longer open')}
       description={t(
-        'غالبًا اترمت من مكان تاني. شغلك لسه هنا.',
-        'It was probably discarded somewhere else. Your work is still here.',
+        'يا إما اترمت من مكان تاني، يا إما صلاحيتك على العميل اتغيرت. شغلك لسه هنا.',
+        'It was discarded somewhere else, or your access to this client changed. Your work is still here.',
       )}
       onClose={() => undefined}
       footer={
@@ -1282,7 +1283,12 @@ export function GoneWindow({ sheet }: { sheet?: boolean }) {
               'ما رجعتش. ممكن تكون صلاحيتك على العميل ده اتغيرت.',
               'It did not come back. Your access to this client may have changed.',
             )
-          : t('محدش من العملاء شافها.', 'No client has seen it.')}
+          : seen
+            ? t(
+                'العميل لسه عنده آخر نسخة اتنشرت.',
+                'The client still has the last published version.',
+              )
+            : t('العميل ما شافهاش.', 'The client has not seen it.')}
       </p>
     </Window>
   );

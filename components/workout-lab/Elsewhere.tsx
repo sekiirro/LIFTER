@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { openPlan } from './plans';
 import { useLab, useLabStore } from './store';
 import { whose } from './whose';
+import { changes } from './words';
 
 export function useBehind() {
   const lab = useLabStore();
@@ -25,7 +26,7 @@ export function Elsewhere() {
   const t = lab.t;
   const id = useBehind();
   const here = useLab((s) => s.planId === id);
-  const other = useLab((s) => s.shelf.find((p) => p.id === id)?.name ?? '');
+  const name = useLab((s) => s.shelf.find((p) => p.id === id)?.name ?? '');
   const kept = useLab((s) => s.kept !== false);
   const copying = useLab((s) => Boolean(s.copying));
   const [sure, setSure] = useState(false);
@@ -36,19 +37,21 @@ export function Elsewhere() {
     return () => clearTimeout(timer);
   }, [sure]);
   if (!id) return <div role="status" className="sr-only" />;
-  const left = here ? lab.live()?.leftAt(id) : null,
-    at = left
-      ? new Intl.DateTimeFormat(
-          lab.get().locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
-          {
-            hour: 'numeric',
-            minute: '2-digit',
-            ...(new Date(left).toDateString() === new Date().toDateString()
-              ? {}
-              : { day: 'numeric', month: 'long' }),
-          },
-        ).format(left)
+  const locale = lab.get().locale;
+  const clock = (time: number | null | undefined) =>
+    time
+      ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
+          hour: 'numeric',
+          minute: '2-digit',
+          ...(new Date(time).toDateString() === new Date().toDateString()
+            ? {}
+            : { day: 'numeric', month: 'long' }),
+        }).format(time)
       : '';
+  const at = here ? clock(lab.live()?.leftAt(id)) : '',
+    other = here ? lab.live()?.newest(id) : null,
+    then = clock(other?.at),
+    differs = other?.changes ? changes(other.changes, locale) : '';
   return (
     <div role="status" className="ec-elsewhere">
       <p>
@@ -69,6 +72,13 @@ export function Elsewhere() {
                       `This is your version from ${at}.`,
                     )
                   : t('قدامك نسختك انت.', 'This is your version.')
+              }${
+                then
+                  ? t(
+                      ` الأحدث من ${then}${differs && `، والفرق بينهم ${differs}`}.`,
+                      ` The newest is from ${then}${differs && `, with ${differs} between them`}.`,
+                    )
+                  : ''
               } ${
                 kept
                   ? t(
@@ -81,8 +91,8 @@ export function Elsewhere() {
                     )
               }`
             : t(
-                `«${other || own.untitled}» فيها تعديلات ليك لسه مستنية قرارك.`,
-                `“${other || own.untitled}” has changes of yours that wait for your decision.`,
+                `«${name || own.untitled}» فيها تعديلات ليك لسه مستنية قرارك.`,
+                `“${name || own.untitled}” has changes of yours that wait for your decision.`,
               )}
         </span>
       </p>

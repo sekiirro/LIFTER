@@ -6,6 +6,7 @@ import { openShelf, type Shelf } from '../../lib/device/drafts';
 import { isSignOut, stillHere } from '../../lib/device/here';
 import { createOwnSync, type Own } from '../../lib/workout-lab/account';
 import type { IntakeFacts } from '../../lib/workout-lab/intake';
+import { countChanges, diffPrograms } from '../../lib/workout-lab/diff';
 import { copyDay, settled } from '../../lib/workout-lab/ops';
 import {
   fromStored,
@@ -153,6 +154,25 @@ const versionsOf = (p: LivePlan): Version[] =>
     program: opened(r.document),
   }));
 
+/* One word for the next page: which plan was just made of work left behind. */
+const WORD = 'lifter-lab-own-plan';
+const leaveWord = (plan: Id) => {
+  try {
+    sessionStorage.setItem(WORD, plan);
+  } catch {
+    /* the plan is there without the sentence */
+  }
+};
+const hadWord = (plan: Id) => {
+  try {
+    const word = sessionStorage.getItem(WORD);
+    sessionStorage.removeItem(WORD);
+    return word === plan;
+  } catch {
+    return false;
+  }
+};
+
 /* ---- a change that could not be sent waits on this device ---- */
 type Kept = { version: number; document: string; key: string; at?: number };
 export const shelfOf = (init: LiveInit) =>
@@ -227,6 +247,7 @@ export function openLive(
   const waiting = new Map<Id, Kept>();
   /** The same, but the plan was changed somewhere else meanwhile: shown as it was left, and never written over the other. */
   const behind = new Map<Id, Kept>();
+  const newest = new Map<Id, { at: number; changes: number }>();
   const plans = [...data.plans]
     .sort(
       (a, b) =>
@@ -257,8 +278,17 @@ export function openLive(
             write(settled(mine), speaks(p.id)) ===
               write(settled(program), speaks(p.id));
           if (!there) {
+            if (k.version === p.version) waiting.set(p.id, k);
+            else {
+              behind.set(p.id, k);
+              newest.set(p.id, {
+                at: Date.parse(p.editedAt),
+                changes: countChanges(
+                  diffPrograms(settled(mine), settled(program)),
+                ),
+              });
+            }
             program = mine;
-            (k.version === p.version ? waiting : behind).set(p.id, k);
           }
         } catch {
           /* unreadable: the server's own stands */
@@ -452,6 +482,7 @@ export function openLive(
 
   let asked = false;
   let mine: { from: unknown; text: string; key: string } | null = null;
+  let sending: { what: string; key: string } | null = null;
   const live: Live = {
     who: userId,
     own,
@@ -486,12 +517,17 @@ export function openLive(
               ? 'permission'
               : 'failed',
         };
+      const last = lab.get().versions[0]?.v ?? 0;
+      /* The same text pressed again after an answer that was lost gets its first answer, not a second version. */
+      const what = `${id} ${version} ${last}`;
+      if (sending?.what !== what) sending = { what, key: crypto.randomUUID() };
       const r = await publishWorkoutPlanAction({
         planId: id,
         expectedDraftVersion: version,
-        expectedPublishedRevision: lab.get().versions[0]?.v ?? 0,
-        operationKey: crypto.randomUUID(),
+        expectedPublishedRevision: last,
+        operationKey: sending.key,
       }).catch(() => ({ status: 'unavailable' as const }));
+      if (r.status === 'unavailable') return { why: 'lost' };
       if (r.status === 'ok')
         return { v: r.receipt.revisionNumber, id: r.receipt.revisionId };
       return {
@@ -540,6 +576,7 @@ export function openLive(
           /* Only now: until there is a copy, what waits here is the only one. */
           keep(s.planId, null);
           window.removeEventListener('beforeunload', leave);
+          leaveWord(r.planId);
           window.location.assign(url);
         })
         .catch(() => {
@@ -559,6 +596,7 @@ export function openLive(
     },
     behind: (plan) => sync.isStale(sync.realOf(plan)),
     leftAt: (plan) => behind.get(plan)?.at ?? null,
+    newest: (plan) => newest.get(plan) ?? null,
     again: () => void sync.flush(),
     print: (revision) => {
       window.open(
@@ -580,6 +618,13 @@ export function openLive(
     },
   };
   lab.attach(live);
+  if (first && hadWord(first.id))
+    lab.say(
+      lab.t(
+        'بتاعتك بقت خطة لوحدها. التانية لسه في قايمة الخطط',
+        'Yours is its own plan now. The other one is still in the plans menu',
+      ),
+    );
   if (waiting.size) sync.changed();
   /* The address says which plan this is, so a reload or a copied link opens the same one. */
   address();

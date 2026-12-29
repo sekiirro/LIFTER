@@ -275,6 +275,7 @@ export function openTemplate(
     },
     behind: () => lab.get().save === 'stale',
     leftAt: () => null,
+    newest: () => null,
     again: () => undefined,
     print: () => undefined,
     excel: none,
