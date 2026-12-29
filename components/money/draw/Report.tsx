@@ -24,7 +24,7 @@ export function Report({ w, money }: { w: Words; money: Money }) {
     [t.paid, whole(s.paid)],
     ...(s.back ? [[t.back, `−${whole(s.back)}`]] : []),
     [t.netShort, whole(s.net)],
-    [t.fee, `−${whole(s.fee)}`],
+    [t.fee, `${s.fee ? '−' : ''}${whole(s.fee)}`],
     [t.gym, amount(s.gym)],
   ] as const;
   const copy = async () => {

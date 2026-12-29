@@ -681,7 +681,7 @@ function Drawing({
                 ['paid', t.paid, all.paid, ''],
                 ...(all.back ? [['back', t.back, all.back, '−'] as const] : []),
                 ['net', t.netShort, all.net, '='],
-                ['fee', t.fee, all.fee, '−'],
+                ['fee', t.fee, all.fee, all.fee ? '−' : ''],
               ] as const
             ).map(([key, label, n, sign]) => (
               <div key={key} data-k={key}>
