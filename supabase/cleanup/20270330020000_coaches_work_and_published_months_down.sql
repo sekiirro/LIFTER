@@ -1,4 +1,4 @@
--- Takes 20270330017000 back. The files go first, then this. Drawings are lost: nobody has chosen one yet.
+-- Takes 20270330020000 back. The files go first, then this. Drawings are lost: nobody has chosen one yet.
 begin;
 drop function if exists public.wo_leaderboard_month(uuid, text, integer, integer);
 drop function if exists public.wo_checkins_reviewed(uuid, uuid, timestamptz, uuid, integer);
@@ -15,6 +15,6 @@ drop function if exists app_private.any_client_avatar();
 drop function if exists app_private.client_avatar_choices();
 drop function if exists app_private.client_avatar_defaults();
 drop table if exists app_private.client_avatars;
-delete from supabase_migrations.schema_migrations where version = '20270330017000';
+delete from supabase_migrations.schema_migrations where version = '20270330020000';
 notify pgrst, 'reload schema';
 commit;

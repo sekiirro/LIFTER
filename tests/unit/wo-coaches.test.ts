@@ -226,7 +226,7 @@ describe('one published month', () => {
 
 describe('the drawings of clients', () => {
   const sql = readFileSync(
-    'supabase/migrations/20270330017000_coaches_work_and_published_months.sql',
+    'supabase/migrations/20270330020000_coaches_work_and_published_months.sql',
     'utf8',
   );
   const keys = (name: string) =>

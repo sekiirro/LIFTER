@@ -3,7 +3,7 @@ import type { TransactionSql } from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
 
-/** The gym owner's Team, Follow-ups and Leaderboard (20270330017000). Everything is made inside a transaction that is taken back. */
+/** The gym owner's Team, Follow-ups and Leaderboard (20270330020000). Everything is made inside a transaction that is taken back. */
 const db = sql();
 const GYM = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
 const OTHER_GYM = '7c19edce-0357-4f7b-939d-3cd591cb4c5a';

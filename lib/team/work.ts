@@ -1,4 +1,4 @@
-/** What waits with every coach of one gym, as the database tells it (20270330017000). Safe for the browser. An answer that is not exactly what was agreed is no answer. */
+/** What waits with every coach of one gym, as the database tells it (20270330020000). Safe for the browser. An answer that is not exactly what was agreed is no answer. */
 import { parseLook, type Look } from '../platform-owner/look';
 
 export const KINDS = ['checkin', 'plan', 'swap'] as const;

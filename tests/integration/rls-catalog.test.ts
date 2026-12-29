@@ -487,7 +487,7 @@ afterAll(async () => {
 });
 
 // Releases: one rule for who gets an update and its pictures, and how one is written.
-/** 20270330017000: the drawings of clients, and what waits with a gym's coaches. Nobody runs them directly. */
+/** 20270330020000: the drawings of clients, and what waits with a gym's coaches. Nobody runs them directly. */
 const ownerCoachesPrivate = [
   'any_client_avatar',
   'choose_client_avatar',

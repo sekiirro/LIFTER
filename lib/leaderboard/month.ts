@@ -1,4 +1,4 @@
-/** One published month as its gym's owner may read it (20270330017000). Safe for the browser. */
+/** One published month as its gym's owner may read it (20270330020000). Safe for the browser. */
 export const RULES = [
   'score',
   'adherence',
