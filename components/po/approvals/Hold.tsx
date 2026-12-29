@@ -67,6 +67,31 @@ export const inkOf = (el: Element) => {
 const beside = (x: EventTarget | null) =>
   x instanceof Element && !!x.closest('.hd-says');
 
+/**
+ * A finger belongs to the button it came down on, as a key does. On a touch screen the browser gives the press to whatever
+ * lies under the finger when it lifts, and by then this button may have made room for another one: "Check", the next
+ * person, a link. That one was never pressed.
+ */
+function onlyHere(button: HTMLElement, pointer: number) {
+  const swallow = (e: MouseEvent) => {
+    if (button.contains(e.target as Node)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const done = () => window.removeEventListener('click', swallow, true);
+  const lifted = (e: PointerEvent) => {
+    if (e.pointerId !== pointer) return;
+    window.removeEventListener('pointerup', lifted, true);
+    window.removeEventListener('pointercancel', lifted, true);
+    if (e.type === 'pointercancel') return;
+    /* The press of this lift comes right behind it. Anything later is a press of its own. */
+    window.addEventListener('click', swallow, true);
+    window.setTimeout(done, 80);
+  };
+  window.addEventListener('pointerup', lifted, true);
+  window.addEventListener('pointercancel', lifted, true);
+}
+
 export function Hold({
   ref,
   tone,
@@ -338,7 +363,9 @@ export function Hold({
     ghost.current = virtual(e.nativeEvent);
     if (e.button || !e.isPrimary || twice || ghost.current) return;
     if (now.current === 'armed') disarm();
-    if (start()) e.currentTarget.setPointerCapture(e.pointerId);
+    if (!start()) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    onlyHere(e.currentTarget, e.pointerId);
   };
   return (
     <>
