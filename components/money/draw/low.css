@@ -524,3 +524,20 @@
 .mn[data-room~='300'] .lo-ruler {
   display: none;
 }
+
+/* The narrowest phones: the sum keeps one line per figure. */
+.mn[data-room~='300'] .mn-sum-list > div {
+  gap: 6px;
+  grid-template-columns: 10px 1fr auto;
+}
+.mn[data-room~='300'] .mn-sum-list > div::before {
+  block-size: 10px;
+}
+.mn[data-room~='300'] .mn-sum-list dt,
+.mn[data-room~='300'] .mn-sum-list [data-k='unrated'] dt {
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.mn[data-room~='300'] .mn-sum-list dd {
+  font-size: 15px;
+}

@@ -152,7 +152,7 @@ export function When({ w, o }: { w: Words; o: Owed }) {
         )}
       </span>
     );
-  const [n, m] = [Number(o.due.slice(8)), w.monthName(o.due.slice(0, 7))];
+  const [n, m] = [Number(o.due.slice(8)), w.monthShort(o.due.slice(0, 7))];
   return (
     <span className="ow-when" data-k="coming" aria-hidden>
       <b>{n}</b>

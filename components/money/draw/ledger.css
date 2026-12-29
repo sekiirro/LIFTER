@@ -338,3 +338,11 @@
 .mn:not([data-room~='760']) .ow-parts[data-wide] .ow-tabs {
   grid-template-columns: 18% 1fr 23%;
 }
+
+/* On a phone the whole package name is worth a second line: its end is the length. */
+.mn[data-room~='760'] .le-rows .ow-pack {
+  overflow: visible;
+  line-height: 17px;
+  text-wrap: balance;
+  white-space: normal;
+}

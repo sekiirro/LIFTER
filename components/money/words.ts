@@ -424,6 +424,8 @@ export function useWords() {
     rtl: locale === 'ar',
     t: locale === 'ar' ? ar : en,
     monthName: (m: string) => dayText(`${m}-01`, locale, { month: 'long' }),
+    /* The chip on a payment is 44 px wide: "September" doesn't fit, "Sep" does. Arabic has no short names. */
+    monthShort: (m: string) => dayText(`${m}-01`, locale, { month: 'short' }),
     date: (iso: string) =>
       dayText(iso, locale, { day: 'numeric', month: 'long' }),
     short: (iso: string) =>

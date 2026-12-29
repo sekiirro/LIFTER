@@ -809,12 +809,24 @@ button.cl-row:hover {
   gap: 10px;
   padding-block: 12px 2px;
   background: var(--bg-grouped-secondary);
+  /* The paper must not show in the strip under the buttons. */
+  box-shadow: 0 24px 0 var(--bg-grouped-secondary);
 }
 .re-do :is(.mn-do, .mn-chip) {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-block-size: 44px;
+}
+@media (max-width: 640px) {
+  .re-do {
+    gap: 8px;
+  }
+  .re-do :is(.mn-do, .mn-chip) {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
 }
 @media print {
   @page {
