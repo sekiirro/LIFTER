@@ -832,6 +832,41 @@
   font: var(--t-body);
 }
 
+/* The mark that travels between choices passes under every word on its way, the one it leaves included. */
+:is(
+  .fr-ed-tabs,
+  .fr-choice,
+  .fr-pt,
+  .fr-sh nav,
+  .fr-an-people,
+  .fr-up-run,
+  .fr-tl-time [role='radiogroup']
+) {
+  isolation: isolate;
+}
+:is(
+    .fr-ed-tabs,
+    .fr-choice,
+    .fr-pt,
+    .fr-sh nav,
+    .fr-an-people,
+    .fr-up-run,
+    .fr-tl-time [role='radiogroup']
+  )
+  button
+  > :not(
+    .fr-ed-tab-on,
+    .fr-choice-on,
+    .fr-pt-on,
+    .fr-sh-on,
+    .fr-an-on,
+    .fr-up-on,
+    i[aria-hidden]
+  ) {
+  position: relative;
+  z-index: 1;
+}
+
 .fr-studio .fr-shut {
   font-weight: 600;
   color: var(--sys-red-text, var(--sys-red));
