@@ -52,3 +52,31 @@ export function noticeHref(notice: StaffNotice, preview: boolean): string {
     notice.clientName ? `&q=${encodeURIComponent(notice.clientName)}` : ''
   }`;
 }
+
+const text = (value: unknown) => typeof value === 'string' && value !== '';
+const time = (value: unknown) =>
+  typeof value === 'string' && !Number.isNaN(Date.parse(value));
+const absentOr = (check: (value: unknown) => boolean, value: unknown) =>
+  value === undefined || check(value);
+
+/** The notices in an answer that came to the browser, or null when one of them could not be drawn as it is. */
+export function noticesIn(answer: unknown): StaffNotice[] | null {
+  const { status, notices } = (answer ?? {}) as Record<string, unknown>;
+  if (status !== 'ok' || !Array.isArray(notices)) return null;
+  const whole = (notices as (Record<string, unknown> | null)[]).every(
+    (notice) =>
+      notice !== null &&
+      typeof notice === 'object' &&
+      text(notice.noticeId) &&
+      text(notice.workspaceId) &&
+      text(notice.requestId) &&
+      Object.hasOwn(STAFF_NOTICE_MESSAGE, String(notice.kind)) &&
+      time(notice.createdAt) &&
+      (notice.readAt === null || time(notice.readAt)) &&
+      absentOr(time, notice.dueAt) &&
+      [notice.clientName, notice.expiryDate, notice.clientId].every(
+        (value) => value === undefined || typeof value === 'string',
+      ),
+  );
+  return whole ? (notices as StaffNotice[]) : null;
+}

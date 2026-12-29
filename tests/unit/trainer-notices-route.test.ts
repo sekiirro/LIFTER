@@ -5,6 +5,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('../../app/(app)/trainer-actions', () => ({
   readTrainerNoticesAction: read,
 }));
+import { noticesIn } from '../../lib/trainer-portal/notices';
 import { GET } from '../../app/api/trainer-notices/route';
 
 const ask = (query = '') =>
@@ -33,5 +34,35 @@ describe('the coach’s notices for the bell', () => {
     const answer = await ask();
     expect(answer.status).toBe(503);
     expect(await answer.json()).toEqual({ status: 'unavailable' });
+  });
+});
+
+describe('what the bell takes from an answer', () => {
+  const notice = {
+    noticeId: 'n',
+    workspaceId: 'w',
+    requestId: 'r',
+    kind: 'plan_overdue',
+    createdAt: '2026-12-21T23:16:16.264Z',
+    readAt: null,
+    dueAt: '2026-12-22T23:16:16.264Z',
+  };
+  it('is a list in which every notice can be drawn', () => {
+    expect(noticesIn({ status: 'ok', notices: [notice] })).toEqual([notice]);
+    expect(noticesIn({ status: 'ok', notices: [] })).toEqual([]);
+  });
+  it.each([
+    null,
+    '<html>',
+    { status: 'unavailable' },
+    { status: 'ok' },
+    { status: 'ok', notices: [null] },
+    { status: 'ok', notices: [{ ...notice, kind: 'toString' }] },
+    { status: 'ok', notices: [{ ...notice, createdAt: 'soon' }] },
+    { status: 'ok', notices: [{ ...notice, readAt: undefined }] },
+    { status: 'ok', notices: [{ ...notice, dueAt: null }] },
+    { status: 'ok', notices: [notice, { ...notice, clientName: {} }] },
+  ])('is nothing when it is something else: %j', (answer) => {
+    expect(noticesIn(answer)).toBeNull();
   });
 });
