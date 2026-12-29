@@ -280,7 +280,15 @@ function Look({
             ) : null}
           </ul>
         ) : (
-          <p>{ar ? 'الأسماء بس اللي اتغيرت' : 'Only names changed'}</p>
+          <p>
+            {form.shut
+              ? ar
+                ? 'الأسئلة زي ما هي، والعملاء هيقدروا يفتحوها.'
+                : 'The questions stay as they are, and clients can open it.'
+              : ar
+                ? 'الأسماء بس اللي اتغيرت'
+                : 'Only names changed'}
+          </p>
         )
       ) : null}
       {choice ? (

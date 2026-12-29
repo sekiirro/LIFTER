@@ -579,6 +579,10 @@ function LiveScope({
       const form = formNow(id);
       if (!form) return false;
       const ready = readyToPublish(form);
+      if (form.shut) {
+        // What the server holds is not what is on the screen: its lost questions stand in a section only here.
+        saver.whole(ready);
+      }
       if (ready !== form.draft) {
         change(id, (f) => ({ ...f, draft: ready }));
         saver.write(ready, 0);
