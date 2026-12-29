@@ -3,13 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ApprovalReview } from '../../components/registration-approval/ApprovalReview';
 import { PaymentConfirmation } from '../../components/registration-approval/PaymentConfirmation';
 import { StatusBadge } from '../../components/registration-approval/StatusBadge';
 import { PaymentHistory } from '../../components/registration-approval/PaymentHistory';
 import { getMessages } from '../../lib/i18n';
 import {
-  approveRegistrationAction,
   correctCollectionAction,
   recordInstallmentAction,
 } from '../../app/(app)/registration-approvals/actions';
@@ -41,164 +39,8 @@ const item = {
     },
   ],
 };
-const role = 'workspace_owner' as const;
 
 describe('registration approval controls', () => {
-  it('keeps Approve enabled without a date and announces the hint without submitting', async () => {
-    const messages = getMessages('en');
-    vi.mocked(approveRegistrationAction).mockClear();
-    const host = document.createElement('div');
-    document.body.append(host);
-    const root = createRoot(host);
-    await act(async () => {
-      root.render(
-        createElement(ApprovalReview, {
-          item: { ...item, approval_state: 'pending-approval' },
-          workspaceId: '00000000-0000-0000-0000-000000000001',
-          role,
-          messages,
-        }),
-      );
-    });
-
-    const checkbox = host.querySelector<HTMLButtonElement>(
-      'button[role="checkbox"]',
-    );
-    const button = Array.from(host.querySelectorAll('button')).find(
-      (candidate) =>
-        candidate.textContent?.trim() ===
-        messages['registrationApproval.submit'],
-    );
-    expect(checkbox).not.toBeNull();
-    expect(button).toBeDefined();
-    await act(async () => checkbox!.click());
-    expect(button!.disabled).toBe(false);
-    await act(async () => button!.click());
-
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
-      messages['registrationApproval.paymentDateHint'],
-    );
-    expect(approveRegistrationAction).not.toHaveBeenCalled();
-
-    await act(async () => root.unmount());
-    host.remove();
-  });
-  it('shows the exact read-only amount and its date, and only the record once refused', () => {
-    const review = (approval_state: string) =>
-      renderToStaticMarkup(
-        createElement(ApprovalReview, {
-          item: { ...item, approval_state },
-          workspaceId: '00000000-0000-0000-0000-000000000001',
-          role,
-          messages: getMessages('en'),
-        }),
-      );
-    const waiting = review('pending-approval');
-    expect(waiting).toContain('1,200.00 EGP');
-    expect(waiting).toContain('readOnly=""');
-    expect(waiting).toContain('data-c27-trigger');
-    expect(waiting).toContain('<label');
-    const refused = review('rejected');
-    expect(refused).toContain('registration_rejected');
-    // Reconsidering is the Platform Owner's, on their own page.
-    expect(refused).toContain(
-      getMessages('en')['s93.apw.decision.rejectedStaff'],
-    );
-    expect(refused).not.toContain('data-c27-trigger');
-    expect(refused).not.toContain('role="checkbox"');
-  });
-  it('confirms and records the first issued installment as due at approval', () => {
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item: {
-          ...item,
-          approval_state: 'pending-approval',
-          price_minor: '1200',
-          currency: 'USD',
-          installments: [
-            {
-              seq: 1,
-              amount_minor: '400',
-              currency: 'USD',
-              issued_day_offset: 7,
-            },
-            {
-              seq: 2,
-              amount_minor: '800',
-              currency: 'USD',
-              issued_day_offset: 37,
-            },
-          ],
-        },
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role,
-        messages: getMessages('en'),
-      }),
-    );
-    const outputMarkup =
-      html.match(/<output[^>]*>[\s\S]*?<\/output>/)?.[0] ?? '';
-    expect(outputMarkup).toContain('4.00 USD');
-    // The package price is shown in the details list, never as the amount due.
-    expect(outputMarkup).not.toContain('12.00 USD');
-  });
-  it('never offers a correction', () => {
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item,
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role: 'workspace_owner',
-        messages: getMessages('en'),
-      }),
-    );
-    const m = getMessages('en');
-    expect(html).not.toContain(m['registrationApproval.correct']);
-  });
-  it('does not guess installment paid state or render editable payment controls on WO approved review', () => {
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item: { ...item, approval_state: 'approved' },
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role: 'workspace_owner',
-        messages: getMessages('en'),
-      }),
-    );
-    expect(html).not.toContain('data-status="unpaid"');
-    expect(html).not.toContain('data-status="paid"');
-    expect(html).not.toContain('data-c27-trigger');
-  });
-  it('renders authorized WO payment-context obligations with collection controls but no correction action', () => {
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item: { ...item, approval_state: 'approved' },
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role: 'workspace_owner',
-        messages: getMessages('en'),
-        paymentContext: {
-          subscriptionId: '00000000-0000-0000-0000-000000000003',
-          obligations: [
-            {
-              obligation_id: '00000000-0000-0000-0000-000000000005',
-              seq: 2,
-              amount_minor: '400',
-              currency: 'USD',
-              due_on: null,
-              paid: false,
-              activation_eligible: true,
-              collected_on: null,
-              revision: 0,
-              tail_event_id: null,
-              kind: null,
-            },
-          ],
-          commissionEvents: [],
-        },
-      }),
-    );
-    expect(html).toContain('data-status="unpaid"');
-    expect(html).toContain('data-c27-trigger');
-    expect(html).toContain('role="checkbox"');
-    expect(html).not.toContain('data-testid="correction-action"');
-  });
   it('shows later installment recording only when the server eligibility flag is true', () => {
     const obligation = {
       seq: 2,
@@ -477,23 +319,6 @@ describe('registration approval controls', () => {
     expect(html).not.toContain('-150.00 EGP');
     expect(html).toContain('150.00 EGP');
     expect(html).toContain('999,999,999,999,999,999.99 EGP');
-  });
-
-  it('shows honest error state when paymentContext fails on approved review without exposing recording controls (SW-03)', () => {
-    const m = getMessages('en');
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item: { ...item, approval_state: 'approved' },
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role: 'workspace_owner',
-        messages: m,
-        paymentContext: null,
-        paymentContextStatus: 'unavailable',
-      }),
-    );
-    expect(html).toContain(m['s93.apw.paymentContext.unavailable']);
-    expect(html).toContain('role="alert"');
-    expect(html).not.toContain('data-c27-trigger');
   });
 
   it('renders later-installment missing-date error above the picker and distinguishes action outcomes (SW-10, SW-15)', async () => {

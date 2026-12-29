@@ -31,7 +31,6 @@ import {
   type RefObject,
 } from 'react';
 import { shiftDay, shiftMonth } from '../../approvals/inbox/format';
-import { translator } from '../../approvals/studio/model';
 import type { Locale } from '../../../lib/design/preferences';
 import { currencyExponent } from '../../../lib/packages/money';
 import { useDeckPage, type DeckPage } from '../deck/context';
@@ -47,6 +46,7 @@ import type {
   Tab,
 } from '../../../lib/platform-owner/registration-approvals';
 import { reviewHref } from '../approval-detail/place';
+import { countOf, waited } from './waited';
 import { useApprovals, type Queue, type Review } from './store';
 import { useTwice } from './twice';
 
@@ -217,10 +217,10 @@ export const signedText = (at: string, l: Locale) =>
 export const twinText = (at: string, l: 'en' | 'ar') =>
   `${fullDay(signupIso(at), l, false)}${l === 'ar' ? '،' : ','} ${clockText(at, l)}`;
 export const waitText = (at: string, l: Locale) =>
-  translator(l).waited(Date.now() - Date.parse(at));
+  waited(Date.now() - Date.parse(at), l);
 export const waitedDays = (at: string) =>
   (Date.now() - Date.parse(at)) / 86_400_000;
-export const daysText = (n: number, l: Locale) => translator(l).pl(n, 'day');
+export const daysText = (n: number, l: Locale) => countOf(n, 'day', l);
 
 /** People nobody should mix up: the same name, however it was typed, anywhere in the workspace. Rows alone cannot tell. */
 export const useTwins = (queue: Queue) => {
