@@ -119,6 +119,10 @@
 .ar-list > li:is([data-open], [data-leaving]) > .ar-plate {
   box-shadow: var(--lift-up);
 }
+/* A picture of a row on its way out. Nothing in it arrives again. */
+.ar-gone * {
+  animation: none !important;
+}
 .ar-gone {
   position: absolute !important;
   inset-inline: 0;
@@ -1063,6 +1067,10 @@ button.ar-row[aria-expanded='false']:active::before {
     opacity: 0;
     transform: translateY(4px);
   }
+}
+/* It was there before the answer was missing, so it is back at once. */
+.ar-body[data-won] .ar-said {
+  animation-delay: 0ms;
 }
 .ar-said b,
 .ar-said .ap-amount {
