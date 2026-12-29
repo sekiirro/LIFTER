@@ -35,7 +35,7 @@ import { dayText, Empty, Face, faceOf, Head, smooth, useSettle } from '../kit';
 import { joined, useDesk, useMore } from '../store';
 import { TEAM_MARK } from '../marks';
 import { firstOf } from '../words';
-import { placeOf, useSeats, type Pick } from './pick';
+import { placeOf, quietOf, useSeats, type Pick } from './pick';
 import './team.css';
 
 const ICON = {
@@ -94,6 +94,7 @@ export function LineUp() {
     (i) => kind === 'all' || i.kind === kind,
   );
   const first = firstOf(on.name!);
+  const quiet = quietOf(on, kind);
   const say = top ? t.waitsFor(top.kind, first, d.hours(top)) : null;
   const change = `${on.id}.${kind}.${top?.id}`;
   return (
@@ -171,7 +172,9 @@ export function LineUp() {
                 {t.open[top.kind]}
               </Link>
             </>
-          ) : kind !== 'all' && all ? (
+          ) : quiet === 'more' ? (
+            <h2 className="gtl-quiet">{t.things(countOf(on, kind).count)}</h2>
+          ) : quiet === 'noKind' && kind !== 'all' ? (
             <>
               <h2 className="gtl-quiet">{t.noKind(kind, first)}</h2>
               <button

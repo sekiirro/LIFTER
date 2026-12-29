@@ -65,6 +65,17 @@ export function useSeats() {
 const ids = (groups: readonly Group[]) =>
   groups.filter((g) => g.id !== NONE).map((g) => g.id);
 
+/**
+ * What may be said when no piece of work can be named. The counts decide, never the rows that happen to be loaded: only a
+ * coach with nothing of any kind has finished; without this kind there is still the rest; and rows still on their way count.
+ */
+export const quietOf = (g: Group, kind: Pick): 'calm' | 'noKind' | 'more' =>
+  !countOf(g, 'all').count
+    ? 'calm'
+    : countOf(g, kind).count
+      ? 'more'
+      : 'noKind';
+
 /** Where one piece of work opens. A plan and a food request are answered in the client's file. */
 export const placeOf = (d: Desk, i: Item, kind: Pick = 'all') =>
   i.kind === 'checkin'

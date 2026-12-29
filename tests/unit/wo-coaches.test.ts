@@ -7,6 +7,7 @@ import { countOf, NONE, reviewedFrom, workFrom } from '../../lib/team/work';
 import peeps from '../../components/po/people/peeps.json';
 import { labelledAnswers } from '../../lib/workforce/checkin-answers';
 import { joined } from '../../components/wo/coaches/store';
+import { quietOf } from '../../components/wo/coaches/team/pick';
 import { whoDid, wordsFor } from '../../components/wo/coaches/words';
 
 const at = '2026-12-20T15:17:04.287294+00:00';
@@ -106,6 +107,27 @@ describe('what waits with the coaches', () => {
     expect(joined(g!.items, [], gone).map((i) => i.id)).toEqual(['p', 'r-b']);
   });
 
+  it('says a coach has finished only when nothing of any kind waits, whatever is loaded', () => {
+    const of = (kinds: object, items: object[] = []) => {
+      const a = answer();
+      return workFrom({
+        ...a,
+        coaches: [{ ...a.coaches[0], kinds, items }],
+      })!.groups[0]!;
+    };
+    const n = (count: number) => ({ count, late: 0, oldest: at });
+    const picks = ['all', 'checkin', 'plan', 'swap'] as const;
+    for (const k of picks) expect(quietOf(of({}), k)).toBe('calm');
+    for (const kind of ['checkin', 'plan', 'swap'] as const)
+      for (const k of picks)
+        expect(quietOf(of({ [kind]: n(1) }), k)).toBe(
+          k === 'all' || k === kind ? 'more' : 'noKind',
+        );
+    for (const l of ['ar', 'en'] as const) {
+      const t = wordsFor(l);
+      expect(t.clear + t.free).not.toMatch(/مخلّص|اتراجع|has been|finished/);
+    }
+  });
   it('says LIFTER only for the platform, never for an account that is gone', () => {
     const t = wordsFor('en');
     const x = { you: false, by: null, lifter: false };
