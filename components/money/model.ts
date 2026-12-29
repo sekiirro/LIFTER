@@ -38,8 +38,46 @@ export type Owed = {
   part: readonly [number, number];
   /** Days late; negative is still to come. */
   late: number;
-  due: string;
+  /** null: nobody has set a day yet. */
+  due: string | null;
 };
+export type OpenKind = 'late' | 'coming' | 'undated';
+/** One instalment. `seq` names it; `n` of `of` is only for the words. */
+export type Step = {
+  seq: number;
+  n: number;
+  of: number;
+  minor: Minor;
+  fee: Minor;
+  due: string | null;
+  /** The day it was recorded and the day it arrived. */
+  paid?: { on: string; received: string };
+};
+/** What one client agreed to pay for one package, and how far they are. */
+export type Plan = {
+  /** The payment or instalment it was opened with. */
+  id: string;
+  client: string;
+  username?: string;
+  pack: string;
+  days: number;
+  from: string;
+  until: string;
+  steps: Step[];
+};
+export type Offer = {
+  id: string;
+  name: string;
+  days: number;
+  price: Minor;
+  /** What is still to be paid today, after what they paid already. */
+  add: Minor;
+  until: string;
+};
+export type Upgrade =
+  | { why: 'owes' | 'expired' | 'none'; owes: Minor; offers: [] }
+  | { why: null; owes: 0; offers: Offer[] };
+export type OpenPage = { rows: Owed[]; count: number; minor: Minor };
 /** Everything still open in this gym, whatever month it belongs to. Counts and sums are the server's; lists are short. */
 export type Open = {
   /** Everybody whose day has come; `today` of them are due today and not late yet. */
@@ -50,7 +88,7 @@ export type Open = {
     list: Owed[];
     days: [string, Minor][];
   };
-  undated: { count: number; minor: Minor };
+  undated: { count: number; minor: Minor; list: Owed[] };
 };
 export type Month = {
   /** 2026-12 */
@@ -77,8 +115,9 @@ export type Money = {
   gym: string;
   today: string;
   month: Month;
-  /** Months somebody can go to, the newest first. */
+  /** Months somebody can go to, the newest first, and what was collected in each. */
   months: string[];
+  totals: Record<string, Minor>;
   open: Open;
 };
 

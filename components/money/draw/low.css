@@ -1,0 +1,362 @@
+/* ---- under the drawing: one card in all three cuts */
+.lo {
+  --ease: var(--gym-settle);
+  position: relative;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 0 56px;
+  min-block-size: 252px;
+  padding: 20px 28px 20px 20px;
+  overflow: clip;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+:root[dir='rtl'] .lo {
+  padding: 20px 20px 20px 28px;
+}
+.lo-said {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.lo-said .mn-sign {
+  min-block-size: 46px;
+  white-space: normal;
+}
+.lo-said .mn-sign em {
+  display: block;
+  margin: 0;
+  font: var(--t-meta);
+  line-height: 1.2;
+}
+.lo-said .mn-sign bdi {
+  font-size: 19px;
+}
+.lo-words {
+  display: grid;
+  align-content: end;
+}
+.lo-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.lo-lead b {
+  color: var(--gym-text);
+  font: 700 50px/56px var(--font-sans);
+  letter-spacing: -0.8px;
+}
+.lo-lead[data-tone='plain'] b {
+  color: var(--label);
+}
+.lo-lead small {
+  letter-spacing: 0;
+  color: var(--soft);
+  font: 600 17px/1 var(--font-sans);
+}
+.lo[data-cut='packs'] .lo-lead b,
+.lo[data-cut='days'] .lo-lead b {
+  color: var(--label);
+}
+.lo-say {
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* Two lengths from one edge. */
+.lo-two {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+.lo-two > div {
+  display: grid;
+  grid-template: 'label amount' auto 'bar bar' auto / 1fr auto;
+  align-items: baseline;
+}
+.lo-two dt {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.lo-two dd {
+  margin: 0;
+  font: 650 16px/22px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.lo-two [data-k='b'] dd {
+  color: var(--soft);
+}
+.lo-two i {
+  position: relative;
+  display: block;
+  grid-area: bar;
+  overflow: hidden;
+  block-size: 16px;
+  border-radius: 3px;
+}
+.lo-two i::before,
+.lo-two u {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  border-radius: 3px;
+  transform-origin: 0 50%;
+  transition: transform 460ms var(--ease);
+  content: '';
+}
+:root[dir='rtl'] .lo-two i::before,
+:root[dir='rtl'] .lo-two u {
+  transform-origin: 100% 50%;
+}
+.lo-two i::before {
+  transform: scaleX(var(--a));
+}
+.lo-two [data-k='a'] i::before {
+  background: var(--gym-lit);
+}
+/* What both have lies over it, so only the difference stays lit. */
+.lo-two u {
+  background: var(--gym-deep);
+  transform: scaleX(var(--both));
+}
+.lo-two [data-k='b'] i::before {
+  background: color-mix(in srgb, var(--label) 34%, var(--card));
+  transform: scaleX(var(--b));
+}
+/* ---- from the last month to this one, a step for each package */
+.lo-more {
+  min-inline-size: 0;
+}
+.lo-steps {
+  --name: 250px;
+  --sum: 92px;
+  --gap: 20px;
+  position: relative;
+  padding-block-start: 30px;
+}
+.lo-ends {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--name) + var(--gap) + 10px)
+    calc(var(--sum) + var(--gap) + 10px);
+  pointer-events: none;
+}
+.lo-ends span {
+  position: absolute;
+  inset-block: 0;
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+.lo-ends [data-k='was'] {
+  inset-inline-start: calc(var(--zero) * 100%);
+}
+.lo-ends [data-k='now'] {
+  inset-inline-end: calc((1 - var(--end)) * 100%);
+  color: var(--label);
+}
+.lo-ends span::after {
+  position: absolute;
+  inset-block: 26px 0;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--line);
+  content: '';
+}
+.lo-ends [data-k='now']::after {
+  inset-inline: auto 0;
+  border-color: var(--gym-data);
+}
+.lo-steps li {
+  position: relative;
+}
+.lo-steps button[data-row] {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--sum);
+  align-items: center;
+  gap: var(--gap);
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  text-align: start;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    opacity var(--gym-quick) var(--gym-ease);
+}
+.lo-steps button[data-row] > bdi {
+  overflow: hidden;
+  font: var(--t-small);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[dir='rtl'] .lo-steps button[data-row] > bdi {
+  text-align: right;
+}
+.lo-steps button[data-row] > b {
+  font: 700 17px/24px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  transition: color var(--gym-quick) var(--gym-ease);
+}
+.lo-track {
+  position: relative;
+  block-size: 100%;
+}
+.lo-track i {
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: calc(var(--from) * 100%);
+  inline-size: max(3px, calc(var(--v) * 100%));
+  border-radius: 3px;
+  background: var(--gym-data);
+  transition:
+    inset-block 220ms var(--ease),
+    background-color var(--gym-quick) var(--gym-ease);
+}
+/* The next step starts where this one ended. */
+.lo-steps li:not(:last-child) .lo-track::after {
+  position: absolute;
+  inset-block: calc(100% - 9px) -9px;
+  inset-inline-start: calc(var(--next) * 100%);
+  border-inline-start: 1px solid var(--line);
+  content: '';
+}
+.lo-steps [data-less] .lo-track i {
+  background: color-mix(in srgb, var(--label) 46%, var(--card));
+}
+.lo-track em {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: var(--radius-capsule);
+  opacity: 0;
+  font: var(--t-small);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 140ms var(--gym-ease);
+}
+/* On the side where the bar isn't. */
+.lo-steps li[data-far] em {
+  inset-inline: 8px auto;
+}
+.lo-steps[data-any] li:not([data-on]) button[data-row] {
+  opacity: 0.45;
+}
+.lo-steps [data-on] button[data-row] {
+  background: var(--quiet);
+}
+.lo-steps [data-on] .lo-track i {
+  inset-block: 6px;
+}
+.lo-steps [data-on]:not([data-less]) .lo-track i {
+  background: var(--gym-lit);
+}
+.lo-steps [data-on]:not([data-less]) button[data-row] > b {
+  color: var(--gym-text);
+}
+.lo-steps [data-on] em {
+  opacity: 1;
+}
+.lo-steps button[data-row]:active {
+  background: var(--gym-wash);
+}
+.lo-go {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -2px;
+  inset-inline-start: calc(var(--name) + var(--gap));
+}
+
+/* ---- laptop and phone */
+@container mn (max-width: 1160px) {
+  .lo {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0 36px;
+  }
+  .lo-steps {
+    --name: 216px;
+    --sum: 78px;
+    --gap: 12px;
+  }
+  .lo-lead b {
+    font-size: 42px;
+  }
+}
+@container mn (max-width: 940px) {
+  .lo,
+  :root[dir='rtl'] .lo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 18px;
+  }
+}
+@container mn (max-width: 620px) {
+  .lo-steps {
+    padding-block-start: 26px;
+  }
+  .lo-ends {
+    inset-inline: 8px;
+  }
+  .lo-ends span::after {
+    opacity: 0.6;
+  }
+  .lo-steps ul {
+    margin-inline: -8px;
+  }
+  .lo-steps button[data-row] {
+    grid-template: 'name sum' 26px 'track track' 18px / 1fr auto;
+    gap: 0 12px;
+    min-block-size: 54px;
+    padding: 6px 8px;
+  }
+  .lo-steps button[data-row] > bdi {
+    grid-area: name;
+    background: var(--card);
+    justify-self: start;
+    padding-inline-end: 6px;
+    z-index: 1;
+  }
+  .lo-steps button[data-row] > b {
+    grid-area: sum;
+    z-index: 1;
+    padding-inline-start: 6px;
+    background: var(--card);
+  }
+  .lo-steps [data-on] button[data-row] > :is(b, bdi) {
+    background: none;
+  }
+  .lo-track {
+    grid-area: track;
+  }
+  .lo-track i,
+  .lo-steps [data-on] .lo-track i {
+    inset-block: 3px;
+  }
+  .lo-steps li:not(:last-child) .lo-track::after {
+    inset-block: calc(100% - 3px) -41px;
+  }
+  .lo-track em {
+    inset-block: -2px;
+    padding-inline: 4px;
+    font: var(--t-meta);
+  }
+  .lo-go {
+    position: static;
+    margin-inline-start: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lo-two i::before,
+  .lo-two u,
+  .lo-track i,
+  .lo-track em {
+    transition: none;
+  }
+}

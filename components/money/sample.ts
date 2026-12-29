@@ -12,6 +12,10 @@ import {
   type Owed,
   type Pack,
   type Pay,
+  type OpenKind,
+  type OpenPage,
+  type Plan,
+  type Upgrade,
 } from './model';
 
 export const CASES = ['busy', 'normal'] as const;
@@ -220,21 +224,45 @@ const LATE = [
   owed('p8', 'Dina Ashraf', 840, 'k4', [2, 2], 3),
   owed('p9', 'فريدة كمال', 420, 'k5', [2, 3], 1),
 ];
-function coming(total: number, count: number, seed: number): Open['coming'] {
-  const w = invent(total, 30, 3, seed).map(
-    (x, i) => [at(i + 1), Math.max(0, x)] as [string, number],
-  );
-  w[1]![1] += total - w.reduce((a, [, x]) => a + x, 0);
+/** People whose instalments add up to exactly this. */
+function people(
+  pounds: number,
+  r: () => number,
+  id: string,
+  from: number,
+  day: number | null,
+): Owed[] {
+  return fill(pounds, r).map((k, i) => {
+    const [pack, price, , part] = PRICES[k]!;
+    const n = from + i;
+    return {
+      id: `${id}${n}`,
+      client: NAMES[(n * 11 + 5) % NAMES.length]!,
+      minor: price * 100,
+      pack,
+      part: part ?? [2, 2],
+      late: day === null ? 0 : -day,
+      due: day === null ? null : at(day),
+    };
+  });
+}
+function coming(total: number, seed: number): Open['coming'] {
+  const r = dice(seed + 77);
+  const days = invent(total, 30, 3, seed);
+  const list: Owed[] = [];
+  days.forEach((x, i) => {
+    list.push(...people(Math.max(0, x) / 100, r, 'c', list.length, i + 1));
+  });
   return {
-    count,
+    count: list.length,
     minor: total,
-    days: w,
-    list: [
-      owed('c1', 'Nour Hassan', 1260, 'k0', [2, 2], -2),
-      owed('c2', 'أحمد محمود السيد', 1680, 'k1', [2, 3], -2),
-      owed('c3', 'Omar Samy', 840, 'k4', [2, 2], -3),
-    ],
+    days: days.map((x, i) => [at(i + 1), x]),
+    list,
   };
+}
+function undated(total: number, seed: number): Open['undated'] {
+  const list = people(total / 100, dice(seed), 'u', 0, null);
+  return { count: list.length, minor: total, list };
 }
 
 const back = (
@@ -252,17 +280,15 @@ const back = (
 });
 const byPackOf = (m: Month) =>
   Object.fromEntries(m.packs.map((p) => [p.id, sumsOf(m, { pack: p.id }).net]));
-/** Three months of a gym, each made of its payments. The one before is always what the next one is compared with. */
-function year(
-  raw: [
-    name: string,
-    length: number,
-    days: number[],
-    backs: Omit<Back, 'fee'>[],
-    unrated: Month['unrated'],
-  ][],
-  seed: number,
-) {
+type Raw = [
+  name: string,
+  length: number,
+  days: number[],
+  backs: Omit<Back, 'fee'>[],
+  unrated: Month['unrated'],
+];
+/** Months of a gym, each made of its payments. The one before is always what the next one is compared with. */
+function year(raw: Raw[], seed: number) {
   const paid = raw.map(
     ([, , d, b]) =>
       d.reduce((a, x) => a + x, 0) + b.reduce((a, x) => a + x.minor, 0),
@@ -271,11 +297,18 @@ function year(
   const out = new Map<string, Made>();
   let before: Month['before'] = null;
   raw.forEach(([name, length, days, backs, unrated], i) => {
-    const one = make(name, length, days, backs, seed + i * 31, {
-      unrated,
-      scale,
-      before,
-    });
+    const one = make(
+      name,
+      length,
+      days,
+      backs,
+      seed + (i - raw.length + 3) * 31,
+      {
+        unrated,
+        scale,
+        before,
+      },
+    );
     out.set(name, one);
     before = {
       month: name,
@@ -286,11 +319,31 @@ function year(
   });
   return out;
 }
+/** Months nobody looks at closely: a total and invented days. */
+const older = (list: [string, number, number][]): Raw[] =>
+  list.map(([name, n, total], i) => [
+    name,
+    n,
+    invent(total, n, (i * 3) % 7, 40 + i),
+    [],
+    [],
+  ]);
 let made: Record<Case, Map<string, Made>> | null = null;
 const all = () =>
   (made ??= {
     busy: year(
       [
+        ...older([
+          ['2026-01', 31, 61200000],
+          ['2026-02', 28, 58900000],
+          ['2026-03', 31, 47300000],
+          ['2026-04', 30, 66150000],
+          ['2026-05', 31, 74400000],
+          ['2026-06', 30, 81250000],
+          ['2026-07', 31, 78600000],
+          ['2026-08', 31, 88900000],
+          ['2026-09', 30, 99750000],
+        ]),
         [
           '2026-10',
           31,
@@ -339,20 +392,18 @@ const all = () =>
   });
 const caseOf = (ws: string): Case => (ws === GYMS.helio.id ? 'busy' : 'normal');
 
-export function sample(ws: string, month = '2026-12'): Money {
-  const kind = caseOf(ws);
-  const book = all()[kind];
-  const busy = kind === 'busy';
-  return {
-    gym: ws,
-    today: TODAY,
-    month: (book.get(month) ?? book.get('2026-12')!).month,
-    months: [...book.keys()].reverse(),
-    open: busy
+/** What was recorded on the sample page. It counts today, whenever it arrived. */
+export type Added = { pay: Pay; from: Owed };
+const open = new Map<Case, Open>();
+function openOf(kind: Case): Open {
+  const had = open.get(kind);
+  if (had) return had;
+  const made: Open =
+    kind === 'busy'
       ? {
           late: { count: 4, today: 0, minor: 336000, list: LATE },
-          coming: coming(21460000, 186, 12),
-          undated: { count: 38, minor: 6174000 },
+          coming: coming(21460000, 12),
+          undated: undated(6174000, 31),
         }
       : {
           late: {
@@ -364,9 +415,94 @@ export function sample(ws: string, month = '2026-12'): Money {
               owed('n3', 'يوسف حسن إبراهيم', 1260, 'k0', [2, 2], 0),
             ],
           },
-          coming: coming(966000, 9, 4),
-          undated: { count: 2, minor: 252000 },
-        },
+          coming: coming(966000, 4),
+          undated: undated(252000, 3),
+        };
+  open.set(kind, made);
+  return made;
+}
+const KINDS = ['late', 'coming', 'undated'] as const;
+const less = <T extends { count: number; minor: number; list: Owed[] }>(
+  o: T,
+  gone: ReadonlySet<string>,
+): T => {
+  const out = o.list.filter((x) => gone.has(x.id));
+  return out.length
+    ? {
+        ...o,
+        count: o.count - out.length,
+        minor: o.minor - out.reduce((a, x) => a + x.minor, 0),
+        list: o.list.filter((x) => !gone.has(x.id)),
+      }
+    : o;
+};
+const NOTHING: Open = {
+  late: { count: 0, today: 0, minor: 0, list: [] },
+  coming: { count: 0, minor: 0, list: [], days: [] },
+  undated: { count: 0, minor: 0, list: [] },
+};
+function grown(m: Month, added: readonly Added[]): Month {
+  if (m.month !== TODAY.slice(0, 7) || !added.length) return m;
+  return {
+    ...m,
+    cells: [
+      ...m.cells,
+      ...added.map(({ pay }) => ({
+        day: pay.day,
+        pack: pay.pack,
+        paid: pay.minor,
+        fee: pay.fee,
+      })),
+    ],
+  };
+}
+
+export function sample(
+  ws: string,
+  month = '2026-12',
+  added: readonly Added[] = [],
+): Money {
+  const kind = caseOf(ws);
+  if (ws === GYMS.nour.id) {
+    const m: Month = {
+      month: '2026-12',
+      upTo: 28,
+      length: 31,
+      packs: [],
+      cells: [],
+      backs: [],
+      unrated: [],
+      scale: 0,
+      before: null,
+    };
+    return {
+      gym: ws,
+      today: TODAY,
+      month: m,
+      months: [m.month],
+      totals: {},
+      open: NOTHING,
+    };
+  }
+  const book = all()[kind];
+  const gone = new Set(added.map((a) => a.from.id));
+  const o = openOf(kind);
+  return {
+    gym: ws,
+    today: TODAY,
+    month: grown((book.get(month) ?? book.get('2026-12')!).month, added),
+    months: [...book.keys()].reverse(),
+    totals: Object.fromEntries(
+      [...book].map(([k, x]) => [k, sumsOf(grown(x.month, added)).net]),
+    ),
+    open: {
+      late: {
+        ...less(o.late, gone),
+        today: o.late.list.filter((x) => !x.late && !gone.has(x.id)).length,
+      },
+      coming: less(o.coming, gone),
+      undated: less(o.undated, gone),
+    },
   };
 }
 /** The records behind a piece. The real page asks the server for a page of them. */
@@ -374,9 +510,155 @@ export const records = (
   ws: string,
   month: string,
   keep: { day?: number; pack?: string } = {},
+  added: readonly Added[] = [],
 ) =>
-  (all()[caseOf(ws)].get(month)?.pays ?? []).filter(
+  (ws === GYMS.nour.id
+    ? []
+    : [
+        ...(all()[caseOf(ws)].get(month)?.pays ?? []),
+        ...(month === TODAY.slice(0, 7) ? added.map((a) => a.pay) : []),
+      ]
+  ).filter(
     (p) =>
       (keep.day === undefined || p.day === keep.day) &&
       (keep.pack === undefined || p.pack === keep.pack),
   );
+const finds = (q: string, name: string) =>
+  !q.trim() || name.toLowerCase().includes(q.trim().toLowerCase());
+/** One kind of open instalments, the next one first. */
+export function openPage(
+  ws: string,
+  kind: OpenKind,
+  q: string,
+  size: number,
+  added: readonly Added[] = [],
+): OpenPage {
+  const list = sample(ws, undefined, added).open[kind].list.filter((x) =>
+    finds(q, x.client),
+  );
+  return {
+    rows: list.slice(0, size),
+    count: list.length,
+    minor: list.reduce((a, x) => a + x.minor, 0),
+  };
+}
+export const inPage = (
+  ws: string,
+  month: string,
+  keep: { day?: number; pack?: string },
+  q: string,
+  size: number,
+  added: readonly Added[] = [],
+) => {
+  const list = records(ws, month, keep, added)
+    .filter((x) => finds(q, x.client))
+    .reverse();
+  return {
+    rows: list.slice(0, size),
+    count: list.length,
+    minor: list.reduce((a, x) => a + x.minor, 0),
+  };
+};
+
+const LONG: Record<string, number> = {
+  k0: 90,
+  k1: 180,
+  k2: 30,
+  k3: 30,
+  k4: 90,
+  k5: 60,
+};
+const PRICE: Record<string, number> = {
+  k3: 840,
+  k5: 1260,
+  k2: 1500,
+  k4: 1680,
+  k0: 2520,
+  k1: 5040,
+};
+const shift = (iso: string, by: number) =>
+  new Date(Date.parse(iso) + by * 864e5).toISOString().slice(0, 10);
+/** A client's plan, told from the one payment or instalment that was opened. */
+export function planOf(
+  ws: string,
+  id: string,
+  added: readonly Added[] = [],
+): Plan | null {
+  const o = openOf(caseOf(ws));
+  const due = KINDS.flatMap((k) => o[k].list).find((x) => x.id === id);
+  const got = added.find((a) => a.from.id === id);
+  let pay: Pay | undefined;
+  let month = '';
+  if (!due)
+    for (const [name, m] of all()[caseOf(ws)]) {
+      const [want, key] = id.split('~');
+      if (want !== name) continue;
+      pay = m.pays.find((p) => p.id === key);
+      month = name;
+    }
+  const x = due ?? pay;
+  if (!x) return null;
+  const [n, of] = x.part ?? [1, 1];
+  const day = pay
+    ? `${month}-${String(pay.day).padStart(2, '0')}`
+    : (due!.due ?? TODAY);
+  const every = Math.round(LONG[x.pack]! / of);
+  const from = shift(day, -(n - 1) * every);
+  return {
+    id,
+    client: x.client,
+    pack: x.pack,
+    days: LONG[x.pack]!,
+    from,
+    until: shift(from, LONG[x.pack]!),
+    steps: Array.from({ length: of }, (_, i) => {
+      const mine = i + 1;
+      const on = shift(from, i * every);
+      const paid =
+        mine < n
+          ? { on, received: on }
+          : mine > n
+            ? undefined
+            : pay
+              ? { on, received: pay.received ?? on }
+              : got
+                ? { on: TODAY, received: got.pay.received ?? TODAY }
+                : undefined;
+      return {
+        seq: mine,
+        n: mine,
+        of,
+        minor: x.minor,
+        fee: x.minor / 10,
+        due: due && !due.due && mine >= n ? null : on,
+        ...(paid ? { paid } : {}),
+      };
+    }),
+  };
+}
+/** Only packages above this one, at their approved prices. */
+export function upgradeOf(plan: Plan): Upgrade {
+  const owes = plan.steps
+    .filter((x) => !x.paid)
+    .reduce((a, x) => a + x.minor, 0);
+  if (plan.until < TODAY) return { why: 'expired', owes: 0, offers: [] };
+  if (owes) return { why: 'owes', owes, offers: [] };
+  const paid = plan.steps.reduce((a, x) => a + x.minor, 0);
+  const offers = PACKS.filter(
+    (p) => PRICE[p.id]! > PRICE[plan.pack]! && LONG[p.id]! >= LONG[plan.pack]!,
+  )
+    .sort((a, b) => PRICE[a.id]! - PRICE[b.id]!)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      days: LONG[p.id]!,
+      price: PRICE[p.id]! * 100,
+      add: Math.max(0, PRICE[p.id]! * 100 - paid),
+      until: shift(plan.from, LONG[p.id]!),
+    }));
+  return offers.length
+    ? { why: null, owes: 0, offers }
+    : { why: 'none', owes: 0, offers: [] };
+}
+export const packName = (id: string) =>
+  PACKS.find((p) => p.id === id)?.name ?? '';

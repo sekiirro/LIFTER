@@ -28,7 +28,7 @@
   inline-size: 100%;
   max-inline-size: 1640px;
   margin-inline: auto;
-  padding: 6px 32px 56px;
+  padding: 6px 32px 40px;
   color: var(--label);
   font: var(--t-body);
 }
@@ -607,189 +607,6 @@ li[data-dim] .mn-row {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-/* ---- what isn't in */
-.mn-out {
-  position: relative;
-}
-.mn-out header {
-  display: grid;
-  justify-items: start;
-}
-.mn-out h2 {
-  font: var(--t-name);
-}
-.mn-out header b {
-  font: 650 34px/40px var(--font-sans);
-}
-.mn-out header b small {
-  font: 600 15px/1 var(--font-sans);
-}
-.mn-late-h {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-block-start: 4px;
-  min-block-size: 30px;
-  color: var(--sys-red-text);
-  font: var(--t-link);
-}
-.mn-late-h b {
-  margin-inline-start: auto;
-}
-.mn-late-h[data-none] {
-  color: var(--soft);
-}
-.mn-owed a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px 52px 48px;
-  align-items: center;
-  column-gap: 12px;
-  min-block-size: 40px;
-  margin-inline: -10px;
-  padding-inline: 10px;
-  border-radius: var(--radius-lg);
-}
-.mn-owed a:hover {
-  background: var(--quiet);
-}
-.mn-owed a > b {
-  font: var(--t-name);
-  line-height: 1.25;
-  text-wrap: pretty;
-}
-.mn-owed a > small {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--soft);
-}
-.mn-owed a > small svg {
-  color: var(--sys-red-text);
-}
-.mn-owed a > span {
-  font: 650 16px/24px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.mn-owed a > em {
-  color: var(--gym-text);
-  font: var(--t-link);
-  text-align: end;
-}
-.mn-strip {
-  position: relative;
-  inset-inline: 0;
-}
-.mn-strip i {
-  position: absolute;
-  inset-block: 0;
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
-}
-.mn-strip i[data-k='late'] {
-  border: 0;
-  border-radius: 1.5px;
-  background: var(--sys-red-text);
-}
-.mn-pots {
-  position: relative;
-  inset-inline: 0;
-  margin: 0;
-}
-.mn-pots > div {
-  position: absolute;
-  white-space: nowrap;
-}
-.mn-pots dt {
-  color: var(--soft);
-  font: var(--t-small);
-}
-.mn-pots dd {
-  margin: 0;
-  font: var(--t-name);
-}
-.mn-out > .mn-link {
-  position: absolute;
-  inset-block-end: 0;
-}
-
-/* ---- why */
-.mn-why {
-  display: grid;
-  grid-template-columns: 372px minmax(0, 1fr);
-  gap: 48px;
-  padding-inline-end: 28px;
-}
-.mn-why dl {
-  display: grid;
-  margin: 8px 0 0;
-}
-.mn-why dl > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  min-block-size: 38px;
-}
-.mn-why dt {
-  color: var(--soft);
-  font: var(--t-small);
-}
-.mn-why dd {
-  margin: 0;
-  font: 650 20px/30px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-.mn-why [data-diff] {
-  border-block-start: 1px solid var(--hair);
-  padding-block-start: 4px;
-}
-.mn-why [data-diff] dd {
-  color: var(--gym-text);
-  font-size: 26px;
-}
-.mn-who {
-  display: grid;
-  min-inline-size: 0;
-}
-.mn-who > b {
-  font: var(--t-name);
-}
-.mn-who small {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 12px;
-}
-.mn-pays {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  align-items: start;
-  gap: 2px 28px;
-  margin: 6px -10px 0;
-}
-/* An amount stays nearer to its own client than to the next one. */
-.mn-pays > li {
-  inline-size: 100%;
-  max-inline-size: 350px;
-  border-radius: var(--radius-xl);
-}
-.mn-pays > li[data-open] {
-  background: var(--quiet);
-}
-.mn-pays > li > button,
-.mn-pays > li[data-back] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  inline-size: 100%;
-  min-block-size: 58px;
-  padding: 4px 10px;
-  border-radius: var(--radius-xl);
-  text-align: start;
-}
-.mn-pays > li > button:hover {
-  background: var(--quiet);
-}
 .mn-wait {
   display: flex;
   align-items: center;
@@ -807,101 +624,6 @@ li[data-dim] .mn-row {
 }
 .mn-wait::after {
   inline-size: 72px;
-}
-.mn-split {
-  display: grid;
-  justify-items: end;
-  min-inline-size: 72px;
-  gap: 4px;
-}
-.mn-split b {
-  font: var(--t-name);
-}
-/* Two plain pieces: a gradient with hard stops cost the graphics card a quarter of a second the first time. */
-.mn-split i {
-  display: grid;
-  grid-template-columns: calc(var(--fee) * 100%) 1fr;
-  gap: 2px;
-  inline-size: 72px;
-  block-size: 6px;
-}
-.mn-split i::before,
-.mn-split i::after {
-  background: color-mix(in srgb, var(--label) 46%, var(--card));
-  content: '';
-}
-.mn-split i::after {
-  background: var(--gym-data);
-}
-:root[dir='ltr'] .mn-split i {
-  scale: -1 1;
-}
-.mn-slip {
-  overflow: hidden;
-}
-.mn-slip > div {
-  display: grid;
-  gap: 10px;
-  padding: 4px 14px 10px;
-}
-.mn-slip-bar {
-  display: grid;
-  grid-template-columns: calc((1 - var(--fee)) * 100% - 3px) 1fr;
-  gap: 3px;
-  block-size: 18px;
-}
-.mn-slip-bar [data-k='gym'] {
-  background: var(--gym-surface);
-}
-.mn-slip-bar [data-k='fee'] {
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--label) 46%, var(--card)) 0 2px,
-    color-mix(in srgb, var(--label) 24%, var(--card)) 2px 5px
-  );
-}
-/* The opened payment shows its own cut; the small one in the row steps back. */
-.mn-pays > li > button .mn-split i {
-  transition: opacity var(--gym-quick) var(--gym-ease);
-}
-.mn-pays > li[data-open] .mn-split i {
-  opacity: 0;
-}
-.mn-slip-cut {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.mn-slip-cut p {
-  display: grid;
-}
-.mn-slip-cut p + p {
-  justify-items: end;
-}
-.mn-slip-cut span,
-.mn-slip dt,
-.mn-slip-say {
-  color: var(--soft);
-  font: var(--t-meta);
-}
-.mn-slip-cut b {
-  font: var(--t-name);
-}
-.mn-slip dl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 4px 28px;
-  margin: 0;
-}
-.mn-slip dd {
-  margin: 0;
-  font: var(--t-small);
-}
-.mn-slip nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
 }
 .mn-fail {
   display: flex;
@@ -1495,99 +1217,47 @@ li[data-dim] .mn-row {
 .mc-end em {
   color: var(--sys-red-text);
 }
-
-/* ---- B and C on the phone */
-@container mn (max-width: 760px) {
-  .mb-said {
-    display: grid;
-    gap: 14px;
-  }
-  .mb-said p > b {
-    font: 700 46px/52px var(--font-sans);
-  }
-  .mb-said p[data-out] > b {
-    font: 700 34px/40px var(--font-sans);
-  }
-  .mb-field {
-    margin-block-start: -60px;
-  }
-  .mb-late {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 268px;
-    display: grid;
-    gap: 6px;
-  }
-  .mb-late button {
-    grid-template-columns: 1fr auto auto;
-    gap: 14px;
-    align-items: center;
-  }
-  .mb-late button em {
-    order: -1;
-    grid-column: 3;
-  }
-  .mc-field {
-    --seam: 27%;
-    padding-block-start: 20px;
-  }
-  .mc-top p {
-    padding-inline-end: 12px;
-  }
-  .mc-top p[data-side='fee'] {
-    padding-inline: 12px 0;
-  }
-  .mc-top p > b {
-    font: 700 44px/50px var(--font-sans);
-  }
-  .mc-top p > b small,
-  .mc-top em {
-    display: none;
-  }
-  .mc-top p[data-side='fee'] > b {
-    font: 650 21px/50px var(--font-sans);
-  }
-  .mc-rows :is(button, ul li) {
-    grid-template-columns: minmax(0, 1fr) auto var(--seam);
-    gap: 0 8px;
-    padding-block: 6px 20px;
-  }
-  .mc-name,
-  .mc-rows ul li .mc-name {
-    overflow: hidden;
-    padding-inline-start: 14px;
-    font: var(--t-meta);
-  }
-  .mc-name svg {
-    display: none;
-  }
-  .mc-rows :is(button, ul li) > b {
-    font: 600 15px/20px var(--font-sans);
-  }
-  .mc-rows :is(button, ul li) > b:not([data-side]) {
-    margin-inline-end: 8px;
-  }
-  .mc-rows b[data-side='fee'] {
-    grid-column: 3;
-    grid-row: 1;
-    margin-inline: 14px;
-  }
-  .mc-gym {
-    position: absolute;
-    inset-block-end: 6px;
-    inset-inline-end: var(--seam);
-    inline-size: calc(var(--g) * 66%);
-    block-size: 12px;
-  }
-  .mc-fee {
-    inset-block-end: 6px;
-    inline-size: calc(var(--f) * 66% * var(--rate));
-    block-size: 12px;
-  }
-  .mc-end {
-    padding-inline: 14px;
-  }
-  .mb-hang {
-    display: none;
-  }
+/* ---- nothing to show */
+.mn-blank {
+  display: grid;
+  gap: 34px;
+  padding: 48px 44px 52px;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.mn-ghost {
+  display: flex;
+  gap: 8px;
+  block-size: 64px;
+}
+.mn-ghost i {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--fill-3);
+}
+.mn-ghost i:nth-child(1) {
+  flex: 9;
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+.mn-ghost i:nth-child(3) {
+  flex: 0.12;
+}
+.mn-blank[data-k='empty'] .mn-ghost i {
+  border: 1.5px dashed color-mix(in srgb, var(--gym-data) 60%, transparent);
+  background: var(--gym-wash);
+}
+.mn-blank h2 {
+  font: 700 30px/42px var(--font-sans);
+}
+.mn-blank p {
+  max-inline-size: 60ch;
+  margin-block: 4px 20px;
+  color: var(--soft);
+}
+.mn-blank .mn-do {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

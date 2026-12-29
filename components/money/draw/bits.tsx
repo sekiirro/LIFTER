@@ -19,6 +19,7 @@ import {
 import type { Money } from '../model';
 import type { Words } from '../words';
 import '../money.css';
+import { MonthPick } from './MonthPick';
 
 export const useIso =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -82,11 +83,13 @@ export function Head({
   w,
   money,
   go,
+  send,
 }: {
   w: Words;
   money: Money;
   /** Another month. Without it the arrows rest. */
   go?: (month: string) => void;
+  send?: () => void;
 }) {
   const { t, monthName } = w;
   const { month, months } = money;
@@ -111,15 +114,25 @@ export function Head({
         <h1 tabIndex={-1}>{t.money}</h1>
         <div className="mn-month">
           {arrow(before, t.monthBack, ChevronRight)}
-          <span aria-live="polite">
-            {month.upTo < month.length
-              ? t.upTo(month.upTo, name)
-              : t.whole30(name)}
-          </span>
+          <MonthPick
+            w={w}
+            money={money}
+            label={
+              month.upTo < month.length
+                ? t.upTo(month.upTo, name)
+                : t.whole30(name)
+            }
+            go={(m) => go?.(m)}
+          />
           {arrow(next, t.monthNext, ChevronLeft)}
         </div>
       </div>
-      <button type="button" className="mn-chip mn-send" aria-label={t.send}>
+      <button
+        type="button"
+        className="mn-chip mn-send"
+        aria-label={t.send}
+        onClick={send}
+      >
         <Share size={16} strokeWidth={2.2} aria-hidden />
         <span>{t.send}</span>
       </button>

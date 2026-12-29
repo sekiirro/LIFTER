@@ -2,25 +2,41 @@
 
 /** The gym's Money page on invented payments, inside the approved shell. Nothing reaches a server. */
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import { useDeckContext } from '../../po/deck/context';
 import { finishOf, type DeckWorkspace } from '../../po/deck/core';
 import { OwnerDeck } from '../../po/deck/OwnerDeck';
 import type { OwnerItem } from '../../po/deck/ownerPlan';
 import { parsePrefs, type DeckBoot, type DeckPort } from '../../po/deck/port';
-import type { ReadRecords } from '../draw/Below';
+import type { Answer } from '../../home/day/model';
+import { BookProvider, type MoneyPort } from '../book';
+import { DeskProvider } from '../draw/Desk';
+import { Ledger } from '../draw/Ledger';
 import { Length } from '../draw/Length';
-import { Seam } from '../draw/Seam';
-import { Time } from '../draw/Time';
-import { GYMS, records, sample } from '../sample';
+import { Blank } from '../draw/States';
+import type { Pay } from '../model';
+import {
+  GYMS,
+  inPage,
+  openPage,
+  planOf,
+  records,
+  sample,
+  upgradeOf,
+  type Added,
+} from '../sample';
 import { useWords } from '../words';
 import type { Look, SampleCase } from './cases';
 
 /** Fixed, or the server and the browser would write different times. */
 const NOW = Date.parse('2026-12-28T09:10:00+02:00');
 const gymsOf = (kind: SampleCase) =>
-  kind === 'twin' ? [GYMS.helio, GYMS.nile] : [GYMS.helio];
+  kind === 'twin'
+    ? [GYMS.helio, GYMS.nile]
+    : kind === 'empty'
+      ? [GYMS.nour]
+      : [GYMS.helio];
 
 /** The same work as on the sample of the first page, or the menu would count differently. */
 const LOAD: Record<string, [approvals: number, payments: number]> = {
@@ -117,8 +133,9 @@ export function SampleMoney({
     </OwnerDeck>
   );
 }
+const NONE: readonly Added[] = [];
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function Place({
-  look,
   kind,
   children,
 }: {
@@ -127,27 +144,118 @@ function Place({
   children: ReactNode;
 }) {
   const { ws } = useDeckContext()!;
+  const w = useWords();
   const path = usePathname();
   const month = useSearchParams().get('month') ?? undefined;
-  const money = useMemo(() => (ws ? sample(ws.id, month) : null), [ws, month]);
-  const read = useMemo(() => reader(kind), [kind]);
+  const gym = ws?.id ?? '';
+  const [all, setAll] = useState<Record<string, readonly Added[]>>({});
+  const added = all[gym] ?? NONE;
+  const [broken, setBroken] = useState(kind === 'failed');
+  const money = useMemo(
+    () => (gym ? sample(gym, month, added) : null),
+    [gym, month, added],
+  );
+  /* What was asked and answered so far, for as long as the page is open. */
+  const [seen] = useState(() => new Set<string>());
+  const tries = useRef(new Map<string, Answer>());
+  const port = useMemo(
+    (): MoneyPort => ({
+      ...reader(kind, gym, added, seen),
+      record: async (owed, on, key) => {
+        await wait(620);
+        const known = tries.current.get(key);
+        const say = (a: Answer) => {
+          tries.current.set(key, a);
+          return a;
+        };
+        const others: Answer[] = ['lost', 'changed', 'denied'];
+        if (!known && kind === 'answers')
+          return say(others[tries.current.size % others.length]!);
+        const pay: Pay = {
+          id: `new-${owed.id}`,
+          day: 28,
+          pack: owed.pack,
+          minor: owed.minor,
+          fee: owed.minor / 10,
+          client: owed.client,
+          part: owed.part,
+          ...(on === '2026-12-28' ? {} : { received: on }),
+        };
+        setTimeout(
+          () =>
+            setAll((s) => ({
+              ...s,
+              [gym]: [...(s[gym] ?? NONE), { pay, from: owed }],
+            })),
+          900,
+        );
+        return say('done');
+      },
+    }),
+    [kind, gym, added, seen],
+  );
   if (!money) return children;
-  if (!/\/(reports|revenue)$/.test(path)) return <Elsewhere path={path} />;
-  const Draw = look === 'a' ? Length : look === 'b' ? Time : Seam;
-  return <Draw key={money.gym} money={money} read={read} />;
+  const page = /\/(reports|revenue)$/.test(path)
+    ? 'money'
+    : /\/payments$/.test(path)
+      ? 'payments'
+      : null;
+  if (!page) return <Elsewhere path={path} />;
+  if (broken)
+    return <Blank w={w} kind="failed" again={() => setBroken(false)} />;
+  if (kind === 'empty') return <Blank w={w} kind="empty" />;
+  return (
+    <BookProvider key={gym} money={money} port={port}>
+      <DeskProvider>{page === 'money' ? <Length /> : <Ledger />}</DeskProvider>
+    </BookProvider>
+  );
 }
 
-/** Answers after a moment, as a server would. In `part` the first question for each piece gets no answer. */
-function reader(kind: SampleCase): ReadRecords {
-  const asked = new Set<string>();
-  return async (gym, month, keep) => {
-    const key = JSON.stringify([gym, month, keep]);
-    await new Promise((r) => setTimeout(r, 180));
-    if (kind === 'part' && !asked.has(key)) {
-      asked.add(key);
+/** Answers after a moment, as a server would. In `part` the first question for each thing gets no answer. */
+function reader(
+  kind: SampleCase,
+  gym: string,
+  added: readonly Added[],
+  seen: Set<string>,
+): Omit<MoneyPort, 'record'> {
+  const answer = async <T,>(key: string, x: () => T, ms = 180) => {
+    await wait(ms);
+    if (kind === 'part' && !seen.has(key)) {
+      seen.add(key);
       return null;
     }
-    return records(gym, month, keep);
+    return x();
+  };
+  return {
+    records: (month, keep) =>
+      answer(JSON.stringify([month, keep]), () =>
+        records(gym, month, keep, added),
+      ),
+    list: (month, keep, q, size) =>
+      answer(`list${month}`, () => inPage(gym, month, keep, q, size, added)),
+    open: (k, q, size) =>
+      answer(`open${k}`, () => openPage(gym, k, q, size, added)),
+    plan: (id) => answer(`plan${id}`, () => planOf(gym, id, added), 140),
+    upgrades: (plan) =>
+      answer(`up${plan.id}`, () => {
+        const u = upgradeOf(plan);
+        /* In `answers` the first price is an old one. */
+        return kind === 'answers' &&
+          u.why === null &&
+          !seen.has(`moved${plan.id}`)
+          ? {
+              ...u,
+              offers: u.offers.map((o) => ({ ...o, add: o.add - 10000 })),
+            }
+          : u;
+      }),
+    upgrade: async (plan, offer, add) => {
+      await wait(620);
+      const o = upgradeOf(plan).offers.find((x) => x.id === offer);
+      if (o?.add === add) return 'done';
+      seen.add(`moved${plan.id}`);
+      return 'changed';
+    },
   };
 }
 /** Another round draws the page behind a link. This one only has to be come back from. */

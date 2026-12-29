@@ -12,9 +12,9 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { sumsOf, type Money } from '../model';
+import { sumsOf, type Money, type Owed } from '../model';
 import { amount, whole, type Words } from '../words';
-import { Outside } from './Outside';
+import { Outstanding } from './Owed';
 import { useIso, useWidth } from './bits';
 import {
   Bodies,
@@ -42,6 +42,7 @@ type Props = {
   picked: string | null;
   setOver: (k: string | null) => void;
   pick: (k: string) => void;
+  owes: (o: Owed) => void;
 };
 export function Stage(p: Props) {
   const [host, W] = useWidth<HTMLElement>();
@@ -63,8 +64,6 @@ const measures = (W: number, size: Size) => {
     return {
       fit,
       panel: W,
-      open: 0,
-      openW: W,
       start: 18,
       end: 18,
       H: 432,
@@ -79,7 +78,6 @@ const measures = (W: number, size: Size) => {
       row: [0, 146 * fit - 30 * (1 - fit), 254 * fit],
       rowY: 66,
       hero: 66,
-      strip: 34,
     };
   }
   const wide = size === 'wide';
@@ -87,8 +85,6 @@ const measures = (W: number, size: Size) => {
   return {
     fit: 1,
     panel: wide ? W - openW - 28 : W,
-    open: W - openW,
-    openW,
     start: 36,
     end: 72,
     H: 486,
@@ -103,7 +99,6 @@ const measures = (W: number, size: Size) => {
     row: wide ? [0, 330, 520] : [0, 300, 450],
     rowY: 20,
     hero: 158,
-    strip: wide ? 64 : 46,
   };
 };
 /** The opening is shown once in a visit, not on every return. */
@@ -126,12 +121,13 @@ function Drawing({
   picked,
   setOver,
   pick,
+  owes,
   W,
   size,
 }: Props & { W: number; size: Size }) {
   const phone = size === 'small';
   const { t, rtl, monthName } = w;
-  const { month, open } = money;
+  const { month } = money;
   const id = useId().replace(/:/g, '');
   const still = !!useReducedMotion();
   const [near, setNear] = useState<Cut | null>(null);
@@ -365,8 +361,18 @@ function Drawing({
   useIso(() => {
     /* The last one stays apart while the others come back, or it would jump. */
     if (on !== null) lit.current = on;
+    /* A package can be lit in the lying month as well, once the body is divided that way. Nobody sees it being divided. */
+    const b = bodies.current!;
+    if (
+      on !== null &&
+      was.current === 'whole' &&
+      b.by === 'days' &&
+      !legs.current.length &&
+      b.near(1)
+    )
+      b.set(plans.wholepacks);
     paint();
-  }, [on, paint]);
+  }, [on, paint, plans]);
 
   /* ---- the words */
   const iso = (d: string) => `${month.month}-${d.padStart(2, '0')}`;
@@ -389,7 +395,6 @@ function Drawing({
   /** Distance from the side the page starts on. */
   const from = (g: { x: number; w: number } | undefined) =>
     g ? (rtl ? W - g.x - g.w : g.x) : 0;
-  const k = all.gym > 0 ? gym!.w / all.gym : 0;
   const name = monthName(month.month);
   const says = [
     {
@@ -426,22 +431,6 @@ function Drawing({
         ]
       : []),
   ];
-
-  /* On the same scale, one after another, away from the month. */
-  const openAt = m.open + (phone ? m.start : 0);
-  let along = openAt;
-  const hollow = [
-    { key: 'late', ...open.late, label: t.late },
-    { key: 'coming', ...open.coming, label: t.coming },
-    { key: 'undated', ...open.undated, label: t.undated },
-  ]
-    .filter((x) => x.minor > 0)
-    .map((x) => {
-      const wide = Math.max(4, x.minor * k);
-      const start = along;
-      along += wide + (x.key === 'late' ? 5 : 8);
-      return { ...x, start, wide };
-    });
 
   return (
     <div
@@ -503,7 +492,7 @@ function Drawing({
           height={m.H}
           style={{ [rtl ? 'right' : 'left']: 0 }}
           aria-hidden
-          data-on={(on !== null && cut !== 'whole') || undefined}
+          data-on={on !== null || undefined}
         >
           <defs>
             <linearGradient
@@ -778,14 +767,7 @@ function Drawing({
         ) : null}
       </div>
 
-      <Outside
-        w={w}
-        money={money}
-        strip={m.strip}
-        parts={hollow.map((x) => ({ ...x, start: x.start - openAt }))}
-        foot={foot}
-        size={size}
-      />
+      <Outstanding w={w} money={money} size={size} open={owes} />
     </div>
   );
 }

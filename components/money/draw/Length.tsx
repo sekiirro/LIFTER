@@ -1,36 +1,40 @@
 'use client';
 
 /**
- * A: the month as one length. What clients paid lies there in one piece, with LIFTER's part cut off it and, past a gap and on
- * the same scale, what hasn't come in. By package the body comes apart along that same cut; by day it stands up. No piece ever
- * gets larger or smaller.
+ * The month as one length. What clients paid lies there in one piece, with LIFTER's part cut off it and what hasn't come in
+ * beside it. By package the body comes apart along that same cut; by day it stands up. No piece ever gets larger or smaller, and
+ * the card below tells the same piece in words.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useNumberedOptions } from '../../po/deck/pageKeys';
-import { byDay, byPack, type Money } from '../model';
+import { useBook } from '../book';
+import { byDay, byPack } from '../model';
 import { useWords } from '../words';
-import { Changed, Records, type ReadRecords } from './Below';
 import { Head, useAddress } from './bits';
+import { useDesk } from './Desk';
+import { Low } from './Low';
 import type { Cut } from './pieces';
 import { Stage } from './Stage';
 
 export const CUTS = ['whole', 'packs', 'days'] as const;
 
-export function Length({ money, read }: { money: Money; read: ReadRecords }) {
+export function Length() {
   const w = useWords();
   const { t } = w;
+  const { money } = useBook();
   const { month } = money;
+  const { show } = useDesk();
   const [params, put] = useAddress();
   const asked = params.get('cut');
   const cut: Cut = CUTS.find((c) => c === asked) ?? 'whole';
   const at = params.get('at');
   const picked =
-    cut === 'packs'
-      ? (month.packs.find((p) => p.id === at)?.id ?? null)
-      : cut === 'days' && Number(at) >= 1 && Number(at) <= month.upTo
+    cut === 'days'
+      ? Number(at) >= 1 && Number(at) <= month.upTo
         ? String(Number(at))
-        : null;
-  /** What a pointer or the focus is on. */
+        : null
+      : (month.packs.find((p) => p.id === at)?.id ?? null);
+  /** What a pointer or the focus is on, above or below: both light up. */
   const [over, setOver] = useState<string | null>(null);
   const choose = useCallback(
     (next: Cut) => {
@@ -55,11 +59,13 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
     return {
       packs: byPack(month)[0]?.id ?? '',
       days: String(day.day),
-      whole: '',
+      whole: null,
     };
   }, [month]);
+  const pick = (k: string) =>
+    put({ at: picked === k ? null : k, pay: null }, 'replace');
   return (
-    <main className="mn" data-look="a" data-cut={cut}>
+    <main className="mn" data-cut={cut}>
       <Head
         w={w}
         money={money}
@@ -67,6 +73,7 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
           setOver(null);
           put({ month: m === money.months[0] ? null : m, at: null, pay: null });
         }}
+        send={() => show({ report: true })}
       />
       <Stage
         w={w}
@@ -77,26 +84,25 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
         on={over ?? picked}
         picked={picked}
         setOver={setOver}
-        pick={(k) => put({ at: picked === k ? null : k, pay: null }, 'replace')}
+        pick={pick}
+        owes={(o) => show({ who: o.id })}
       />
-      <div className="mn-low">
-        {cut === 'whole' ? (
-          <Changed w={w} money={money} />
-        ) : (
-          <Records
-            w={w}
-            money={money}
-            read={read}
-            cut={cut}
-            at={picked ?? first[cut]}
-            best={picked === null}
-            open={params.get('pay')}
-            setOpen={(id) =>
-              put({ pay: id, at: picked ?? first[cut] }, 'replace')
-            }
-          />
-        )}
-      </div>
+      <Low
+        w={w}
+        money={money}
+        cut={cut}
+        at={picked ?? first[cut]}
+        best={picked === null}
+        over={over}
+        setOver={setOver}
+        pick={pick}
+        pay={params.get('pay')}
+        setPay={(id) => put({ pay: id, at: picked ?? first[cut] }, 'replace')}
+        goPack={(id) => {
+          setOver(null);
+          put({ cut: 'packs', at: id, pay: null }, 'replace');
+        }}
+      />
     </main>
   );
 }

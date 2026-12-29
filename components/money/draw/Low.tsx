@@ -1,0 +1,405 @@
+'use client';
+
+/**
+ * Under the drawing. In all three cuts it says one thing against another, on the same two lengths: this month and the last one,
+ * one package now and then, one day and a usual day. Only what stands on them changes. Beside it: what the difference is made of,
+ * or the payments behind the piece.
+ */
+import { CalendarDays, Package, TrendingDown, TrendingUp } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { recordsKey, useAhead } from '../book';
+import { byDay, byPack, sumsOf, type Money, type Month } from '../model';
+import { percent, whole, type Words } from '../words';
+import { Sign, useIso } from './bits';
+import { Payments } from './Pays';
+import type { Cut } from './pieces';
+import './low.css';
+
+const ORDER: Record<Cut, number> = { whole: 0, packs: 1, days: 2 };
+const signed = (n: number) =>
+  `${n > 0 ? '+' : n < 0 ? '−' : ''}${whole(Math.abs(n))}`;
+
+/** What each package did to the total, one after another: it starts at the last month's total and ends at this one's. */
+export function changesOf(m: Month) {
+  const was = m.before?.packs ?? {};
+  let at = 0;
+  return m.packs
+    .map((p) => {
+      const now = sumsOf(m, { pack: p.id }).net;
+      return {
+        id: p.id,
+        name: p.name,
+        now,
+        was: was[p.id] ?? 0,
+        by: now - (was[p.id] ?? 0),
+      };
+    })
+    .filter((p) => p.now || p.was)
+    .sort((a, b) => b.by - a.by)
+    .map((p) => {
+      const from = at;
+      at += p.by;
+      return { ...p, from, to: at };
+    });
+}
+
+type Said = {
+  icon: typeof Package;
+  title: string;
+  name?: ReactNode;
+  /** The one figure. */
+  lead: string;
+  tone?: 'plain';
+  say: ReactNode;
+  a: { label: string; n: number };
+  b: { label: string; n: number } | null;
+};
+
+export function Low({
+  w,
+  money,
+  cut,
+  at,
+  best,
+  over,
+  setOver,
+  pick,
+  pay,
+  setPay,
+  goPack,
+}: {
+  w: Words;
+  money: Money;
+  cut: Cut;
+  /** The package or day that is open; in the whole month, the package that was picked in the list, if any. */
+  at: string | null;
+  /** Nobody chose it: it is the largest. */
+  best: boolean;
+  over: string | null;
+  setOver: (k: string | null) => void;
+  pick: (k: string) => void;
+  pay: string | null;
+  setPay: (id: string | null) => void;
+  goPack: (id: string) => void;
+}) {
+  const { t, monthName, weekday } = w;
+  const { month } = money;
+  const { before } = month;
+  const now = monthName(month.month);
+  const was = before ? monthName(before.month) : '';
+  const changes = useMemo(() => changesOf(month), [month]);
+  const total = useMemo(() => sumsOf(month).net, [month]);
+  const usual = useMemo(() => {
+    const net = byDay(month)
+      .filter((d) => d.in)
+      .reduce((a, d) => a + d.sums.net, 0);
+    return Math.round(net / Math.max(1, month.upTo));
+  }, [month]);
+  /* What somebody points at speaks for a moment; what they chose stays. */
+  const one =
+    cut === 'whole'
+      ? (changes.find((p) => p.id === (over ?? at)) ?? null)
+      : null;
+  const said = ((): Said => {
+    if (cut === 'whole') {
+      const by = one ? one.by : total - (before?.total ?? 0);
+      return {
+        icon: by < 0 ? TrendingDown : TrendingUp,
+        title: before ? t.why(total >= before.total, was) : t.firstMonth,
+        name: one ? <bdi dir="ltr">{one.name}</bdi> : undefined,
+        lead: before ? signed(by) : whole(total),
+        tone: by < 0 ? 'plain' : undefined,
+        say: !before
+          ? t.soFar(month.upTo, now)
+          : one
+            ? t.packMoved(was, now)
+            : `${(by > 0 ? t.moreThan : by < 0 ? t.lessThan : t.sameAs)(was)}${
+                month.upTo < month.length
+                  ? `${w.rtl ? '، ' : ', '}${t.still(month.length - month.upTo, now)}`
+                  : ''
+              }`,
+        a: {
+          label:
+            month.upTo < month.length
+              ? t.soFar(month.upTo, now)
+              : t.whole30(now),
+          n: one ? one.now : total,
+        },
+        b: before
+          ? { label: t.whole30(was), n: one ? one.was : before.total }
+          : null,
+      };
+    }
+    if (cut === 'packs') {
+      const s = sumsOf(month, { pack: at! });
+      const p = changes.find((x) => x.id === at);
+      return {
+        icon: Package,
+        title: best ? t.most : t.thisPack,
+        name: <bdi dir="ltr">{month.packs.find((x) => x.id === at)?.name}</bdi>,
+        lead: whole(s.net),
+        say: t.shareOf(percent(s.net, total), now),
+        a: { label: now, n: s.net },
+        b: before ? { label: was, n: p?.was ?? 0 } : null,
+      };
+    }
+    const net = sumsOf(month, { day: Number(at) }).net;
+    const x = usual ? net / usual : 0;
+    return {
+      icon: CalendarDays,
+      title: best ? t.best : t.thisDay,
+      name: weekday(`${month.month}-${at!.padStart(2, '0')}`),
+      lead: whole(net),
+      say:
+        x >= 1.15
+          ? t.times(String(Math.round(x * 10) / 10))
+          : x < 0.85
+            ? t.under
+            : t.aboutUsual,
+      a: { label: t.thisDayIs, n: net },
+      b: { label: t.usual, n: usual },
+    };
+  })();
+
+  /* The payments of the largest piece are there before somebody asks for them. */
+  const ahead = useAhead();
+  useEffect(() => {
+    const wait = setTimeout(() => {
+      const pack = byPack(month)[0]?.id;
+      const day = byDay(month).reduce((a, b) =>
+        b.sums.net > a.sums.net ? b : a,
+      ).day;
+      for (const k of [{ pack }, { day }])
+        if (k.pack || k.day)
+          ahead(recordsKey(month.month, k), (p) => p.records(month.month, k));
+    }, 900);
+    return () => clearTimeout(wait);
+  }, [month, ahead]);
+
+  const come = useTurn(cut);
+  return (
+    <section
+      className="lo"
+      data-cut={cut}
+      data-tour="wo-reports-table"
+      ref={come}
+    >
+      <Statement said={said} soft={cut === 'whole' && !!one} />
+      <div className="lo-more" key={cut}>
+        {cut !== 'whole' ? (
+          <Payments
+            w={w}
+            money={money}
+            cut={cut}
+            at={at!}
+            open={pay}
+            setOpen={setPay}
+          />
+        ) : before ? (
+          <Steps
+            w={w}
+            list={changes}
+            was={was}
+            now={now}
+            on={over ?? at}
+            picked={at}
+            setOver={setOver}
+            pick={pick}
+            go={goPack}
+          />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/** The card turns the way the choice above moved. The attribute only says from which side; the movement is in the styles. */
+function useTurn(cut: Cut) {
+  const ref = useRef<HTMLElement>(null);
+  const was = useRef(cut);
+  useIso(() => {
+    if (was.current === cut) return;
+    ref.current!.dataset.turn = ORDER[cut] > ORDER[was.current] ? 'on' : 'back';
+    was.current = cut;
+  }, [cut]);
+  return ref;
+}
+
+/** Two lengths from one edge, on a scale of their own. What one has more than the other is the lit end. */
+function Statement({ said, soft }: { said: Said; soft: boolean }) {
+  const { icon: Icon, a, b } = said;
+  const most = Math.max(a.n, b?.n ?? 0, 1);
+  /* While somebody points along the list, a package is drawn on the month's own scale. */
+  const [scale, setScale] = useState(most);
+  if (!soft && scale !== most) setScale(most);
+  const part = (n: number) => Math.max(0, n) / scale;
+  const both = Math.min(a.n, b?.n ?? a.n);
+  const key = `${said.title}|${said.lead}|${a.label}`;
+  return (
+    <div className="lo-said" aria-live="polite">
+      <Sign icon={Icon}>
+        {said.name ? (
+          <>
+            <em>{said.title}</em>
+            {said.name}
+          </>
+        ) : (
+          said.title
+        )}
+      </Sign>
+      <div className="lo-words" key={soft ? 'soft' : key}>
+        <p className="lo-lead" data-tone={said.tone}>
+          <b dir="ltr">
+            {said.lead}
+            <small> EGP</small>
+          </b>
+        </p>
+        <p className="lo-say">{said.say}</p>
+      </div>
+      <dl
+        className="lo-two"
+        style={
+          {
+            '--a': part(a.n),
+            '--b': part(b?.n ?? 0),
+            '--both': part(both),
+          } as CSSProperties
+        }
+      >
+        <div data-k="a">
+          <dt>{a.label}</dt>
+          <dd dir="ltr">{whole(a.n)}</dd>
+          <i aria-hidden>
+            <u />
+          </i>
+        </div>
+        {b ? (
+          <div data-k="b">
+            <dt>{b.label}</dt>
+            <dd dir="ltr">{whole(b.n)}</dd>
+            <i aria-hidden />
+          </div>
+        ) : null}
+      </dl>
+    </div>
+  );
+}
+
+function Steps({
+  w,
+  list,
+  was,
+  now,
+  on,
+  picked,
+  setOver,
+  pick,
+  go,
+}: {
+  w: Words;
+  list: ReturnType<typeof changesOf>;
+  was: string;
+  now: string;
+  on: string | null;
+  picked: string | null;
+  setOver: (k: string | null) => void;
+  pick: (k: string) => void;
+  go: (id: string) => void;
+}) {
+  const { t, rtl } = w;
+  const still = !!useReducedMotion();
+  const low = Math.min(0, ...list.map((p) => p.to));
+  const high = Math.max(1, ...list.map((p) => p.to));
+  const span = high - low;
+  const x = (n: number) => (n - low) / span;
+  const end = list.at(-1)?.to ?? 0;
+  return (
+    <div
+      className="lo-steps"
+      data-any={on ? '' : undefined}
+      data-still={still || undefined}
+      style={{ '--zero': x(0), '--end': x(end) } as CSSProperties}
+    >
+      <p aria-hidden className="lo-ends">
+        <span data-k="was">{t.whole30(was)}</span>
+        <span data-k="now">{now}</span>
+      </p>
+      <ul
+        onKeyDown={(e) => {
+          const all = [
+            ...e.currentTarget.querySelectorAll<HTMLElement>('[data-row]'),
+          ];
+          const i = all.indexOf(e.target as HTMLElement);
+          const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+          if (i < 0 || !by) return;
+          e.preventDefault();
+          all[Math.max(0, Math.min(all.length - 1, i + by))]!.focus();
+        }}
+      >
+        {list.map((p, i) => (
+          <li
+            key={p.id}
+            data-on={on === p.id || undefined}
+            data-less={p.by < 0 || undefined}
+            style={
+              {
+                '--from': x(Math.min(p.from, p.to)),
+                '--v': Math.abs(p.by) / span,
+                '--next': x(p.to),
+                '--i': i,
+              } as CSSProperties
+            }
+          >
+            <button
+              type="button"
+              data-row
+              tabIndex={(picked ?? list[0]!.id) === p.id ? 0 : -1}
+              aria-pressed={picked === p.id}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(p.id)}
+              onPointerLeave={() => setOver(null)}
+              onFocus={(e) =>
+                e.target.matches(':focus-visible') && setOver(p.id)
+              }
+              onBlur={() => setOver(null)}
+              onClick={() => pick(p.id)}
+            >
+              <bdi dir="ltr">{p.name}</bdi>
+              <span className="lo-track" aria-hidden>
+                <i />
+                <em dir={rtl ? 'rtl' : 'ltr'}>
+                  <span dir="ltr">{whole(p.was)}</span>
+                  <span>{rtl ? '←' : '→'}</span>
+                  <b dir="ltr">{whole(p.now)}</b>
+                </em>
+              </span>
+              <b dir="ltr">{signed(p.by)}</b>
+              <span className="mn-sr">
+                {t.packMoved(
+                  `${was} ${whole(p.was)}`,
+                  `${now} ${whole(p.now)}`,
+                )}
+              </span>
+            </button>
+            {picked === p.id ? (
+              <button
+                type="button"
+                className="mn-link lo-go"
+                onClick={() => go(p.id)}
+              >
+                {t.openIts}
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

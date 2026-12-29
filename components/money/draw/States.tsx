@@ -1,0 +1,60 @@
+'use client';
+
+/** The whole page, when there is nothing to show yet or it could not be read. It keeps the shape of the month. */
+import { RotateCw } from 'lucide-react';
+import Link from 'next/link';
+import type { Words } from '../words';
+import { Mark } from './bits';
+
+export function Blank({
+  w,
+  kind,
+  again,
+}: {
+  w: Words;
+  kind: 'empty' | 'failed' | 'wait';
+  again?: () => void;
+}) {
+  const { t, to } = w;
+  return (
+    <main className="mn" aria-busy={kind === 'wait' || undefined}>
+      <header className="mn-head">
+        <Mark />
+        <div className="mn-name">
+          <h1 tabIndex={-1}>{t.money}</h1>
+        </div>
+      </header>
+      <section
+        className="mn-blank"
+        data-k={kind}
+        role={kind === 'failed' ? 'alert' : undefined}
+      >
+        <div className="mn-ghost" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+        {kind === 'wait' ? null : (
+          <div>
+            <h2>{kind === 'empty' ? t.emptyTitle : t.failTitle}</h2>
+            <p>{kind === 'empty' ? t.emptySay : t.failSay}</p>
+            {kind === 'empty' ? (
+              <Link
+                className="mn-do"
+                href={to('/registration-approvals')}
+                prefetch={false}
+              >
+                {t.emptyGo}
+              </Link>
+            ) : (
+              <button type="button" className="mn-do" onClick={again}>
+                <RotateCw size={17} aria-hidden />
+                {t.retry}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
