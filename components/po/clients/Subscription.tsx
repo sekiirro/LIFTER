@@ -1449,6 +1449,8 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
             ),
             said = (x: Done): Done => {
               if (x.ok) tell(receipt);
+              /* Seen as it is now, the money has to be confirmed again. */
+              else if (x.why === 'changed') setGot(false);
               return !x.ok && x.again
                 ? { ...x, again: async () => said(await x.again!()) }
                 : x;
