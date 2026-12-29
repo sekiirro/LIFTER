@@ -5,7 +5,18 @@ import { requireActor } from '../../../../lib/auth/actor';
 import { isUuid } from '../../../../lib/packages/validation';
 import { readPackages } from '../../../../lib/platform-owner/packages-page.server';
 import { workspaceIsThere } from '../../../../lib/platform-owner/workspace-studio-page.server';
-import { OwnerPackages } from '../../packages/OwnerPackages';
+import { Suspense } from 'react';
+import {
+  LiveOffers,
+  OpeningOffers,
+} from '../../../../components/packages/offers/LiveOffers';
+import { ownerContext } from '../../../../lib/owner-operations/read';
+import {
+  linksOwner,
+  readLinksFirst,
+  readOwnerOffers,
+} from '../../../../lib/platform-owner/registration-links.server';
+import { EmptyState } from '../../../../components/ui/States';
 
 export default async function PackagesPage({
   searchParams,
@@ -16,8 +27,25 @@ export default async function PackagesPage({
   }>;
 }) {
   const actor = await requireActor();
-  if (actor.role === 'workspace_owner')
-    return OwnerPackages({ actor, query: await searchParams });
+  if (actor.role === 'workspace_owner') {
+    const { workspace, messages } = await ownerContext(
+      (await searchParams).workspace,
+      actor,
+    );
+    if (!workspace) return <EmptyState title={messages['wo.noWorkspace']} />;
+    const offers = linksOwner()
+      .catch(() => null)
+      .then((owner) => readOwnerOffers(owner, workspace));
+    return (
+      <Suspense key={workspace} fallback={<OpeningOffers />}>
+        <LiveOffers
+          ws={workspace}
+          first={offers.then((all) => (all === 'denied' ? null : all))}
+          links={readLinksFirst(workspace, offers)}
+        />
+      </Suspense>
+    );
+  }
   if (actor.role !== 'platform_owner') forbidden();
   const { workspace } = await searchParams;
   if (workspace === undefined) return <ChooseWorkspace page="packages" />;

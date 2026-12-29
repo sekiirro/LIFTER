@@ -101,7 +101,11 @@ const Row = memo(function Row({
       data-on={on || undefined}
       style={css({ '--i': at })}
     >
-      <Tile name={link.name_en} days={link.duration_days} />
+      <Tile
+        name={link.name_en}
+        days={link.duration_days}
+        months={link.duration_months}
+      />
       <span className="rx-name">
         <button
           type="button"
@@ -114,7 +118,7 @@ const Row = memo(function Row({
           <span className="sr-only">{`${comma} ${statusText(link, t)}`}</span>
         </button>
         <small>
-          {t.days(link.duration_days)}
+          {t.term(link.duration_days, link.duration_months)}
           {link.market
             ? `${comma} ${t.market[link.market] ?? link.market}`
             : ''}
@@ -330,7 +334,7 @@ export function History({
     },
     q.duration && {
       key: 'duration',
-      text: t.days(q.duration),
+      text: t.term(q.duration, find.data?.months?.[q.duration]),
       off: () => set({ duration: null }),
     },
     q.createdOn && {

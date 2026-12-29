@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 import { useDeckContext } from '../deck/context';
-import { hrefOf } from '../deck/core';
 import { apart, moment, useWords } from './logic';
 import { useData, useNow, type Block, type Finding } from './store';
 
@@ -69,7 +68,7 @@ export function GoTo({
   return (
     <a
       className={className}
-      href={hrefOf(to)}
+      href={shell.href(to)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
@@ -85,6 +84,8 @@ export function useBlock(block: Block) {
   const { t, locale } = useWords();
   const { room, allowance } = useData();
   const now = useNow();
+  /* Seats, packages and the switch are LIFTER's: the owner of a gym is told so, not sent to a page that can't. */
+  const gym = useDeckContext()?.plan.whole === false;
   const go = (key: 'settings' | 'packages' | 'clients', text: string) => (
     <GoTo key={key} page={key}>
       {text}
@@ -94,10 +95,17 @@ export function useBlock(block: Block) {
   if (block === 'full')
     return {
       title: t.fullTitle(room?.limit ?? 0),
-      body: room?.waiting
-        ? `${t.fullBody} ${t.fullWaiting(room.waiting)}`
-        : t.fullBody,
-      actions: [go('settings', t.fullGo), go('clients', t.fullOther)],
+      body: [
+        t.fullBody,
+        room?.waiting ? t.fullWaiting(room.waiting) : '',
+        gym ? t.fullGym : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      actions: [
+        ...(gym ? [] : [go('settings', t.fullGo)]),
+        go('clients', t.fullOther),
+      ],
     };
   if (block === 'daily') {
     const { h, m } = apart(allowance.free, now);
@@ -111,13 +119,13 @@ export function useBlock(block: Block) {
   return block === 'off'
     ? {
         title: t.offTitle,
-        body: t.offBody,
-        actions: [go('settings', t.offGo)],
+        body: gym ? t.offGym : t.offBody,
+        actions: gym ? [] : [go('settings', t.offGo)],
       }
     : {
         title: t.noPackTitle,
-        body: t.noPackBody,
-        actions: [go('packages', t.noPackGo)],
+        body: gym ? t.noPackGym : t.noPackBody,
+        actions: gym ? [] : [go('packages', t.noPackGo)],
       };
 }
 

@@ -2,6 +2,13 @@
 import type { Locale } from '../../../lib/design/preferences';
 import type { Is } from './ui';
 
+/** A selling day is a day of the calendar, not a moment. */
+const sellDay = (d: string, l: string) =>
+  new Intl.DateTimeFormat(l, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(d));
 const en = {
   openNow: (n: number) =>
     n === 0 ? 'No open links' : n === 1 ? '1 open link' : `${n} open links`,
@@ -17,6 +24,7 @@ const en = {
   ready: 'Your link is ready',
   readySub: 'Copy the link, or the whole message for your client.',
   change: 'Change package:',
+  changeShort: 'Change',
   most: 'Most used',
   open: 'Open',
   tabs: 'Show',
@@ -66,7 +74,10 @@ const en = {
   fromActivation: 'Days count from the day the client is activated.',
   commission: (p: string) => `${p}% commission`,
   commissionWhy: 'Your client never sees this',
+  lastDay: (d: string) => `Buy by ${sellDay(d, 'en-GB')}`,
   optional: 'Only your team sees this',
+  /** LIFTER reads a gym's notes too, so a gym isn't promised otherwise. */
+  optionalGym: 'Your client never sees this',
   works: (when: string) => `Works until ${when}`,
   hide: 'Hide',
   show: 'Show',
@@ -172,6 +183,7 @@ const ar: Copy = {
   ready: 'الرابط جاهز',
   readySub: 'انسخ الرابط لوحده، أو الرسالة كلها للعميل.',
   change: 'غيّر الباقة:',
+  changeShort: 'غيّر',
   most: 'الأكتر استخدامًا',
   open: 'شغالة',
   tabs: 'اعرض',
@@ -232,7 +244,9 @@ const ar: Copy = {
   fromActivation: 'الأيام محسوبة من يوم تفعيل العميل.',
   commission: (p) => `عمولة\u00a0\u2066${p}%\u2069`,
   commissionWhy: 'العميل مش بيشوفها',
+  lastDay: (d) => `آخر يوم للشرا ${sellDay(d, 'ar-EG-u-nu-latn')}`,
   optional: 'فريقك بس اللي بيشوفها',
+  optionalGym: 'العميل مش بيشوفها',
   works: (when) => `شغال لحد ${when}`,
   hide: 'اخفي',
   show: 'اظهر',

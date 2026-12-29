@@ -153,10 +153,28 @@ it('answers not-found for trainers before any read (TP-PO-1)', async () => {
   );
   expect(m.load).not.toHaveBeenCalled();
 });
-it.each([
-  ['sales', true],
-  ['workspace_owner', true],
-] as const)(
+it('opens the shared page for the owner of a gym, and only for a gym of theirs', async () => {
+  m.actor.mockResolvedValue({
+    userId: ws,
+    role: 'workspace_owner',
+    activeWorkspaceIds: [ws],
+  });
+  const html = renderToStaticMarkup(
+    await Page({ searchParams: Promise.resolve({ workspace: ws }) }),
+  );
+  expect(html).toContain(`data-live="${ws}"`);
+  expect(m.first).toHaveBeenCalledWith(ws);
+  await expect(
+    Page({
+      searchParams: Promise.resolve({
+        workspace: '00000000-0000-0000-0000-000000000002',
+      }),
+    }),
+  ).rejects.toThrow('404');
+  expect(m.first).toHaveBeenCalledTimes(1);
+  expect(m.load).not.toHaveBeenCalled();
+});
+it.each([['sales', true]] as const)(
   'passes capability-only editor access for %s',
   async (role, can) => {
     m.actor.mockResolvedValue({

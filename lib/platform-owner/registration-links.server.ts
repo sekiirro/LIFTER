@@ -2,7 +2,11 @@ import 'server-only';
 import { getActor } from '../auth/actor';
 import { marketLabel } from '../packages/category-label';
 import { PACKAGE_MARKETS } from '../packages/validation';
-import { loadLinkOffers } from '../registration-links/list';
+import {
+  linkOffersOf,
+  ownerOffersFrom,
+  type OwnerOffers,
+} from '../packages/owner-offers';
 import type { LinkOffer } from '../registration-links/list-model';
 import {
   generateToken,
@@ -26,10 +30,15 @@ import {
   type LinksPage,
 } from './registration-links';
 
-/** The signed-in Platform Owner and their own database session, or null. The database checks again. */
+/** The signed-in Platform Owner or owner of a gym with their own database session, or null. Which gym is theirs the database decides. */
 export async function linksOwner() {
   const actor = await getActor();
-  if (!actor || actor.deleted || actor.role !== 'platform_owner') return null;
+  if (
+    !actor ||
+    actor.deleted ||
+    (actor.role !== 'platform_owner' && actor.role !== 'workspace_owner')
+  )
+    return null;
   const client = await createSessionClient();
   return client && { actor, client };
 }
@@ -84,12 +93,35 @@ async function readMessages(owner: Owner): Promise<Kept | null> {
   const { data, error } = await owner.client.rpc('po_link_messages');
   return error ? null : keptFrom(data);
 }
-const offersOf = (owner: Owner, workspaceId: string) =>
-  loadLinkOffers(owner.actor, workspaceId);
+/** What can be sold in one gym today. null: it could not be read. */
+export async function readOwnerOffers(
+  owner: Owner | null,
+  workspaceId: string,
+): Promise<OwnerOffers | 'denied' | null> {
+  if (!owner) return 'denied';
+  try {
+    const { data, error } = await owner.client.rpc('owner_offers', {
+      p_workspace_id: workspaceId,
+    });
+    if (error) return error.code === '42501' ? 'denied' : null;
+    return ownerOffersFrom(data);
+  } catch {
+    return null;
+  }
+}
+async function offersOf(
+  owner: Owner,
+  workspaceId: string,
+): Promise<LinkOffer[] | null> {
+  const all = await readOwnerOffers(owner, workspaceId);
+  return all && all !== 'denied' ? linkOffersOf(all) : null;
+}
 
 /** One reading of everything the page opens with. null: something could not be read, and the page says so. */
 export async function readLinksFirst(
   workspaceId: string,
+  /** What is on sale, when the page that asks has read it already. */
+  read?: Promise<OwnerOffers | 'denied' | null>,
 ): Promise<LinksFirst | null> {
   try {
     const owner = await linksOwner();
@@ -97,7 +129,11 @@ export async function readLinksFirst(
     if (!owner || !origin) return null;
     const [page, offers, messages] = await Promise.all([
       readLinksPage(owner, workspaceId, EVERYTHING),
-      offersOf(owner, workspaceId),
+      read
+        ? read.then((all) =>
+            all && all !== 'denied' ? linkOffersOf(all) : null,
+          )
+        : offersOf(owner, workspaceId),
       readMessages(owner),
     ]);
     if (!page || typeof page === 'string') return null;

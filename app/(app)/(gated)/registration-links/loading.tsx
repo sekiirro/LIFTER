@@ -8,7 +8,8 @@ import styles from '../../../../components/registration-links/links.module.css';
 
 export default async function Loading() {
   // Each portal has its own page here, so each has its own way of opening.
-  if ((await getCachedActor())?.role === 'platform_owner')
+  const role = (await getCachedActor())?.role;
+  if (role === 'platform_owner' || role === 'workspace_owner')
     return <OpeningLinks />;
   const m = getMessages(
     parseLocale((await cookies()).get(LOCALE_COOKIE)?.value),

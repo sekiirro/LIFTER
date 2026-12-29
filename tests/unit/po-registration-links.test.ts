@@ -9,16 +9,15 @@ vi.mock('../../lib/auth/actor', () => ({
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: async () => ({ rpc }),
 }));
-vi.mock('../../lib/registration-links/list', () => ({
-  loadLinkOffers: async () => [{ versionId: 'now-on-sale' }],
-}));
 
 import {
   chooseMessageAction,
   createLinkAction,
   saveMessageAction,
 } from '../../app/(app)/po-registration-links';
+import { GET } from '../../app/api/owner-offers/route';
 import { POST } from '../../app/api/po-registration-links/route';
+import { ownerOffersFrom } from '../../lib/packages/owner-offers';
 import {
   bodyFrom,
   EVERYTHING,
@@ -29,6 +28,30 @@ import {
 const ID = '11111111-1111-4111-8111-111111111111';
 const TOKEN = 'aB3_-'.repeat(8) + 'xyz';
 const PO = { userId: ID, role: 'platform_owner', activeWorkspaceIds: [] };
+const SOLD = {
+  status: 'ok',
+  today: '2026-12-29',
+  levels: [],
+  offers: [
+    {
+      id: 'now-on-sale',
+      group: ID,
+      tier: 2,
+      ar: 'عرض',
+      en: 'Offer',
+      gets_ar: '',
+      gets_en: 'A plan',
+      market: 'Egypt',
+      seasonal: true,
+      last: '2027-01-03',
+      days: 90,
+      months: 3,
+      minor: '315000',
+      currency: 'EGP',
+      bp: 1000,
+    },
+  ],
+};
 const input = {
   workspaceId: ID,
   versionId: ID,
@@ -127,13 +150,25 @@ describe('making a link', () => {
     expect(await createLinkAction(input)).toEqual({ status });
   });
   it('brings what is on sale now when the package changed', async () => {
-    rpc.mockResolvedValue({
-      data: null,
-      error: { code: '22023', message: 'stale_terms' },
-    });
-    expect(await createLinkAction(input)).toEqual({
+    rpc.mockImplementation(async (name: string) =>
+      name === 'owner_offers'
+        ? { data: SOLD, error: null }
+        : {
+            data: null,
+            error: { code: '22023', message: 'stale_terms' },
+          },
+    );
+    expect(await createLinkAction(input)).toMatchObject({
       status: 'stale',
-      offers: [{ versionId: 'now-on-sale' }],
+      offers: [
+        {
+          versionId: 'now-on-sale',
+          priceMinor: '315000',
+          durationMonths: 3,
+          lastDay: '2027-01-03',
+          tier: { ar: 'Gold', en: 'Gold' },
+        },
+      ],
     });
   });
   it('is unsure, never sure, when no answer comes', async () => {
@@ -152,15 +187,80 @@ describe('making a link', () => {
       });
     for (const other of [
       null,
-      { ...PO, role: 'workspace_owner' },
+      { ...PO, role: 'trainer' },
       { ...PO, role: 'sales' },
       { ...PO, deleted: true },
+      { ...PO, role: 'workspace_owner', deleted: true },
     ]) {
       actor.current = other;
       expect(await createLinkAction(input)).toEqual({ status: 'denied' });
       expect(await chooseMessageAction(null)).toBe(false);
     }
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('what is on sale', () => {
+  const ask = (ws: string) =>
+    GET(new Request(`http://x/api/owner-offers?workspace=${ws}`));
+  it('is read for both owners, and for nobody else', async () => {
+    rpc.mockResolvedValue({ data: SOLD, error: null });
+    for (const role of ['platform_owner', 'workspace_owner']) {
+      actor.current = { ...PO, role };
+      const r = await ask(ID);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('cache-control')).toBe('private, no-store');
+    }
+    rpc.mockClear();
+    for (const role of ['sales', 'trainer']) {
+      actor.current = { ...PO, role };
+      expect((await ask(ID)).status).toBe(403);
+    }
+    expect(rpc).not.toHaveBeenCalled();
+    expect((await ask('x')).status).toBe(400);
+  });
+  it('tells refused, broken and switched off apart', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: '42501' } });
+    expect((await ask(ID)).status).toBe(403);
+    rpc.mockResolvedValue({ data: null, error: { code: 'XX000' } });
+    expect((await ask(ID)).status).toBe(503);
+    rpc.mockResolvedValue({ data: { status: 'off' }, error: null });
+    expect(await (await ask(ID)).json()).toEqual({ status: 'off' });
+  });
+  it('shows no range at all when one package cannot be read', () => {
+    expect(ownerOffersFrom(SOLD)).toMatchObject({ status: 'ok' });
+    for (const bad of [
+      { minor: '12.5' },
+      { minor: 315000 },
+      { days: 0 },
+      { tier: 4 },
+      { last: 'soon' },
+      { market: 'Mars' },
+    ])
+      expect(
+        ownerOffersFrom({
+          ...SOLD,
+          offers: [SOLD.offers[0], { ...SOLD.offers[0], ...bad }],
+        }),
+        JSON.stringify(bad),
+      ).toBeNull();
+    for (const bad of [null, 'x', {}, { ...SOLD, today: 'now' }])
+      expect(ownerOffersFrom(bad)).toBeNull();
+  });
+  it('keeps a level’s given name, and LIFTER’s own in Latin letters', () => {
+    const all = ownerOffersFrom({
+      ...SOLD,
+      levels: [
+        { tier: 3, locale: 'ar', name: 'النخبة' },
+        { tier: 3, locale: 'en', name: null },
+      ],
+    });
+    expect(all).toMatchObject({
+      levels: {
+        2: { ar: 'Gold', en: 'Gold' },
+        3: { ar: 'النخبة', en: 'Platinum' },
+      },
+    });
   });
 });
 

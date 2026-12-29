@@ -1,0 +1,1676 @@
+/* The gym owner's Packages. Type is LIFTER v5 roles (RC2 candidates) as local properties; the largest figures are for this marked
+   prototype only. Colour, light and movement are Frame's gym family (contract v3.0). Radii and spacing are shipped tokens. */
+.of {
+  --t-page: 700 30px/36px var(--font-sans);
+  --t-h: 650 20px/26px var(--font-sans);
+  --t-name: 650 16px/21px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-small: 400 14px/20px var(--font-sans);
+  --t-meta: 400 13px/18px var(--font-sans);
+  --t-link: 600 14px/19px var(--font-sans);
+  --t-say: 600 26px/36px var(--font-sans);
+  --t-big: 700 58px/62px var(--font-sans);
+  --t-mid: 650 34px/40px var(--font-sans);
+  --card: var(--bg-grouped-secondary);
+  --soft: color-mix(in srgb, var(--label) 72%, var(--card));
+  --quiet: color-mix(in srgb, var(--label) 6%, transparent);
+  --hair: color-mix(in srgb, var(--label) 10%, transparent);
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 7%, transparent),
+    0 1px 2px color-mix(in srgb, var(--label) 4%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--label) 18%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  inline-size: 100%;
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 6px 32px 40px;
+  color: var(--label);
+  font: var(--t-body);
+}
+.of:lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-h: 650 22px/32px var(--font-sans);
+  --t-name: 650 18px/27px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-meta: 400 14px/22px var(--font-sans);
+  --t-link: 600 16px/25px var(--font-sans);
+  --t-say: 600 27px/42px var(--font-sans);
+}
+:root[data-theme='dark'] .of {
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 7%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent);
+}
+.of :where(h1, h2, h3, p, ul, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: inherit;
+}
+.of :where(button) {
+  color: inherit;
+  cursor: pointer;
+}
+.of :where(small, em) {
+  color: var(--soft);
+  font: var(--t-meta);
+  font-style: normal;
+}
+.of :where(b) {
+  font-weight: 650;
+}
+.of :where(button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.of h1:focus {
+  outline: none;
+}
+.of-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- head */
+.of-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.of-head h1 {
+  font: var(--t-page);
+}
+.of-mark {
+  flex: none;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--radius-2xl);
+  background: var(--label);
+  color: var(--gym-data);
+}
+.of-mark svg {
+  display: block;
+  fill: currentcolor;
+}
+:root[dir='ltr'] .of-mark svg {
+  scale: -1 1;
+}
+.of-lists {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+}
+.of .of-lists button {
+  min-block-size: 38px;
+  padding-inline: 18px;
+  border-radius: var(--radius-capsule);
+  color: var(--soft);
+  font: var(--t-link);
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    color var(--gym-quick) var(--gym-ease);
+}
+.of .of-lists button:hover {
+  color: var(--label);
+}
+.of .of-lists button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.of .of-lists small {
+  color: inherit;
+}
+
+/* ---- the words one says */
+.of-talk {
+  display: grid;
+  gap: 18px;
+  container-type: inline-size;
+}
+.of-say {
+  min-block-size: 1.4em;
+  font: 650 clamp(20px, 2.3cqi, 34px) / 1.4 var(--font-sans);
+}
+/* The second thought, one breath later. */
+.of-say i {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 500;
+}
+.of-say-money {
+  color: var(--label);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.of-say > .of-say-money {
+  color: var(--gym-text);
+}
+
+/* ---- the two that are talked about */
+.of-pair {
+  /* An amount is as large as the longest of the two allows; beside it stands the switch. */
+  --big: min(98px, 6.3cqi, calc((50cqi - 424px) / (var(--chars) * 0.56)));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto;
+  min-block-size: clamp(348px, 39dvh, 420px);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.of-pair[data-one] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.of-place {
+  --edge: 32px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  /* Both halves share their rows: name beside name, price beside price. */
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+  padding: 26px var(--edge) 28px;
+  color: var(--soft);
+}
+.of-place[data-hand] {
+  z-index: 1;
+  color: var(--gym-ink);
+}
+/* The light of a half lies in that half alone, so no amount is ever half in it. It opens from the seal. */
+.of-place::before {
+  --from: calc(100% - var(--edge) - 26px) 52px;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 28px;
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+  clip-path: circle(0 at var(--from));
+  opacity: 0;
+  transition:
+    clip-path 0s 180ms,
+    opacity 160ms linear;
+  content: '';
+}
+:root[dir='ltr'] .of-place::before {
+  --from: calc(var(--edge) + 26px) 52px;
+}
+.of-place[data-hand]::before {
+  clip-path: circle(142% at var(--from));
+  opacity: 1;
+  transition:
+    clip-path 520ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 60ms linear;
+}
+.of-place > :is(.of-who, footer),
+.of-cost:not(:has(+ .of-prices)) {
+  grid-column: 1 / -1;
+}
+.of-who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.of-who h2 {
+  color: var(--label);
+  font: 650 28px/34px var(--font-sans);
+}
+.of-who p {
+  font: var(--t-small);
+}
+.of-place[data-hand] .of-who h2 {
+  color: var(--gym-ink);
+}
+/* Where the seal sits, or could. */
+.of-socket {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, currentcolor 30%, transparent);
+}
+.of-place[data-hand] .of-socket {
+  background: none;
+}
+.of-seal {
+  display: block;
+}
+.of-seal i {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+/* On its way it rides the upper edge, so it never passes over a name or an amount. */
+.of-pair[data-moved] .of-seal i {
+  animation: of-ride 400ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes of-ride {
+  12%,
+  58% {
+    translate: 0 -52px;
+  }
+}
+.of-cost {
+  min-inline-size: 0;
+  animation: of-word 220ms var(--gym-ease);
+}
+@keyframes of-land {
+  from {
+    opacity: 0.3;
+    transform: scale(0.94);
+  }
+}
+/* Read from the first frame: it only comes to rest. */
+@keyframes of-word {
+  from {
+    opacity: 0.4;
+    translate: 0 6px;
+  }
+}
+.of-cost .of-money {
+  display: block;
+  inline-size: fit-content;
+  color: color-mix(in srgb, var(--label) 88%, var(--card));
+  font: 700 var(--big) / 1.12 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.of-place[data-hand] .of-cost .of-money {
+  color: var(--gym-ink);
+}
+.of-cost .of-money small {
+  color: inherit;
+  font-size: max(0.26em, 12px);
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+.of-cost p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font: 500 20px/30px var(--font-sans);
+}
+.of-cost p b {
+  font-variant-numeric: tabular-nums;
+}
+.of-cost .of-moved {
+  display: inline-flex;
+  margin-block-start: 8px;
+  padding: 3px 14px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  font: var(--t-link);
+  animation: of-word 300ms var(--gym-ease);
+}
+.of-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: 16px;
+  font: var(--t-link);
+}
+
+.of-also,
+.of-do {
+  display: none;
+}
+/* Its columns hold prices of six or seven signs. Longer ones, or no room: one line for each package, name and price in full. */
+.of-label {
+  display: none;
+}
+@container range (max-width: 620px) {
+  .of-grid[data-wide] {
+    display: block;
+  }
+  .of-grid[data-wide] :is(.of-lens, .of-names, .of-run, .of-spot, .of-none) {
+    display: none;
+  }
+  .of-grid[data-wide] .of-cells {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 4px;
+  }
+  .of .of-grid[data-wide] .of-cell {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0 12px;
+    min-block-size: 48px;
+    margin: 0;
+    padding: 6px 14px;
+    background: var(--card);
+    text-align: start;
+  }
+  .of .of-grid[data-wide] .of-cell[data-held] {
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, var(--label) 46%, transparent);
+  }
+  .of .of-grid[data-wide] .of-cell[data-held='link'] {
+    background: var(--tint-fill);
+    box-shadow: none;
+  }
+  .of-grid[data-wide] .of-label {
+    display: block;
+    font: var(--t-link);
+  }
+  .of .of-grid[data-wide] .of-cell b {
+    justify-self: end;
+    font-size: 16px;
+  }
+  .of .of-grid[data-wide] .of-cell small {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+/* ---- a package with two prices: both stand here, the lit one goes into the link */
+.of-prices {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  inline-size: 264px;
+  padding: 4px;
+  border-radius: 24px;
+  background: var(--quiet);
+}
+.of-place[data-hand] .of-prices {
+  background: color-mix(in srgb, var(--gym-deep) 34%, transparent);
+}
+.of-prices::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px 4px 50%;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  /* Its colour turns together with the words on it. */
+  transition:
+    translate 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    background-color 80ms 20ms linear;
+  content: '';
+}
+.of-prices[data-at='1']::before {
+  translate: 0 100%;
+}
+.of-place[data-hand] .of-prices::before {
+  background: var(--gym-ink);
+  box-shadow: none;
+}
+.of .of-prices button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  min-block-size: 58px;
+  padding: 6px 18px;
+  border-radius: 20px;
+  color: var(--soft);
+  font: var(--t-link);
+  text-align: start;
+  transition:
+    scale var(--gym-quick) var(--gym-ease),
+    color 80ms 20ms linear;
+}
+.of .of-prices button:active {
+  scale: 0.98;
+}
+.of .of-prices button:hover,
+.of .of-prices button[aria-pressed='true'] {
+  color: var(--label);
+}
+.of .of-prices small {
+  grid-area: 2 / 1;
+  color: inherit;
+  font: var(--t-meta);
+}
+.of-prices button:has(small) b {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+/* Two packages with a name each: the name stands at its price before it is chosen. */
+.of .of-prices button:has(em) {
+  padding-block: 9px;
+}
+.of .of-prices em {
+  display: -webkit-box;
+  overflow: hidden;
+  grid-column: 1;
+  color: inherit;
+  font: var(--t-meta);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.of .of-prices button:has(em) small {
+  grid-row: 3;
+}
+.of-prices button:has(em) b {
+  grid-row: 1 / 4;
+  grid-column: 2;
+}
+.of .of-prices button:last-child :is(b, small) {
+  color: var(--gym-text);
+}
+.of-prices b {
+  font: 650 20px/26px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-prices :is(b, small) {
+  transition: color 80ms 20ms linear;
+}
+.of .of-place[data-hand] .of-prices :is(button, b, small) {
+  color: var(--gym-ink);
+}
+/* The price that goes into the link looks like the button that makes it. */
+.of .of-place[data-hand] .of-prices button[aria-pressed='true'],
+.of .of-place[data-hand] .of-prices button[aria-pressed='true'] :is(b, small) {
+  color: var(--gym-deep);
+}
+:root[data-theme='dark'] .of-place:not([data-hand]) .of-prices::before {
+  background: color-mix(in srgb, var(--label) 20%, var(--card));
+}
+
+.of-pair[data-wide] .of-prices button:is(:has(small), :has(em)) b {
+  grid-row: 1;
+}
+.of .of-pair[data-wide] .of-prices :is(small, em) {
+  grid-column: 1 / -1;
+}
+
+/* ---- its buttons */
+.of-place footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.of .of-place footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding-inline: 24px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-name);
+  transition: scale var(--gym-quick) var(--gym-ease);
+}
+.of .of-place footer button:active {
+  scale: 0.97;
+}
+.of .of-place footer .of-go {
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 0;
+  white-space: nowrap;
+}
+.of .of-place footer b {
+  font-variant-numeric: tabular-nums;
+}
+.of .of-place footer .of-go {
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.of .of-place footer .of-turn {
+  background: var(--quiet);
+  color: var(--label);
+}
+/* The whole half answers a press, not only its words. */
+.of .of-turn::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  content: '';
+}
+.of .of-place footer .of-turn:hover {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.of-place:has(.of-turn:hover) .of-socket {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+
+/* ---- all of them */
+.of-below {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block-start: 8px;
+}
+.of-below > * {
+  min-inline-size: 0;
+  padding-inline: 32px;
+}
+.of-all,
+.of-gets {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+:is(.of-all, .of-gets) h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--t-h);
+}
+.of-all {
+  container: range / inline-size;
+}
+.of-all-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.of-all-head h2 {
+  flex: none;
+}
+.of-all-head p {
+  /* Two lines at most, in the room its own row already has. */
+  margin-block: -8px;
+  color: var(--soft);
+  font: var(--t-small);
+  line-height: 20px;
+  text-align: end;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+}
+.of-all-head p[data-on] {
+  opacity: 1;
+}
+.of-grid {
+  --cell: 58px;
+  display: grid;
+  grid-template-columns: fit-content(190px) minmax(0, 1fr);
+  column-gap: 12px;
+}
+.of-lens {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.of-lens span {
+  padding-block-end: 6px;
+  color: var(--soft);
+  font: var(--t-small);
+  text-align: center;
+  transition: color 300ms var(--gym-ease);
+}
+.of-names {
+  min-inline-size: 100px;
+  grid-column: 1;
+  display: grid;
+  grid-auto-rows: var(--cell);
+  align-items: center;
+  color: var(--soft);
+  font: var(--t-name);
+}
+.of :is(.of-lens, .of-names) [data-on] {
+  color: var(--label);
+}
+.of-lens [data-on] {
+  font-weight: 650;
+}
+.of-cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: var(--cell);
+}
+.of-spot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / var(--cols));
+  block-size: var(--cell);
+  padding: 3px;
+  transform: translate(calc(var(--x) * -100%), calc(var(--y) * 100%));
+}
+:root[dir='ltr'] .of-spot {
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+.of-spot::before {
+  /* It stands where it was pressed. On its way it would lie on prices that nobody chose. */
+  animation: of-land 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  display: block;
+  block-size: 100%;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 46%, transparent);
+  transition:
+    background-color 100ms 20ms linear,
+    box-shadow 160ms linear;
+  content: '';
+}
+.of-spot[data-hand]::before {
+  background: var(--tint-fill);
+  box-shadow: inset 0 0 0 1.5px transparent;
+}
+.of .of-cell {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 3px;
+  border-radius: 14px;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.of .of-cell b {
+  font: var(--t-name);
+}
+.of .of-cell small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gym-text);
+  font: 600 13px/16px var(--font-sans);
+}
+.of .of-cell {
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    scale var(--gym-quick) var(--gym-ease);
+}
+.of .of-cell:hover:not([data-held]) {
+  background: var(--gym-wash);
+}
+.of .of-cell:active {
+  scale: 0.96;
+}
+.of .of-cell[data-held='link'],
+.of .of-cell[data-held='link'] small {
+  color: var(--on-tint);
+  /* Its ink changes when the mark gets here. */
+  transition: color 100ms 20ms linear;
+}
+.of-none {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--label) 66%, var(--card));
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+/* A level is one rail as long as it is sold without a gap; where a length isn't sold the rail stops. */
+.of-run {
+  position: absolute;
+  inset-block-start: calc(var(--y) * var(--cell) + 3px);
+  inset-inline-start: calc(100% / var(--cols) * var(--x) + 3px);
+  inline-size: calc(100% / var(--cols) * var(--n) - 6px);
+  block-size: calc(var(--cell) - 6px);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+
+/* ---- what a client gets */
+/* The mark says it before the words do: nearly one, meeting, or apart. */
+.of-rings {
+  flex: none;
+  inline-size: 38px;
+  block-size: 22px;
+}
+.of-rings svg {
+  display: block;
+  overflow: visible;
+}
+.of-rings svg > circle {
+  fill: none;
+  stroke: var(--gym-text);
+  stroke-width: 2.25;
+}
+.of-rings svg > .of-ring-both {
+  fill: var(--gym-text);
+  stroke: none;
+}
+.of-ring-a {
+  cx: 12px;
+}
+.of-ring-b {
+  cx: 26px;
+}
+:is(.of-ring-a, .of-ring-b) {
+  transition: cx 360ms var(--gym-ease);
+}
+.of-rings[data-as='one'] .of-ring-a {
+  cx: 15.5px;
+}
+.of-rings[data-as='one'] .of-ring-b {
+  cx: 22.5px;
+}
+.of-rings[data-as='apart'] .of-ring-a {
+  cx: 9.6px;
+}
+.of-rings[data-as='apart'] .of-ring-b {
+  cx: 30px;
+}
+/* What only one of them says stands under its own name, one beside the other in the order of the halves. What both say lies under
+   the two, over the lower edge of each. */
+.of-meet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.of-pan {
+  grid-row: 1 / 3;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  transition: background-color 200ms linear;
+}
+.of-pan[data-hand] {
+  background: var(--gym-wash);
+}
+.of-pan[data-side='p'] {
+  grid-column: 1;
+  border-start-start-radius: 24px;
+  border-end-start-radius: 24px;
+}
+.of-pan[data-side='q'] {
+  grid-column: 2;
+  border-start-end-radius: 24px;
+  border-end-end-radius: 24px;
+}
+.of-part {
+  position: relative;
+  min-inline-size: 0;
+  padding: 18px 20px 20px;
+  animation: of-word 260ms var(--gym-ease);
+}
+.of-part[data-side='p'] {
+  grid-area: 1 / 1;
+}
+.of-part[data-side='q'] {
+  grid-area: 1 / 2;
+}
+.of-part[data-side='both'] {
+  grid-area: 2 / 1 / auto / 3;
+  padding-block: 16px 18px;
+  border-radius: 20px 20px 24px 24px;
+  /* One ground, so it belongs to the one as much as to the other. */
+  background: color-mix(in srgb, var(--label) 11%, var(--card));
+  animation: none;
+}
+.of-part[data-side='both'] .of-read:not([data-cut]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+}
+/* One text for the two. */
+.of-meet[data-form='one'],
+.of-meet[data-form='side'],
+.of-meet[data-form='stack'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.of-meet[data-form='one'] > .of-pan {
+  display: none;
+}
+.of-meet[data-form='one'] > .of-part {
+  grid-area: 1 / 1;
+  padding: 20px 24px 24px;
+  border-radius: 24px;
+}
+.of-meet[data-form='one'] .of-read:not([data-cut]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 8px 28px;
+  font-size: 18px;
+  line-height: 26px;
+}
+/* Only one of them has a text; nothing is said about the other. */
+.of-meet[data-form='side'] > * {
+  grid-area: 1 / 1;
+  border-radius: 24px;
+}
+.of-meet[data-form='apart'] {
+  gap: 8px;
+}
+.of-meet[data-form='apart'] > .of-pan {
+  grid-row: 1;
+  border-radius: 24px;
+}
+/* Whole paragraphs need a line one can read: one under the other. */
+.of-meet[data-form='stack'] {
+  gap: 8px;
+}
+.of-meet[data-form='stack'] > [data-side='p'] {
+  grid-area: 1 / 1;
+}
+.of-meet[data-form='stack'] > [data-side='q'] {
+  grid-area: 2 / 1;
+}
+.of-meet[data-form='stack'] > [data-side='both'] {
+  grid-area: 3 / 1;
+}
+.of-meet[data-form='stack'] > * {
+  border-radius: 24px;
+}
+.of-gets h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-block-size: 30px;
+  margin-block-end: 8px;
+  color: var(--label);
+  font: var(--t-name);
+}
+.of-gets h3 small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+/* The marks of the range: filled is the link's, outlined the other one. */
+.of-chip {
+  padding: 3px 12px;
+  border-radius: var(--radius-capsule);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 46%, transparent);
+  transition:
+    background-color 120ms linear,
+    color 120ms linear;
+}
+.of-chip[data-hand] {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.of-read {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  color: var(--label);
+  font: 500 17px/24px var(--font-sans);
+  list-style: none;
+}
+/* Arabic letters join: the page's Latin spacing would pull them apart. */
+.of-read:lang(ar) {
+  letter-spacing: 0;
+}
+/* Written in the other language: every line keeps its own direction and stands under its heading. */
+.of-read[data-other] li {
+  justify-self: start;
+  inline-size: fit-content;
+}
+.of-read li {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
+}
+.of-read[data-cut] {
+  max-block-size: 6lh;
+  overflow: hidden;
+  mask: linear-gradient(#000 62%, transparent);
+}
+.of .of-more {
+  min-block-size: 44px;
+  color: var(--gym-text);
+  font: var(--t-link);
+}
+
+/* ---- LIFTER's share */
+.of-head-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+.of-share {
+  position: relative;
+}
+.of .of-share-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: var(--radius-capsule);
+  color: var(--soft);
+  font: var(--t-link);
+}
+.of .of-share-key:is(:hover, [aria-expanded='true']) {
+  background: var(--quiet);
+  color: var(--label);
+}
+/* It opens in the free room of the title's row, out of its own button: nothing is covered and nothing moves. */
+.of-secret {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  inline-size: max-content;
+  padding: 10px 20px;
+  padding-inline-end: 8px;
+  border-radius: 24px;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--label) 8%, var(--card));
+  box-shadow: 0 12px 40px -16px rgb(0 0 0 / 60%);
+  animation: of-reveal 360ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+@keyframes of-reveal {
+  from {
+    clip-path: inset(0 calc(100% - 150px) 0 0 round 24px);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
+  }
+}
+:root[dir='ltr'] .of-secret {
+  animation-name: of-reveal-ltr;
+}
+@keyframes of-reveal-ltr {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 150px) round 24px);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
+  }
+}
+.of-secret header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.of-secret h2 {
+  display: grid;
+  font: var(--t-link);
+}
+.of-secret dl {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+.of-secret dt {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.of-secret dd {
+  margin: 0;
+  font: 650 21px/26px var(--font-sans);
+}
+.of-secret dd .of-money {
+  display: block;
+  inline-size: fit-content;
+}
+.of .of-secret > button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.of .of-secret > button:hover {
+  background: var(--quiet);
+  color: var(--label);
+}
+.of-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: 160px;
+  color: var(--soft);
+  text-align: center;
+}
+.of-empty h2 {
+  color: var(--label);
+  font: var(--t-h);
+}
+
+.of .of-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  margin-block-start: 12px;
+  padding-inline: 20px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  color: var(--label);
+  font: var(--t-link);
+}
+.of-again svg[data-busy] {
+  animation: of-turn 900ms linear infinite;
+}
+@keyframes of-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+/* What is coming, in its place: the sentence, the two halves, the range and what the client gets. */
+.of-wait {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 32px;
+}
+.of-wait > i {
+  block-size: 200px;
+  border-radius: 24px;
+  background: var(--quiet);
+  animation: of-breath 1.6s ease-in-out infinite alternate;
+}
+.of-wait > :nth-child(1) {
+  grid-column: 1 / -1;
+  inline-size: min(760px, 86%);
+  block-size: 36px;
+  margin-block: 6px;
+  border-radius: 12px;
+}
+.of-wait > :nth-child(2) {
+  grid-column: 1 / -1;
+  block-size: clamp(348px, 39dvh, 420px);
+  border-radius: 28px;
+}
+@keyframes of-breath {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 799px) {
+  .of-wait {
+    gap: 12px;
+  }
+  .of-wait > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .of :is(.of-wait > i, .of-again svg) {
+    animation: none;
+  }
+}
+
+/* No room beside the price: under it, one beside the other. */
+@container (max-width: 1240px) {
+  .of-pair {
+    --big: min(72px, 7cqi, calc((50cqi - 120px) / (var(--chars) * 0.56)));
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .of-place {
+    grid-row: span 4;
+    row-gap: 14px;
+  }
+  .of-place > * {
+    grid-column: 1 / -1;
+  }
+  .of-place > footer {
+    grid-row: 4;
+  }
+  .of-prices {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    inline-size: 100%;
+  }
+  .of-prices::before {
+    inset: 4px;
+    inset-inline-end: 50%;
+  }
+  .of-prices[data-at='1']::before {
+    translate: -100% 0;
+  }
+  :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 100% 0;
+  }
+  .of .of-prices button {
+    column-gap: 6px;
+    padding-inline: 14px;
+  }
+  .of .of-prices small {
+    grid-column: 1 / -1;
+  }
+  .of-prices b {
+    font-size: 18px;
+  }
+  .of-prices button:has(small) b,
+  .of-prices button:has(em) b {
+    grid-row: 1;
+  }
+  .of .of-prices em {
+    grid-column: 1 / -1;
+  }
+}
+
+/* No room beside the title: a card under its button. */
+@media (max-width: 1239px) {
+  .of-below {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
+  }
+  .of-secret {
+    inset-block-start: calc(100% + 8px);
+    display: grid;
+    gap: 14px;
+    inline-size: 300px;
+    padding: 16px 18px;
+    translate: none;
+    animation-name: of-word;
+  }
+  :root[dir='ltr'] .of-secret {
+    animation-name: of-word;
+  }
+  .of-secret dl {
+    display: grid;
+    gap: 12px;
+  }
+  .of-secret dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .of .of-secret > button {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+  }
+}
+
+/* A phone. The lit package whole, the other one a line; the range under them. */
+@media (max-width: 799px) {
+  .of {
+    gap: 14px;
+    padding: 10px 16px 32px;
+  }
+  .of-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .of-mark,
+  .of-mark svg {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+  .of-head h1 {
+    font-size: 24px;
+  }
+  .of-head-end {
+    gap: 2px;
+  }
+  .of .of-share-key {
+    gap: 4px;
+    padding-inline: 5px;
+    font: var(--t-meta);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .of .of-share-key svg {
+    inline-size: 15px;
+  }
+  .of-lists[data-brief] span,
+  .of-lists:not([data-brief]) small {
+    display: none;
+  }
+  .of .of-lists button {
+    padding-inline: 9px;
+  }
+  .of .of-lists small {
+    font: var(--t-link);
+  }
+  .of-talk {
+    gap: 12px;
+  }
+  .of-pair,
+  .of-pair[data-one] {
+    --big: min(52px, calc((100cqi - 80px) / (var(--chars) * 0.56)));
+    min-block-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 24px;
+  }
+  .of-place {
+    --edge: 16px;
+    padding: 12px var(--edge) 14px;
+  }
+  .of-place::before {
+    --from: calc(100% - var(--edge) - 20px) 32px;
+    border-radius: 24px;
+  }
+  :root[dir='ltr'] .of-place::before {
+    --from: calc(var(--edge) + 20px) 32px;
+  }
+  .of-who {
+    gap: 10px;
+  }
+  .of-who h2 {
+    font: 650 19px/25px var(--font-sans);
+  }
+  .of-who p {
+    font: var(--t-meta);
+    line-height: 18px;
+  }
+  .of-socket,
+  .of-seal i {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .of-cost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .of-place:not([data-hand]) .of-cost {
+    display: block;
+  }
+  .of-cost p {
+    font: 500 17px/25px var(--font-sans);
+  }
+  .of-place[data-hand] .of-cost p:has(.of-last) {
+    inline-size: 100%;
+  }
+  .of-place:not([data-hand]) .of-cost .of-money {
+    margin-inline-start: auto;
+  }
+  .of .of-place footer {
+    margin-block-start: 10px;
+    gap: 8px;
+  }
+  .of .of-place footer button {
+    min-block-size: 50px;
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .of .of-place footer .of-go {
+    flex: 1 1 auto;
+  }
+  .of-last {
+    margin-inline-start: 0;
+    inline-size: 100%;
+  }
+  /* The other one is a line: enough to read out, and one press from the link. */
+  .of-place:not([data-hand]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    padding-block: 10px;
+  }
+  .of-place:not([data-hand]) .of-cost {
+    text-align: end;
+  }
+  .of-place:not([data-hand]) .of-cost .of-money {
+    font-size: 25px;
+    line-height: 30px;
+  }
+  .of-place:not([data-hand]) .of-cost p {
+    justify-content: flex-end;
+    font: var(--t-meta);
+    line-height: 18px;
+  }
+  .of .of-place:not([data-hand]) footer {
+    display: contents;
+  }
+  .of .of-place footer .of-turn {
+    position: absolute;
+    inset: 0;
+    min-block-size: 0;
+    font-size: 0;
+  }
+  /* It lies over the words, so the row answers behind them instead. */
+  .of .of-place footer .of-turn,
+  .of .of-place footer .of-turn:hover {
+    background: none;
+  }
+  .of-place:has(.of-turn:active)::before {
+    background: var(--gym-wash-strong);
+    box-shadow: none;
+    clip-path: none;
+    opacity: 1;
+    transition: none;
+  }
+  .of-place:not([data-hand]) .of-who p::after {
+    content: '';
+  }
+  .of .of-turn::after {
+    border-radius: 24px;
+  }
+  .of-say {
+    font-size: 20px;
+    text-wrap: pretty;
+  }
+  .of-below > * {
+    padding-inline: 0;
+  }
+  .of-all-head p {
+    display: none;
+  }
+  .of-all h2 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .of .of-cell b {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .of .of-cell small {
+    gap: 3px;
+    font-size: 12px;
+    line-height: 14px;
+    white-space: nowrap;
+  }
+  .of-none {
+    font-size: 12px;
+  }
+  .of-grid {
+    --cell: 47px;
+    margin-inline: -4px;
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .of-names {
+    font: var(--t-link);
+  }
+  .of-share {
+    position: static;
+  }
+  .of-head {
+    position: relative;
+  }
+  .of-pair,
+  .of-pair[data-one] {
+    grid-template-rows: none;
+  }
+  .of-place {
+    grid-row: auto;
+    grid-template-rows: none;
+    row-gap: 10px;
+  }
+  .of-place:not([data-hand]) {
+    column-gap: 10px;
+  }
+  .of-place:not([data-hand]) > :is(.of-who, .of-cost) {
+    grid-column: auto;
+  }
+  .of-place > footer {
+    grid-row: auto;
+  }
+  .of-place:not([data-hand]) .of-prices {
+    display: none;
+  }
+  .of-prices {
+    border-radius: 20px;
+  }
+  .of-prices::before,
+  .of .of-prices button {
+    border-radius: 16px;
+  }
+  .of .of-prices button {
+    min-block-size: 50px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  /* Room for its longest answer, so nothing below moves while two are compared. */
+  .of-say:has(+ .of-pair:not([data-one])) {
+    min-block-size: 3lh;
+  }
+  .of-gets {
+    margin-block-start: 14px;
+  }
+  .of-lens span {
+    font-size: 12px;
+  }
+  .of-prices b {
+    font-size: 17px;
+  }
+  @keyframes of-ride {
+    12%,
+    58% {
+      translate: 30px 0;
+    }
+  }
+  :root[dir='ltr'] .of-pair[data-moved] .of-seal i {
+    animation-name: of-ride-ltr;
+  }
+  @keyframes of-ride-ltr {
+    12%,
+    58% {
+      translate: -30px 0;
+    }
+  }
+  .of-also {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-block-start: -6px;
+    padding-inline-start: 50px;
+    grid-column: 1 / -1;
+    color: var(--gym-text);
+    font: var(--t-meta);
+  }
+  .of-also span {
+    margin-inline-start: 4px;
+  }
+  /* The switch under it says the name already. */
+  .of-own[data-twice] {
+    display: none;
+  }
+  .of-also:has(em) {
+    gap: 0 6px;
+  }
+  .of-also em ~ span {
+    margin-inline-start: 0;
+  }
+  .of .of-also em {
+    min-inline-size: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .of-below {
+    margin-block-start: -18px;
+  }
+  .of .of-cell b {
+    font-size: 15px;
+  }
+  .of-secret {
+    inset-block-start: calc(100% + 8px);
+    inset-inline: 0;
+    align-content: center;
+    gap: 2px;
+    inline-size: auto;
+    min-block-size: 88px;
+    padding: 8px 14px;
+    border-radius: 20px;
+  }
+  .of-secret header {
+    min-block-size: 24px;
+    padding-inline-end: 40px;
+  }
+  .of-secret h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+  .of-secret dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .of-secret dl > div {
+    display: block;
+  }
+  .of-secret dd {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  .of .of-secret > button {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  /* The private card stands where the sentence was, so none of it shows around the corners. */
+  .of-head:has(.of-secret) ~ .of-talk .of-say {
+    opacity: 0;
+  }
+  .of-role {
+    display: none;
+  }
+  .of-do {
+    display: inline;
+    color: var(--label);
+    font-weight: 600;
+  }
+  .of-also {
+    flex-wrap: wrap;
+    white-space: nowrap;
+  }
+  /* Long amounts: under the name, not beside it, and the two prices one above the other. */
+  .of-pair[data-wide] .of-place:not([data-hand]) .of-cost {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0 14px;
+    padding-inline-start: 50px;
+  }
+  .of-pair[data-wide] .of-place:not([data-hand]) .of-who {
+    grid-column: 1 / -1;
+  }
+  .of-pair[data-wide] .of-place:not([data-hand]) .of-cost .of-money {
+    margin: 0;
+    font-size: 22px;
+  }
+  .of-pair[data-wide] .of-prices {
+    grid-auto-flow: row;
+  }
+  .of-pair[data-wide] .of-prices::before {
+    inset: 4px 4px 50%;
+  }
+  .of-pair[data-wide] .of-prices[data-at='1']::before,
+  :root[dir='ltr'] .of-pair[data-wide] .of-prices[data-at='1']::before {
+    translate: 0 100%;
+  }
+  .of-names {
+    min-inline-size: 0;
+  }
+  .of-grid {
+    column-gap: 8px;
+  }
+  /* One under the other, what both have last. */
+  .of-meet[data-form] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .of-meet:is([data-form='meet'], [data-form='apart']) > [data-side='p'] {
+    grid-area: 1 / 1;
+  }
+  .of-meet:is([data-form='meet'], [data-form='apart']) > [data-side='q'] {
+    grid-area: 2 / 1;
+  }
+  .of-meet[data-form='meet'] > [data-side='both'] {
+    grid-area: 3 / 1;
+  }
+  .of-meet[data-form='meet'] > .of-pan[data-side='p'] {
+    border-radius: 24px 24px 0 0;
+  }
+  .of-meet[data-form='meet'] > .of-pan[data-side='q'] {
+    grid-row: 2 / 4;
+    border-radius: 0 0 24px 24px;
+  }
+}
+/* The English words are longer: the word stays, its lock goes. */
+@media (max-width: 429px) {
+  :root[dir='ltr'] .of-head h1 {
+    font-size: 22px;
+  }
+  :root[dir='ltr'] .of .of-share-key svg {
+    display: none;
+  }
+  :root[dir='ltr'] .of .of-lists button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 379px) {
+  .of-prices {
+    grid-auto-flow: row;
+  }
+  .of-prices::before {
+    inset: 4px 4px 50%;
+  }
+  .of-prices[data-at='1']::before,
+  :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 0 100%;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 799px) {
+  .of-say:has(+ .of-pair:not([data-one])) {
+    min-block-size: 2lh;
+  }
+}
+
+@media (max-width: 359px) {
+  /* The level's name stands over its row, so four prices get the whole width. */
+  .of-grid:not([data-wide]) {
+    --cell: 68px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: -4px;
+  }
+  .of-grid:not([data-wide]) > * {
+    grid-column: 1;
+  }
+  .of-grid:not([data-wide]) > :is(.of-names, .of-cells) {
+    grid-row: 2;
+  }
+  .of-grid:not([data-wide]) .of-names {
+    align-items: start;
+    padding-inline-start: 6px;
+    font: var(--t-meta);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .of-grid:not([data-wide]) .of-run {
+    inset-block-start: calc(var(--y) * var(--cell) + 21px);
+    block-size: calc(var(--cell) - 24px);
+  }
+  .of-grid:not([data-wide]) .of-spot {
+    padding-block-start: 21px;
+  }
+  .of .of-grid:not([data-wide]) .of-cell {
+    margin-block-start: 21px;
+  }
+  .of-grid:not([data-wide]) .of-none {
+    padding-block-start: 18px;
+  }
+}
+
+@media (max-width: 359px), (min-width: 800px) and (max-width: 1160px) {
+  .of-prices {
+    grid-auto-flow: row;
+  }
+  .of-prices::before {
+    inset: 4px 4px 50%;
+  }
+  .of-prices[data-at='1']::before,
+  :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .of
+    :is(.of-place::before, .of-spot, .of-spot::before, .of-ring-a, .of-ring-b) {
+    transition: none;
+  }
+  .of :is(.of-part, .of-spot, .of-cost, .of-secret, .of-seal i) {
+    animation: none;
+  }
+}

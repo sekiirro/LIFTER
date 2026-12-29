@@ -141,6 +141,10 @@ const poClientsPrivate = [
   'owns_client_list',
   'client_terms',
   'client_weeks',
+  // Registration links for the owner of a gym (20270330015000).
+  'opens_registration_links',
+  'keeps_link_messages',
+  'registration_link_makers',
   // One client file for both owners (20270330011000).
   'client_file_core',
   'client_readings',

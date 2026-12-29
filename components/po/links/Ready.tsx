@@ -5,6 +5,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Link2,
   PencilLine,
   Plus,
   Share2,
@@ -29,10 +30,11 @@ import {
 } from './Message';
 import { lit, OUT } from './move';
 import { ORIGINAL } from './template';
-import { accentOf, CopyButton, Seg, Sign, Tile } from './ui';
+import { accentOf, CopyButton, Price, Seg, Sign, Tile } from './ui';
 
 export function Ready({
   link,
+  level,
   address,
   hand,
   m,
@@ -42,6 +44,8 @@ export function Ready({
   onWrite,
 }: {
   link: Link;
+  /** The level's name, when the page behind already speaks of the package that way. */
+  level?: string;
   address: string;
   hand: Handover;
   m: Messages;
@@ -101,14 +105,37 @@ export function Ready({
         aria-label={t.address}
       >
         <div className="rx-pass-top">
-          <Tile name={link.name_en} days={link.duration_days} data-fly />
+          {level ? (
+            <span className="rx-seal" data-fly aria-hidden>
+              <Link2 size={20} strokeWidth={2.4} />
+            </span>
+          ) : (
+            <Tile
+              name={link.name_en}
+              days={link.duration_days}
+              months={link.duration_months}
+              data-fly
+            />
+          )}
           <span className="rx-pass-name">
-            <bdi>{nameOf(link)}</bdi>
+            {level ? (
+              <span>
+                <bdi>{level}</bdi>{' '}
+                {t.term(link.duration_days, link.duration_months)}
+              </span>
+            ) : (
+              <bdi>{nameOf(link)}</bdi>
+            )}
             <small>
-              {link.note ? (
+              {level ? (
+                <>
+                  <Price minor={link.price_minor} currency={link.currency} />
+                  {level === nameOf(link) ? null : <bdi>{nameOf(link)}</bdi>}
+                </>
+              ) : link.note ? (
                 <bdi>{link.note}</bdi>
               ) : (
-                `${t.days(link.duration_days)}${link.market ? `${comma} ${t.market[link.market] ?? link.market}` : ''}`
+                `${t.term(link.duration_days, link.duration_months)}${link.market ? `${comma} ${t.market[link.market] ?? link.market}` : ''}`
               )}
             </small>
           </span>
@@ -118,7 +145,12 @@ export function Ready({
           </span>
         </div>
         <div className="rx-url">
-          <div ref={url} className="rx-url-says" dir="ltr">
+          <div
+            ref={url}
+            className="rx-url-says"
+            data-hidden={!shown || undefined}
+            dir="ltr"
+          >
             <span lang="en">{partsOfAddress(address).host}</span>
             <Address
               address={address}
