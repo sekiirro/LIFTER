@@ -13,6 +13,7 @@ import {
 } from '../../../lib/platform-owner/releases';
 import type { Role } from '../../../lib/tours/find';
 import type { Known } from '../../../lib/tours/health';
+import { isSignOut } from '../../../lib/device/here';
 import { useReportUnsaved } from '../deck/useReportUnsaved';
 import { Editor } from './Editor';
 import { Flight, useFlight } from './Flight';
@@ -29,6 +30,7 @@ import {
   useStore,
   useToursStore,
   type GivenTour,
+  type Keep,
   type ToursPort,
 } from './store';
 import { useThemeName } from './theme';
@@ -59,7 +61,7 @@ export type StudioProps = {
   onReload?: () => void;
   port: ToursPort;
   known: Known;
-  keep: string;
+  keep: Keep;
   redesign?: React.ComponentProps<typeof Editor>['redesign'];
   brand?: string | null;
   /** Everybody LIFTER has pages for. */
@@ -113,7 +115,8 @@ function Room({
   } | null>(null);
   const flight = useFlight();
   useFocusHomes();
-  useReportUnsaved(store.risky);
+  // Signing out: what is kept on this device is still this person's afterwards, and the shelf itself says if it is not.
+  useReportUnsaved((asked) => !isSignOut(asked) && store.risky());
   // Captures retaken since this page was built. What is drawn from them is drawn again; the tours stay as they are.
   const taken = useCaptureTurn();
   useEffect(() => void refreshCaptures(), []);

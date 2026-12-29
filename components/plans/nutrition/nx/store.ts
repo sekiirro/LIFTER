@@ -19,6 +19,8 @@ import {
   undo as undoStep,
   type History,
 } from '../../../../lib/nutrition-lab/history';
+import { openShelf, type Shelf } from '../../../../lib/device/drafts';
+import { isSignOut, stillHere } from '../../../../lib/device/here';
 import { mergeDocs, type Conflict } from '../../../../lib/nutrition-lab/merge';
 import {
   days,
@@ -273,14 +275,13 @@ export type State = {
   reading: { part: string | null } | null;
   /** Another plan is on its way to the screen: this one is no longer to be written in. */
   leaving: boolean;
+  /** False when an edit the server does not have could not be kept on this device either. */
+  kept: boolean;
   /** Counts how often the name was asked for, so its field can answer each time. */
   naming: number;
 };
 
 const PREFS = (userId: string) => `lifter.nx.${userId}`;
-const BACKUP = (userId: string, planId: string) =>
-  `lifter.nx.backup.${userId}.${planId}`;
-
 const PRESETS = (userId: string) => `lifter.nx.goals.${userId}`;
 /** Until the tab closes: a refresh must not lose what was typed, and nothing about a client stays behind. */
 const CALC = (userId: string, clientId: string) =>
@@ -396,6 +397,7 @@ export function createLab(given: LabInit) {
     reading: null,
     leaving: false,
     naming: 0,
+    kept: true,
   };
   /** What the server drew. A part of the page that wakes up late is compared with this, not with what came since. */
   const first = state;
@@ -431,7 +433,13 @@ export function createLab(given: LabInit) {
     keeping = setTimeout(backup, 250);
   };
   /** A template that has no place on the server yet. */
-  const NEW = `new.${init.workspaceId}`;
+  const NEW = 'new';
+  /** Edits the server does not have yet, for this coach only. Open while the page is. */
+  let shelf: Shelf | null = null;
+  const isKept = () => {
+    const kept = shelf?.standing() !== 'lost';
+    if (kept !== state.kept) set({ kept });
+  };
   const backup = () => {
     clearTimeout(keeping);
     const place = state.planId ?? (template ? NEW : null);
@@ -443,12 +451,9 @@ export function createLab(given: LabInit) {
       facts && (facts.goal || facts.tags.length || facts.favourite)
         ? { goal: facts.goal, tags: facts.tags, favourite: facts.favourite }
         : undefined;
-    writeJson(
-      BACKUP(init.userId, place),
-      mine === saved && !chosen
-        ? null
-        : { base: saved, mine, version, facts: chosen },
-    );
+    if (mine === saved && !chosen) shelf?.drop(place);
+    else shelf?.write(place, { base: saved, mine, version, facts: chosen });
+    isKept();
   };
 
   function schedule(delay: number) {
@@ -457,6 +462,8 @@ export function createLab(given: LabInit) {
   }
 
   async function saveOnce(): Promise<boolean> {
+    /* Somebody else is signed in now: nothing of this page may be saved under their name. */
+    if (!stillHere()) return false;
     const doc = state.history.present;
     if (doc === saved) {
       if (state.save !== 'saved') set({ save: 'saved' });
@@ -550,6 +557,7 @@ export function createLab(given: LabInit) {
   async function saveTemplate(): Promise<boolean> {
     if (state.save === 'saving' || state.save === 'conflict' || !free())
       return false;
+    if (!stillHere()) return false;
     const doc = state.history.present;
     const name = nameOf(doc.title, init.locale).trim();
     if (doc === saved && state.planId) {
@@ -599,10 +607,15 @@ export function createLab(given: LabInit) {
               'القالب ما اتحفظش: فيه أكلة أو كمية مش مظبوطة.',
               'Not saved: a food or an amount in it is not valid.',
             )
-          : t(
-              'القالب ما اتحفظش. تعديلك محفوظ على الجهاز، جرّب تاني.',
-              'The template was not saved. Your edit is kept on this device; try again.',
-            ),
+          : state.kept
+            ? t(
+                'القالب ما اتحفظش. تعديلك محفوظ على الجهاز، جرّب تاني.',
+                'The template was not saved. Your edit is kept on this device; try again.',
+              )
+            : t(
+                'القالب ما اتحفظش. ما تقفلش الصفحة، وجرّب تاني.',
+                'The template was not saved. Keep the page open and try again.',
+              ),
         { tone: 'bad' },
       );
       return false;
@@ -611,7 +624,7 @@ export function createLab(given: LabInit) {
     version = result.version;
     saved = doc;
     if (first) {
-      writeJson(BACKUP(init.userId, NEW), null);
+      shelf?.drop(NEW);
       window.history.replaceState(
         window.history.state,
         '',
@@ -1027,7 +1040,7 @@ export function createLab(given: LabInit) {
       return null;
     }
     carried = { clientId: init.clientId, notice };
-    writeJson(BACKUP(init.userId, row.id), null);
+    shelf?.drop(row.id);
     leave();
     return plans[0] ? `${init.base}&plan=${plans[0].id}` : init.base;
   }
@@ -1506,13 +1519,25 @@ export function createLab(given: LabInit) {
     }
     carried = null;
     const place = state.planId ?? (template ? NEW : null);
-    if (place) {
-      const kept = readJson<{
+    const own = (shelf = openShelf(
+      init.userId,
+      template
+        ? { kind: 'nutrition_template', workspace: init.workspaceId }
+        : {
+            kind: 'nutrition_plan',
+            workspace: init.workspaceId,
+            client: init.clientId,
+          },
+    ));
+    own.onChange(isKept);
+    const bringBack = () => {
+      if (!place) return;
+      const kept = own.read<{
         base: Doc;
         mine: Doc;
         version: number;
         facts?: Partial<TemplateFacts>;
-      }>(BACKUP(init.userId, place));
+      }>(place);
       if (kept?.facts && state.template && !state.planId)
         set({ template: { ...state.template, ...kept.facts } });
       if (kept?.mine && state.history.present === saved) {
@@ -1540,7 +1565,11 @@ export function createLab(given: LabInit) {
           askAbout(kept);
         } else backup();
       }
-    }
+    };
+    if (place && own.waits(place))
+      void own.ready().then((open) => {
+        if (open && alive && shelf === own) bringBack();
+      });
     const online = () => {
       attempt = 0;
       if (state.history.present !== saved && state.save !== 'conflict')
@@ -1554,6 +1583,16 @@ export function createLab(given: LabInit) {
     const leaving = (event: BeforeUnloadEvent) => {
       if (state.history.present === saved) return;
       backup();
+      /* Signing out: what is kept for this coach alone is still theirs afterwards. */
+      if (isSignOut(event)) {
+        /* A plan that clashes with another version may not come back by itself. */
+        if (
+          own.standing() !== 'kept' ||
+          (!template && state.save === 'conflict')
+        )
+          event.preventDefault();
+        return;
+      }
       /* A template is saved only by its button, so leaving it unsaved is always worth a question. */
       if (template) return event.preventDefault();
       /* The owner's shell asks this too, before its own links. Then the page stays, and what is written is saved on the
@@ -1573,7 +1612,9 @@ export function createLab(given: LabInit) {
     if (!template) void loadProfile();
     return () => {
       keepPlace();
-      void flush().then(keepPlace);
+      void flush()
+        .then(keepPlace)
+        .finally(() => own.close());
       alive = false;
       clearTimeout(timer);
       clearTimeout(noticeTimer);

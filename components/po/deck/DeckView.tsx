@@ -88,6 +88,7 @@ import { PhoneHead } from './PhoneHead';
 import { ThemeToggle } from './ThemeToggle';
 import type { DeckBoot, DeckPort } from './port';
 import type { DeckPlan } from './plan';
+import { SIGN_OUT_WORDS } from '../../auth/useSignOutQuestion';
 import { hasUnsaved } from './unsaved';
 import { useDeck, type Deck } from './useDeck';
 import { FOLD, Wallet as WalletCards } from './wallet';
@@ -825,6 +826,11 @@ export function DeckShell({
   const { c, key, ws, rail, dir, wanted, setSelecting } = shell;
   const own = shell.plan;
   const gone = useTitleGone(shell);
+  /* The question keeps its words while it closes. */
+  const [asked, setAsked] = useState(shell.leaving);
+  if (shell.leaving && shell.leaving !== asked) setAsked(shell.leaving);
+  const words = SIGN_OUT_WORDS[shell.locale];
+  const out = asked?.signOut ? words[asked.signOut] : null;
 
   /* An address that names a workspace page but no workspace asks; it never guesses one. With no workspaces to
      choose from, or none that could be read, the page itself says so. */
@@ -942,27 +948,29 @@ export function DeckShell({
           <DeckDialog
             open={!!shell.leaving}
             onClose={() => shell.setLeaving(null)}
-            label={c.unsavedTitle}
+            label={out ? out.title : c.unsavedTitle}
             className="dk-ask"
           >
-            <h2>{c.unsavedTitle}</h2>
+            <h2>{out ? out.title : c.unsavedTitle}</h2>
             <p>
-              {fill(c.unsavedBody, {
-                page: own.label(key, shell.locale),
-                name: ws?.label ?? c.platform,
-              })}
+              {out
+                ? out.body
+                : fill(c.unsavedBody, {
+                    page: own.label(key, shell.locale),
+                    name: ws?.label ?? c.platform,
+                  })}
             </p>
             <div>
               <button
                 type="button"
-                data-danger
+                data-danger={asked?.signOut !== 'kept' || undefined}
                 onClick={() => {
                   const run = shell.leaving?.run;
                   shell.setLeaving(null);
                   run?.();
                 }}
               >
-                {c.unsavedLeave}
+                {out ? words.out : c.unsavedLeave}
               </button>
               <button
                 type="button"
@@ -971,7 +979,7 @@ export function DeckShell({
                 data-focus-first=""
                 onClick={() => shell.setLeaving(null)}
               >
-                {c.unsavedStay}
+                {out ? words.stay : c.unsavedStay}
               </button>
             </div>
           </DeckDialog>

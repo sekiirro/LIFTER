@@ -182,6 +182,7 @@ export function SaveState() {
   const lab = useLabStore();
   const t = lab.t;
   const save = useLab((s) => s.save);
+  const kept = useLab((s) => s.kept !== false);
   const { template } = lab.get(),
     own = whose(lab);
   /* A template has its own word for this: TemplateState. */
@@ -234,7 +235,11 @@ export function SaveState() {
         <CloudOff size={14} aria-hidden />
       )}
       {save === 'offline' ? (
-        t('مفيش نت، محفوظ على جهازك', 'No connection, kept on this device')
+        kept ? (
+          t('مفيش نت، محفوظ على جهازك', 'No connection, kept on this device')
+        ) : (
+          t('مفيش نت، ما تقفلش الصفحة', 'No connection, keep the page open')
+        )
       ) : save === 'refused' ? (
         t('مش مسموحلك تعدّل هنا', 'You may not change this plan')
       ) : save === 'failed' ? (
