@@ -247,7 +247,7 @@ export function openLive(
   const waiting = new Map<Id, Kept>();
   /** The same, but the plan was changed somewhere else meanwhile: shown as it was left, and never written over the other. */
   const behind = new Map<Id, Kept>();
-  const newest = new Map<Id, { at: number; changes: number }>();
+  const newest = new Map<Id, { at: number; changes: number; days: string[] }>();
   const plans = [...data.plans]
     .sort(
       (a, b) =>
@@ -281,11 +281,12 @@ export function openLive(
             if (k.version === p.version) waiting.set(p.id, k);
             else {
               behind.set(p.id, k);
+              const differ = diffPrograms(settled(mine), settled(program));
               newest.set(p.id, {
                 at: Date.parse(p.editedAt),
-                changes: countChanges(
-                  diffPrograms(settled(mine), settled(program)),
-                ),
+                changes: countChanges(differ),
+                /* By their names on the screen: this coach's own, or the new name of a day that is only there. */
+                days: differ.flatMap((d) => (d.was ?? d.now)?.title || []),
               });
             }
             program = mine;

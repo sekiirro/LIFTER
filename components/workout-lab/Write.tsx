@@ -370,7 +370,7 @@ export function WritingLine({ day, phone }: { day: Day; phone?: boolean }) {
               `${client.first.en}: ${[client.days && `${client.days} days`, client.minutes && `${client.minutes} minutes`].filter(Boolean).join(', ')}. Write the first exercise`,
             )
           : t(
-              'اكتب تمرين، مثلاً: بنش مايل 3x8-12 راحة 90',
+              'اكتب تمرين، مثلاً: بنش مايل \u20663x8-12\u2069 راحة 90',
               'Write an exercise, like: incline press 3x8-12 rest 90',
             );
   const show = open && Boolean(text.trim());

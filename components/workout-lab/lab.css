@@ -1491,6 +1491,10 @@ html[data-ec-drag] * {
 .ec-strip .ec-strip-table > :is(input, button):focus-visible {
   outline-offset: -2px;
 }
+/* It names the row as well: with no weight there is nothing to turn, and still a row to name. */
+.ec .ec-strip-unit:disabled {
+  opacity: 1;
+}
 .ec-strip-unit {
   display: grid;
   align-content: center;
@@ -2131,7 +2135,7 @@ html[data-ec-drag] * {
   font: var(--t-cap);
 }
 .ec-led-head button[data-rest] {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 .ec-led-head button[data-on] {
   color: var(--ink);
@@ -3401,7 +3405,7 @@ html[data-ec-morph]::view-transition-new(root) {
   font: var(--t-go);
 }
 .ec-strip-days [data-rest] {
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .ec-strip-days [aria-current] {
   background: var(--card);

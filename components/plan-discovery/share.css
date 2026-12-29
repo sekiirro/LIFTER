@@ -84,7 +84,8 @@
 }
 
 /* The page */
-.d3-shared {
+/* Two classes: the libraries give `.nt` their own width, and which file comes last differs between the two pages. */
+.nt.d3-shared {
   display: grid;
   align-content: start;
   gap: 24px;

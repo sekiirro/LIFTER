@@ -74,7 +74,9 @@ export type Live = {
   behind(plan: Id): boolean;
   leftAt(plan: Id): number | null;
   /** When the other version was written, and how much differs from this one. Null when only the server knows. */
-  newest(plan: Id): { at: number; changes: number } | null;
+  newest(
+    plan: Id,
+  ): { at: number; changes: number; days: readonly string[] } | null;
   again(): void;
   print(revision: string): void;
   excel(

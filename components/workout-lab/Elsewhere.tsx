@@ -51,7 +51,12 @@ export function Elsewhere() {
   const at = here ? clock(lab.live()?.leftAt(id)) : '',
     other = here ? lab.live()?.newest(id) : null,
     then = clock(other?.at),
-    differs = other?.changes ? changes(other.changes, locale) : '';
+    /* Named only while they are few enough to be read at a glance. */
+    where =
+      other && other.days.length > 0 && other.days.length <= 3
+        ? ` ${t('في', 'in')} ${other.days.map((d) => `\u2068${d}\u2069`).join(t('، ', ', '))}`
+        : '',
+    differs = other?.changes ? changes(other.changes, locale) + where : '';
   return (
     <div role="status" className="ec-elsewhere">
       <p>
@@ -75,7 +80,7 @@ export function Elsewhere() {
               }${
                 then
                   ? t(
-                      ` الأحدث من ${then}${differs && `، والفرق بينهم ${differs}`}.`,
+                      ` الأحدث من ${then}${differs && `، وبينهم ${differs}`}.`,
                       ` The newest is from ${then}${differs && `, with ${differs} between them`}.`,
                     )
                   : ''
