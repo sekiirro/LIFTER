@@ -175,28 +175,37 @@
 .of-pair[data-one] {
   grid-template-columns: minmax(0, 1fr);
 }
-/* One light on the page. It lies under the one the link is for and goes to the other when that is chosen. */
-.of-light {
+/* The light of a place lies in that place alone, so no amount is ever half in it. It opens from the button that was pressed. */
+.of-place::before {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(100% - var(--wide));
-  inline-size: var(--wide);
+  z-index: -1;
+  inset: 0;
   border-radius: 28px;
   background: var(--gym-surface);
   box-shadow: var(--gym-lift);
+  clip-path: circle(0 at calc(100% - 110px) calc(100% - 56px));
+  opacity: 0;
   transition:
-    inset-inline-start var(--slow) var(--gym-settle),
-    inline-size var(--slow) var(--gym-settle);
+    clip-path 0s 260ms,
+    opacity 240ms var(--gym-ease);
+  content: '';
 }
-.of-pair[data-hand='0'] .of-light {
-  inset-inline-start: 0;
+:root[dir='ltr'] .of-place::before {
+  clip-path: circle(0 at 110px calc(100% - 56px));
 }
-.of-pair[data-one] .of-light {
-  inset-inline-start: 0;
-  inline-size: 100%;
+.of-place[data-hand]::before {
+  clip-path: circle(140% at calc(100% - 110px) calc(100% - 56px));
+  opacity: 1;
+  transition:
+    clip-path 620ms cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity 80ms linear;
+}
+:root[dir='ltr'] .of-place[data-hand]::before {
+  clip-path: circle(140% at 110px calc(100% - 56px));
 }
 .of-place {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto auto auto 1fr auto;
   align-content: start;
@@ -228,7 +237,7 @@
   font: 650 26px/36px var(--font-sans);
 }
 .of-place[data-hand] :is(h2, small) {
-  color: inherit;
+  color: var(--gym-ink);
 }
 .of-cost {
   display: flex;
@@ -252,7 +261,7 @@
   transition: font-size var(--slow) var(--gym-settle);
 }
 .of-place[data-hand] .of-cost .of-money {
-  color: inherit;
+  color: var(--gym-ink);
   font-size: var(--big);
 }
 .of-cost .of-money small {
@@ -704,13 +713,10 @@
   }
   .of-pair,
   .of-pair[data-hand] {
-    --big: 58px;
+    --big: 52px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     border-radius: 24px;
-  }
-  .of-light {
-    display: none;
   }
   .of-place,
   [data-drawing='months'] .of-place {
@@ -719,12 +725,51 @@
     border-radius: 24px;
   }
   .of-place[data-hand] {
-    padding-block-end: 18px;
-    background: var(--gym-surface);
-    box-shadow: var(--gym-lift);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 12px 16px;
   }
   .of-who {
-    margin-block-start: 2px;
+    margin-block-start: 0;
+  }
+  .of-place[data-hand] .of-role {
+    grid-area: 1 / 2;
+    justify-self: end;
+    font: var(--t-meta);
+    font-weight: 600;
+  }
+  .of-place[data-hand] .of-who {
+    grid-area: 1 / 1;
+  }
+  .of-place[data-hand] > :not(.of-role, .of-who) {
+    grid-column: 1 / -1;
+  }
+  .of-place::before {
+    border-radius: 24px;
+  }
+  .of-place,
+  .of .of-turn::after {
+    border-radius: 24px;
+  }
+  .of-say {
+    font-size: 19px;
+    text-wrap: pretty;
+  }
+  .of-all h2 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .of .of-cell b {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .of .of-cell small {
+    font-size: 12px;
+    line-height: 14px;
+    white-space: nowrap;
   }
   .of-who h2 {
     font-size: 20px;
@@ -756,16 +801,18 @@
   }
   .of .of-go {
     inline-size: 100%;
-    margin-block-start: 14px;
+    min-block-size: 50px;
+    margin-block-start: 10px;
   }
   .of-prices {
     inline-size: 100%;
-    margin-block-start: 8px;
+    margin-block-start: 4px;
   }
   .of .of-prices button {
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 12px;
+    flex: 1 1 auto;
+    grid-template-columns: auto 1fr;
+    padding: 4px 11px;
+    gap: 0 7px;
   }
   .of .of-prices button span {
     font: var(--t-meta);
@@ -784,8 +831,8 @@
     padding-inline: 0;
   }
   .of-grid {
-    --cell: 52px;
-    grid-template-columns: 74px minmax(0, 1fr);
+    --cell: 50px;
+    grid-template-columns: 68px minmax(0, 1fr);
   }
   .of-names {
     font: var(--t-link);
@@ -795,7 +842,7 @@
   .of
     :is(
       .of-pair,
-      .of-light,
+      .of-place::before,
       .of-place,
       .of-money,
       .of-spot,

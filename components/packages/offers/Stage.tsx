@@ -5,7 +5,6 @@
  * to the one the link is for. `months` draws every month of a package under its price, `seam` lets the boundary itself move.
  */
 import { ArrowRightLeft, Link2 } from 'lucide-react';
-import type { CSSProperties } from 'react';
 import { monthly, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import {
@@ -167,7 +166,6 @@ export function Stage({
   const { a, b, diff, hand } = desk;
   if (!a) return null;
   const high = Math.max(monthly(a), b ? monthly(b) : 0);
-  const style: CSSProperties = {};
   return (
     <section className="of-talk" data-drawing={drawing}>
       <p className="of-say" aria-live="polite">
@@ -177,13 +175,7 @@ export function Stage({
             : alone(a, l, desk.shelf.levels)}
         </span>
       </p>
-      <div
-        className="of-pair"
-        data-hand={hand}
-        data-one={!b || undefined}
-        style={style}
-      >
-        <i className="of-light" aria-hidden />
+      <div className="of-pair" data-hand={hand} data-one={!b || undefined}>
         <Place {...{ desk, l, drawing, high, onLink }} at={0} />
         <Place {...{ desk, l, drawing, high, onLink }} at={1} />
       </div>
