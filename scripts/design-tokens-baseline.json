@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 193,
+  "count": 191,
   "violations": [
     {
       "file": "app/(client)/welcome/page.tsx",
@@ -1041,7 +1041,5 @@
       "match": "#374151"
     }
   ],
-  "pathExclusions": [
-    "components/vendor/**/upstream/**"
-  ]
+  "pathExclusions": ["components/vendor/**/upstream/**"]
 }
