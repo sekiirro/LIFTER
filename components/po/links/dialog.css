@@ -1761,6 +1761,10 @@ dialog.rx-dialog[open] {
     justify-content: flex-end;
     white-space: nowrap;
   }
+  /* Copying the message is seen without scrolling; its words follow. The order of the keys stays the same. */
+  .rx[data-over] .rx-says {
+    order: 1;
+  }
   /* A long name and a long price: one under the other. */
   .rx[data-over] .rx-chosen {
     grid-template-columns: 44px minmax(0, 1fr) auto;

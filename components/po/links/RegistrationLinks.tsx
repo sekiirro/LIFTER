@@ -751,6 +751,13 @@ export function RegistrationLinks({
                 )
               ) : null}
             </button>
+            {/* A new price is told where the price stands. */}
+            {trouble?.kind === 'stale' ? (
+              <p className="rx-note-line" data-warn role="alert">
+                <TriangleAlert size={17} aria-hidden />
+                <span>{trouble.text}</span>
+              </p>
+            ) : null}
             <Payment draft={draft} change={(fn) => morph(box.current, fn)} />
             <label className="rx-note" data-flip="note">
               <span>
@@ -766,7 +773,9 @@ export function RegistrationLinks({
                 onChange={(e) => draft.setNote(e.target.value)}
               />
             </label>
-            {trouble && (over || trouble.kind !== 'full') ? (
+            {trouble &&
+            trouble.kind !== 'stale' &&
+            (over || trouble.kind !== 'full') ? (
               <p className="rx-note-line" data-warn role="alert">
                 <TriangleAlert size={17} aria-hidden />
                 <span>{trouble.text}</span>
