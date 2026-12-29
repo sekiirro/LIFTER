@@ -25,7 +25,7 @@ const can = (part: string) => OWN_PARTS.has(part);
 
 export function OwnLook({
   ws,
-  first,
+  first: given,
   port,
   w,
   onPublished,
@@ -39,6 +39,8 @@ export function OwnLook({
   onPublished?: () => void;
 }) {
   const { refresh } = useDeckPage();
+  /* The page is asked for again after a publication; what is on the desk is already newer than that. */
+  const [first] = useState(given);
   const [got, setGot] = useState<OwnReading | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
