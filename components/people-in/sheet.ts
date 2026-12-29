@@ -1,0 +1,176 @@
+/** A list of people as the owner has it, and what the product would say about each row. */
+import type { LinkOffer } from '../../lib/registration-links/list-model';
+import { faultOf, latin, national, NOBODY, type Person } from './model';
+import {
+  broken,
+  COLS,
+  dayFrom,
+  hasHead,
+  match,
+  orderOf,
+  packageFor,
+  table,
+  type Col,
+  type Map5,
+  type Order,
+} from './read';
+import type { Issue } from './words';
+
+export const MAX_ROWS = 500;
+export const MAX_BYTES = 1_000_000;
+export type Sheet = {
+  file: string;
+  head: string[];
+  rows: string[][];
+  /** The number of the first person's line in the file. */
+  first: number;
+  map: Map5;
+  /** null: the file never says which number is the day. */
+  order: Order | null;
+  /** What the owner said these words mean, for every row that uses them. */
+  means: Record<string, string>;
+  /** What was corrected for one person only. */
+  edits: Record<number, Partial<Record<Col, string>>>;
+};
+export type Refused = 'big' | 'many' | 'empty' | 'kind';
+
+export function open(file: string, text: string): Sheet | Refused {
+  if (new TextEncoder().encode(text).length > MAX_BYTES) return 'big';
+  if (/^(PK\u0003|%PDF|\uFFFDPNG|\u0089PNG)/.test(text) || text.includes('\0'))
+    return 'kind';
+  const all = table(text);
+  const titled = hasHead(all);
+  const rows = titled ? all.slice(1) : all;
+  if (!rows.length) return 'empty';
+  if (rows.length > MAX_ROWS) return 'many';
+  const wide = Math.max(...rows.map((r) => r.length));
+  const head = Array.from(
+    { length: wide },
+    (_, i) => (titled && all[0]![i]) || `${i + 1}`,
+  );
+  const map = match(head, rows);
+  return {
+    file,
+    head,
+    rows,
+    first: titled ? 2 : 1,
+    map,
+    order:
+      map.birth === null
+        ? 'dmy'
+        : orderOf(rows.map((r) => r[map.birth!] ?? '')),
+    means: {},
+    edits: {},
+  };
+}
+export const cell = (s: Sheet, i: number, c: Col) =>
+  s.edits[i]?.[c] ?? (s.map[c] === null ? '' : (s.rows[i]![s.map[c]!] ?? ''));
+
+export type Judged = {
+  i: number;
+  /** Its line in the file. */
+  row: number;
+  person: Person;
+  offer: LinkOffer | null;
+  issues: { col: Col; issue: Issue }[];
+  repeatOf: number | null;
+};
+const said = (w: string) => latin(w).trim().toLowerCase();
+/** Every row falls in exactly one of three: ready, needs somebody, repeated. */
+export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
+  const phones = new Map<string, number>(),
+    mails = new Map<string, number>();
+  const known = new Map<string, LinkOffer | null>();
+  return s.rows.map((_, i) => {
+    const birth = cell(s, i, 'birth');
+    const person: Person = {
+      ...NOBODY,
+      name: cell(s, i, 'name'),
+      phone: cell(s, i, 'phone'),
+      email: cell(s, i, 'email'),
+      birth: dayFrom(birth, s.order ?? 'dmy') ?? '',
+    };
+    const words = cell(s, i, 'package');
+    if (!known.has(words)) {
+      const own = s.means[said(words)];
+      known.set(
+        words,
+        own
+          ? (offers.find((o) => o.versionId === own) ?? null)
+          : packageFor(words, offers),
+      );
+    }
+    const offer = known.get(words)!;
+    const issues: Judged['issues'] = [];
+    for (const col of COLS) {
+      if (col === 'package') {
+        if (!offer) issues.push({ col, issue: words ? 'unknown' : 'missing' });
+        continue;
+      }
+      if (col === 'name' && broken(person.name)) {
+        issues.push({ col, issue: 'broken' });
+        continue;
+      }
+      const f = faultOf(person, col);
+      if (f)
+        issues.push({
+          col,
+          issue: col === 'birth' && f === 'missing' && birth ? 'format' : f,
+        });
+    }
+    const row = i + s.first;
+    let repeatOf: number | null = null;
+    const n = national(person.country, person.phone, '20'),
+      m = person.email.trim().toLowerCase();
+    if (!issues.length) {
+      repeatOf = phones.get(n) ?? mails.get(m) ?? null;
+      if (repeatOf === null) {
+        phones.set(n, row);
+        mails.set(m, row);
+      }
+    }
+    return { i, row, person, offer, issues, repeatOf };
+  });
+}
+/** What is worth settling first: one answer, many rows. */
+export function questions(s: Sheet, all: readonly Judged[]) {
+  const packs = new Map<string, { words: string; rows: number[] }>();
+  for (const j of all)
+    if (j.issues.some((x) => x.issue === 'unknown')) {
+      const words = cell(s, j.i, 'package');
+      const q = packs.get(said(words)) ?? { words, rows: [] };
+      q.rows.push(j.i);
+      packs.set(said(words), q);
+    }
+  const doubt =
+    s.order === null
+      ? all.find((j) => {
+          const p = /^(\d{1,2})\D+(\d{1,2})/.exec(
+            latin(cell(s, j.i, 'birth')).trim(),
+          );
+          return p && p[1] !== p[2];
+        })
+      : undefined;
+  return {
+    day: doubt ? cell(s, doubt.i, 'birth') : null,
+    packs: [...packs].map(([key, q]) => ({ key, ...q })),
+  };
+}
+/** Only the rows that stay out, as they were, with the reason at the end. */
+export function onlyThese(
+  s: Sheet,
+  rows: readonly Judged[],
+  why: (j: Judged) => string,
+) {
+  const q = (v: string) =>
+    /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+  return `\uFEFF${[
+    [...s.head, 'السبب / Reason'],
+    ...rows.map((j) => [
+      ...s.head.map((_, k) => s.rows[j.i]![k] ?? ''),
+      why(j),
+    ]),
+  ]
+    .map((r) => r.map(q).join(','))
+    .join('\r\n')}\r\n`;
+}

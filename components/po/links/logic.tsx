@@ -211,8 +211,17 @@ export const offerOf = (offers: readonly LinkOffer[], l: Link) =>
   ) ??
   null;
 /** One link being made: package, payments and note. */
-export function useDraft() {
-  const { offers, canSplit } = useData();
+/** `given`: what is on sale, for a page that is not the links page (adding a client by hand). */
+export function useDraft(given?: { offers: LinkOffer[]; canSplit: boolean }) {
+  return useDraftOf(given ?? useData());
+}
+function useDraftOf({
+  offers,
+  canSplit,
+}: {
+  offers: LinkOffer[];
+  canSplit: boolean;
+}) {
   /* What was chosen, not only its version: a package changed meanwhile is still the same package, and one that is gone
      leaves the choice open. It never becomes another one. */
   const [chosen, choose] = useState<LinkOffer | null>(null);
