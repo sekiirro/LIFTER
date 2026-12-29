@@ -356,7 +356,14 @@ export function Unroll({
     mover.current ??= new Mover<Window>(shut, ['y', 'l', 'r', 'h']);
     if (still || (atOnce.current && !step)) mover.current.jump(open, parts());
     else {
-      /* One set of words at a time, on a surface that stays: the old ones are gone before the new ones come. */
+      /* A pointer that only happens to be in the way chooses nothing. */
+      const d = dialog.current!;
+      d.dataset.moving = '';
+      void mover.current
+        .go(open, step ? MOVE : OPEN, parts())
+        .then((arrived) => arrived && delete d.dataset.moving);
+      /* One set of words at a time, on a surface that stays: the old ones are gone before the new ones come.
+         Asked for last, so it is on top of what the movement itself says about them. */
       if (step)
         for (const words of [
           ...head.current!.children,
@@ -366,12 +373,6 @@ export function Unroll({
             { opacity: [0, 0, 1] },
             { duration: 200, easing: 'ease-out' },
           );
-      /* A pointer that only happens to be in the way chooses nothing. */
-      const d = dialog.current!;
-      d.dataset.moving = '';
-      void mover.current
-        .go(open, step ? MOVE : OPEN, parts())
-        .then((arrived) => arrived && delete d.dataset.moving);
     }
   }, [item.key, item.kind, settle, lift, origin, reveal, parts, still]);
   useEffect(
