@@ -15,7 +15,9 @@ import {
   type ReactNode,
 } from 'react';
 import { useParts } from './parts';
+import { usePriorities } from './context';
 import type { Item } from './model';
+import type { Look } from './plan';
 import { useLine } from './use';
 import { fadeIn, mix, Mover, part, useScrollKeys } from './glide';
 
@@ -31,6 +33,8 @@ const WIDTH: Partial<Record<Item['kind'], number>> = {
   fx_pending: 520,
   release: 480,
   payroll: 660,
+  ending: 560,
+  swap: 560,
 };
 
 /** The window: its top on screen, both sides on screen, its height, its corners, and how far open it is. */
@@ -132,6 +136,7 @@ export function Unroll({
 }) {
   const { t } = useLine();
   const { shell } = useParts();
+  const look = usePriorities().plan.look(item);
   const rtl = shell.dir === 'rtl';
   const still = !!useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -522,14 +527,14 @@ export function Unroll({
         ref={host}
         className="ln-surface"
         dir="ltr"
-        data-kind={item.kind}
+        data-look={look}
         style={{ '--past': `${past}px` } as React.CSSProperties}
       >
         <div
           ref={skin}
           className="ln-strip-skin ln-skin"
-          data-kind={item.kind}
-          data-scope-theme={bright(item) ? 'light' : undefined}
+          data-look={look}
+          data-scope-theme={bright(look) ? 'light' : undefined}
         >
           <i ref={cloth} className="ln-cloth" />
         </div>
@@ -543,8 +548,8 @@ export function Unroll({
           <header
             ref={head}
             className="ln-strip ln-skin"
-            data-kind={item.kind}
-            data-scope-theme={bright(item) ? 'light' : undefined}
+            data-look={look}
+            data-scope-theme={bright(look) ? 'light' : undefined}
           >
             <span className="ln-lead-tile" data-extra>
               {done ? (
@@ -609,6 +614,5 @@ export function Unroll({
     </dialog>
   );
 }
-/** Headings cut from the blue cloth carry light-on-blue text in both themes. */
-export const bright = (i: Item) =>
-  i.kind === 'registration' || i.kind === 'overdue' || i.kind === 'payroll';
+/** Headings cut from the cloth carry light text in both themes. */
+export const bright = (look: Look) => look === 'cloth' || look === 'other';

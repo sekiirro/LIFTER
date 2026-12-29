@@ -1,16 +1,14 @@
 'use client';
 
 import type { Locale } from '../../../lib/design/preferences';
-import { useDeckContext } from '../deck/context';
-import { WsTile } from '../deck/shared';
-import type { Deck } from '../deck/useDeck';
+import { useDeckPage, type DeckPage } from '../deck/context';
 import { lineCopy } from './copy';
 import { DAY, type Item } from './model';
 
 const CAIRO = 'Africa/Cairo';
 
-export function useParts(): { shell: Deck; locale: Locale } {
-  const shell = useDeckContext()!;
+export function useParts(): { shell: DeckPage; locale: Locale } {
+  const shell = useDeckPage();
   return { shell, locale: shell.locale };
 }
 export const days = (i: Item, now: number) =>
@@ -44,11 +42,4 @@ export function dueDay(at: number, now: number, l: Locale) {
   if (day === cairoDay(now)) return t.todayAt;
   if (dayBefore(day) === cairoDay(now)) return t.tomorrow;
   return dayText(at, l);
-}
-
-export function PlaceTile({ item, size }: { item: Item; size: number }) {
-  const { shell } = useParts();
-  return (
-    <WsTile w={item.ws ? shell.byId.get(item.ws) : undefined} size={size} />
-  );
 }

@@ -2,10 +2,12 @@
 
 /** The Line as the product runs it, on the prototype's sample data. */
 import { useMemo } from 'react';
+import type { PoPriorityKind } from '../../../../lib/platform-owner/priority-types';
 import { decisionPlace, hrefOf } from '../../deck/core';
 import { useDeckContext } from '../../deck/context';
 import { PrioritiesContext, type Priorities } from '../context';
 import type { Item } from '../model';
+import { poPlan } from '../poPlan';
 import { TheLine } from '../TheLine';
 import type { Item as Sample } from './samples';
 import { useLab } from './PoLab';
@@ -42,6 +44,7 @@ export function PoLine() {
   const { last } = lab;
   const sample = (item: Item) => lab.items.find((i) => i.key === item.key);
   const page: Priorities = {
+    plan: poPlan,
     now: lab.now - early,
     status: lab.status,
     stale: lab.stale,
@@ -76,7 +79,7 @@ export function PoLine() {
       hrefOf(
         decisionPlace({
           eventKey: item.key,
-          kind: item.kind,
+          kind: item.kind as PoPriorityKind,
           workspaceId: item.ws,
           workspaceName: '',
           createdAt: '',

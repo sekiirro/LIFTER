@@ -1,0 +1,322 @@
+/* What only a workspace owner's Line has: whose turn it is, and the four kinds of work a workspace meets. */
+
+/* A coach's turn: the same cloth without the workspace's colour. */
+:is(.ln, .ln-dialog, .ln-sheet) .ln-skin.ln-skin[data-look='other'] {
+  --ln-on: #fff;
+  --night: #1c1c1e;
+  --far: #48484a;
+  --mid: #58585c;
+  --near: #636367;
+  color: var(--ln-on);
+}
+/* Nobody's turn here: how far back it goes, drawn but not filled. */
+.ln-skin.ln-skin[data-look='note'] {
+  --night: transparent;
+  background: color-mix(in srgb, var(--label) 5%, var(--card));
+  color: var(--label);
+}
+.ln-skin[data-look='note'] .ln-cloth {
+  display: none;
+}
+.ln-fill[data-look='note']::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 26%, transparent);
+}
+.ln-fill[data-look='note']::before {
+  background: var(--label);
+}
+.ln-fill[data-look='note'] .ln-layer {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--label) 26%, transparent);
+}
+
+/* a pair of hands */
+.ln-hand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--soft);
+  font-weight: 650;
+  overflow: hidden;
+}
+.ln-hand[data-you] {
+  background: var(--gym-mid, var(--tint-fill));
+  color: var(--gym-ink, var(--on-tint));
+}
+.ln-hand[data-face] {
+  background: none;
+}
+.ln-hand[data-face] > * {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ln-skin .ln-hand:not([data-face]) {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+  color: inherit;
+}
+.ln-fact-who {
+  margin-inline-start: 6px;
+  font-weight: 500;
+}
+.ln-fact-go:has(.ln-fact-who) {
+  border-radius: var(--radius-xl);
+  text-wrap: balance;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.ln-day-of {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 14px 2px;
+  font: var(--t-button);
+}
+.ln-day-of > span:last-child {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+
+/* The days to come. The dotted line reaches the last one; a day's size is how many end on it. */
+.ln-beads {
+  position: relative;
+  display: block;
+  block-size: 20px;
+}
+.ln-beads::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 9px;
+  inline-size: calc(100% * var(--to));
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--label-3) 0 3px,
+    transparent 3px 8px
+  );
+}
+.ln-beads b {
+  --size: calc(6px + 10px * var(--d));
+  position: absolute;
+  inset-inline-start: calc(100% * var(--at));
+  top: calc(10px - var(--size) / 2);
+  inline-size: var(--size);
+  block-size: var(--size);
+  margin-inline-start: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+.ln-beads b[data-hot] {
+  background: var(--sys-red-text);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.ln-board[data-enter] .ln-beads {
+  animation: ln-fade 260ms ease-out 420ms backwards;
+}
+.ln-phone-ahead {
+  grid-area: 3 / 1 / 4 / 4;
+  margin-block-start: 6px;
+}
+
+/* ------------------------------------------------------------- lines */
+.ln-lines-of {
+  padding-block: 4px;
+}
+.ln-go-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 62px;
+  margin-inline: -10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-xl);
+  color: inherit;
+  text-decoration: none;
+}
+.ln-go-line > svg {
+  flex: none;
+  color: var(--label-3);
+  transition: translate 180ms var(--in);
+}
+.ln-go-line:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.ln-go-line:active {
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-go-line:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+  .ln-go-line:hover > svg {
+    color: var(--tint-text);
+  }
+}
+.ln-who .ln-handle {
+  justify-self: start;
+}
+.ln-new {
+  display: inline-block;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 7px;
+  border-radius: 50%;
+  background: var(--gym-data, var(--tint-fill));
+  vertical-align: 2px;
+}
+.ln-quote {
+  margin-block-start: 2px;
+  color: var(--label);
+  font: var(--t-body);
+  quotes: none;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.ln-halves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.ln-half {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--label);
+  font-weight: 550;
+}
+.ln-half > svg {
+  flex: none;
+}
+.ln-half[data-out] {
+  color: var(--soft);
+  font-weight: 400;
+}
+.ln-half[data-out] > svg {
+  color: var(--sys-green-text);
+}
+
+/* Everybody, cut where the board's dates are. Old on the left, new at now, as everywhere here. */
+.ln-ages {
+  display: flex;
+  direction: ltr;
+  gap: 2px;
+  padding-block: 4px 12px;
+}
+.ln-ages li {
+  display: grid;
+  flex: var(--n) 1 max-content;
+  align-content: start;
+  min-inline-size: max-content;
+  padding-inline-end: 8px;
+  text-align: left;
+}
+.ln-ages li::before {
+  content: '';
+  block-size: 8px;
+  margin-block-end: 6px;
+  margin-inline-end: -8px;
+  background: var(--label-3);
+}
+.ln-ages li:first-child::before {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+.ln-ages li:last-child {
+  padding-inline-end: 0;
+}
+.ln-ages li:last-child::before {
+  margin-inline-end: 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+.ln-ages li[data-k='0']::before {
+  background: var(--label);
+}
+.ln-ages li[data-k='1']::before {
+  background: var(--soft);
+}
+.ln-ages b {
+  font: var(--t-ask);
+  font-variant-numeric: tabular-nums;
+}
+.ln-ages span {
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+
+/* the week that comes */
+.ln-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 4px;
+  padding-block: 2px 10px;
+}
+.ln-week > p {
+  grid-column: 1 / span var(--hot);
+  grid-row: 1;
+  padding-block-end: 6px;
+  border-block-end: 2px solid var(--sys-red-text);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+.ln-week > p[data-none] {
+  opacity: 0.6;
+}
+.ln-week button {
+  grid-row: 2;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: 22px 32px 18px;
+  padding-block: 6px;
+  border-radius: var(--radius-lg);
+  color: var(--label);
+  transition: background-color 150ms ease-out;
+}
+.ln-week button b {
+  font: var(--t-button);
+  font-variant-numeric: tabular-nums;
+}
+.ln-week button i {
+  --size: calc(8px + 18px * var(--d));
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+.ln-week button[data-hot] i {
+  background: var(--sys-red-text);
+  box-shadow: none;
+}
+.ln-week button:disabled i {
+  --size: 4px;
+  background: var(--label-3);
+  box-shadow: none;
+}
+.ln-week small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-week button[aria-pressed='true'] {
+  background: var(
+    --gym-wash-strong,
+    color-mix(in srgb, var(--label) 9%, transparent)
+  );
+}
+.ln-week button:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-week button:not(:disabled, [aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+}

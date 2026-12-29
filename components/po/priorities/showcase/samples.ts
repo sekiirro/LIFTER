@@ -116,7 +116,7 @@ const salaries = (n: number): Row[] =>
     ],
   })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
-const WORST_WORKSPACES = workspacesFor("worst");
+const WORST_WORKSPACES = workspacesFor('worst');
 export type Lab = { workspaces: DeckWorkspace[]; items: Item[] };
 
 export function sampleLab(state: LabState, now: number): Lab {

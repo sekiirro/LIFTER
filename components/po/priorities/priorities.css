@@ -14,6 +14,8 @@
   --thumb: var(--bg-grouped-secondary);
   --hair: color-mix(in srgb, var(--overlay) 14%, transparent);
   --wash: 15%;
+  /* A workspace's own colour, where the frame gives one; LIFTER's where it does not. */
+  --ln-on: var(--gym-ink, var(--on-tint));
   color: var(--label);
 }
 :is(.ln, .ln-dialog, .ln-sheet):lang(ar) {
@@ -45,17 +47,27 @@
 .ln-skin,
 .ln-seg-top,
 .ln-mark {
+  --ln-on: var(--gym-ink, var(--on-tint));
   --night: color-mix(in oklab, var(--sys-blue-text) 24%, var(--label));
-  --far: color-mix(in oklab, var(--sys-blue-text) 30%, var(--night));
-  --mid: color-mix(in oklab, var(--tint-fill) 22%, var(--sys-blue-text));
-  --near: color-mix(in oklab, var(--tint-fill) 92%, var(--sys-blue-text));
+  --far: var(
+    --gym-deep,
+    color-mix(in oklab, var(--sys-blue-text) 30%, var(--night))
+  );
+  --mid: var(
+    --gym-mid,
+    color-mix(in oklab, var(--tint-fill) 22%, var(--sys-blue-text))
+  );
+  --near: var(
+    --gym-mid,
+    color-mix(in oklab, var(--tint-fill) 92%, var(--sys-blue-text))
+  );
   --cloth: linear-gradient(
     90deg in oklab,
     var(--far),
     var(--mid) 68%,
     var(--near)
   );
-  color: var(--on-tint);
+  color: var(--ln-on);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) :is(.ln, .ln-dialog, .ln-sheet) {
@@ -63,7 +75,10 @@
     --thumb: color-mix(in srgb, var(--label) 22%, var(--bg-grouped-secondary));
   }
   :root:not([data-theme='light']) :is(.ln-skin, .ln-seg-top, .ln-mark) {
-    --far: color-mix(in oklab, var(--sys-blue-text) 72%, var(--night));
+    --far: var(
+      --gym-deep,
+      color-mix(in oklab, var(--sys-blue-text) 72%, var(--night))
+    );
   }
 }
 [data-theme='dark'] :is(.ln, .ln-dialog, .ln-sheet) {
@@ -71,7 +86,10 @@
   --thumb: color-mix(in srgb, var(--label) 22%, var(--bg-grouped-secondary));
 }
 [data-theme='dark'] :is(.ln-skin, .ln-seg-top, .ln-mark) {
-  --far: color-mix(in oklab, var(--sys-blue-text) 72%, var(--night));
+  --far: var(
+    --gym-deep,
+    color-mix(in oklab, var(--sys-blue-text) 72%, var(--night))
+  );
 }
 .ln-cloth {
   direction: ltr;
@@ -91,23 +109,19 @@
   background: var(--near);
 }
 /* Worth knowing, not waiting for you: the same blue as a light wash, with the words in the usual ink. */
-.ln-skin[data-kind='fx_pending'] {
+.ln-skin[data-look='wash'] {
   background: color-mix(in oklab, var(--tint-fill) var(--wash), var(--card));
   color: var(--label);
 }
-.ln-skin[data-kind='release'] {
+.ln-skin[data-look='ahead'] {
   background: color-mix(in srgb, var(--label) 12%, var(--card));
   color: var(--label);
 }
-.ln-skin[data-kind='capacity'] {
+.ln-skin[data-look='pin'] {
   background: var(--label);
   color: var(--card);
 }
-.ln-skin:is(
-    [data-kind='fx_pending'],
-    [data-kind='release'],
-    [data-kind='capacity']
-  )
+.ln-skin:is([data-look='wash'], [data-look='ahead'], [data-look='pin'])
   .ln-cloth {
   display: none;
 }
@@ -258,7 +272,7 @@
     var(--near)
   );
   box-shadow:
-    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    inset 0 0.5px 0 color-mix(in srgb, var(--ln-on) 40%, transparent),
     0 6px 14px -6px color-mix(in srgb, var(--mid) 60%, transparent);
 }
 .ln-mark-bars {
@@ -270,7 +284,7 @@
 }
 .ln-mark-bars i {
   border-radius: 3px 1px 1px 3px;
-  background: var(--on-tint);
+  background: var(--ln-on);
   transform-origin: 100% 50%;
 }
 .ln-mark-bars i:nth-child(2) {
@@ -286,7 +300,7 @@
   bottom: 11px;
   width: 2px;
   border-radius: 1px;
-  background: var(--on-tint);
+  background: var(--ln-on);
 }
 .ln-mark b:where(:dir(rtl)) {
   inset-inline-end: auto;
@@ -353,18 +367,19 @@
   inset: 3px;
   pointer-events: none;
   filter: drop-shadow(
-    0 2px 4px color-mix(in srgb, var(--sys-blue-text) 34%, transparent)
+    0 2px 4px
+      color-mix(in srgb, var(--gym-deep, var(--sys-blue-text)) 34%, transparent)
   );
 }
 .ln-seg-top {
   background: linear-gradient(180deg in oklab, var(--near), var(--mid) 190%);
 }
 .ln-seg-top > * {
-  color: var(--on-tint);
+  color: var(--ln-on);
 }
 .ln-seg-top b {
-  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
-  color: var(--on-tint);
+  background: color-mix(in srgb, var(--ln-on) 20%, transparent);
+  color: var(--ln-on);
 }
 .ln-seg[data-quiet] {
   flex: none;
@@ -664,7 +679,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: var(--on-tint);
+  background: var(--ln-on);
   opacity: 0;
   transition: opacity 140ms ease-out;
 }
@@ -676,14 +691,13 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0.5px 0
-    color-mix(in srgb, var(--on-tint) 44%, transparent);
+  box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--ln-on) 44%, transparent);
 }
-.ln-fill[data-kind='fx_pending']::after {
+.ln-fill[data-look='wash']::after {
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--tint-fill) 34%, transparent);
 }
-.ln-fill[data-kind='fx_pending']::before {
+.ln-fill[data-look='wash']::before {
   background: var(--tint-fill);
 }
 /* Older than the scale: it comes in from beyond the edge instead of pretending to start there. */
@@ -697,7 +711,7 @@
   inset-inline-end: 0;
   border-radius: 12px 0 0 12px;
   box-shadow:
-    inset 1px 0 0 color-mix(in srgb, var(--on-tint) 26%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--ln-on) 26%, transparent),
     -10px 0 16px -6px color-mix(in srgb, var(--night) 46%, transparent);
 }
 .ln-say {
@@ -741,8 +755,8 @@
   font: var(--t-badge);
 }
 .ln-fill .ln-chip {
-  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
-  color: var(--on-tint);
+  background: color-mix(in srgb, var(--ln-on) 20%, transparent);
+  color: var(--ln-on);
 }
 /* A full workspace is not a wait. It is how things are now, so it sits on now. */
 .ln-pin {
@@ -762,7 +776,7 @@
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 4px var(--card);
 }
-.ln-bar[data-kind='capacity'] {
+.ln-bar[data-look='pin'] {
   max-inline-size: none;
 }
 .ln-due-at {
@@ -793,11 +807,11 @@
 }
 /* Hover lifts the bar itself; focus draws round the bar itself. */
 .ln-bar:focus-visible [data-from]:not(.ln-due-at),
-.ln-bar[data-kind='release']:focus-visible .ln-say {
+.ln-bar[data-look='ahead']:focus-visible .ln-say {
   outline: var(--focus-width) solid var(--ring);
   outline-offset: 3px;
 }
-.ln-bar[data-kind='release'] .ln-say {
+.ln-bar[data-look='ahead'] .ln-say {
   border-radius: var(--radius-sm);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1031,7 +1045,7 @@
   flex-direction: column;
 }
 [data-theme='dark']
-  :is(.ln-strip-skin, .ln-strip, .ln-sheet-head)[data-kind='capacity'] {
+  :is(.ln-strip-skin, .ln-strip, .ln-sheet-head)[data-look='pin'] {
   background: color-mix(in srgb, var(--label) 20%, var(--card));
   color: var(--label);
 }
@@ -1059,7 +1073,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.ln-strip[data-kind='release'] h2 {
+.ln-strip[data-look='ahead'] h2 {
   white-space: normal;
 }
 .ln-lead-tile {

@@ -1,0 +1,264 @@
+/** What The Line says to somebody who runs one workspace. Only what differs from the shared words is here. */
+import type { Locale } from '../../../../lib/design/preferences';
+import { lineCopy, type LineCopy } from '../copy';
+import { countOf, type Item, type Kind } from '../model';
+
+const c = (n: number, one: string, two: string, few: string, many: string) => {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  const t = n % 100;
+  return `${n.toLocaleString('en')} ${t >= 3 && t <= 10 ? few : many}`;
+};
+const e = (n: number, one: string, many: string) =>
+  n === 1 ? `1 ${one}` : `${n.toLocaleString('en')} ${many}`;
+type Say = Partial<Record<Kind, (n: number) => string>>;
+
+const enSay: Say = {
+  registration: (n) => e(n, 'client to approve', 'clients to approve'),
+  overdue: (n) => e(n, 'late payment', 'late payments'),
+  checkin: (n) => e(n, 'check-in unanswered', 'check-ins unanswered'),
+  plan: (n) => e(n, 'first plan not delivered', 'first plans not delivered'),
+  swap: (n) => e(n, 'food swap requested', 'food swaps requested'),
+  unsent: (n) =>
+    e(n, 'client hasn’t sent a check-in', 'clients haven’t sent a check-in'),
+  ending: (n) =>
+    e(n, 'subscription ends this week', 'subscriptions end this week'),
+  ended: (n) => e(n, 'subscription ended', 'subscriptions ended'),
+};
+const arSay: Say = {
+  registration: (n) =>
+    `${c(n, 'عميل واحد مستني', 'عميلين مستنيين', 'عملاء مستنيين', 'عميل مستنيين')} الموافقة`,
+  overdue: (n) =>
+    c(n, 'دفعة واحدة متأخرة', 'دفعتين متأخرين', 'دفعات متأخرة', 'دفعة متأخرة'),
+  checkin: (n) =>
+    `${c(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة')} من غير رد`,
+  plan: (n) =>
+    n === 1
+      ? 'أول خطة لسه ما اتسلمتش'
+      : `أول خطة لـ${c(n, '', 'عميلين', 'عملاء', 'عميل').replace(/^(\d)/, ' $1')} لسه ما اتسلمتش`,
+  swap: (n) => `${c(n, 'طلب واحد', 'طلبين', 'طلبات', 'طلب')} تغيير أكل`,
+  unsent: (n) =>
+    `${c(n, 'عميل واحد لسه ما بعتش', 'عميلين لسه ما بعتوش', 'عملاء لسه ما بعتوش', 'عميل لسه ما بعتوش')} المتابعة`,
+  ending: (n) =>
+    `${c(n, 'اشتراك واحد بيخلص', 'اشتراكين بيخلصوا', 'اشتراكات بتخلص', 'اشتراك بيخلصوا')} خلال 7 أيام`,
+  ended: (n) =>
+    c(n, 'اشتراك واحد خلص', 'اشتراكين خلصوا', 'اشتراكات خلصت', 'اشتراك خلصوا'),
+};
+
+const more = {
+  en: {
+    you: 'Needs you',
+    coaches: 'With your coaches',
+    coachesN: (n: number) => `${n.toLocaleString('en')} with your coaches`,
+    coachesHint:
+      'They answer these. You can open any of them and see who is waiting.',
+    info: 'For your information',
+    noCoach: 'No coach',
+    longestOf: (name: string, at: string | null) =>
+      at
+        ? `\u2068${name}\u2069, with \u2068${at}\u2069`
+        : `\u2068${name}\u2069`,
+    find: 'Find a client',
+    findNone: 'Nobody by that name is waiting',
+    findClear: 'Clear',
+    first: {
+      checkin: (who: string, d: string) =>
+        `${who} has waited ${d} for an answer`,
+      plan: (who: string, d: string) =>
+        `${who} has waited ${d} for a first plan`,
+      swap: (who: string) => `${who} asks`,
+    },
+    sent: (d: string) => `Sent ${d}`,
+    due: (d: string) => `Due ${d}`,
+    asked: (d: string) => `Asked ${d}`,
+    signed: (d: string) => `Signed up ${d}`,
+    halves: { workout: 'Workout', nutrition: 'Nutrition' },
+    out: 'delivered',
+    not: 'missing',
+    unsentWhy:
+      'It’s their turn: these clients haven’t sent this week’s check-in.',
+    endsOn: (d: string) => `Last day ${d}`,
+    endedOn: (d: string) => `Ended ${d}`,
+    hot: 'Last 72 hours',
+    hotN: (n: number) => `${n.toLocaleString('en')} in the last 72 hours`,
+    left: (d: number) =>
+      d === 0 ? 'ends today' : d === 1 ? 'ends tomorrow' : `${d} days left`,
+    firstEnd: (d: number) =>
+      d === 0
+        ? 'first today'
+        : d === 1
+          ? 'first tomorrow'
+          : `first in ${d} days`,
+    whole: (n: number) => `Open all ${n.toLocaleString('en')}`,
+    open: 'Open',
+    openFirst: { old: 'Open the oldest', next: 'Open the first to end' },
+    ages: ['over a week', 'over 3 days', 'over a day', 'newer'],
+    today: 'Today',
+    endsPick: 'When they end. Press a day to see its clients.',
+    fresh: 'Not opened yet',
+    gone: 'That one is settled, or it has moved. Here is what’s waiting now.',
+  },
+  ar: {
+    you: 'مطلوب منك',
+    coaches: 'عند المدربين',
+    coachesN: (n: number) => `${n.toLocaleString('en')} عند المدربين`,
+    coachesHint:
+      'المدربين هما اللي بيردوا عليها. تقدر تفتح أي واحدة وتشوف مين مستني.',
+    info: 'للعلم',
+    noCoach: 'من غير مدرب',
+    longestOf: (name: string, at: string | null) =>
+      at ? `\u2068${name}\u2069، عند \u2068${at}\u2069` : `\u2068${name}\u2069`,
+    find: 'دوّر على عميل',
+    findNone: 'مفيش حد بالاسم ده مستني',
+    findClear: 'مسح',
+    first: {
+      checkin: (who: string, d: string) => `${who} مستني رد من ${d}`,
+      plan: (who: string, d: string) => `${who} مستني أول خطة من ${d}`,
+      swap: (who: string) => `${who} طلب`,
+    },
+    sent: (d: string) => `اتبعتت ${d}`,
+    due: (d: string) => `ميعادها ${d}`,
+    asked: (d: string) => `اتطلب ${d}`,
+    signed: (d: string) => `سجّل ${d}`,
+    halves: { workout: 'التمرين', nutrition: 'الأكل' },
+    out: 'اتسلّم',
+    not: 'لسه',
+    unsentWhy: 'الدور على العملاء: لسه ما بعتوش متابعة الأسبوع ده.',
+    endsOn: (d: string) => `آخر يوم ${d}`,
+    endedOn: (d: string) => `خلص ${d}`,
+    hot: 'آخر 72 ساعة',
+    hotN: (n: number) => `${n.toLocaleString('en')} في آخر 72 ساعة`,
+    left: (d: number) =>
+      d === 0
+        ? 'بيخلص النهارده'
+        : d === 1
+          ? 'بيخلص بكرة'
+          : `باقي ${c(d, 'يوم', 'يومين', 'أيام', 'يوم')}`,
+    firstEnd: (d: number) =>
+      d === 0
+        ? 'أولهم النهارده'
+        : d === 1
+          ? 'أولهم بكرة'
+          : `أولهم بعد ${c(d, 'يوم', 'يومين', 'أيام', 'يوم')}`,
+    whole: (n: number) => `افتح الـ${n.toLocaleString('en')} كلهم`,
+    open: 'افتح',
+    openFirst: { old: 'افتح الأقدم', next: 'افتح أول واحد بيخلص' },
+    ages: ['فوق أسبوع', 'فوق 3 أيام', 'فوق يوم', 'أحدث'],
+    today: 'النهارده',
+    endsPick: 'مواعيد الانتهاء. اضغط على يوم تشوف عملاءه.',
+    fresh: 'لسه ما اتفتحتش',
+    gone: 'دي خلصت أو اتنقلت. ده اللي مستني دلوقتي.',
+  },
+};
+export type OwnerWords = (typeof more)['en'];
+export const ownerWords = (l: Locale): OwnerWords =>
+  l === 'ar' ? more.ar : more.en;
+
+/** One is named by its client, several by what they are. */
+const shortOf = (say: Say, base: LineCopy, one: string) => (i: Item) => {
+  const n = countOf(i);
+  const only =
+    n === 1
+      ? 'people' in i
+        ? i.people[0]?.name
+        : 'rows' in i
+          ? i.rows[0]?.name
+          : undefined
+      : undefined;
+  /* A name of a letter or two looks like a button on its own. */
+  if (only && [...only.trim()].length <= 2) return `${one} \u2068${only}\u2069`;
+  return only ?? say[i.kind]?.(n) ?? base.short(i);
+};
+
+const base = { en: lineCopy('en'), ar: lineCopy('ar') };
+const words: Record<'en' | 'ar', LineCopy> = {
+  en: {
+    ...base.en,
+    toDecide: (n) => `${n.toLocaleString('en')} need${n === 1 ? 's' : ''} you`,
+    counted:
+      'Registrations, late payments, and clients with no coach. Home and the menu show the same number.',
+    allClear: 'Nothing needs you',
+    place: 'Coach',
+    kinds: {
+      registration: 'Registrations',
+      overdue: 'Late payments',
+      checkin: 'Check-ins',
+      plan: 'First plans',
+      swap: 'Food swaps',
+      unsent: 'Check-ins not sent',
+      ending: 'Ending soon',
+      ended: 'Ended',
+    } as LineCopy['kinds'],
+    byPlace: 'Group by who has it',
+    inside: Object.fromEntries(
+      Object.entries(enSay).map(([k, f]) => [k, (n: number) => f(n)]),
+    ) as LineCopy['inside'],
+    clear: {
+      registration: 'No one is waiting for approval',
+      overdue: 'No late payments',
+      checkin: 'Every check-in is answered',
+      plan: 'Every first plan is delivered',
+      swap: 'No food swaps to answer',
+      unsent: '',
+      ending: 'Nobody’s subscription ends this week',
+      ended: '',
+    } as LineCopy['clear'],
+    goTo: {
+      registration: 'Open registrations',
+      overdue: 'Open payments',
+      checkin: 'Open follow-ups',
+      plan: 'Open clients',
+      swap: 'Open clients',
+      unsent: 'Open follow-ups',
+      ending: 'Open clients',
+      ended: 'Open clients',
+    } as LineCopy['goTo'],
+    short: shortOf(enSay, base.en, 'Client'),
+    openIt: 'Open the longest wait',
+  },
+  ar: {
+    ...base.ar,
+    toDecide: (n) => `${n.toLocaleString('en')} مطلوب منك`,
+    counted:
+      'التسجيلات والدفعات المتأخرة والعملاء اللي من غير مدرب. نفس الرقم في الرئيسية والقايمة.',
+    allClear: 'مفيش حاجة مطلوبة منك',
+    place: 'مدرب',
+    kinds: {
+      registration: 'التسجيلات',
+      overdue: 'الدفعات المتأخرة',
+      checkin: 'المتابعات',
+      plan: 'أول خطة',
+      swap: 'تغيير الأكل',
+      unsent: 'متابعات ما اتبعتتش',
+      ending: 'بتخلص قريب',
+      ended: 'خلصت',
+    } as LineCopy['kinds'],
+    byPlace: 'حسب هي عند مين',
+    inside: Object.fromEntries(
+      Object.entries(arSay).map(([k, f]) => [k, (n: number) => f(n)]),
+    ) as LineCopy['inside'],
+    clear: {
+      registration: 'مفيش حد مستني الموافقة',
+      overdue: 'مفيش دفعات متأخرة',
+      checkin: 'كل المتابعات اترد عليها',
+      plan: 'كل أول خطة اتسلّمت',
+      swap: 'مفيش طلبات تغيير أكل',
+      unsent: '',
+      ending: 'مفيش اشتراكات بتخلص الأسبوع ده',
+      ended: '',
+    } as LineCopy['clear'],
+    goTo: {
+      registration: 'صفحة التسجيلات',
+      overdue: 'صفحة المدفوعات',
+      checkin: 'صفحة المتابعات',
+      plan: 'صفحة العملاء',
+      swap: 'صفحة العملاء',
+      unsent: 'صفحة المتابعات',
+      ending: 'صفحة العملاء',
+      ended: 'صفحة العملاء',
+    } as LineCopy['goTo'],
+    short: shortOf(arSay, base.ar, 'العميل'),
+  },
+};
+export const ownerLine = (l: Locale): LineCopy =>
+  l === 'ar' ? words.ar : words.en;
