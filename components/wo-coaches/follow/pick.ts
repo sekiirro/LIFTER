@@ -11,7 +11,10 @@ export function useQueue() {
   const [id, setId] = useState<string | null>(() => d.q('open'));
   const from = d.q('from');
   const all = useMemo(
-    () => d.world.items.filter((i) => i.kind === 'checkin').sort((a, b) => b.hours - a.hours),
+    () =>
+      d.world.items
+        .filter((i) => i.kind === 'checkin')
+        .sort((a, b) => b.hours - a.hours),
     [d.world.items],
   );
   const mine = coach ? all.filter((i) => i.coach === coach) : all;
@@ -19,7 +22,11 @@ export function useQueue() {
   const total = all.filter((i) => d.acts[i.id] !== 'done');
   const on = id ? (all.find((i) => i.id === id) ?? null) : null;
   const say = (c: string | null, i: string | null) =>
-    d.go('trainer-check-ins', { coach: c ?? undefined, open: i ?? undefined, from: from ?? undefined }, true);
+    d.go(
+      'trainer-check-ins',
+      { coach: c ?? undefined, open: i ?? undefined, from: from ?? undefined },
+      true,
+    );
   const open = (i: Item | null) => {
     setId(i?.id ?? null);
     say(coach, i?.id ?? null);
@@ -40,5 +47,18 @@ export function useQueue() {
     KeyJ: [d.t.nextOne, () => step(1)],
     KeyK: [d.ar ? 'اللي قبلها' : 'Previous one', () => step(-1)],
   });
-  return { d, all, mine, waiting, total, late: total.filter(isLate).length, on, open, coach, only, next, from };
+  return {
+    d,
+    all,
+    mine,
+    waiting,
+    total,
+    late: total.filter(isLate).length,
+    on,
+    open,
+    coach,
+    only,
+    next,
+    from,
+  };
 }

@@ -19,7 +19,10 @@ export function Stage() {
     const to = Math.max(0, Math.min(named.length - 1, at + k));
     if (to !== at) set([to, k]);
   };
-  useKeys(t.board, { KeyJ: [t.upNext, () => move(1)], KeyK: [t.before, () => move(-1)] });
+  useKeys(t.board, {
+    KeyJ: [t.upNext, () => move(1)],
+    KeyK: [t.before, () => move(-1)],
+  });
   const r = named[at]!;
   return (
     <>
@@ -48,7 +51,11 @@ export function Stage() {
               variants={{
                 in: (k: number) => ({ y: k > 0 ? 160 : -160, opacity: 0 }),
                 on: { y: 0, opacity: 1 },
-                out: (k: number) => ({ y: k > 0 ? -160 : 160, opacity: 0, transition: { duration: 0.2 } }),
+                out: (k: number) => ({
+                  y: k > 0 ? -160 : 160,
+                  opacity: 0,
+                  transition: { duration: 0.2 },
+                }),
               }}
               initial="in"
               animate="on"
@@ -73,10 +80,20 @@ export function Stage() {
             </motion.div>
           </AnimatePresence>
           <div className="l3-move">
-            <button type="button" aria-label={t.before} aria-disabled={!at} onClick={() => move(-1)}>
+            <button
+              type="button"
+              aria-label={t.before}
+              aria-disabled={!at}
+              onClick={() => move(-1)}
+            >
               <ChevronUp size={22} aria-hidden />
             </button>
-            <button type="button" aria-label={t.upNext} aria-disabled={at === named.length - 1} onClick={() => move(1)}>
+            <button
+              type="button"
+              aria-label={t.upNext}
+              aria-disabled={at === named.length - 1}
+              onClick={() => move(1)}
+            >
               <ChevronDown size={22} aria-hidden />
             </button>
           </div>
@@ -84,8 +101,14 @@ export function Stage() {
         <ol className="l3-all">
           {named.slice(0, 14).map((x, i) => (
             <li key={x.key}>
-              <button type="button" aria-pressed={i === at} onClick={() => i !== at && set([i, i - at])}>
-                {i === at ? <motion.i layoutId="l3-on" transition={settle} /> : null}
+              <button
+                type="button"
+                aria-pressed={i === at}
+                onClick={() => i !== at && set([i, i - at])}
+              >
+                {i === at ? (
+                  <motion.i layoutId="l3-on" transition={settle} />
+                ) : null}
                 <b className="ec-num">{x.n}</b>
                 <bdi>{x.name}</bdi>
               </button>

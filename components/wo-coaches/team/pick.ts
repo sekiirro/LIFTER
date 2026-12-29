@@ -14,16 +14,27 @@ export function useSeats() {
       return { c, items, oldest: items[0] };
     })
     /* Fixed for as long as the page is open: reviewing something must not move the people. */
-    .sort((a, b) => first(d.world.items, b.c.id) - first(d.world.items, a.c.id));
+    .sort(
+      (a, b) => first(d.world.items, b.c.id) - first(d.world.items, a.c.id),
+    );
   const [id, set] = useState(() => d.q('coach'));
-  const at = Math.max(0, seats.findIndex((s) => s.c.id === id));
+  const at = Math.max(
+    0,
+    seats.findIndex((s) => s.c.id === id),
+  );
   const choose = (c: string) => {
     set(c);
     d.go('team', { coach: c }, true);
   };
   useKeys(d.t.team, {
-    KeyJ: [d.ar ? 'المدرب اللي بعده' : 'Next coach', () => choose(seats[(at + 1) % seats.length]!.c.id)],
-    KeyK: [d.ar ? 'المدرب اللي قبله' : 'Previous coach', () => choose(seats[(at + seats.length - 1) % seats.length]!.c.id)],
+    KeyJ: [
+      d.ar ? 'المدرب اللي بعده' : 'Next coach',
+      () => choose(seats[(at + 1) % seats.length]!.c.id),
+    ],
+    KeyK: [
+      d.ar ? 'المدرب اللي قبله' : 'Previous coach',
+      () => choose(seats[(at + seats.length - 1) % seats.length]!.c.id),
+    ],
   });
   return { d, seats, on: seats[at]!, choose };
 }

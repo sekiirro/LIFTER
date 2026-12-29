@@ -1,7 +1,12 @@
 'use client';
 
 /** People across, days down, clients' names where they meet. How far down a coach's first name stands is how fresh their work is. */
-import { ClipboardList, MessageCircleReply, Repeat2, UsersRound } from 'lucide-react';
+import {
+  ClipboardList,
+  MessageCircleReply,
+  Repeat2,
+  UsersRound,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { useMemo, type CSSProperties } from 'react';
 import { daysOf, type Item, type Kind } from '../data';
@@ -11,7 +16,11 @@ import { Peep } from '../../po/people/Peep';
 import { useOpen, useSeats } from './pick';
 import './team.css';
 
-const ICON = { checkin: MessageCircleReply, plan: ClipboardList, swap: Repeat2 } satisfies Record<Kind, unknown>;
+const ICON = {
+  checkin: MessageCircleReply,
+  plan: ClipboardList,
+  swap: Repeat2,
+} satisfies Record<Kind, unknown>;
 
 export function Days() {
   const { d, seats, on, choose } = useSeats();
@@ -44,7 +53,9 @@ export function Days() {
             </motion.button>
           );
         })}
-        {list.length > show ? <small className="ec-num">+{list.length - show}</small> : null}
+        {list.length > show ? (
+          <small className="ec-num">+{list.length - show}</small>
+        ) : null}
       </>
     );
   };
@@ -56,7 +67,13 @@ export function Days() {
       </Head>
       <section
         className="t3"
-        style={{ '--cols': seats.map((s) => (s === on ? 'minmax(0, 2.1fr)' : 'minmax(0, 1fr)')).join(' ') } as CSSProperties}
+        style={
+          {
+            '--cols': seats
+              .map((s) => (s === on ? 'minmax(0, 2.1fr)' : 'minmax(0, 1fr)'))
+              .join(' '),
+          } as CSSProperties
+        }
       >
         <div className="t3-heads">
           <span />
@@ -68,16 +85,39 @@ export function Days() {
               onClick={() => choose(s.c.id)}
               aria-label={`${s.c.name}. ${t.clients(s.c.clients)}. ${t.things(s.items.length)}`}
             >
-              {s === on ? <motion.i layoutId="t3-light" className="t3-light" transition={settle} /> : null}
-              <motion.span layout="position" transition={settle} className="t3-body" data-paint="mono">
+              {s === on ? (
+                <motion.i
+                  layoutId="t3-light"
+                  className="t3-light"
+                  transition={settle}
+                />
+              ) : null}
+              <motion.span
+                layout="position"
+                transition={settle}
+                className="t3-body"
+                data-paint="mono"
+              >
                 <Peep f={s.c.figure} />
               </motion.span>
-              <motion.span layout="position" transition={settle} className="t3-name">
+              <motion.span
+                layout="position"
+                transition={settle}
+                className="t3-name"
+              >
                 <b>
-                  <bdi>{s === on ? s.c.name.replaceAll('-', '\u2011') : firstOf(s.c.name)}</bdi>
+                  <bdi>
+                    {s === on
+                      ? s.c.name.replaceAll('-', '\u2011')
+                      : firstOf(s.c.name)}
+                  </bdi>
                 </b>
                 <small>{t.clients(s.c.clients)}</small>
-                <strong className="ec-num">{s.items.length ? t.things(s.items.length) : t.calm(firstOf(s.c.name))}</strong>
+                <strong className="ec-num">
+                  {s.items.length
+                    ? t.things(s.items.length)
+                    : t.calm(firstOf(s.c.name))}
+                </strong>
               </motion.span>
             </button>
           ))}
@@ -88,7 +128,10 @@ export function Days() {
               <span className="ec-num">{day ? t.days(day) : t.today}</span>
               {seats.map((s) => (
                 <div key={s.c.id} data-on={s === on || undefined}>
-                  {cell(s.items.filter((i) => daysOf(i) === day), s === on)}
+                  {cell(
+                    s.items.filter((i) => daysOf(i) === day),
+                    s === on,
+                  )}
                 </div>
               ))}
             </li>

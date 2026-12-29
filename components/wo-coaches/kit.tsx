@@ -32,7 +32,11 @@ export type Desk = {
   review: (i: Item) => void;
   check: (i: Item) => void;
   coach: (id: string) => Coach;
-  go: (page: string, q?: Record<string, string | undefined>, keep?: boolean) => void;
+  go: (
+    page: string,
+    q?: Record<string, string | undefined>,
+    keep?: boolean,
+  ) => void;
   q: (k: string) => string | null;
   look: string;
 };
@@ -45,7 +49,12 @@ export const useSettle = () =>
 
 export function Face({ f, quiet }: { f: Figure; quiet?: boolean }) {
   return (
-    <span className="ec-face" data-quiet={quiet || undefined} data-paint="mono" aria-hidden>
+    <span
+      className="ec-face"
+      data-quiet={quiet || undefined}
+      data-paint="mono"
+      aria-hidden
+    >
       <Peep f={f} />
     </span>
   );
@@ -84,7 +93,10 @@ export const dayText = (h: number, l: string, time = true) =>
   }).format(at(h));
 
 /** Letters of the page, by physical key, told to the frame's own list. */
-export function useKeys(title: string, keys: Record<string, [string, () => void]>) {
+export function useKeys(
+  title: string,
+  keys: Record<string, [string, () => void]>,
+) {
   const now = useRef(keys);
   useLayoutEffect(() => {
     now.current = keys;
@@ -181,7 +193,11 @@ export function Answer({
                   aria-disabled={act === 'checking'}
                   onClick={() => act === 'lost' && check(i)}
                 >
-                  <RotateCw size={17} aria-hidden data-spin={act === 'checking' || undefined} />
+                  <RotateCw
+                    size={17}
+                    aria-hidden
+                    data-spin={act === 'checking' || undefined}
+                  />
                   {act === 'checking' ? t.checking : t.check}
                 </button>
               </div>

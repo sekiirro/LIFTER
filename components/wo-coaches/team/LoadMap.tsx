@@ -15,7 +15,10 @@ export function LoadMap() {
   const open = useOpen();
   const settle = useSettle();
   const maxX = Math.max(...seats.map((s) => s.c.clients)) * 1.12;
-  const top = Math.max(4, ...seats.map((s) => (s.oldest ? daysOf(s.oldest) : 0)));
+  const top = Math.max(
+    4,
+    ...seats.map((s) => (s.oldest ? daysOf(s.oldest) : 0)),
+  );
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(top * k));
   const y = (h: number) => h / 24 / (top * 1.14);
   return (
@@ -28,29 +31,52 @@ export function LoadMap() {
         <p className="t2-y">{t.axisWait}</p>
         <div className="t2-field">
           {[...new Set(ticks)].map((k) => (
-            <span key={k} className="t2-tick" style={{ '--y': k / (top * 1.14) } as CSSProperties}>
+            <span
+              key={k}
+              className="t2-tick"
+              style={{ '--y': k / (top * 1.14) } as CSSProperties}
+            >
               {k ? t.days(k) : t.today}
             </span>
           ))}
           {seats.map((s, k) => {
             const lit = s === on;
-            const x = { '--x': s.c.clients / maxX, '--y': s.oldest ? y(s.oldest.hours) : 0 } as CSSProperties;
+            const x = {
+              '--x': s.c.clients / maxX,
+              '--y': s.oldest ? y(s.oldest.hours) : 0,
+            } as CSSProperties;
             return (
-              <div key={s.c.id} className="t2-at" style={x} data-lit={lit || undefined} data-other={k % 2 === 0 || undefined}>
+              <div
+                key={s.c.id}
+                className="t2-at"
+                style={x}
+                data-lit={lit || undefined}
+                data-other={k % 2 === 0 || undefined}
+              >
                 {lit ? (
                   <ul style={{ '--n': s.items.length } as CSSProperties}>
                     {s.items.slice(1).map((i, k) => (
                       <motion.li
                         key={i.id}
                         style={{ '--y': y(i.hours) } as CSSProperties}
-                        initial={{ y: -(y(s.oldest!.hours) - y(i.hours)) * 420, opacity: 0 }}
+                        initial={{
+                          y: -(y(s.oldest!.hours) - y(i.hours)) * 420,
+                          opacity: 0,
+                        }}
                         animate={{ y: 0, opacity: 1 }}
-                        transition={{ ...settle, delay: Math.min(k, 14) * 0.012 }}
+                        transition={{
+                          ...settle,
+                          delay: Math.min(k, 14) * 0.012,
+                        }}
                       />
                     ))}
                   </ul>
                 ) : null}
-                <button type="button" aria-pressed={lit} onClick={() => choose(s.c.id)}>
+                <button
+                  type="button"
+                  aria-pressed={lit}
+                  onClick={() => choose(s.c.id)}
+                >
                   <Face f={s.c.figure} />
                   <span>
                     <b>
@@ -71,7 +97,11 @@ export function LoadMap() {
           <ul>
             {on.items.slice(0, 6).map((i, k) => (
               <li key={i.id}>
-                <button type="button" onClick={() => open(i)} data-first={!k || undefined}>
+                <button
+                  type="button"
+                  onClick={() => open(i)}
+                  data-first={!k || undefined}
+                >
                   <bdi>{i.name}</bdi>
                   <small>{t.kind[i.kind]}</small>
                   <b className="ec-num">{t.wait(i.hours)}</b>

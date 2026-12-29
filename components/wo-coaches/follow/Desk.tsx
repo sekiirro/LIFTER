@@ -17,7 +17,12 @@ export function DeskBoard() {
   const settle = useSettle();
   const list = mine.filter((i) => d.acts[i.id] !== 'done' || i === on);
   const row = (i: Item) => (
-    <motion.li key={i.id} layout="position" transition={settle} exit={{ opacity: 0 }}>
+    <motion.li
+      key={i.id}
+      layout="position"
+      transition={settle}
+      exit={{ opacity: 0 }}
+    >
       <button type="button" aria-pressed={i === on} onClick={() => open(i)}>
         {i === on ? <motion.i layoutId="f3-on" transition={settle} /> : null}
         <span>
@@ -31,7 +36,11 @@ export function DeskBoard() {
           )}
         </span>
         <strong className="ec-num">
-          {d.acts[i.id] === 'done' ? <Check size={18} strokeWidth={3} aria-hidden /> : t.wait(i.hours)}
+          {d.acts[i.id] === 'done' ? (
+            <Check size={18} strokeWidth={3} aria-hidden />
+          ) : (
+            t.wait(i.hours)
+          )}
         </strong>
       </button>
     </motion.li>
@@ -58,7 +67,12 @@ export function DeskBoard() {
         </div>
         <section className="f3-read">
           {on ? (
-            <motion.div key={on.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
+            <motion.div
+              key={on.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.18 }}
+            >
               <Who i={on} big />
               <Answer i={on} next={next} onNext={() => next && open(next)} />
             </motion.div>
@@ -66,7 +80,11 @@ export function DeskBoard() {
             <div className="f3-first">
               <p>{t.next}</p>
               <Who i={next} big />
-              <button type="button" className="ec-do" onClick={() => open(next)}>
+              <button
+                type="button"
+                className="ec-do"
+                onClick={() => open(next)}
+              >
                 {t.read}
               </button>
             </div>

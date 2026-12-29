@@ -4,7 +4,13 @@
  * The coaches stand side by side, all the same size, on the work that waits for them. The ground under the chosen one rises
  * out of that work, so it is clear whose it is; the sentence says which client waits, never who is at fault.
  */
-import { ChevronRight, ClipboardList, MessageCircleReply, Repeat2, UsersRound } from 'lucide-react';
+import {
+  ChevronRight,
+  ClipboardList,
+  MessageCircleReply,
+  Repeat2,
+  UsersRound,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { CSSProperties } from 'react';
 import { KINDS, type Kind } from '../data';
@@ -14,7 +20,11 @@ import { Peep } from '../../po/people/Peep';
 import { useOpen, useSeats } from './pick';
 import './team.css';
 
-const ICON = { checkin: MessageCircleReply, plan: ClipboardList, swap: Repeat2 } satisfies Record<Kind, unknown>;
+const ICON = {
+  checkin: MessageCircleReply,
+  plan: ClipboardList,
+  swap: Repeat2,
+} satisfies Record<Kind, unknown>;
 const PER = 4;
 
 export function LineUp() {
@@ -23,14 +33,23 @@ export function LineUp() {
   const open = useOpen();
   const settle = useSettle();
   const top = on.oldest;
-  const line = top ? t.waitsFor(top.kind, top.name, firstOf(on.c.name), top.hours) : null;
+  const line = top
+    ? t.waitsFor(top.kind, top.name, firstOf(on.c.name), top.hours)
+    : null;
   return (
     <>
       <Head mark={<UsersRound size={28} strokeWidth={2.2} />} title={t.team}>
         <span>{t.coaches(seats.length)}</span>
-        <span>{d.open.length ? `${t.things(d.open.length)} ${t.withCoaches}` : t.calmAll}</span>
+        <span>
+          {d.open.length
+            ? `${t.things(d.open.length)} ${t.withCoaches}`
+            : t.calmAll}
+        </span>
       </Head>
-      <section className="t1" style={{ '--seats': seats.length } as CSSProperties}>
+      <section
+        className="t1"
+        style={{ '--seats': seats.length } as CSSProperties}
+      >
         <div className="t1-say" aria-live="polite">
           {/* The new sentence is there before the old one is gone: at no moment does nobody speak. */}
           <AnimatePresence mode="popLayout" initial={false}>
@@ -50,7 +69,11 @@ export function LineUp() {
                 )}
               </h2>
               {top ? (
-                <button type="button" className="ec-do" onClick={() => open(top)}>
+                <button
+                  type="button"
+                  className="ec-do"
+                  onClick={() => open(top)}
+                >
                   {t.open[top.kind]}
                 </button>
               ) : null}
@@ -72,14 +95,26 @@ export function LineUp() {
                   <i className="t1-light" />
                   <Peep f={s.c.figure} />
                 </span>
-                {lit ? <motion.i layoutId="t1-ground" className="t1-ground" transition={settle} /> : null}
+                {lit ? (
+                  <motion.i
+                    layoutId="t1-ground"
+                    className="t1-ground"
+                    transition={settle}
+                  />
+                ) : null}
                 <span className="t1-name">
                   <b>
-                    <bdi className="t1-full">{s.c.name.replaceAll('-', '\u2011')}</bdi>
+                    <bdi className="t1-full">
+                      {s.c.name.replaceAll('-', '\u2011')}
+                    </bdi>
                     <bdi className="t1-first">{firstOf(s.c.name)}</bdi>
                   </b>
                   <strong className="ec-num">
-                    <span>{s.oldest ? t.carry(s.items.length, s.oldest.hours) : t.free}</span>
+                    <span>
+                      {s.oldest
+                        ? t.carry(s.items.length, s.oldest.hours)
+                        : t.free}
+                    </span>
                     <span>{s.oldest ? t.wait(s.oldest.hours) : '✓'}</span>
                   </strong>
                   <small className="ec-num">{t.clients(s.c.clients)}</small>
@@ -93,14 +128,17 @@ export function LineUp() {
             <motion.div
               key={on.c.id}
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.18, delay: 0.04 } }}
+              animate={{
+                opacity: 1,
+                transition: { duration: 0.18, delay: 0.04 },
+              }}
               exit={{ opacity: 0, transition: { duration: 0.06 } }}
             >
-              {on.items.length > 1 ? (
+              {on.items.length ? (
                 KINDS.map((k) => {
                   const list = on.items.filter((i) => i.kind === k);
-                  /* The one in the sentence is not said twice, unless it is all there is of its kind. */
-                  const rows = (list.length > 1 ? list.filter((i) => i !== top) : list).slice(0, PER);
+                  /* The one in the sentence leads its list as well: a count and its rows must agree. */
+                  const rows = list.slice(0, PER);
                   const Icon = ICON[k];
                   return list.length ? (
                     <section key={k}>
@@ -108,12 +146,18 @@ export function LineUp() {
                         <i>
                           <Icon size={18} strokeWidth={2.2} aria-hidden />
                         </i>
-                        {t.kinds[k]} <span className="ec-num">{list.length}</span>
+                        {t.kinds[k]}{' '}
+                        <span className="ec-num">{list.length}</span>
                         {k === 'checkin' ? (
                           <button
                             type="button"
                             className="ec-link"
-                            onClick={() => d.go('trainer-check-ins', { coach: on.c.id, from: 'team' })}
+                            onClick={() =>
+                              d.go('trainer-check-ins', {
+                                coach: on.c.id,
+                                from: 'team',
+                              })
+                            }
                           >
                             {t.every(list.length)}
                           </button>
@@ -121,14 +165,20 @@ export function LineUp() {
                       </h3>
                       <ul>
                         {rows.map((i) => (
-                          <li key={i.id}>
+                          <li key={i.id} data-top={i === top || undefined}>
                             <button type="button" onClick={() => open(i)}>
                               <span>
                                 <bdi>{i.name}</bdi>
-                                {i.handle ? <small dir="ltr">{i.handle}</small> : null}
+                                {i.handle ? (
+                                  <small dir="ltr">{i.handle}</small>
+                                ) : null}
                               </span>
                               <b className="ec-num">{t.wait(i.hours)}</b>
-                              <ChevronRight size={16} className="dk-flip" aria-hidden />
+                              <ChevronRight
+                                size={16}
+                                className="dk-flip"
+                                aria-hidden
+                              />
                             </button>
                           </li>
                         ))}
@@ -137,7 +187,7 @@ export function LineUp() {
                   ) : null;
                 })
               ) : (
-                <p className="t1-calm">{on.items.length ? null : t.calmAll}</p>
+                <p className="t1-calm">{d.open.length ? t.free : t.calmAll}</p>
               )}
             </motion.div>
           </AnimatePresence>

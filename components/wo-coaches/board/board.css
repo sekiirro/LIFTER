@@ -5,13 +5,36 @@
 .lo-out h2 span {
   color: var(--soft);
 }
-.lo-out li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 7px;
+.lo-out li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 44px;
 }
-.lo-out p {
+.lo-out li svg {
+  color: var(--soft);
+  transition: rotate var(--gym-move) var(--gym-settle);
+}
+.lo-out [aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.lo-out li button:hover {
+  color: var(--gym-text);
+}
+.lo-out li > div {
+  overflow: hidden;
+}
+.lo-out li p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding-block: 2px 12px;
+  color: var(--label);
+  font: var(--t-link);
+}
+.lo-out > p {
   padding-block-start: 8px;
   color: var(--soft);
   font: var(--t-small);

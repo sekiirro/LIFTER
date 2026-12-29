@@ -241,7 +241,11 @@
   block-size: 120px;
   padding: 9px 26px;
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--label) calc(5% - var(--k) * 1%), var(--card));
+  background: color-mix(
+    in srgb,
+    var(--label) calc(5% - var(--k) * 1%),
+    var(--card)
+  );
   box-shadow: var(--lift);
   color: var(--soft);
   font: var(--t-small);
@@ -392,7 +396,11 @@
   block-size: 140px;
   padding: 10px 28px;
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--label) calc(3.5% - var(--k) * 1%), var(--card));
+  background: color-mix(
+    in srgb,
+    var(--label) calc(3.5% - var(--k) * 1%),
+    var(--card)
+  );
   box-shadow: var(--lift);
   color: var(--soft);
   font: var(--t-small);
@@ -425,6 +433,11 @@
   color: var(--soft);
   font: var(--t-small);
   white-space: nowrap;
+}
+.f4-age .ec-link {
+  display: block;
+  margin-block-start: 6px;
+  margin-inline-start: auto;
 }
 .f4-age b {
   color: var(--gym-text);
@@ -613,6 +626,10 @@
   .f4-sheet > header {
     display: grid;
     gap: 6px;
+  }
+  .f4-age .ec-link {
+    display: inline-block;
+    margin-inline-start: 18px;
   }
   .f4-cover {
     padding: 22px 22px 24px;

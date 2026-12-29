@@ -23,7 +23,9 @@ export function Sheets() {
       <div className="f2">
         <div className="f2-left">
           <b className="ec-num">{waiting.length}</b>
-          <span>{t.left(waiting.length).replace(/[\d ]+/g, '') || t.left(0)}</span>
+          <span>
+            {t.left(waiting.length).replace(/[\d ]+/g, '') || t.left(0)}
+          </span>
         </div>
         <div className="f2-pile">
           {behind
@@ -47,7 +49,12 @@ export function Sheets() {
                 className="f2-sheet"
                 initial={{ y: -46, scale: 0.955, opacity: 0.6 }}
                 animate={{ y: 0, scale: 1, opacity: 1 }}
-                exit={{ x: d.ar ? -560 : 560, rotate: d.ar ? -4 : 4, opacity: 0, transition: { duration: 0.3, ease: [0.4, 0, 1, 1] } }}
+                exit={{
+                  x: d.ar ? -560 : 560,
+                  rotate: d.ar ? -4 : 4,
+                  opacity: 0,
+                  transition: { duration: 0.3, ease: [0.4, 0, 1, 1] },
+                }}
                 transition={settle}
               >
                 <header>
@@ -55,9 +62,18 @@ export function Sheets() {
                   <strong className="ec-num">{t.wait(front.hours)}</strong>
                 </header>
                 {on ? (
-                  <Answer i={front} next={next} onNext={() => next && open(next)} />
+                  <Answer
+                    i={front}
+                    next={next}
+                    onNext={() => next && open(next)}
+                  />
                 ) : (
-                  <button type="button" className="ec-do" data-wide="" onClick={() => open(front)}>
+                  <button
+                    type="button"
+                    className="ec-do"
+                    data-wide=""
+                    onClick={() => open(front)}
+                  >
                     {t.read}
                     <ChevronDown size={18} aria-hidden />
                   </button>
@@ -73,12 +89,21 @@ export function Sheets() {
             <>
               <h3>{t.doneT}</h3>
               <ul>
-                {[...d.done].reverse().slice(0, 6).map((i) => (
-                  <motion.li key={i.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={settle}>
-                    <Check size={16} strokeWidth={3} aria-hidden />
-                    <bdi>{i.name}</bdi>
-                  </motion.li>
-                ))}
+                {[...d.done]
+                  .reverse()
+                  .slice(0, 6)
+                  .map((i) => (
+                    <motion.li
+                      key={i.id}
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={settle}
+                    >
+                      <Check size={16} strokeWidth={3} aria-hidden />
+                      <bdi>{i.name}</bdi>
+                    </motion.li>
+                  ))}
               </ul>
             </>
           ) : null}
@@ -87,16 +112,30 @@ export function Sheets() {
     </>
   );
 }
-export function Coaches({ coach, only }: { coach: string | null; only: (c: string | null) => void }) {
+export function Coaches({
+  coach,
+  only,
+}: {
+  coach: string | null;
+  only: (c: string | null) => void;
+}) {
   const d = useDesk();
   const settle = useSettle();
   const [all] = useState(() => d.world.coaches);
-  const n = (c: string | null) => d.open.filter((i) => i.kind === 'checkin' && (!c || i.coach === c)).length;
+  const n = (c: string | null) =>
+    d.open.filter((i) => i.kind === 'checkin' && (!c || i.coach === c)).length;
   return (
     <div className="fo-coaches" role="group">
       {[null, ...all].map((c) => (
-        <button key={c?.id ?? 'all'} type="button" aria-pressed={coach === (c?.id ?? null)} onClick={() => only(c?.id ?? null)}>
-          {coach === (c?.id ?? null) ? <motion.i layoutId="fo-on" transition={settle} /> : null}
+        <button
+          key={c?.id ?? 'all'}
+          type="button"
+          aria-pressed={coach === (c?.id ?? null)}
+          onClick={() => only(c?.id ?? null)}
+        >
+          {coach === (c?.id ?? null) ? (
+            <motion.i layoutId="fo-on" transition={settle} />
+          ) : null}
           {c ? <Face f={c.figure} /> : null}
           <span>{c ? <bdi>{c.name}</bdi> : d.t.allCoaches}</span>
           <b className="ec-num">{n(c?.id ?? null)}</b>

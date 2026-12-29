@@ -34,7 +34,12 @@ export function Steps() {
     <>
       <Top m={on}>
         {older ? (
-          <button type="button" className="ec-chip" aria-pressed={!!both} onClick={() => setTwo(!two)}>
+          <button
+            type="button"
+            className="ec-chip"
+            aria-pressed={!!both}
+            onClick={() => setTwo(!two)}
+          >
             <ArrowLeftRight size={17} aria-hidden />
             {both ? t.stop : t.compare(monthName(older.month, l))}
           </button>
@@ -48,20 +53,32 @@ export function Steps() {
               className="l1-old"
               initial={{ opacity: 0, x: d.ar ? 36 : -36 }}
               /* It comes once the newer month has made room. */
-              animate={{ opacity: 1, x: 0, transition: { ...settle, delay: 0.2 } }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                transition: { ...settle, delay: 0.2 },
+              }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={settle}
             >
               <Order m={older} titled />
             </motion.div>
           ) : null}
-          <motion.div key="now" layout="position" transition={settle} className="l1-main">
+          <motion.div
+            key="now"
+            layout="position"
+            transition={settle}
+            className="l1-main"
+          >
             <AnimatePresence mode="popLayout" initial={false}>
               {/* A month changes as a whole. Nobody travels from one place to another: we do not know who is who. */}
               <motion.div
                 key={on.id}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { duration: 0.2, delay: 0.06 } }}
+                animate={{
+                  opacity: 1,
+                  transition: { duration: 0.2, delay: 0.06 },
+                }}
                 exit={{ opacity: 0, transition: { duration: 0.08 } }}
               >
                 <Order m={on} titled={!!both} />
@@ -74,8 +91,15 @@ export function Steps() {
             {months.length > 1 ? (
               <nav aria-label={t.months}>
                 {months.map((m) => (
-                  <button key={m.id} type="button" aria-pressed={m === on} onClick={() => choose(m.month)}>
-                    {m === on ? <motion.i layoutId="l1-on" transition={settle} /> : null}
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={m === on}
+                    onClick={() => choose(m.month)}
+                  >
+                    {m === on ? (
+                      <motion.i layoutId="l1-on" transition={settle} />
+                    ) : null}
                     <span>{monthName(m.month, l)}</span>
                     <bdi>{m.places.find((p) => p.name)?.name}</bdi>
                   </button>
@@ -94,15 +118,15 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
   const settle = useSettle();
   const rows = rowsOf(m);
   const [open, setOpen] = useState<string | null>(null);
-  const names = rows.flatMap((r) => (r.name ? [r.name] : []));
-  const sizes = stepsOf(names);
+  const sizes = stepsOf(rows);
   /* A phone gives the names all of its width. */
-  const near = stepsOf(names, 84, [24, 18.5, 14.5, 12, 10]);
+  const near = stepsOf(rows, 19.5, 2.4);
   return (
     <section className="l1-order" aria-label={t.results(monthName(m.month, l))}>
       {titled ? (
         <h2>
-          {monthName(m.month, l)} <small className="ec-num">{t.ranked(m.places.length)}</small>
+          {monthName(m.month, l)}{' '}
+          <small className="ec-num">{t.ranked(m.places.length)}</small>
         </h2>
       ) : null}
       <ol>
@@ -116,7 +140,12 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
               {size ? (
                 <li
                   className="l1-step"
-                  style={{ '--s': size.toFixed(2), '--n': near[r.n! - 1]!.toFixed(2) } as CSSProperties}
+                  style={
+                    {
+                      '--s': size.toFixed(2),
+                      '--n': near[r.n! - 1]!.toFixed(2),
+                    } as CSSProperties
+                  }
                 >
                   <span className="ec-num">{r.n}</span>
                   <bdi>{r.name}</bdi>
@@ -125,9 +154,16 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
                 <li className="l1-row" data-none={r.name ? undefined : ''}>
                   <span className="ec-num">{r.n}</span>
                   {r.name ? <bdi>{r.name}</bdi> : <em>{t.hiddenRow}</em>}
-                  {why ? (
-                    <button type="button" aria-expanded={shown} aria-label={why} onClick={toggle}>
-                      {r.how === 'score' ? null : <span>{t.tie}</span>}
+                  {why || !r.name ? (
+                    <button
+                      type="button"
+                      aria-expanded={shown}
+                      aria-label={why ?? t.hiddenRow}
+                      onClick={toggle}
+                    >
+                      {!r.name || r.how === 'score' ? null : (
+                        <span>{t.tie}</span>
+                      )}
                       <i>
                         <Plus size={16} strokeWidth={2.4} aria-hidden />
                       </i>
@@ -135,10 +171,15 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
                   ) : null}
                 </li>
               )}
-              {why ? (
+              {why || !r.name ? (
                 <li className="l1-gap" data-big={size ? '' : undefined}>
                   {size ? (
-                    <button type="button" aria-expanded={shown} aria-label={why} onClick={toggle}>
+                    <button
+                      type="button"
+                      aria-expanded={shown}
+                      aria-label={why ?? undefined}
+                      onClick={toggle}
+                    >
                       <i>
                         <Plus size={16} strokeWidth={2.4} aria-hidden />
                       </i>
@@ -154,9 +195,17 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
                         transition={settle}
                       >
                         <p>
-                          <b>{why}</b>
-                          <span>{t.rule[r.how!]}</span>
-                          {r.how === 'score' ? <small>{t.noScore}</small> : null}
+                          {why ? (
+                            <>
+                              <b>{why}</b>
+                              <span>{t.rule[r.how!]}</span>
+                            </>
+                          ) : (
+                            <span>{t.hiddenWhy}</span>
+                          )}
+                          {r.how === 'score' ? (
+                            <small>{t.noScore}</small>
+                          ) : null}
                         </p>
                       </motion.div>
                     ) : null}

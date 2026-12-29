@@ -26,7 +26,13 @@ const PAGES = {
   board: [Steps, Shelf, Stage],
 } as const;
 
-export function Sample({ kind, children }: { kind: Case; children: ReactNode }) {
+export function Sample({
+  kind,
+  children,
+}: {
+  kind: Case;
+  children: ReactNode;
+}) {
   return (
     <OwnerFixtures
       kind={kind === 'twin' ? 'twin' : 'orange'}
@@ -45,7 +51,15 @@ function Gym({ kind, children }: { kind: Case; children: ReactNode }) {
     </Room>
   );
 }
-function Room({ kind, small, children }: { kind: Case; small: boolean; children: ReactNode }) {
+function Room({
+  kind,
+  small,
+  children,
+}: {
+  kind: Case;
+  small: boolean;
+  children: ReactNode;
+}) {
   const deck = useDeckContext()!;
   const path = usePathname();
   const router = useRouter();
@@ -57,7 +71,10 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
   const look = search.get('look') ?? (/check-ins$/.test(path) ? '4' : '1');
   const lose = search.get('answer') === 'lost';
   const wsId = deck.ws?.id;
-  const put = useCallback((i: Item, a: Act) => setActs((x) => ({ ...x, [i.id]: a })), []);
+  const put = useCallback(
+    (i: Item, a: Act) => setActs((x) => ({ ...x, [i.id]: a })),
+    [],
+  );
   const saved = useCallback(
     (i: Item) => {
       put(i, 'done');
@@ -78,7 +95,10 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
       review: (i) => {
         if (acts[i.id] && acts[i.id] !== 'idle') return;
         put(i, 'busy');
-        setTimeout(() => (lose && !done.length ? put(i, 'lost') : saved(i)), 650);
+        setTimeout(
+          () => (lose && !done.length ? put(i, 'lost') : saved(i)),
+          650,
+        );
       },
       check: (i) => {
         put(i, 'checking');
@@ -98,7 +118,20 @@ function Room({ kind, small, children }: { kind: Case; small: boolean; children:
         else router.push(to);
       },
     };
-  }, [acts, done, kind, l, look, lose, put, router, saved, search, world, wsId]);
+  }, [
+    acts,
+    done,
+    kind,
+    l,
+    look,
+    lose,
+    put,
+    router,
+    saved,
+    search,
+    world,
+    wsId,
+  ]);
   const page = /\/team$/.test(path)
     ? 'team'
     : /(trainer-check-ins|workforce\/check-ins)$/.test(path)

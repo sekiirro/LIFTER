@@ -24,7 +24,9 @@ export function Pile() {
   const front = on ?? waiting[0];
   const behind = waiting.filter((i) => i !== front).slice(0, 3);
   const done = [...d.done].reverse().filter((i) => i !== on);
-  useKeys(t.spread(waiting.length), { KeyL: [t.spread(waiting.length), () => setSpread((x) => !x)] });
+  useKeys(t.spread(waiting.length), {
+    KeyL: [t.spread(waiting.length), () => setSpread((x) => !x)],
+  });
   const away = d.ar ? -1 : 1;
   return (
     <>
@@ -36,12 +38,29 @@ export function Pile() {
             const late = list.filter(isLate).length;
             const lit = coach === (c?.id ?? null);
             return (
-              <button key={c?.id ?? 'all'} type="button" aria-pressed={lit} onClick={() => only(c?.id ?? null)}>
+              <button
+                key={c?.id ?? 'all'}
+                type="button"
+                aria-pressed={lit}
+                onClick={() => only(c?.id ?? null)}
+              >
                 {lit ? <motion.i layoutId="f4-on" transition={settle} /> : null}
-                {c ? <Face f={c.figure} /> : <em className="ec-num">{list.length}</em>}
+                {c ? (
+                  <Face f={c.figure} />
+                ) : (
+                  <em className="ec-num">{list.length}</em>
+                )}
                 <span>
-                  <b>{c ? <bdi>{c.name.replaceAll('-', '\u2011')}</bdi> : t.waitingReview(list.length).replace(/^\d+\s/, '')}</b>
-                  <small className="ec-num">{late ? t.over(late) : list.length ? t.onTime : t.free}</small>
+                  <b>
+                    {c ? (
+                      <bdi>{c.name.replaceAll('-', '\u2011')}</bdi>
+                    ) : (
+                      t.waitingReview(list.length).replace(/^\d+\s/, '')
+                    )}
+                  </b>
+                  <small className="ec-num">
+                    {late ? t.over(late) : list.length ? t.onTime : t.free}
+                  </small>
                 </span>
                 {c ? <strong className="ec-num">{list.length}</strong> : null}
               </button>
@@ -50,8 +69,17 @@ export function Pile() {
         </nav>
         <div className="f4-mid">
           {waiting.length > 1 ? (
-            <button type="button" className="ec-chip f4-spread" aria-expanded={spread} onClick={() => setSpread(!spread)}>
-              {spread ? <Undo2 size={17} aria-hidden /> : <LayoutList size={17} aria-hidden />}
+            <button
+              type="button"
+              className="ec-chip f4-spread"
+              aria-expanded={spread}
+              onClick={() => setSpread(!spread)}
+            >
+              {spread ? (
+                <Undo2 size={17} aria-hidden />
+              ) : (
+                <LayoutList size={17} aria-hidden />
+              )}
               {spread ? t.gather : t.spread(waiting.length)}
             </button>
           ) : null}
@@ -65,7 +93,10 @@ export function Pile() {
               q={q}
             />
           ) : (
-            <div className="f4-pile" style={{ '--n': behind.length } as CSSProperties}>
+            <div
+              className="f4-pile"
+              style={{ '--n': behind.length } as CSSProperties}
+            >
               {behind.map((i, k) => (
                 <motion.button
                   key={i.id}
@@ -95,7 +126,11 @@ export function Pile() {
                       x: `${away * 118}%`,
                       zIndex: 7,
                       opacity: [1, 1, 0],
-                      transition: { duration: 0.42, ease: [0.5, 0, 0.2, 1], opacity: { times: [0, 0.72, 1], duration: 0.42 } },
+                      transition: {
+                        duration: 0.42,
+                        ease: [0.5, 0, 0.2, 1],
+                        opacity: { times: [0, 0.72, 1], duration: 0.42 },
+                      },
                     }}
                     transition={settle}
                   >
@@ -104,26 +139,51 @@ export function Pile() {
                         <header>
                           <Who i={front} big />
                           <p className="f4-age">
-                            {t.since} <b className="ec-num">{t.wait(front.hours)}</b>
+                            {t.since}{' '}
+                            <b className="ec-num">{t.wait(front.hours)}</b>
+                            <button
+                              type="button"
+                              className="ec-link"
+                              onClick={() => d.go(`clients/${front.id}`)}
+                            >
+                              {t.file}
+                            </button>
                           </p>
                         </header>
-                        <Answer i={front} next={next} onNext={() => next && open(next)} />
+                        <Answer
+                          i={front}
+                          next={next}
+                          onNext={() => next && open(next)}
+                        />
                       </>
                     ) : (
                       <div className="f4-cover">
                         <i aria-hidden />
                         <p>{t.since}</p>
-                        <strong className="ec-num">{t.wait(front.hours)}</strong>
+                        <strong className="ec-num">
+                          {t.wait(front.hours)}
+                        </strong>
                         <Who i={front} big />
-                        <button type="button" className="ec-do" onClick={() => open(front)}>
+                        <button
+                          type="button"
+                          className="ec-do"
+                          onClick={() => open(front)}
+                        >
                           {t.read}
                         </button>
                       </div>
                     )}
                   </motion.article>
                 ) : (
-                  <motion.p key="none" className="f1-clear" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                    {coach && total.length ? t.calm(firstOf(d.coach(coach).name)) : t.clear(d.world.unsent)}
+                  <motion.p
+                    key="none"
+                    className="f1-clear"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    {coach && total.length
+                      ? t.calm(firstOf(d.coach(coach).name))
+                      : t.clear(d.world.unsent)}
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -141,7 +201,10 @@ export function Pile() {
                       key={i.id}
                       layout="position"
                       initial={{ opacity: 0 }}
-                      animate={{ opacity: 1, transition: { delay: 0.3, duration: 0.2 } }}
+                      animate={{
+                        opacity: 1,
+                        transition: { delay: 0.3, duration: 0.2 },
+                      }}
                       transition={settle}
                     >
                       <Check size={16} strokeWidth={3} aria-hidden />
@@ -159,7 +222,15 @@ export function Pile() {
 }
 
 const sizeOf = (d: number) => (d >= 7 ? 3 : d >= 1 ? 2 : 1);
-function Everybody({ list, pick, q }: { list: Item[]; pick: (i: Item) => void; q: ReturnType<typeof useQueue> }) {
+function Everybody({
+  list,
+  pick,
+  q,
+}: {
+  list: Item[];
+  pick: (i: Item) => void;
+  q: ReturnType<typeof useQueue>;
+}) {
   const { d, on } = q;
   const { t } = d;
   const settle = useSettle();
@@ -186,8 +257,12 @@ function Everybody({ list, pick, q }: { list: Item[]; pick: (i: Item) => void; q
           <ul>
             {mine.map((i) => (
               <li key={i.id} data-size={sizeOf(daysOf(i))}>
-                <button type="button" aria-pressed={i === on} onClick={() => pick(i)}>
-                  <bdi>{i.name}</bdi>
+                <button
+                  type="button"
+                  aria-pressed={i === on}
+                  onClick={() => pick(i)}
+                >
+                  <bdi>{t.person(i.name)}</bdi>
                   {i.handle ? <em dir="ltr">{i.handle}</em> : null}
                   <small className="ec-num">{t.wait(i.hours)}</small>
                 </button>

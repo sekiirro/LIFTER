@@ -21,9 +21,19 @@ export function Shelf() {
           const lit = m === on;
           const rows = rowsOf(m);
           return (
-            <motion.article key={m.id} layout transition={settle} data-lit={lit || undefined} style={{ borderRadius: 28 }}>
+            <motion.article
+              key={m.id}
+              layout
+              transition={settle}
+              data-lit={lit || undefined}
+              style={{ borderRadius: 28 }}
+            >
               {lit ? (
-                <motion.div layout="position" transition={settle} className="l2-open">
+                <motion.div
+                  layout="position"
+                  transition={settle}
+                  className="l2-open"
+                >
                   <h2>
                     {monthName(m.month, d.l)}
                     <small>{d.t.ranked(m.places.length)}</small>
@@ -57,14 +67,24 @@ function List({ rows }: { rows: Row[] }) {
       {rows.slice(0, 12).map((r) => (
         <motion.li key={r.key} layout="position" transition={settle}>
           {r.name ? (
-            <button type="button" aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)}>
+            <button
+              type="button"
+              aria-expanded={open === r.key}
+              onClick={() => setOpen(open === r.key ? null : r.key)}
+            >
               <b className="ec-num">{r.n}</b>
               <bdi>{r.name}</bdi>
             </button>
           ) : (
             <small>{t.nameless}</small>
           )}
-          {open === r.key ? <p>{r.how && r.below ? `${t.whyAhead(r.name!, r.below)} ${t.rule[r.how]}` : t.last}</p> : null}
+          {open === r.key ? (
+            <p>
+              {r.how && r.below
+                ? `${t.whyAhead(r.name!, r.below)} ${t.rule[r.how]}`
+                : t.last}
+            </p>
+          ) : null}
         </motion.li>
       ))}
     </ol>

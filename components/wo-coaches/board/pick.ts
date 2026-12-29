@@ -19,7 +19,9 @@ export function rowsOf(m: Month): Row[] {
     return {
       ...p,
       n: p.name ? ++n : null,
-      ...(p.name && under?.name && p.rule ? { below: under.name, how: p.rule } : {}),
+      ...(p.name && under?.name && p.rule
+        ? { below: under.name, how: p.rule }
+        : {}),
     };
   });
 }
@@ -32,14 +34,30 @@ export function useMonths() {
     set(m);
     d.go('workspace-leaderboard', { month: m }, true);
   };
-  return { d, months, on, choose, rows: rowsOf(on), named: rowsOf(on).filter((r) => r.name) };
+  return {
+    d,
+    months,
+    on,
+    choose,
+    rows: rowsOf(on),
+    named: rowsOf(on).filter((r) => r.name),
+  };
 }
 /** Sizes that step down with the place and always fit the line, in % of the list's width. */
-export function stepsOf(names: readonly string[], room = 84, want = [13.5, 10, 7.6, 6, 5]): number[] {
-  let last = Infinity;
-  return names.slice(0, 5).map((name, i) => {
-    const size = Math.min(want[i]!, room / (name.length * 0.57), last * 0.86);
-    last = size;
+export function stepsOf(
+  rows: readonly Row[],
+  top = 11.8,
+  by = 1.75,
+  room = 84,
+): number[] {
+  const five = rows.filter((r) => r.name).slice(0, 5);
+  let size = top + by;
+  return five.map((r, i) => {
+    /* Even steps say "one place further", nothing else. An equal result is an equal size: there is no step to see. */
+    const tied =
+      i > 0 && five[i - 1]!.how !== undefined && five[i - 1]!.how !== 'score';
+    if (!tied) size -= by;
+    size = Math.min(size, room / (r.name!.length * 0.57));
     return size;
   });
 }

@@ -3,8 +3,13 @@ import type { Kind, Rule, Why } from './data';
 /** Isolates a name so it keeps its own direction inside a sentence. */
 export const iso = (x: string) => `\u2068${x}\u2069`;
 const ar = (n: number, one: string, two: string, few: string, many: string) =>
-  n === 1 ? one : n === 2 ? two : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
-const en = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  n === 1
+    ? one
+    : n === 2
+      ? two
+      : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+const en = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
 export const firstOf = (name: string) => name.split(' ')[0]!;
 
 const AR = {
@@ -13,24 +18,44 @@ const AR = {
   board: 'لوحة الصدارة',
   withCoaches: 'عند المدربين',
   days: (n: number) => ar(n, 'يوم', 'يومين', 'أيام', 'يوم'),
-  wait: (h: number) => (h < 24 ? ar(Math.max(1, Math.floor(h)), 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : ar(Math.floor(h / 24), 'يوم', 'يومين', 'أيام', 'يوم')),
-  things: (n: number) => ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية'),
+  wait: (h: number) =>
+    h < 24
+      ? ar(Math.max(1, Math.floor(h)), 'ساعة', 'ساعتين', 'ساعات', 'ساعة')
+      : ar(Math.floor(h / 24), 'يوم', 'يومين', 'أيام', 'يوم'),
+  things: (n: number) =>
+    ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية'),
   clients: (n: number) => ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل'),
   coaches: (n: number) => ar(n, 'مدرب واحد', 'مدربين', 'مدربين', 'مدرب'),
-  kind: { checkin: 'متابعة', plan: 'خطة', swap: 'تغيير أكل' } as Record<Kind, string>,
-  kinds: { checkin: 'متابعات', plan: 'خطط', swap: 'تغيير أكل' } as Record<Kind, string>,
+  kind: { checkin: 'متابعة', plan: 'خطة', swap: 'تغيير أكل' } as Record<
+    Kind,
+    string
+  >,
+  kinds: { checkin: 'متابعات', plan: 'خطط', swap: 'تغيير أكل' } as Record<
+    Kind,
+    string
+  >,
   today: 'النهارده',
   more: (n: number) => `و${n} كمان`,
   oldest: 'أطول انتظار',
-  has: (who: string, n: number) => `عند ${iso(who)} ${ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية')}.`,
-  oldestIs: (kind: Kind, who: string, h: number) => `أقدمها ${AR.kind[kind]} ${iso(who)}، من ${AR.wait(h)}.`,
+  has: (who: string, n: number) =>
+    `عند ${iso(who)} ${ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية')}.`,
+  oldestIs: (kind: Kind, who: string, h: number) =>
+    `أقدمها ${AR.kind[kind]} ${iso(who)}، من ${AR.wait(h)}.`,
   calm: (who: string) => `${iso(who)} مخلّص كل اللي عنده.`,
   /** The request is the subject, never the coach and never a guess about who the client is. */
-  waitsFor: (kind: Kind, who: string, coach: string, h: number): [string, string] => [
-    kind === 'swap' ? `طلب تغيير الأكل بتاع ${iso(who)} مستني رد ${iso(coach)}` : `${AR.kind[kind]} ${iso(who)} مستنية ${iso(coach)}`,
+  waitsFor: (
+    kind: Kind,
+    who: string,
+    coach: string,
+    h: number,
+  ): [string, string] => [
+    kind === 'swap'
+      ? `طلب تغيير الأكل بتاع ${iso(who)} مستني رد ${iso(coach)}`
+      : `${AR.kind[kind]} ${iso(who)} مستنية ${iso(coach)}`,
     `من ${AR.wait(h)}.`,
   ],
-  rest: (n: number) => `${ar(n, 'حاجة تانية', 'حاجتين تانيين', 'حاجات تانية', 'حاجة تانية')} مستنية`,
+  rest: (n: number) =>
+    `${ar(n, 'حاجة تانية', 'حاجتين تانيين', 'حاجات تانية', 'حاجة تانية')} مستنية`,
   every: (n: number) => (n === 1 ? 'افتحها' : `افتح الـ${n} كلهم`),
   spread: (n: number) => `شوف الـ${n} كلهم`,
   gather: 'ارجع للمتابعة',
@@ -38,18 +63,36 @@ const AR = {
   since: 'مستنية من',
   over: (n: number) => `${n} عدّت 24 ساعة`,
   onTime: 'كلها في ميعادها',
-  hiddenRow: 'اسمه مش ظاهر هنا',
-  carry: (n: number, h: number) => `${ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')}، أقدمها من ${AR.wait(h)}`,
+  hiddenRow: 'مركز من غير اسم',
+  hiddenWhy:
+    'صاحب المركز ده اسمه مش بيظهر دلوقتي. مكانه محفوظ، والأرقام بتعدّ الأسماء اللي ظاهرة بس، زي ما العملاء شايفينها.',
+  only: 'مراكز بس، مش فرق النتايج',
+  andHidden: (n: number) => `و${n} من غير اسم ظاهر`,
+  person: (name: string) => ([...name].length === 1 ? `العميل ${name}` : name),
+  carry: (n: number, h: number) =>
+    `${ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')}، أقدمها من ${AR.wait(h)}`,
   free: 'مخلّص كل اللي عنده',
   calmAll: 'مفيش حاجة مستنية عند المدربين.',
-  open: { checkin: 'افتح المتابعة', plan: 'افتح ملف العميل', swap: 'افتح ملف العميل' } as Record<Kind, string>,
+  open: {
+    checkin: 'افتح المتابعة',
+    plan: 'افتح ملف العميل',
+    swap: 'افتح ملف العميل',
+  } as Record<Kind, string>,
   all: (n: number) => `كل المتابعات (${n})`,
   carries: 'العملاء معاه',
   axisLoad: 'عدد العملاء مع المدرب',
   axisWait: 'أطول انتظار',
-  waitingReview: (n: number) => ar(n, 'متابعة واحدة مستنية مراجعة', 'متابعتين مستنيين مراجعة', 'متابعات مستنية مراجعة', 'متابعة مستنية مراجعة'),
+  waitingReview: (n: number) =>
+    ar(
+      n,
+      'متابعة واحدة مستنية مراجعة',
+      'متابعتين مستنيين مراجعة',
+      'متابعات مستنية مراجعة',
+      'متابعة مستنية مراجعة',
+    ),
   lateN: (n: number) => `${n} عدّت 24 ساعة`,
-  unsent: (n: number) => `${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} لسه ماجاش ميعادهم`,
+  unsent: (n: number) =>
+    `${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} لسه ماجاش ميعادهم`,
   next: 'أول واحدة تتراجع',
   read: 'اقرا المتابعة',
   sent: (d: string) => `اتبعتت ${d}`,
@@ -63,25 +106,34 @@ const AR = {
   close: 'اقفل',
   back: (who: string) => `ارجع لـ ${iso(who)} في الفريق`,
   file: 'افتح ملف العميل',
-  done: (n: number) => `${ar(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة')} اتراجعت`,
+  done: (n: number) =>
+    `${ar(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة')} اتراجعت`,
   doneT: 'راجعتهم دلوقتي',
   none: 'مفيش متابعات مستنية مراجعة.',
-  clear: (n: number) => `كل المتابعات اللي وصلت اتراجعت. ${n ? `${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} لسه ماجاش ميعادهم.` : ''}`,
+  clear: (n: number) =>
+    `كل المتابعات اللي وصلت اتراجعت. ${n ? `${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} لسه ماجاش ميعادهم.` : ''}`,
   left: (n: number) => `فاضل ${n}`,
   allCoaches: 'الكل',
   results: (m: string) => `نتيجة ${m}`,
   seen: 'دي اللي العملاء شايفينها دلوقتي',
   past: 'شهر فات',
-  ranked: (n: number) => ar(n, 'عميل واحد في الترتيب', 'عميلين في الترتيب', 'عملاء في الترتيب', 'عميل في الترتيب'),
+  ranked: (n: number) =>
+    ar(
+      n,
+      'عميل واحد في الترتيب',
+      'عميلين في الترتيب',
+      'عملاء في الترتيب',
+      'عميل في الترتيب',
+    ),
   nameless: 'عميل من غير اسم هنا',
   why: 'ليه؟',
   whyAhead: (a: string, b: string) => `ليه ${iso(a)} قبل ${iso(b)}؟`,
   rule: {
-    score: 'نتيجته في الشهر أعلى.',
-    adherence: 'نفس النتيجة، وإجابات متابعاته أعلى.',
-    date: 'نفس النتيجة، وبيانات شهره خلصت الأول.',
-    registration: 'نفس النتيجة، وتسجيله أقدم.',
-    kept: 'نفس النتيجة، وكان ظاهر للكل الشهر اللي قبله.',
+    score: 'نتيجة الشهر أعلى.',
+    adherence: 'نفس النتيجة، وإجابات المتابعات أعلى.',
+    date: 'نفس النتيجة، وبيانات الشهر خلصت الأول.',
+    registration: 'نفس النتيجة، والتسجيل أقدم.',
+    kept: 'نفس النتيجة، والاسم كان ظاهر للكل الشهر اللي قبله.',
   } as Record<Rule, string>,
   tie: 'نفس النتيجة',
   last: 'آخر مركز في الشهر ده.',
@@ -94,7 +146,8 @@ const AR = {
     frozen: 'الاشتراك متجمد',
     overdue: 'دفعة متأخرة',
   } as Record<Why, string>,
-  hidden: (n: number) => `${ar(n, 'عميل واحد مش ظاهر', 'عميلين مش ظاهرين', 'عملاء مش ظاهرين', 'عميل مش ظاهر')} هنا`,
+  hidden: (n: number) =>
+    `${ar(n, 'عميل واحد مش ظاهر', 'عميلين مش ظاهرين', 'عملاء مش ظاهرين', 'عميل مش ظاهر')} هنا`,
   compare: (m: string) => `قارن بـ${m}`,
   stop: 'اقفل المقارنة',
   noScore: 'النتيجة نفسها مش بتظهر لحد.',
@@ -110,7 +163,10 @@ const EN: Words = {
   board: 'Leaderboard',
   withCoaches: 'with your coaches',
   days: (n) => en(n, 'day', 'days'),
-  wait: (h) => (h < 24 ? en(Math.max(1, Math.floor(h)), 'hour', 'hours') : en(Math.floor(h / 24), 'day', 'days')),
+  wait: (h) =>
+    h < 24
+      ? en(Math.max(1, Math.floor(h)), 'hour', 'hours')
+      : en(Math.floor(h / 24), 'day', 'days'),
   things: (n) => en(n, 'task waiting', 'tasks waiting'),
   clients: (n) => en(n, 'client', 'clients'),
   coaches: (n) => en(n, 'coach', 'coaches'),
@@ -120,7 +176,8 @@ const EN: Words = {
   more: (n) => `${n} more`,
   oldest: 'Longest wait',
   has: (who, n) => `${iso(who)} has ${en(n, 'task', 'tasks')} waiting.`,
-  oldestIs: (kind, who, h) => `The oldest is ${iso(who)}’s ${EN.kind[kind].toLowerCase()}, ${EN.wait(h)} old.`,
+  oldestIs: (kind, who, h) =>
+    `The oldest is ${iso(who)}’s ${EN.kind[kind].toLowerCase()}, ${EN.wait(h)} old.`,
   calm: (who) => `${iso(who)} has nothing waiting.`,
   waitsFor: (kind, who, coach, h) => [
     `${iso(who)}’s ${EN.kind[kind].toLowerCase().replace('-', '\u2011')} is with ${iso(coach)},`,
@@ -134,16 +191,26 @@ const EN: Words = {
   since: 'Waiting for',
   over: (n) => `${n} over 24 hours`,
   onTime: 'All within 24 hours',
-  hiddenRow: 'Name not shown here',
+  hiddenRow: 'A place without a name',
+  hiddenWhy:
+    'The name of whoever holds this place isn’t shown now. The place is kept, and the numbers count only the names shown, as clients see them.',
+  only: 'Places only, not how far apart',
+  andHidden: (n) => `and ${n} without a name shown`,
+  person: (name) => ([...name].length === 1 ? `Client ${name}` : name),
   carry: (n, h) => `${en(n, 'task', 'tasks')}, oldest ${EN.wait(h)}`,
   free: 'Nothing waiting',
   calmAll: 'Nothing waits with your coaches.',
-  open: { checkin: 'Open the check-in', plan: 'Open client file', swap: 'Open client file' },
+  open: {
+    checkin: 'Open the check-in',
+    plan: 'Open client file',
+    swap: 'Open client file',
+  },
   all: (n) => `All check-ins (${n})`,
   carries: 'Clients',
   axisLoad: 'Clients with the coach',
   axisWait: 'Longest wait',
-  waitingReview: (n) => en(n, 'check-in waiting for review', 'check-ins waiting for review'),
+  waitingReview: (n) =>
+    en(n, 'check-in waiting for review', 'check-ins waiting for review'),
   lateN: (n) => `${n} over 24 hours`,
   unsent: (n) => `${en(n, 'client', 'clients')} not due yet`,
   next: 'Review this one first',
@@ -162,7 +229,8 @@ const EN: Words = {
   done: (n) => `${n} reviewed`,
   doneT: 'Reviewed just now',
   none: 'No check-ins wait for review.',
-  clear: (n) => `Every check-in that arrived has been reviewed. ${n ? `${en(n, 'client is', 'clients are')} not due yet.` : ''}`,
+  clear: (n) =>
+    `Every check-in that arrived has been reviewed. ${n ? `${en(n, 'client is', 'clients are')} not due yet.` : ''}`,
   left: (n) => `${n} left`,
   allCoaches: 'All',
   results: (m) => `${m} results`,
@@ -202,4 +270,7 @@ const EN: Words = {
 export type { Words };
 export const wordsFor = (l: string): Words => (l === 'ar' ? AR : EN);
 export const monthName = (m: string, l: string) =>
-  new Intl.DateTimeFormat(l === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
+  new Intl.DateTimeFormat(l === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${m}-01T00:00:00Z`));

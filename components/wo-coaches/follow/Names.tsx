@@ -17,7 +17,12 @@ export function Names() {
   const settle = useSettle();
   const lead = on ?? next;
   const coaches = d.world.coaches
-    .map((c) => ({ c, list: all.filter((i) => i.coach === c.id && (d.acts[i.id] !== 'done' || i === on)) }))
+    .map((c) => ({
+      c,
+      list: all.filter(
+        (i) => i.coach === c.id && (d.acts[i.id] !== 'done' || i === on),
+      ),
+    }))
     .sort((a, b) => (b.list[0]?.hours ?? -1) - (a.list[0]?.hours ?? -1));
   return (
     <>
@@ -32,7 +37,9 @@ export function Names() {
                   <h2>
                     <bdi>{c.name}</bdi>
                   </h2>
-                  <span className="ec-num">{list.filter((i) => d.acts[i.id] !== 'done').length}</span>
+                  <span className="ec-num">
+                    {list.filter((i) => d.acts[i.id] !== 'done').length}
+                  </span>
                 </header>
                 <ul>
                   <AnimatePresence mode="popLayout" initial={false}>
@@ -41,7 +48,11 @@ export function Names() {
                         key={i.id}
                         layout="position"
                         transition={settle}
-                        exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.16 } }}
+                        exit={{
+                          opacity: 0,
+                          scale: 0.9,
+                          transition: { duration: 0.16 },
+                        }}
                         data-size={sizeOf(daysOf(i))}
                       >
                         <button
@@ -52,7 +63,11 @@ export function Names() {
                         >
                           <bdi>{i.name}</bdi>
                           <small className="ec-num">
-                            {d.acts[i.id] === 'done' ? <Check size={16} strokeWidth={3} aria-hidden /> : t.wait(i.hours)}
+                            {d.acts[i.id] === 'done' ? (
+                              <Check size={16} strokeWidth={3} aria-hidden />
+                            ) : (
+                              t.wait(i.hours)
+                            )}
                           </small>
                         </button>
                       </motion.li>
@@ -63,31 +78,49 @@ export function Names() {
             ) : null,
           )}
         </div>
-        {d.open.some((i) => i.kind === 'checkin') || on ? null : <p className="f1-clear">{t.clear(d.world.unsent)}</p>}
+        {d.open.some((i) => i.kind === 'checkin') || on ? null : (
+          <p className="f1-clear">{t.clear(d.world.unsent)}</p>
+        )}
         {lead ? (
           <aside className="f1-side" data-open={on ? '' : undefined}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={on ? on.id : 'next'}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { duration: 0.18, delay: 0.05 } }}
+                animate={{
+                  opacity: 1,
+                  transition: { duration: 0.18, delay: 0.05 },
+                }}
                 exit={{ opacity: 0, transition: { duration: 0.08 } }}
                 className={on ? 'f1-open' : 'f1-next'}
               >
                 {on ? (
                   <>
-                    <button type="button" className="fo-x" aria-label={t.close} onClick={() => open(null)}>
+                    <button
+                      type="button"
+                      className="fo-x"
+                      aria-label={t.close}
+                      onClick={() => open(null)}
+                    >
                       <X size={18} aria-hidden />
                     </button>
                     <Who i={on} />
-                    <Answer i={on} next={next} onNext={() => next && open(next)} />
+                    <Answer
+                      i={on}
+                      next={next}
+                      onNext={() => next && open(next)}
+                    />
                   </>
                 ) : (
                   <>
                     <p>{t.next}</p>
                     <strong className="ec-num">{t.wait(lead.hours)}</strong>
                     <Who i={lead} big />
-                    <button type="button" className="ec-do f1-go" onClick={() => open(lead)}>
+                    <button
+                      type="button"
+                      className="ec-do f1-go"
+                      onClick={() => open(lead)}
+                    >
                       {t.read}
                     </button>
                   </>
