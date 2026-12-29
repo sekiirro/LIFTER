@@ -381,7 +381,7 @@ function ClientCell({
               aria-pressed={flip.pinned}
               onClick={(event) => {
                 // detail 0 = keyboard (Enter/Space) or AT activation; pointer keeps hover / tap behaviour.
-                if (event.detail === 0) flip.toggle();
+                if (look.po || event.detail === 0) flip.toggle();
                 else flip.tap();
               }}
             >
@@ -1542,10 +1542,13 @@ export function ClientsTable({
       setPageCounts(nextCounts);
       setHasMoreBeyond(!place && Boolean(result.nextCursor));
       setPhase('idle');
+      const many = place?.total ?? result.rows.length;
       setAnnounce(
-        fill(copy.grid.resultsUpdated, {
-          n: fmt(place?.total ?? result.rows.length),
-        }),
+        many === 1 && look === 'po'
+          ? ar
+            ? 'لقينا عميل واحد'
+            : '1 client found'
+          : fill(copy.grid.resultsUpdated, { n: fmt(many) }),
       );
       if (result.nextCursor && !place) {
         void discoverPages(mine, result.nextCursor, nextCursors, nextCounts);
