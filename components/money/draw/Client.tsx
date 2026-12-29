@@ -314,7 +314,7 @@ function Body({
                     : !s.due
                       ? t.stepNoDay
                       : days
-                        ? `${t.lateBy(days)}${w.rtl ? '، ' : ', '}${t.stepDue(date(s.due))}`
+                        ? t.lateSince(t.lateBy(days), date(s.due))
                         : t.stepDue(date(s.due))}
                 </small>
               </span>

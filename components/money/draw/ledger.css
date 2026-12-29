@@ -5,6 +5,7 @@
 }
 .le-top {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   align-items: start;
   gap: 18px;
@@ -99,6 +100,7 @@
   text-align: right;
 }
 .mn[data-room~='760'] .le-came dl {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
 }

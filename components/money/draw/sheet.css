@@ -871,6 +871,7 @@ button.cl-row:hover {
 }
 .re-paper :is(th, td) {
   padding: 7px 0;
+  padding-inline-start: 8px;
   border-block-end: 1px solid var(--hair);
   font-weight: 400;
   text-align: end;
@@ -882,6 +883,7 @@ button.cl-row:hover {
   text-align: right;
 }
 .re-paper th:first-child {
+  padding-inline-start: 0;
   text-align: start;
 }
 .re-paper thead th {

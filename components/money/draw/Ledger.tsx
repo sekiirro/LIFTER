@@ -25,7 +25,7 @@ function Came({ w, s }: { w: Words; s: Sums }) {
   const parts = [
     ['gym', t.gymHead, s.gym],
     ['fee', t.fee, s.fee],
-    ['back', t.back, s.back],
+    ['back', t.backShort, s.back],
   ] as const;
   const some = parts.filter(([, , n]) => n > 0);
   return (
