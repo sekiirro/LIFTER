@@ -266,9 +266,10 @@
   inline-size: max(3px, calc(var(--v) * 100%));
   border-radius: 3px;
   background: var(--gym-data);
+  transform: scaleX(var(--go, 1));
   transform-origin: 0 50%;
   /* Each starts where the one before it ended, so the way from one month to the other is walked once. */
-  animation: lo-walk 300ms calc(90ms + var(--i) * 46ms) var(--ease) backwards;
+  animation: lo-walk 300ms calc(130ms + var(--i) * 52ms) var(--ease) backwards;
   transition:
     inset-block 220ms var(--ease),
     background-color var(--gym-quick) var(--gym-ease);
@@ -426,5 +427,61 @@
   .lo-track em {
     animation: none;
     transition: none;
+  }
+}
+
+/* The payments follow the pieces: from the side the choice moved to, a little from above, one after another. */
+.lo-more .pa-list > li,
+.lo-more .pa-all {
+  animation: lo-come 380ms calc(130ms + var(--n, 0) * 42ms) var(--ease)
+    backwards;
+}
+.lo-more .pa-list[data-same] > li {
+  animation: lo-same 150ms ease-out;
+}
+.lo-more .pa-list > :nth-child(2) {
+  --n: 1;
+}
+.lo-more .pa-list > :nth-child(3) {
+  --n: 2;
+}
+.lo-more .pa-list > :nth-child(4) {
+  --n: 3;
+}
+.lo-more .pa-list > :nth-child(5) {
+  --n: 4;
+}
+.lo-more .pa-list > :nth-child(6),
+.lo-more .pa-all {
+  --n: 5;
+}
+@keyframes lo-come {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--by, 0) * 44px), -14px);
+  }
+}
+@keyframes lo-same {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.lo-steps button[data-row] > :is(bdi, b),
+.lo-ends {
+  animation: lo-word 260ms calc(100ms + var(--i, 0) * 34ms) var(--gym-ease)
+    backwards;
+}
+@keyframes lo-word {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lo-more .pa-list > li,
+  .lo-more .pa-all,
+  .lo-steps button[data-row] > :is(bdi, b),
+  .lo-ends {
+    animation: none;
   }
 }

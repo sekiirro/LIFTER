@@ -203,11 +203,11 @@ export function Low({
     <section className="lo" data-cut={cut} data-tour="wo-reports-table">
       <Statement said={said} soft={cut === 'whole' && !!one} id={key} by={by} />
       <div className="lo-stack">
-        <AnimatePresence initial={false} custom={by}>
+        <AnimatePresence initial={false}>
           <motion.div
             className="lo-more"
+            style={{ '--by': by } as CSSProperties}
             key={`${cut}|${month.month}`}
-            custom={by}
             variants={SIDE}
             initial="out"
             animate="in"
@@ -242,27 +242,30 @@ export function Low({
   );
 }
 
-/* What leaves goes first and not far; what comes follows the pieces above, from the side the choice moved to. */
-const COME = { type: 'spring', visualDuration: 0.34, bounce: 0 } as const;
+/* What leaves folds up first: the steps run back into their starts. Then what comes arrives piece by piece, in the same wave and
+   from the same side as the pieces above; that part is in the styles. Nothing of the two is ever seen at once. */
+const COME = { type: 'spring', visualDuration: 0.36, bounce: 0 } as const;
 const SIDE = {
-  out: (by: number) => ({ x: by * 56, opacity: 0 }),
-  in: {
-    x: 0,
-    opacity: 1,
-    transition: { x: COME, opacity: { duration: 0.2, delay: 0.05 } },
-  },
-  gone: (by: number) => ({
-    x: by * -28,
+  out: { opacity: 1, '--go': 1 },
+  in: { opacity: 1, '--go': 1 },
+  gone: {
     opacity: 0,
-    transition: { duration: 0.13, ease: 'easeOut' as const },
-  }),
+    '--go': 0,
+    transition: {
+      '--go': { duration: 0.15, ease: 'easeIn' as const },
+      opacity: { duration: 0.09, delay: 0.06 },
+    },
+  },
 };
 const WORD = {
   out: (by: number) => ({ x: by * 34, opacity: 0 }),
   in: {
     x: 0,
     opacity: 1,
-    transition: { x: COME, opacity: { duration: 0.16 } },
+    transition: {
+      x: { ...COME, delay: 0.09 },
+      opacity: { duration: 0.16, delay: 0.1 },
+    },
   },
   gone: (by: number) => ({
     x: by * -18,

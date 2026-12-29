@@ -4,7 +4,7 @@
 import { ChevronLeft, CircleAlert, Undo2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
-import { useMemo, useRef, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import { recordsKey, useRead } from '../book';
 import type { Money, Pay } from '../model';
@@ -35,6 +35,8 @@ export function Payments({
     p.records(month.month, keep),
   );
   const self = useRef<HTMLDivElement>(null);
+  /* Another day in the same cut is only another answer: it doesn't make an entrance. */
+  const [first] = useState(at);
   const iso = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`;
   const name = useMemo(
     () => new Map(month.packs.map((p) => [p.id, p.name])),
@@ -76,7 +78,12 @@ export function Payments({
           </button>
         </div>
       ) : (
-        <ul className="pa-list" key={at} aria-busy={list === undefined}>
+        <ul
+          className="pa-list"
+          key={at}
+          aria-busy={list === undefined}
+          data-same={at !== first || undefined}
+        >
           {list === undefined
             ? Array.from({ length: SHOWN }, (_, i) => (
                 <li key={i} className="mn-wait" aria-hidden />
@@ -91,7 +98,12 @@ export function Payments({
                         <bdi>{b.client}</bdi>
                       </b>
                       <small>
-                        <Undo2 size={13} strokeWidth={2.2} aria-hidden />
+                        <Undo2
+                          size={13}
+                          strokeWidth={2.2}
+                          className="dk-flip"
+                          aria-hidden
+                        />
                         {t.back}
                       </small>
                     </span>
