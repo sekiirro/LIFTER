@@ -1,10 +1,13 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { WoLeaderboardView } from '../../../../components/leaderboard/wo/WoLeaderboardView';
 import {
   LiveLeaderboard,
   LiveLeaderboards,
 } from '../../../../components/po/leaderboard/Live';
+import { LiveBoard } from '../../../../components/wo/coaches/Live';
+import { Opening } from '../../../../components/wo/coaches/Opening';
 import { EmptyState } from '../../../../components/ui/States';
 import { requireActor } from '../../../../lib/auth/actor';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
@@ -16,6 +19,9 @@ import {
   readLedger,
 } from '../../../../lib/platform-owner/leaderboard.server';
 import { workspaceIsThere } from '../../../../lib/platform-owner/workspace-studio-page.server';
+import { isMonth } from '../../../../lib/leaderboard/month';
+import { ownerContext } from '../../../../lib/owner-operations/read';
+import { readMonth } from '../../../../lib/team/work.server';
 import { isUuid } from '../../../../lib/registration-links/validation';
 import {
   loadViewableWorkspaces,
@@ -28,13 +34,16 @@ export const dynamic = 'force-dynamic';
 export default async function WorkspaceLeaderboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ workspace?: string | string[] }>;
+  searchParams: Promise<{
+    workspace?: string | string[];
+    month?: string | string[];
+  }>;
 }) {
   const actor = await requireActor();
   if (actor.role === null) notFound();
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
-  const requested = (await searchParams).workspace;
+  const { workspace: requested, month: asked } = await searchParams;
   // The Platform Owner's own page. What follows it belongs to the other roles.
   if (actor.role === 'platform_owner') {
     if (requested === undefined)
@@ -47,6 +56,23 @@ export default async function WorkspaceLeaderboardPage({
         first={readLedger(requested).then((r) => (r === 'missing' ? null : r))}
       />
     );
+  }
+  // A gym owner reads the published months of their own gym, each with the rule behind its places.
+  if (actor.role === 'workspace_owner') {
+    const { workspace } = await ownerContext(requested, actor);
+    if (workspace) {
+      const month = isMonth(asked) ? asked : undefined;
+      const first = readMonth(workspace, month)
+        /* A month nobody published: the newest one instead. */
+        .then((r) =>
+          r !== 'denied' && r?.status === 'no_month' ? readMonth(workspace) : r,
+        );
+      return (
+        <Suspense key={workspace} fallback={<Opening page="board" />}>
+          <LiveBoard ws={workspace} first={first} />
+        </Suspense>
+      );
+    }
   }
   const workspaces = await loadViewableWorkspaces(actor);
   if (!workspaces) throw new Error('leaderboard_unavailable');

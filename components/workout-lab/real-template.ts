@@ -184,6 +184,7 @@ export function openTemplate(
   let sent = { print: '', key: '' };
   const own = ownOf(userId, data.own, (v) => lab.showMine(v));
   const none = () => Promise.reject(new Error('templates'));
+  let mine: { from: unknown; key: string } | null = null;
   let asked = false,
     stopped = false;
   const live: Live = {
@@ -242,23 +243,28 @@ export function openTemplate(
       return { v: r.version, id: `${r.id}:${r.version}` };
     },
     keepMine() {
-      if (!stillHere()) return;
       const s = lab.get();
+      if (s.copying || !stillHere()) return;
+      if (mine?.from !== s.program)
+        mine = { from: s.program, key: crypto.randomUUID() };
+      lab.set({ copying: true });
       void writeWorkoutLabTemplate({
         workspaceId,
         title: `${s.name.trim().slice(0, 108)} ${lab.t('(نسختي)', '(mine)')}`,
         document: JSON.parse(write(settled(s.program), tongue)),
-        operationKey: crypto.randomUUID(),
+        operationKey: mine.key,
       })
         .catch(() => ({ status: 'unavailable' as const }))
         .then((r) => {
-          if (r.status !== 'ok')
+          if (r.status !== 'ok') {
+            lab.set({ copying: false });
             return lab.say(
               lab.t(
                 'القالب ماتعملش. جرّب تاني',
                 'The template could not be made. Try again',
               ),
             );
+          }
           leaveBehind();
           window.location.assign(links.one(r.id));
         });
@@ -267,6 +273,9 @@ export function openTemplate(
       leaveBehind();
       window.location.reload();
     },
+    behind: () => lab.get().save === 'stale',
+    leftAt: () => null,
+    newest: () => null,
     again: () => undefined,
     print: () => undefined,
     excel: none,

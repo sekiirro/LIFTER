@@ -33,6 +33,7 @@ import { SCENES, sceneData, type Scene } from './client';
 import { Header, PlanName, undoStep } from './Header';
 import { foldPage, foldSide, guest, onKey, onPaste } from './keys';
 import { DayMarks } from './Marks';
+import { Elsewhere } from './Elsewhere';
 import { openLive, shelfOf, type LiveInit } from './real';
 import {
   openTemplate,
@@ -68,6 +69,7 @@ import { showTab, Tools, ToolsRail } from './Tools';
 import { Icon, Tip, Tips } from './ui';
 import { days as daysOf } from './words';
 import { Board, Legend, modeAt, WeekPanel, type WeekMode } from './Week';
+import { useWhereabouts } from './whereabouts';
 
 const GAP = 12,
   RAIL = 56,
@@ -412,12 +414,14 @@ function Divider({
 export function Toast() {
   const lab = useLabStore();
   const toast = useLab((s) => s.toast);
-  const [over, setOver] = useState(false);
+  /* Which message the mouse is on. A message that goes takes this along: nothing tells it that the mouse has left. */
+  const [over, setOver] = useState<number | null>(null);
   useEffect(() => {
-    if (!toast || over) return;
+    if (!toast || over === toast.at) return;
     const timer = setTimeout(
       () => lab.set({ toast: null }),
-      toast.undo ? 5200 : 3600,
+      /* A long sentence stays as long as it takes to read. */
+      Math.max(toast.undo ? 5200 : 3600, toast.text.length * 80),
     );
     return () => clearTimeout(timer);
   }, [toast, over, lab]);
@@ -427,8 +431,8 @@ export function Toast() {
         <div
           key={toast.at}
           className="ec-toast"
-          onPointerEnter={() => setOver(true)}
-          onPointerLeave={() => setOver(false)}
+          onPointerEnter={() => setOver(toast.at)}
+          onPointerLeave={() => setOver(null)}
         >
           <span dir="auto">{toast.text}</span>
           {toast.undo && (
@@ -579,6 +583,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
   const empty = useLab((s) => !s.program.days.length);
   const [live, setLive] = useState<Partial<Record<Pane, number>>>({});
   const [peek, setPeek] = useState<Pane | null>(null);
+  useWhereabouts(Boolean(focus));
   const folded = focus ? { week: true, muscles: !focus.guest } : kept;
   const s = share(width, sizes, folded, Boolean(side) && !review, wide);
   const week = live.week ?? s.week,
@@ -671,6 +676,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
         onLeave={onLeave}
       />
       <h1 className="sr-only">{lab.t('معمل التمارين', 'Exercise Lab')}</h1>
+      <Elsewhere />
       <div
         className="ec-desk"
         ref={root}
@@ -997,14 +1003,15 @@ export function ExerciseLab({
       if (e.key === 'Shift') drop();
     };
     const paste = (e: ClipboardEvent) => onPaste(e, lab);
-    window.addEventListener('keydown', down);
+    /* One step before the app's own keys: inside the lab H is the lab's list, whoever opened the page. */
+    document.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', drop);
     window.addEventListener('pointerdown', drop);
     document.addEventListener('paste', paste);
     return () => {
       clearTimeout(held);
-      window.removeEventListener('keydown', down);
+      document.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', drop);
       window.removeEventListener('pointerdown', drop);

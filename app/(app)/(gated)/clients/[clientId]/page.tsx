@@ -362,9 +362,9 @@ export default async function ClientDetailsPage({
 
   const [record, progress, checkins, goal, notes, plans] = await Promise.all([
     loadClientRecord(session, actor, workspaceId, clientId, 12, {
-          field: sortSpec.field,
-          direction: sortSpec.direction,
-        }),
+      field: sortSpec.field,
+      direction: sortSpec.direction,
+    }),
     needsProgress
       ? readStaffClientProgress(clientContext)
       : Promise.resolve(null),
@@ -493,58 +493,58 @@ export default async function ClientDetailsPage({
 
   const inLab = tab === 'nutrition' || tab === 'workout';
   const header = (
-      <ClientHeader
-        key={`head-${clientId}`}
-        rtl={locale === 'ar'}
-        back={{
-          href: `/clients?workspace=${encodeURIComponent(workspaceId)}`,
-          label: m['s92.rec.back'],
-        }}
-        name={
-          [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
-          (name ?? m['staff.clientDetails.title'])
-        }
-        username={row?.platformUsername ?? null}
-        packageName={row?.packageName ?? null}
-        expiry={phrase}
-        status={
-          lifecycle && lifecycleStatusKey(lifecycle) ? (
-            <Pill status={lifecycleStatusKey(lifecycle)}>
-              {m[`s92.rec.status.${lifecycle}` as keyof Messages]}
-            </Pill>
-          ) : null
-        }
-        card={details}
-        cardLabel={m['s100.cl.details']}
-        prev={neighbour('prev')}
-        next={neighbour('next')}
-        position={posLabel}
-        orderLabel={m['s92.rec.navOrderDefault']}
-        compact={
-          inLab
-            ? {
-                active: tab,
-                tabsLabel: m['s92.rec.tabs'],
-                tabs: tabs.map((t) => ({
-                  id: t.id,
-                  label: t.label,
-                  href: recordHref(clientId, t.id, hrefOpts),
-                })),
-              }
-            : undefined
-        }
-        tabs={
-          <RecordTabs
-            label={m['s92.rec.tabs']}
-            active={tab}
-            items={tabs.map((t) => ({
-              id: t.id,
-              label: t.label,
-              href: recordHref(clientId, t.id, hrefOpts),
-            }))}
-          />
-        }
-      />
+    <ClientHeader
+      key={`head-${clientId}`}
+      rtl={locale === 'ar'}
+      back={{
+        href: `/clients?workspace=${encodeURIComponent(workspaceId)}`,
+        label: m['s92.rec.back'],
+      }}
+      name={
+        [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
+        (name ?? m['staff.clientDetails.title'])
+      }
+      username={row?.platformUsername ?? null}
+      packageName={row?.packageName ?? null}
+      expiry={phrase}
+      status={
+        lifecycle && lifecycleStatusKey(lifecycle) ? (
+          <Pill status={lifecycleStatusKey(lifecycle)}>
+            {m[`s92.rec.status.${lifecycle}` as keyof Messages]}
+          </Pill>
+        ) : null
+      }
+      card={details}
+      cardLabel={m['s100.cl.details']}
+      prev={neighbour('prev')}
+      next={neighbour('next')}
+      position={posLabel}
+      orderLabel={m['s92.rec.navOrderDefault']}
+      compact={
+        inLab
+          ? {
+              active: tab,
+              tabsLabel: m['s92.rec.tabs'],
+              tabs: tabs.map((t) => ({
+                id: t.id,
+                label: t.label,
+                href: recordHref(clientId, t.id, hrefOpts),
+              })),
+            }
+          : undefined
+      }
+      tabs={
+        <RecordTabs
+          label={m['s92.rec.tabs']}
+          active={tab}
+          items={tabs.map((t) => ({
+            id: t.id,
+            label: t.label,
+            href: recordHref(clientId, t.id, hrefOpts),
+          }))}
+        />
+      }
+    />
   );
 
   let body: React.ReactNode;
@@ -563,6 +563,7 @@ export default async function ClientDetailsPage({
             [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
             (name ?? '')
           }
+          ended={lifecycle === 'expired'}
         />
       </Suspense>
     );

@@ -230,3 +230,19 @@
     transform: none;
   }
 }
+
+/* Why it did not go out, or that nobody knows: read before the button is pressed again. */
+.nx-quiet[data-refused] {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sys-orange) 12%, transparent);
+  color: var(--nx-ink, var(--label));
+}
+.nx-quiet[data-refused] > svg {
+  flex: none;
+  margin-block-start: 3px;
+  color: var(--sys-orange-text);
+}

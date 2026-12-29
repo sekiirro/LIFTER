@@ -487,6 +487,17 @@ afterAll(async () => {
 });
 
 // Releases: one rule for who gets an update and its pictures, and how one is written.
+/** 20270330020000: the drawings of clients, and what waits with a gym's coaches. Nobody runs them directly. */
+const ownerCoachesPrivate = [
+  'any_client_avatar',
+  'choose_client_avatar',
+  'client_avatar_choices',
+  'client_avatar_defaults',
+  'drop_client_avatar',
+  'give_client_avatar',
+  'wo_team_allowed',
+  'wo_team_waits',
+];
 const releasesPrivate = [
   'can_read_release_media',
   'my_release_places',
@@ -764,6 +775,7 @@ describe('tenancy security catalog (T007)', () => {
           'normalize_search_text_v2',
           'nutrition_without_targets',
           ...releasesPrivate,
+          ...ownerCoachesPrivate,
           // Exercise Library: optional fields, the private queue and taking a step back.
           ...exerciseLibraryPrivate,
           ...workoutBoundaryPrivate,
@@ -1217,6 +1229,10 @@ describe('tenancy security catalog (T007)', () => {
         'branding_part_from',
         // Only turns one word into another.
         'food_weighing_of',
+        // The names of the ready-made drawings, and one of them by chance.
+        'any_client_avatar',
+        'client_avatar_choices',
+        'client_avatar_defaults',
         // Run only inside their definer callers, which decide who is asking.
         'po_registration_link_rows',
         'po_registration_link_items',
@@ -1403,6 +1419,11 @@ describe('tenancy security catalog (T007)', () => {
         row.proname === 'staff_look_is_valid'
       ) {
         expect(row.service_role_execute, row.proname).toBe(true);
+      }
+      if (ownerCoachesPrivate.includes(row.proname)) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
       }
       if (row.proname.startsWith('wo_priorities_')) {
         expect(row.authenticated_execute, row.proname).toBe(false);

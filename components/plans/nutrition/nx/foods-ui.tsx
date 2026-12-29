@@ -19,6 +19,26 @@ type T = (ar: string, en: string) => string;
 
 export { macroShares, mainMacro } from './split';
 
+/** The list of foods did not come. Said where a food was looked for, with the way to ask again. */
+export function NoFoods() {
+  const lab = useLabStore();
+  const t = useT();
+  return (
+    <>
+      <span>
+        {t('مكتبة الأكل ما وصلتش.', 'The food library did not arrive.')}
+      </span>{' '}
+      <button
+        type="button"
+        className="nx-link"
+        onClick={() => lab.foodsAgain()}
+      >
+        {t('جرّب تاني', 'Try again')}
+      </button>
+    </>
+  );
+}
+
 export const MACROS = [
   { key: 'protein', ar: 'بروتين', en: 'Protein', shortAr: 'ب', shortEn: 'P' },
   { key: 'carbs', ar: 'كارب', en: 'Carbs', shortAr: 'ك', shortEn: 'C' },

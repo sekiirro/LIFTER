@@ -202,7 +202,7 @@ export type Dialog =
   | { kind: 'leave'; href: string }
   | { kind: 'assign'; from: DOMRect }
   | { kind: 'discard'; plan: PlanRow }
-  /** The open plan was put away somewhere else. */
+  /** The open plan was put away somewhere else, or is no longer this coach's to change. */
   | { kind: 'gone' }
   | { kind: 'picker'; to: 'add' | 'new' }
   | { kind: 'food'; food: LabFood }
@@ -232,6 +232,8 @@ export type State = {
   context: SearchContext;
   catalogue: 'loading' | 'ready' | 'failed';
   save: SaveState;
+  /** Why the server takes no more changes of this plan, when it said so. Trying again by itself would never help. */
+  barred: 'access' | 'gone' | 'either' | null;
   savedAt: number | null;
   view: 'day' | 'meal';
   density: 'detailed' | 'compact';
@@ -367,6 +369,7 @@ export function createLab(given: LabInit) {
     context: {},
     catalogue: 'loading',
     save: 'saved',
+    barred: null,
     savedAt: null,
     view: 'day',
     density: 'detailed',
@@ -525,7 +528,11 @@ export function createLab(given: LabInit) {
         if (result.status === 'not_permitted') {
           /* It was there a moment ago. Trying again and again says nothing, so the coach is told, once. */
           attempt = 0;
-          set({ save: 'failed', dialog: { kind: 'gone' } });
+          set({
+            save: 'failed',
+            barred: ('why' in result && result.why) || 'either',
+            dialog: { kind: 'gone' },
+          });
           return false;
         }
         if (result.status !== 'ok') return failed();
@@ -538,7 +545,11 @@ export function createLab(given: LabInit) {
     }
     backup();
     const clean = state.history.present === saved;
-    set({ save: clean ? 'saved' : 'dirty', savedAt: Date.now() });
+    set({
+      save: clean ? 'saved' : 'dirty',
+      savedAt: Date.now(),
+      barred: null,
+    });
     if (!clean) schedule(600);
     return clean;
   }
@@ -1201,6 +1212,12 @@ export function createLab(given: LabInit) {
     if (news?.status === 'new') await takeFoods(news.foods);
     else if (!old) set({ catalogue: 'failed' });
   }
+  /** Asked by hand, where the list did not come: nobody has to leave the plan for that. */
+  function foodsAgain() {
+    if (state.catalogue !== 'failed') return;
+    set({ catalogue: 'loading' });
+    void loadResources();
+  }
   function takeResources(
     loaded: NonNullable<Awaited<ReturnType<typeof loadLabResources>>>,
   ) {
@@ -1658,6 +1675,7 @@ export function createLab(given: LabInit) {
     leave,
     notify,
     learn,
+    foodsAgain,
     flush,
     saveTemplate,
     setFacts,

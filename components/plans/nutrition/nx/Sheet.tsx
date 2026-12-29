@@ -70,7 +70,7 @@ import {
 } from './commands';
 import { startDrag } from './drag';
 import { FoldButton } from './Panels';
-import { MACROS, SplitBar } from './foods-ui';
+import { MACROS, NoFoods, SplitBar } from './foods-ui';
 import { readyPicker } from './load';
 import {
   firstMeals,
@@ -137,6 +137,7 @@ export function SaveMark() {
   const template = useIsTemplate();
   const version = useLab((s) => s.revisions[0]?.number ?? 0);
   const kept = useLab((s) => s.kept);
+  const barred = useLab((s) => s.barred !== null);
   const here = kept
     ? t('محفوظ على جهازك بس', 'Only on this device')
     : t('ما تقفلش الصفحة', 'Keep the page open');
@@ -161,12 +162,23 @@ export function SaveMark() {
         offline: kept
           ? t('مفيش نت. محفوظة على الجهاز', 'Offline. Kept on this device')
           : t('مفيش نت. ما تقفلش الصفحة', 'Offline. Keep the page open'),
-        failed: t('الحفظ اتأخر. بنجرب تاني', 'Saving is delayed. Trying again'),
+        failed: barred
+          ? t('آخر تعديل ما اتحفظش', 'Your last change is not saved')
+          : t('الحفظ اتأخر. بنجرب تاني', 'Saving is delayed. Trying again'),
         conflict: t(
           'فيه نسخة تانية محتاجة قرارك',
           'Another version needs your decision',
         ),
       };
+  /* A copy or new amounts that nobody has said yes to: what is on the screen is not what is saved. */
+  const trying = useLab((s) => asks(s.proposal));
+  if (trying && save !== 'conflict')
+    return (
+      <span className="nx-save" data-state="unsaved" role="status">
+        <i aria-hidden />
+        {t('معروضة بس، مستنية «طبّق»', 'Only shown. Apply it to keep it')}
+      </span>
+    );
   return (
     <span
       className="nx-save"
@@ -185,9 +197,11 @@ export function SaveMark() {
         <button
           type="button"
           className="nx-link"
-          onClick={() => void lab.flush()}
+          onClick={() =>
+            barred ? lab.set({ dialog: { kind: 'gone' } }) : void lab.flush()
+          }
         >
-          {t('احفظ دلوقتي', 'Save now')}
+          {barred ? t('اعرف ليه', 'See why') : t('احفظ دلوقتي', 'Save now')}
         </button>
       )}
     </span>
@@ -274,6 +288,10 @@ function SheetBar() {
           }}
         />
         <p>
+          {/* With the whole screen the client's name above has gone. Whose plan it is has to stay. */}
+          {focus && !template && (
+            <bdi className="nx-whose">{lab.get().init.clientName}</bdi>
+          )}
           <SaveMark />
           {meals > 0 && (
             <span>
@@ -424,9 +442,16 @@ export function EditorRail() {
         <span className="sr-only">
           {save === 'saved'
             ? t('محفوظة', 'Saved')
-            : template && save === 'dirty'
-              ? t('لسه ما اتحفظش', 'Not saved yet')
-              : t('بتتحفظ', 'Saving')}
+            : save === 'conflict'
+              ? t(
+                  'فيه نسخة تانية محتاجة قرارك',
+                  'Another version needs your decision',
+                )
+              : save === 'offline' ||
+                  save === 'failed' ||
+                  (template && save === 'dirty')
+                ? t('لسه ما اتحفظش', 'Not saved yet')
+                : t('بتتحفظ', 'Saving')}
         </span>
       </span>
       {(
@@ -945,10 +970,7 @@ function Starter() {
       )}
       {catalogue === 'failed' && (
         <p className="nx-quiet" role="alert">
-          {t(
-            'مكتبة الأكل مش متاحة دلوقتي. أعد فتح الصفحة.',
-            'The food library is unavailable. Reopen the page.',
-          )}
+          <NoFoods />
         </p>
       )}
     </div>
@@ -1229,8 +1251,9 @@ export function Sheet() {
   );
   const single = view === 'meal' && day.meals.length > 0;
   const heavy = !single && isHeavy(day.meals);
-  /* About two screens of foods come at once, and the meal that is being gone to. */
-  const soon = heavy ? firstMeals(day.meals, 24) : Infinity;
+  /* About one screen of foods comes at once (two on a very long day, whose far meals stay undrawn), and the meal that is
+     being gone to. The rest follow one by one, so another day answers the press before all of it is there. */
+  const soon = single ? Infinity : firstMeals(day.meals, heavy ? 24 : 11);
   const shown = single ? [day.meals[at]!] : day.meals;
   const [previous, next] = [day.meals[at - 1], day.meals[at + 1]];
   useLayoutEffect(() => {

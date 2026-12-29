@@ -14,7 +14,7 @@ import {
 export type CheckinDetail =
   | {
       status: 'ok';
-      answers: { label: string; value: string }[];
+      answers: { label: string; value: string; unit?: string }[];
       history: BoardRow[];
     }
   | { status: 'denied' }

@@ -127,6 +127,27 @@ describe('T065 manual client creation RED', () => {
     },
   );
 
+  it('three rows of an import, sent together, are three clients with one drawing each', async () => {
+    const made = await Promise.all(
+      [1, 2, 3].map((n) =>
+        f.actors.woA.client.rpc('manual_client_create', {
+          request: {
+            workspace_id: f.wsA.id,
+            package_version_id: f.p.versionId,
+            fields: fields(`import-${n}-${randomUUID()}@example.test`),
+            installments: null,
+          },
+        }),
+      ),
+    );
+    const ids = made.map((x) => (x.data as { client_id: string }).client_id);
+    const drawings = await db`
+      select client_id, preset = any(app_private.client_avatar_defaults()) as given, chosen_at
+      from app_private.client_avatars where client_id = any(${ids}::uuid[])`;
+    expect(drawings.map((d) => d.client_id).sort()).toEqual([...ids].sort());
+    expect(drawings.every((d) => d.given && d.chosen_at === null)).toBe(true);
+  });
+
   it('does not let a Workspace Owner create a client in another workspace or anonymous callers create one', async () => {
     const foreign = await f.actors.woA.client.rpc('manual_client_create', {
       request: {

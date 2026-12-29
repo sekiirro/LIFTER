@@ -14,7 +14,7 @@ export function Light() {
   const main = muscle ?? open;
   if (main)
     rules.push(
-      `.ec [data-main='${safe(main)}'],.ec .ec-led-row[data-m='${safe(main)}']{--mark:var(--blue)}`,
+      `.ec [data-main='${safe(main)}'],.ec .ec-led-row[data-m='${safe(main)}']{--mark:var(--tint)}`,
     );
   if (muscle)
     rules.push(
@@ -35,7 +35,7 @@ export function Light() {
       rules.push(
         [...first]
           .map((m) => `.ec .ec-led-row[data-m='${safe(m)}']`)
-          .join(',') + '{--mark:var(--blue)}',
+          .join(',') + '{--mark:var(--tint)}',
         [...first, ...help]
           .map((m) => `.ec .ec-led-row[data-m='${safe(m)}'] .ec-led-name`)
           .join(',') + '{color:var(--ink);font-weight:600}',
