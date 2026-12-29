@@ -965,7 +965,9 @@ const Row = memo(function Row({
         row={row}
         locale={locale}
         active={hovered || focused || menuOpen || coarse}
-        action={rowAction ? rowAction(row, onMenuOpenChange) : null}
+        action={
+          rowAction && !showActionsCol ? rowAction(row, onMenuOpenChange) : null
+        }
         reduced={reduced}
         key="joined"
       />
@@ -1889,7 +1891,8 @@ export function ClientsTable({
     () => renderedColumns.map((column) => column.id),
     [renderedColumns],
   );
-  const showActionsCol = !columnIds.includes('joined');
+  /* The trainer's list opens a row's actions over the day somebody joined; the owners' keeps them in their own place at the end. */
+  const showActionsCol = look === 'po' || !columnIds.includes('joined');
   const template = useMemo(() => {
     if (fits) return fitTemplate(renderedColumns, showActionsCol);
     const base = gridTemplate(renderedColumns);

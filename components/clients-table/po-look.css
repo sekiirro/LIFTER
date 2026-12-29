@@ -1079,50 +1079,52 @@
     background: var(--bg-grouped-secondary);
   }
 }
-@container clients (min-width: 700px) and (max-width: 1140px) {
-  .ct-po .ct-table {
-    --fit-actions: 36px;
-    --fit-trainer: 160px;
-    --fit-expiry: 262px;
-    --ct-gap: 10px !important;
+@media (min-width: 768px) {
+  @container clients (max-width: 1140px) {
+    .ct-po .ct-table {
+      --fit-actions: 36px;
+      --fit-trainer: 160px;
+      --fit-expiry: 260px;
+      --ct-gap: 10px !important;
+    }
+    .ct-po .ct-body .ct-action {
+      inline-size: 36px;
+      min-block-size: 36px;
+      justify-content: center;
+      padding: 0;
+    }
+    .ct-po .ct-body .ct-action > span {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+    .ct-po .ct-action-icon,
+    .ct-po .ct-trainer-btn > svg {
+      display: none;
+    }
+    .ct-po .ct-action-dots {
+      display: block;
+      inline-size: 18px;
+      block-size: 18px;
+    }
   }
-  .ct-po .ct-body .ct-action {
-    inline-size: 36px;
-    min-block-size: 36px;
-    justify-content: center;
-    padding: 0;
-  }
-  .ct-po .ct-body .ct-action > span {
-    position: absolute;
-    overflow: hidden;
-    inline-size: 1px;
-    block-size: 1px;
-    clip-path: inset(50%);
-  }
-  .ct-po .ct-action-icon,
-  .ct-po .ct-trainer-btn > svg {
-    display: none;
-  }
-  .ct-po .ct-action-dots {
-    display: block;
-    inline-size: 18px;
-    block-size: 18px;
-  }
-}
-/* Smaller still: the words of the term stay whole and its drawing waits in the client's file, as on a phone. */
-@container clients (min-width: 700px) and (max-width: 1050px) {
-  .ct-po .ct-table {
-    --fit-client: 256px;
-    --fit-urgency: 154px;
-    --fit-status: 100px;
-    --fit-expiry: 136px;
-    --fit-trainer: 124px;
-  }
-  .ct-po .ct-row {
-    padding-inline: 16px;
-  }
-  .ct-po :is(.tw-term, .ct-body [data-col='trainer'] .face) {
-    display: none;
+  /* Smaller still: the words of the term stay whole and its drawing waits in the client's file, as on a phone. */
+  @container clients (max-width: 1050px) {
+    .ct-po .ct-table {
+      --fit-client: 256px;
+      --fit-urgency: 154px;
+      --fit-status: 100px;
+      --fit-expiry: 136px;
+      --fit-trainer: 124px;
+    }
+    .ct-po .ct-row {
+      padding-inline: 16px;
+    }
+    .ct-po :is(.tw-term, .ct-body [data-col='trainer'] .face) {
+      display: none;
+    }
   }
 }
 /* The exact last day, one press away on a phone. */
@@ -1176,6 +1178,25 @@
     order: 1;
     inline-size: 100%;
     animation: tw-last 200ms var(--ease) backwards;
+  }
+}
+/* No room beside the days: the day itself comes first, then the package. */
+@media (max-width: 379px) {
+  .ct-po .tw-term-cell [data-last][data-open] {
+    order: 0;
+  }
+}
+/* Between a phone and a laptop the bar stays inside the list, clear of the side menu. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .ct-bar[data-wide] .ct-bar-short {
+    display: inline;
+  }
+  .ct-bar[data-wide] :is(.ct-bar-long, .ct-bar-clear-text) {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
   }
 }
 @keyframes tw-last {
