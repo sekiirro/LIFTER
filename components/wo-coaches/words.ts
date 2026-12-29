@@ -41,7 +41,7 @@ const AR = {
     `عند ${iso(who)} ${ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية')}.`,
   oldestIs: (kind: Kind, who: string, h: number) =>
     `أقدمها ${AR.kind[kind]} ${iso(who)}، من ${AR.wait(h)}.`,
-  calm: (who: string) => `${iso(who)} مخلّص كل اللي عنده.`,
+  calm: (who: string) => `${iso(who)} مخلّص كل اللي عنده`,
   /** The request is the subject, never the coach and never a guess about who the client is. */
   waitsFor: (
     kind: Kind,
@@ -57,6 +57,13 @@ const AR = {
     `من ${AR.wait(h)}`,
   ],
   allKinds: 'كل الشغل',
+  whose: (kind: Kind | 'all', who: string) =>
+    ({
+      all: `كل اللي مستني ${iso(who)}`,
+      checkin: `متابعات مستنية ${iso(who)}`,
+      plan: `خطط مستنية ${iso(who)}`,
+      swap: `طلبات أكل مستنية ${iso(who)}`,
+    })[kind],
   since1: (h: number) => `أقدمها من ${AR.wait(h)}`,
   less: 'اعرض أقل',
   rest: (n: number) =>
@@ -79,7 +86,7 @@ const AR = {
   free: 'مخلّص كل اللي عنده',
   count: (n: number) =>
     n ? ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة') : 'مفيش',
-  calmAll: 'مفيش حاجة مستنية عند المدربين.',
+  calmAll: 'مفيش حاجة مستنية عند المدربين',
   open: {
     checkin: 'افتح المتابعة',
     plan: 'افتح ملف العميل',
@@ -143,7 +150,7 @@ const AR = {
     kept: 'نفس النتيجة، والاسم كان ظاهر للكل الشهر اللي قبله.',
   } as Record<Rule, string>,
   tie: 'نفس النتيجة',
-  last: 'آخر مركز في الشهر ده.',
+  last: 'آخر مركز في الشهر ده',
   outT: 'برّه الترتيب',
   outWhy: {
     checkin: 'مفيش متابعة كاملة',
@@ -217,7 +224,7 @@ const EN: Words = {
   has: (who, n) => `${iso(who)} has ${en(n, 'task', 'tasks')} waiting.`,
   oldestIs: (kind, who, h) =>
     `The oldest is ${iso(who)}’s ${EN.kind[kind].toLowerCase()}, ${EN.wait(h)} old.`,
-  calm: (who) => `${iso(who)} has nothing waiting.`,
+  calm: (who) => `${iso(who)} has nothing waiting`,
   waitsFor: (kind, coach, h) => [
     {
       checkin: 'The check-in from',
@@ -228,6 +235,13 @@ const EN: Words = {
     `for ${EN.wait(h)}`,
   ],
   allKinds: 'All work',
+  whose: (kind, who) =>
+    ({
+      all: `Everything waiting for ${iso(who)}`,
+      checkin: `Check-ins waiting for ${iso(who)}`,
+      plan: `Plans waiting for ${iso(who)}`,
+      swap: `Food swaps waiting for ${iso(who)}`,
+    })[kind],
   since1: (h) => `oldest ${EN.wait(h)}`,
   less: 'Show fewer',
   rest: (n) => `${en(n, 'more task', 'more tasks')} waiting`,
@@ -247,7 +261,7 @@ const EN: Words = {
   carry: (n, h) => `${en(n, 'task', 'tasks')}, oldest ${EN.wait(h)}`,
   free: 'Nothing waiting',
   count: (n) => (n ? en(n, 'task', 'tasks') : 'None'),
-  calmAll: 'Nothing waits with your coaches.',
+  calmAll: 'Nothing waits with your coaches',
   open: {
     checkin: 'Open the check-in',
     plan: 'Open client file',
@@ -296,7 +310,7 @@ const EN: Words = {
     kept: 'Same result, and was already public the month before.',
   },
   tie: 'Same result',
-  last: 'The last place of this month.',
+  last: 'The last place of this month',
   outT: 'Not ranked',
   outWhy: {
     checkin: 'No complete check-in',

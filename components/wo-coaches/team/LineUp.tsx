@@ -198,8 +198,7 @@ function Oldest({ s, open }: { s: Seat; open: (i: Item) => void }) {
       <div className="tl-list">
         <h3>
           <Face f={s.c.figure} />
-          {now === 'all' ? t.allKinds : t.kinds[now]}{' '}
-          <bdi>{firstOf(s.c.name)}</bdi>
+          {t.whose(now, firstOf(s.c.name))}
         </h3>
         <ul
           key={now}
