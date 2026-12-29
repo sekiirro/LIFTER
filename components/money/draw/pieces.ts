@@ -96,10 +96,12 @@ function piecesOf(m: Month, by: By): Piece[] {
 
 /** Where the lying part of the gym would be cut: the lines somebody sees before they decide. */
 export function seams(m: Month, by: By, at: Place) {
-  const k = perMinor(m, at);
   const list = keysOf(m, by).map((key) =>
     Math.max(0, sumsOf(m, keep(by, key)).gym),
   );
+  const k =
+    (perMinor(m, at) * Math.max(0, sumsOf(m).gym)) /
+    (list.reduce((a, b) => a + b, 0) || 1);
   const all = list.reduce((a, b) => a + b, 0) * k;
   let x = 0;
   return list.slice(0, -1).map((a) => {
@@ -139,12 +141,15 @@ function lying(
     const mine = pieces
       .map((p, i) => ({ p, i }))
       .filter((o) => o.p.kind === kind);
-    const all = mine.reduce((a, o) => a + o.p.a, 0) * k;
+    const sum = mine.reduce((a, o) => a + o.p.a, 0);
+    /* A package that gave back more than it took has no piece of its own; the others carry it, so the whole stays exact. */
+    const own = sum ? (Math.max(0, sumsOf(m)[kind]) / sum) * k : 0;
+    const all = sum * own;
     const start = at.rtl ? at.left + at.width - from - all : at.left + from;
     if (turned) mine.reverse();
     let x = start;
     mine.forEach(({ p, i }, n) => {
-      const w = p.a * k;
+      const w = p.a * own;
       /* Only the outer end of the gym's part is round; where something was cut off, the edge is sharp. */
       const outer = kind === 'gym' ? 8 : 0;
       const l = !at.rtl && n === 0 ? outer : 0;

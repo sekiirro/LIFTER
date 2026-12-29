@@ -18,7 +18,7 @@ import {
   type Upgrade,
 } from './model';
 
-export const CASES = ['busy', 'normal'] as const;
+export const CASES = ['busy', 'normal', 'odd', 'quiet'] as const;
 export type Case = (typeof CASES)[number];
 export const GYMS = {
   nile: { id: 'ws-nile', name: 'Nile Strength Club', color: '#0071E3' },
@@ -28,6 +28,14 @@ export const GYMS = {
     color: '#E8590C',
   },
   nour: { id: 'ws-nour', name: 'ستوديو نور', color: '#1F7A4D' },
+  /** Everything that seldom happens, in one month. */
+  odd: {
+    id: 'ws-odd',
+    name: 'Alexandria Performance & Rehabilitation Center',
+    color: '#1F7A4D',
+  },
+  /** Nothing came in this month; and the gym has not chosen a colour. */
+  quiet: { id: 'ws-quiet', name: 'Zamalek Studio', color: null },
 } as const;
 const TODAY = '2026-12-28';
 const at = (by: number) =>
@@ -389,35 +397,84 @@ const all = () =>
       ],
       5,
     ),
+    /* One package gave back more than it took, LIFTER's rate changed on the 16th, and the largest sum has no rate. */
+    odd: odd(
+      year(
+        [
+          ['2026-10', 31, invent(9000000, 31, 4, 28), [], []],
+          ['2026-11', 30, invent(12000000, 30, 0, 19), [], []],
+          [
+            '2026-12',
+            31,
+            invent(9600000, 28, 2, 25, 0.3),
+            [
+              back('o1', 9, 'k3', 9000, 'عبدالرحمن محمد عبدالفتاح الشرقاوي'),
+              back('o2', 21, 'k3', 9000, 'م'),
+            ],
+            [{ currency: 'USD', minor: 48000000, count: 212 }],
+          ],
+        ],
+        9,
+      ),
+    ),
+    quiet: year(
+      [
+        ['2026-10', 31, invent(800000, 31, 4, 11), [], []],
+        ['2026-11', 30, invent(620000, 30, 0, 12), [], []],
+        ['2026-12', 31, new Array<number>(28).fill(0), [], []],
+      ],
+      3,
+    ),
   });
-const caseOf = (ws: string): Case => (ws === GYMS.helio.id ? 'busy' : 'normal');
+function odd(book: Map<string, Made>) {
+  const { month, pays } = book.get('2026-12')!;
+  for (const c of month.cells)
+    if (c.day > 15) c.fee = Math.round(c.paid * 0.12);
+  for (const p of pays) if (p.day > 15) p.fee = Math.round(p.minor * 0.12);
+  return book;
+}
+const caseOf = (ws: string): Case =>
+  ws === GYMS.helio.id
+    ? 'busy'
+    : ws === GYMS.odd.id
+      ? 'odd'
+      : ws === GYMS.quiet.id
+        ? 'quiet'
+        : 'normal';
 
 /** What was recorded on the sample page. It counts today, whenever it arrived. */
 export type Added = { pay: Pay; from: Owed };
+const NOTHING: Open = {
+  late: { count: 0, today: 0, minor: 0, list: [] },
+  coming: { count: 0, minor: 0, list: [], days: [] },
+  undated: { count: 0, minor: 0, list: [] },
+};
 const open = new Map<Case, Open>();
 function openOf(kind: Case): Open {
   const had = open.get(kind);
   if (had) return had;
   const made: Open =
-    kind === 'busy'
-      ? {
-          late: { count: 4, today: 0, minor: 336000, list: LATE },
-          coming: coming(21460000, 12),
-          undated: undated(6174000, 31),
-        }
-      : {
-          late: {
-            count: 2,
-            today: 1,
-            minor: 210000,
-            list: [
-              owed('n2', 'Omar Khaled', 840, 'k5', [2, 3], 3),
-              owed('n3', 'يوسف حسن إبراهيم', 1260, 'k0', [2, 2], 0),
-            ],
-          },
-          coming: coming(966000, 4),
-          undated: undated(252000, 3),
-        };
+    kind === 'quiet'
+      ? NOTHING
+      : kind === 'busy'
+        ? {
+            late: { count: 4, today: 0, minor: 336000, list: LATE },
+            coming: coming(21460000, 12),
+            undated: undated(6174000, 31),
+          }
+        : {
+            late: {
+              count: 2,
+              today: 1,
+              minor: 210000,
+              list: [
+                owed('n2', 'Omar Khaled', 840, 'k5', [2, 3], 3),
+                owed('n3', 'يوسف حسن إبراهيم', 1260, 'k0', [2, 2], 0),
+              ],
+            },
+            coming: coming(966000, 4),
+            undated: undated(252000, 3),
+          };
   open.set(kind, made);
   return made;
 }
@@ -435,11 +492,6 @@ const less = <T extends { count: number; minor: number; list: Owed[] }>(
         list: o.list.filter((x) => !gone.has(x.id)),
       }
     : o;
-};
-const NOTHING: Open = {
-  late: { count: 0, today: 0, minor: 0, list: [] },
-  coming: { count: 0, minor: 0, list: [], days: [] },
-  undated: { count: 0, minor: 0, list: [] },
 };
 function grown(m: Month, added: readonly Added[]): Month {
   if (m.month !== TODAY.slice(0, 7) || !added.length) return m;

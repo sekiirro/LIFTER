@@ -406,7 +406,7 @@ const en: typeof ar = {
 };
 
 export const whole = (minor: number) =>
-  new Intl.NumberFormat('en').format(Math.round(minor / 100));
+  new Intl.NumberFormat('en').format(Math.round(minor / 100)).replace('-', '−');
 /** The number and its currency stay together and never swap places in an Arabic sentence. */
 export const amount = (minor: number, currency = 'EGP') =>
   `\u2066${whole(minor)}\u00a0${currency}\u2069`;

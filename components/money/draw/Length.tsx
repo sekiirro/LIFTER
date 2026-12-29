@@ -10,7 +10,7 @@ import { useNumberedOptions } from '../../po/deck/pageKeys';
 import { useBook } from '../book';
 import { byDay, byPack } from '../model';
 import { useWords } from '../words';
-import { Head, useAddress } from './bits';
+import { Head, useAddress, useRoom } from './bits';
 import { useDesk } from './Desk';
 import { Low } from './Low';
 import type { Cut } from './pieces';
@@ -20,6 +20,7 @@ export const CUTS = ['whole', 'packs', 'days'] as const;
 
 export function Length() {
   const w = useWords();
+  const room = useRoom();
   const { t } = w;
   const { money } = useBook();
   const { month } = money;
@@ -65,7 +66,7 @@ export function Length() {
   const pick = (k: string) =>
     put({ at: picked === k ? null : k, pay: null }, 'replace');
   return (
-    <main className="mn" data-cut={cut}>
+    <main className="mn" data-cut={cut} ref={room}>
       <Head
         w={w}
         money={money}

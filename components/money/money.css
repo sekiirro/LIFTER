@@ -20,7 +20,6 @@
     0 0 0 0.5px color-mix(in srgb, var(--label) 7%, transparent),
     0 1px 2px color-mix(in srgb, var(--label) 4%, transparent),
     0 18px 36px -22px color-mix(in srgb, var(--label) 18%, transparent);
-  container: mn / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -752,65 +751,62 @@ li[data-dim] .mn-row {
   grid-area: all;
   align-self: start;
 }
-@container mn (max-width: 1160px) {
-  .mn-why {
-    grid-template-columns: 290px minmax(0, 1fr);
-    gap: 36px;
-  }
-  .mn-diff li {
-    grid-template-columns: 222px minmax(0, 1fr) 76px;
-    gap: 14px;
-  }
+.mn[data-room~='1160'] .mn-why {
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 36px;
 }
-@container mn (max-width: 940px) {
-  .mn-why {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .mn-sum-list {
-    max-inline-size: 440px;
-  }
-  .mn-owed {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    column-gap: 40px;
-  }
+.mn[data-room~='1160'] .mn-diff li {
+  grid-template-columns: 222px minmax(0, 1fr) 76px;
+  gap: 14px;
 }
+
+.mn[data-room~='940'] .mn-why {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.mn[data-room~='940'] .mn-sum-list {
+  max-inline-size: 440px;
+}
+.mn[data-room~='940'] .mn-owed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  column-gap: 40px;
+}
+
 /* ---- phone */
-@container mn (max-width: 760px) {
-  .mn-send {
-    margin-inline-start: auto;
-    inline-size: 44px;
-    min-block-size: 44px;
-    justify-content: center;
-    padding: 0;
-  }
-  .mn-send span {
-    display: none;
-  }
-  .mn-in {
-    padding: 16px;
-  }
-  .mn-sign {
-    white-space: normal;
-  }
-  .mn-pays > li {
-    max-inline-size: none;
-  }
-  .mn-diff li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 12px;
-    padding-block: 5px;
-  }
-  .mn-diff .mn-track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    block-size: 8px;
-  }
-  .mn-diff .mn-track::before {
-    inset-block: -2px;
-  }
+.mn[data-room~='760'] .mn-send {
+  margin-inline-start: auto;
+  inline-size: 44px;
+  min-block-size: 44px;
+  justify-content: center;
+  padding: 0;
 }
+.mn[data-room~='760'] .mn-send span {
+  display: none;
+}
+.mn[data-room~='760'] .mn-in {
+  padding: 16px;
+}
+.mn[data-room~='760'] .mn-sign {
+  white-space: normal;
+}
+.mn[data-room~='760'] .mn-pays > li {
+  max-inline-size: none;
+}
+.mn[data-room~='760'] .mn-diff li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding-block: 5px;
+}
+.mn[data-room~='760'] .mn-diff .mn-track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  block-size: 8px;
+}
+.mn[data-room~='760'] .mn-diff .mn-track::before {
+  inset-block: -2px;
+}
+
 .mn-both[data-small] {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;

@@ -36,7 +36,11 @@ const gymsOf = (kind: SampleCase) =>
     ? [GYMS.helio, GYMS.nile]
     : kind === 'empty'
       ? [GYMS.nour]
-      : [GYMS.helio];
+      : kind === 'odd'
+        ? [GYMS.odd]
+        : kind === 'quiet'
+          ? [GYMS.quiet]
+          : [GYMS.helio];
 
 /** The same work as on the sample of the first page, or the menu would count differently. */
 const LOAD: Record<string, [approvals: number, payments: number]> = {
@@ -51,11 +55,11 @@ function shell(kind: SampleCase): { boot: DeckBoot; port: DeckPort } {
     finish: finishOf(g.id),
     clients: g.id === 'ws-helio' ? 1200 : g.id === 'ws-nile' ? 48 : 0,
     since: 2024,
-    look: { color: g.color },
+    ...(g.color ? { look: { color: g.color } } : {}),
   }));
   const items = list.flatMap((g) =>
     (['approval', 'payment'] as const).flatMap((k, j) =>
-      Array.from({ length: LOAD[g.id]![j]! }, (_, i): OwnerItem => {
+      Array.from({ length: (LOAD[g.id] ?? [0, 0])[j]! }, (_, i): OwnerItem => {
         const key = `${g.id}:${k}:${i}`;
         const iso = new Date(NOW - (i + 1) * 864e5).toISOString();
         return {

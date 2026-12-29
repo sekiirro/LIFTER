@@ -202,40 +202,42 @@ export function Low({
   return (
     <section className="lo" data-cut={cut} data-tour="wo-reports-table">
       <Statement said={said} soft={cut === 'whole' && !!one} id={key} by={by} />
-      <AnimatePresence initial={false} mode="popLayout" custom={by}>
-        <motion.div
-          className="lo-more"
-          key={`${cut}|${month.month}`}
-          custom={by}
-          variants={SIDE}
-          initial="out"
-          animate="in"
-          exit="gone"
-        >
-          {cut !== 'whole' ? (
-            <Payments
-              w={w}
-              money={money}
-              cut={cut}
-              at={at!}
-              open={pay}
-              setOpen={setPay}
-            />
-          ) : before ? (
-            <Steps
-              w={w}
-              list={changes}
-              was={was}
-              now={now}
-              on={over ?? at}
-              picked={at}
-              setOver={setOver}
-              pick={pick}
-              go={goPack}
-            />
-          ) : null}
-        </motion.div>
-      </AnimatePresence>
+      <div className="lo-stack">
+        <AnimatePresence initial={false} custom={by}>
+          <motion.div
+            className="lo-more"
+            key={`${cut}|${month.month}`}
+            custom={by}
+            variants={SIDE}
+            initial="out"
+            animate="in"
+            exit="gone"
+          >
+            {cut !== 'whole' ? (
+              <Payments
+                w={w}
+                money={money}
+                cut={cut}
+                at={at!}
+                open={pay}
+                setOpen={setPay}
+              />
+            ) : before ? (
+              <Steps
+                w={w}
+                list={changes}
+                was={was}
+                now={now}
+                on={over ?? at}
+                picked={at}
+                setOver={setOver}
+                pick={pick}
+                go={goPack}
+              />
+            ) : null}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }
@@ -303,7 +305,7 @@ function Statement({
   return (
     <div className="lo-said" aria-live="polite">
       <div className="lo-turn">
-        <AnimatePresence initial={false} mode="popLayout" custom={by}>
+        <AnimatePresence initial={false} custom={by}>
           <motion.div
             key={id}
             className="lo-words"

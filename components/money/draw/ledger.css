@@ -287,59 +287,56 @@
   font: 650 16px/22px var(--font-sans);
   text-align: right;
 }
-@container mn (max-width: 760px) {
-  .le-top {
-    gap: 14px;
-    padding: 18px;
-  }
-  .le-two {
-    position: static;
-    margin: 0;
-  }
-  .le-two button {
-    flex: 1;
-  }
-  .le-rows .ow-one > button {
-    grid-template:
-      'when who sum act' auto 'when pack sum act' auto / 44px
-      minmax(0, 1fr) auto 62px;
-    column-gap: 12px;
-    padding-inline: 8px;
-  }
-  .le-rows .ow-when {
-    grid-area: when;
-  }
-  .le-rows .ow-who {
-    grid-area: who;
-  }
-  .le-rows .ow-pack {
-    grid-area: pack;
-    font: var(--t-meta);
-  }
-  .le-rows .ow-far {
-    display: none;
-  }
-  .le-rows .ow-sum {
-    grid-area: sum;
-  }
-  .le-rows .ow-act {
-    grid-area: act;
-  }
-  .le-sum b {
-    font-size: 40px;
-    line-height: 48px;
-  }
-  .le-tools label {
-    flex-basis: 100%;
-  }
+.mn[data-room~='760'] .le-top {
+  gap: 14px;
+  padding: 18px;
 }
+.mn[data-room~='760'] .le-two {
+  position: static;
+  margin: 0;
+}
+.mn[data-room~='760'] .le-two button {
+  flex: 1;
+}
+.mn[data-room~='760'] .le-rows .ow-one > button {
+  grid-template:
+    'when who sum act' auto 'when pack sum act' auto / 44px
+    minmax(0, 1fr) auto 62px;
+  column-gap: 12px;
+  padding-inline: 8px;
+}
+.mn[data-room~='760'] .le-rows .ow-when {
+  grid-area: when;
+}
+.mn[data-room~='760'] .le-rows .ow-who {
+  grid-area: who;
+}
+.mn[data-room~='760'] .le-rows .ow-pack {
+  grid-area: pack;
+  font: var(--t-meta);
+}
+.mn[data-room~='760'] .le-rows .ow-far {
+  display: none;
+}
+.mn[data-room~='760'] .le-rows .ow-sum {
+  grid-area: sum;
+}
+.mn[data-room~='760'] .le-rows .ow-act {
+  grid-area: act;
+}
+.mn[data-room~='760'] .le-sum b {
+  font-size: 40px;
+  line-height: 48px;
+}
+.mn[data-room~='760'] .le-tools label {
+  flex-basis: 100%;
+}
+
 @media (max-width: 799px) {
   .mn.mn-months {
     padding: 4px 10px 24px;
   }
 }
-@container mn (min-width: 760px) {
-  .ow-parts[data-wide] .ow-tabs {
-    grid-template-columns: 18% 1fr 23%;
-  }
+.mn:not([data-room~='760']) .ow-parts[data-wide] .ow-tabs {
+  grid-template-columns: 18% 1fr 23%;
 }

@@ -16,7 +16,7 @@ import { useWords, whole, type Words } from '../words';
 import { Entry, KINDS, Parts } from './Owed';
 import { Row } from './Pays';
 import { useDesk } from './Desk';
-import { Mark, useAddress } from './bits';
+import { Mark, useAddress, useRoom } from './bits';
 import './ledger.css';
 
 /** What came in, cut the way the month is. */
@@ -46,6 +46,7 @@ const SIZE = 20;
 type Show = OpenKind | 'in';
 export function Ledger() {
   const w = useWords();
+  const room = useRoom();
   const { t, monthName } = w;
   const { money } = useBook();
   const { show: openSheet } = useDesk();
@@ -141,7 +142,7 @@ export function Ledger() {
       : monthName(month);
   const payId = params.get('pay');
   return (
-    <main className="mn le" data-tour="wo-payments-ledger">
+    <main className="mn le" data-tour="wo-payments-ledger" ref={room}>
       <header className="mn-head" data-tour="wo-payments-title">
         <Mark />
         <div className="mn-name">

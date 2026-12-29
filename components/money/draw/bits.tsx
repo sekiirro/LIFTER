@@ -39,6 +39,26 @@ export function useWidth<T extends HTMLElement>() {
   }, []);
   return [ref, w] as const;
 }
+/** The widths the styles know. An attribute, not a container query: those are asked again for the whole page at every change. */
+const ROOMS = [1160, 940, 760, 620];
+export function useRoom() {
+  const ref = useRef<HTMLElement>(null);
+  useIso(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => {
+      const s = getComputedStyle(el);
+      const wide =
+        el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      el.dataset.room = ROOMS.filter((x) => wide <= x).join(' ');
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return ref;
+}
 /** True once, when a third of it has been on the screen. */
 export function useSeen<T extends Element>() {
   const ref = useRef<T>(null);

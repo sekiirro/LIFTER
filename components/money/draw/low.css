@@ -33,8 +33,20 @@
 .lo-said .mn-sign bdi {
   font-size: 19px;
 }
-.lo-turn {
-  position: relative;
+/* What leaves and what comes stand in one place; nothing has to be measured for it. */
+.lo-turn,
+.lo-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lo-turn > *,
+.lo-stack > * {
+  grid-area: 1 / 1;
+}
+/* On a phone it lies below the screen, and is only laid out when somebody gets there. */
+.mn[data-room~='940'] .lo {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 .lo-words {
   display: grid;
@@ -333,83 +345,80 @@
 }
 
 /* ---- laptop and phone */
-@container mn (max-width: 1160px) {
-  .lo {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 0 36px;
-  }
-  .lo-steps {
-    --name: 216px;
-    --sum: 78px;
-    --gap: 12px;
-  }
-  .lo-lead b {
-    font-size: 42px;
-  }
+.mn[data-room~='1160'] .lo {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 0 36px;
 }
-@container mn (max-width: 940px) {
-  .lo,
-  :root[dir='rtl'] .lo {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    padding: 18px;
-  }
+.mn[data-room~='1160'] .lo-steps {
+  --name: 216px;
+  --sum: 78px;
+  --gap: 12px;
 }
-@container mn (max-width: 620px) {
-  .lo-steps {
-    padding-block-start: 26px;
-  }
-  .lo-ends {
-    inset-inline: 8px;
-  }
-  .lo-ends span::after {
-    opacity: 0.6;
-  }
-  .lo-steps ul {
-    margin-inline: -8px;
-  }
-  .lo-steps button[data-row] {
-    grid-template: 'name sum' 26px 'track track' 18px / 1fr auto;
-    gap: 0 12px;
-    min-block-size: 54px;
-    padding: 6px 8px;
-  }
-  .lo-steps button[data-row] > bdi {
-    grid-area: name;
-    background: var(--card);
-    justify-self: start;
-    padding-inline-end: 6px;
-    z-index: 1;
-  }
-  .lo-steps button[data-row] > b {
-    grid-area: sum;
-    z-index: 1;
-    padding-inline-start: 6px;
-    background: var(--card);
-  }
-  .lo-steps [data-on] button[data-row] > :is(b, bdi) {
-    background: none;
-  }
-  .lo-track {
-    grid-area: track;
-  }
-  .lo-track i,
-  .lo-steps [data-on] .lo-track i {
-    inset-block: 3px;
-  }
-  .lo-steps li:not(:last-child) .lo-track::after {
-    inset-block: calc(100% - 3px) -41px;
-  }
-  .lo-track em {
-    inset-block: -2px;
-    padding-inline: 4px;
-    font: var(--t-meta);
-  }
-  .lo-go {
-    position: static;
-    margin-inline-start: 8px;
-  }
+.mn[data-room~='1160'] .lo-lead b {
+  font-size: 42px;
 }
+
+.mn[data-room~='940'] .lo,
+:root[dir='rtl'] .mn[data-room~='940'] .lo {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 18px;
+}
+
+.mn[data-room~='620'] .lo-steps {
+  padding-block-start: 26px;
+}
+.mn[data-room~='620'] .lo-ends {
+  inset-inline: 8px;
+}
+.mn[data-room~='620'] .lo-ends span::after {
+  opacity: 0.6;
+}
+.mn[data-room~='620'] .lo-steps ul {
+  margin-inline: -8px;
+}
+.mn[data-room~='620'] .lo-steps button[data-row] {
+  grid-template: 'name sum' 26px 'track track' 18px / 1fr auto;
+  gap: 0 12px;
+  min-block-size: 54px;
+  padding: 6px 8px;
+}
+.mn[data-room~='620'] .lo-steps button[data-row] > bdi {
+  grid-area: name;
+  background: var(--card);
+  justify-self: start;
+  padding-inline-end: 6px;
+  z-index: 1;
+}
+.mn[data-room~='620'] .lo-steps button[data-row] > b {
+  grid-area: sum;
+  z-index: 1;
+  padding-inline-start: 6px;
+  background: var(--card);
+}
+.mn[data-room~='620'] .lo-steps [data-on] button[data-row] > :is(b, bdi) {
+  background: none;
+}
+.mn[data-room~='620'] .lo-track {
+  grid-area: track;
+}
+.mn[data-room~='620'] .lo-track i,
+.mn[data-room~='620'] .lo-steps [data-on] .lo-track i {
+  inset-block: 3px;
+}
+.mn[data-room~='620'] .lo-steps li:not(:last-child) .lo-track::after {
+  inset-block: calc(100% - 3px) -41px;
+}
+.mn[data-room~='620'] .lo-track em {
+  inset-block: -2px;
+  padding-inline: 4px;
+  font: var(--t-meta);
+}
+.mn[data-room~='620'] .lo-go {
+  position: static;
+  margin-inline-start: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lo-two i::before,
   .lo-two u,
