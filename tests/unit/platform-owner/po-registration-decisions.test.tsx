@@ -199,6 +199,28 @@ describe('a decision on its way', () => {
     expect(w.outcomes).toEqual([{ kind: 'taken', detail: null }]);
   });
 
+  it('shows a corrected amount before it can be sent, and sends it as a new request', async () => {
+    w = world();
+    const { seen } = await w.open();
+    await act(async () => void seen.now.approve());
+    await act(async () => w.answers[0]!({ status: 'invalid_input' }));
+    expect(seen.now.due.minor).toBe('1000');
+    w.detail.mockResolvedValue(
+      story({ total: '900', parts: [{ seq: 1, minor: '900', offset: 0 }] }),
+    );
+    await act(async () => seen.now.reload());
+    expect(seen.now).toMatchObject({
+      due: { minor: '900' },
+      was: { minor: '1000' },
+      day: null,
+    });
+    expect(w.sent).toHaveLength(1);
+    await act(async () => seen.now.setDay(DAY));
+    await act(async () => void seen.now.approve());
+    expect(w.sent.map((a) => a.minor)).toEqual(['1000', '900']);
+    expect(w.sent[1]!.key).not.toBe(w.sent[0]!.key);
+  });
+
   it('sends the amount that is on the screen', async () => {
     w = world();
     w.stories.learn([

@@ -39,6 +39,7 @@ export const NAMES: Record<Scene, string> = {
   full: 'Workspace full',
   taken: 'Decided elsewhere first',
   unsure: 'No answer after sending',
+  changed: 'Amount changed meanwhile',
   suspended: 'Workspace suspended',
   failed: 'Doesn’t load',
   slow: 'Slow',

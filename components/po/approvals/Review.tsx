@@ -45,6 +45,7 @@ import {
   waitText,
   whenText,
   About,
+  DueNow,
 } from './parts';
 import { Hold, HoldSays, type HoldHandle, type HoldNote } from './Hold';
 import { Journey } from './Journey';
@@ -94,7 +95,7 @@ export function Review({
   const bars = useMedia('(max-width: 1023px)');
   const review = useReview(item, settle, draft, onDraft, still ? 200 : LINGER);
   const { detail, day, busy, asking, trouble, approve, won } = review;
-  const { unsure, checking } = review;
+  const { unsure, checking, due } = review;
   const { ways } = useApprovals().port;
   const go = usePlaces(item.id);
   const box = useRef<HTMLDivElement>(null);
@@ -106,7 +107,8 @@ export function Review({
   const holdNo = useRef<HoldHandle>(null);
   const [note, setNote] = useState<HoldNote>(null);
   const [calendar, setCalendar] = useState(false);
-  const doubt = useDoubt(item, day, twin);
+  const second = useDoubt(item, day, twin);
+  const doubt = review.was ? <DueNow review={review} /> : second;
   useEffect(() => {
     onBusy(!!busy && !folding);
     return () => onBusy(false);
@@ -430,10 +432,7 @@ export function Review({
                     with={{
                       amount: (
                         <b>
-                          <Amount
-                            minor={pay.minor}
-                            currency={detail.currency}
-                          />
+                          <Amount {...due} />
                         </b>
                       ),
                       name: (
@@ -543,7 +542,7 @@ export function Review({
                   tip={
                     ready && !note
                       ? say(t.approveAmount, {
-                          amount: amountText(pay!.minor, detail!.currency),
+                          amount: amountText(due.minor, due.currency),
                         })
                       : undefined
                   }
@@ -700,7 +699,7 @@ function Money({
   const mover = useRef<Mover<Spot> | null>(null);
   const width = useRef(0);
   const level = useRef(0);
-  const minor = detail?.parts[0]!.minor ?? item.minor;
+  const { minor, currency } = review.due;
   const lay = (el: HTMLElement) => [
     {
       el,
@@ -898,7 +897,7 @@ function Money({
             </button>
           }
         >
-          <About item={item} />
+          <About item={item} due={review.due} />
           <Month
             value={day}
             signup={signup}
@@ -979,7 +978,7 @@ function Money({
       <div className="ar-slot">
         <span className="ar-num">
           <span ref={slot}>
-            <Amount minor={minor} currency={item.currency} />
+            <Amount minor={minor} currency={currency} />
           </span>
         </span>
         <span
@@ -1057,7 +1056,7 @@ function Money({
           ) : null}
         </i>
         <span>
-          <Amount minor={minor} currency={item.currency} />
+          <Amount minor={minor} currency={currency} />
         </span>
       </div>
     </div>

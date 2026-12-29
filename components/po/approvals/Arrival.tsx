@@ -135,6 +135,13 @@ export function Arrival({ find }: { find: string | null }) {
     [shown, queue, draft],
   );
 
+  /* Somebody may have been read again since the list was. The row then says the same amount as their card. */
+  const asKnown = (item: Item): Item => {
+    const pay = stories.get(item.id)?.parts[0];
+    return pay && pay.minor !== item.minor
+      ? { ...item, minor: pay.minor }
+      : item;
+  };
   const left = rows.filter((r) => !r.outcome);
   const at = left.findIndex((r) => r.item.id === shown);
   const after = (id: string) => {
@@ -144,10 +151,27 @@ export function Arrival({ find }: { find: string | null }) {
       rows.slice(0, Math.max(0, i)).find((r) => !r.outcome)
     )?.item;
   };
+  const pages = Math.ceil((data?.matched ?? 0) / PAGE);
+  const beyond = (by: 1 | -1) =>
+    !!data && (by > 0 ? data.page < pages : data.page > 1);
+  /** On the way over the end of a page: who to open there. */
+  const edge = useRef<{ page: number; first: boolean } | null>(null);
   const step = (by: 1 | -1) => {
     const to = left[at + by];
-    if (to) show(to.item.id);
+    if (to) return show(to.item.id);
+    if (at < 0 || busy.current || !beyond(by)) return;
+    edge.current = { page: data!.page + by, first: by > 0 };
+    setOpen(null);
+    ask({ page: data!.page + by });
   };
+  useEffect(() => {
+    const to = edge.current;
+    if (!to || !data || queue.busy) return;
+    edge.current = null;
+    if (data.page !== to.page) return;
+    const who = to.first ? data.items[0] : data.items.at(-1);
+    if (who) show(who.id);
+  }, [data, queue.busy, show]);
   /* Between closed rows the arrows move focus; a day under the hand keeps its own arrows. */
   const walk = (by: 1 | -1) => {
     if (shown) return step(by);
@@ -282,7 +306,7 @@ export function Arrival({ find }: { find: string | null }) {
                     />
                   ) : (
                     <Line
-                      item={r.item}
+                      item={asKnown(r.item)}
                       twin={twin(r.item)}
                       open={on}
                       draft={drafts[id] ?? null}
@@ -300,8 +324,8 @@ export function Arrival({ find }: { find: string | null }) {
                             ? [(data.page - 1) * PAGE + at + 1, data.matched]
                             : null
                         }
-                        first={at <= 0}
-                        last={at === left.length - 1}
+                        first={at <= 0 && !beyond(-1)}
+                        last={at === left.length - 1 && !beyond(1)}
                         onStep={step}
                         onClose={() => show(null)}
                       />
@@ -309,7 +333,7 @@ export function Arrival({ find }: { find: string | null }) {
                   )}
                   {on || leaving === id ? (
                     <Review
-                      item={r.item}
+                      item={asKnown(r.item)}
                       twin={twin(r.item)}
                       phone={phone}
                       folding={!on}

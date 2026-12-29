@@ -21,6 +21,7 @@ export const SCENES = [
   'full',
   'taken',
   'unsure',
+  'changed',
   'suspended',
   'failed',
   'slow',
@@ -263,6 +264,7 @@ export function sampleServer(
   const asked = new Map<string, number>();
   let broken = scene === 'failed';
   let silent = scene === 'unsure';
+  let moved = false;
   const find = (who: string) => all.find((p) => p.id === who);
   const taken = (p: Detail) => {
     /* Someone else decides while this page is open. */
@@ -399,6 +401,16 @@ export function sampleServer(
         return (note(false), { status: 'workspace_suspended' });
       if (p.leaving || p.tab !== (a.again ? 'rejected' : 'pending'))
         return (note(false), { status: 'stale_state' });
+      /* The price was corrected while this page was open. */
+      if (scene === 'changed' && !moved) {
+        moved = true;
+        p.parts = p.parts.map((x) =>
+          x.seq === 1 ? { ...x, minor: '180000' } : x,
+        );
+        p.total = sum(p.parts);
+      }
+      if (a.minor !== p.parts[0]!.minor)
+        return (note(false), { status: 'invalid_input' } as never);
       const got: Receipt = {
         id: p.id,
         minor: a.minor,

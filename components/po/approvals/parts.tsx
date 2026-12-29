@@ -869,15 +869,33 @@ export function Pager({ queue, size }: { queue: Queue; size: number }) {
 
 /* ----------------------------------------------------------- calendar */
 
+/** The amount is another one than before, said until it is decided. */
+export function DueNow({ review }: { review: Review }) {
+  const { t } = useWords();
+  const { was, due } = review;
+  return was ? (
+    <Say
+      text={t.dueNow}
+      with={{ was: <Amount {...was} />, now: <Amount {...due} /> }}
+    />
+  ) : null;
+}
+
 /** Whose money the day is for. A calendar lies over the page, so it says it itself. */
-export function About({ item }: { item: Item }) {
+export function About({
+  item,
+  due,
+}: {
+  item: Item;
+  due: { minor: string; currency: string };
+}) {
   return (
     <p className="ap-about">
       <Face id={item.id} name={item.name} />
       <span>
         <bdi>{item.name}</bdi>
       </span>
-      <Amount minor={item.minor} currency={item.currency} />
+      <Amount {...due} />
     </p>
   );
 }

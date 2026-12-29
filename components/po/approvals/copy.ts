@@ -242,6 +242,7 @@ const en = {
   signedAgo: 'Signed up {n} ago',
   longest: 'Longest wait:',
   notSaved: '{day}. Not saved',
+  dueNow: 'It was {was}. Now it’s {now}.',
   recordedOn: 'Received {day}',
   noneElse: 'Nobody else is waiting',
   seeAll: (n: number) => (n === 1 ? '1 approved' : `${n} approved`),
@@ -499,6 +500,7 @@ const ar: Copy = {
   signedAgo: 'سجّل من {n}',
   longest: 'أطول انتظار:',
   notSaved: '{day}. لسه ماتسجّلش',
+  dueNow: 'كانت {was}، ودلوقتي {now}.',
   recordedOn: 'وصلت {day}',
   noneElse: 'مافيش حد تاني مستني',
   seeAll: (n) =>

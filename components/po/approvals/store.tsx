@@ -390,6 +390,16 @@ export function useReview(
   );
   const [lost, setLost] = useState(false);
   const [turn, setTurn] = useState(0);
+  /** The amount on the screen, and the only one that is ever sent. It changes when somebody asks to see it again. */
+  const [due, setDue] = useState({
+    minor: item.minor,
+    currency: item.currency,
+  });
+  /** What it was before that, if it is another one now. */
+  const [was, setWas] = useState<{ minor: string; currency: string } | null>(
+    null,
+  );
+  const renew = useRef(false);
   const [day, put] = useState<string | null>(() => {
     const f = stories.flights.get(item.id);
     return f?.from === item.tab && f.day ? f.day : draft;
@@ -437,11 +447,20 @@ export function useReview(
       if (!on || sending.current) return;
       /* What was known stays if it can't be read again, and nothing is drawn twice when nothing changed. */
       if (d) setDetail((was) => (same(was, d) ? was : d));
+      if (d && renew.current) {
+        renew.current = false;
+        const now = { minor: d.parts[0]!.minor, currency: d.currency };
+        if (now.minor !== due.minor || now.currency !== due.currency) {
+          setWas(due);
+          setDue(now);
+        }
+      }
       setLost(!d && !known);
     });
     return () => {
       on = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `due` only changes in here
   }, [stories, item.id, turn]);
 
   /* After an answer that never came, the same request must go again before anything about it may change. */
@@ -571,19 +590,19 @@ export function useReview(
 
   const approve = useCallback(async () => {
     if (!detail || !day || sending.current) return;
-    await send('approve', `${item.tab}:${day}`, day, (key) =>
+    await send('approve', `${item.tab}:${day}:${due.minor}`, day, (key) =>
       port.approve({
         id: item.id,
         key,
         /* The amount on the screen. If it is not the one that is due, this is refused. */
-        minor: item.minor,
-        currency: item.currency,
+        minor: due.minor,
+        currency: due.currency,
         day,
         confirmed: true,
         again: item.tab === 'rejected',
       }),
     );
-  }, [detail, day, port, item, send]);
+  }, [detail, day, due, port, item, send]);
 
   const reject = useCallback(async () => {
     if (sending.current) return;
@@ -599,6 +618,8 @@ export function useReview(
   return {
     detail,
     lost,
+    due,
+    was,
     /** What was sent and never answered. It stays so until an answer comes, however often it is asked for. */
     unsure,
     checking,
@@ -607,6 +628,7 @@ export function useReview(
       setLost(false);
       setTrouble(null);
       pick(null);
+      renew.current = true;
       stories.forget(item.id);
       setTurn((n) => n + 1);
     },

@@ -46,6 +46,7 @@ import {
 } from '../approvals/Hold';
 import {
   About as Whose,
+  DueNow,
   Amount,
   amountText,
   dayBits,
@@ -266,6 +267,26 @@ function Strip({ id, list }: { id: string; list: List | null }) {
   const query = listFrom((k) => params.get(k));
   const at = list?.items.findIndex((i) => i.id === id) ?? -1;
   const near = (by: number) => (at < 0 ? undefined : list!.items[at + by]);
+  const { port, stories } = useApprovals();
+  /* Past the last one here comes the first one of the next page. */
+  const beyond = (by: 1 | -1) =>
+    at >= 0 &&
+    !near(by) &&
+    (by > 0 ? list!.page * PAGE < list!.matched : list!.page > 1);
+  const crossing = useRef(false);
+  const step = async (by: 1 | -1) => {
+    if (near(by)) return go(near(by));
+    if (!beyond(by) || !query || crossing.current) return;
+    crossing.current = true;
+    const to = { ...query, page: list!.page + by };
+    const got = await port.list(to).catch(() => null);
+    crossing.current = false;
+    const who = by > 0 ? got?.list.items[0] : got?.list.items.at(-1);
+    if (!got || !who) return;
+    stories.learn(got.stories);
+    follow(who.id);
+    router.turn(reviewHref(ws, who.id, { ...to, page: got.list.page }));
+  };
   const go = (to?: Item) => {
     if (!to) return;
     follow(to.id);
@@ -285,8 +306,10 @@ function Strip({ id, list }: { id: string; list: List | null }) {
   useKeys(
     (code, e) => {
       if (e.shiftKey) return false;
-      if (code === 'KeyJ' && near(1)) return (go(near(1)), true);
-      if (code === 'KeyK' && near(-1)) return (go(near(-1)), true);
+      if (code === 'KeyJ' && (near(1) || beyond(1)))
+        return (void step(1), true);
+      if (code === 'KeyK' && (near(-1) || beyond(-1)))
+        return (void step(-1), true);
       return false;
     },
     (e) => {
@@ -316,22 +339,22 @@ function Strip({ id, list }: { id: string; list: List | null }) {
           <button
             type="button"
             className="ap-icon"
-            disabled={!near(-1)}
+            disabled={!near(-1) && !beyond(-1)}
             aria-label={t.prev}
-            data-tip={near(-1) ? t.prev : undefined}
+            data-tip={near(-1) || beyond(-1) ? t.prev : undefined}
             data-tip-key="K"
-            onClick={() => go(near(-1))}
+            onClick={() => void step(-1)}
           >
             <ChevronLeft size={18} className="dk-flip" aria-hidden />
           </button>
           <button
             type="button"
             className="ap-icon"
-            disabled={!near(1)}
+            disabled={!near(1) && !beyond(1)}
             aria-label={t.next}
-            data-tip={near(1) ? t.next : undefined}
+            data-tip={near(1) || beyond(1) ? t.next : undefined}
             data-tip-key="J"
-            onClick={() => go(near(1))}
+            onClick={() => void step(1)}
           >
             <ChevronRight size={18} className="dk-flip" aria-hidden />
           </button>
@@ -783,7 +806,7 @@ function Sheet({
     still ? 200 : 620,
   );
   const { day, asking, busy, trouble, won, locked, reconsider } = review;
-  const { unsure, checking } = review;
+  const { unsure, checking, due } = review;
   const sheet = useRef<HTMLElement>(null);
   const light = useRef<HTMLSpanElement>(null);
   const hold = useRef<HoldHandle>(null);
@@ -817,7 +840,8 @@ function Sheet({
     !trouble &&
     !asking &&
     !suspended;
-  const doubt = useDoubt(item, day, false);
+  const second = useDoubt(item, day, false);
+  const doubt = review.was ? <DueNow review={review} /> : second;
 
   /* The light of the row that was pressed becomes the light of this sheet. */
   useLayoutEffect(() => {
@@ -991,7 +1015,7 @@ function Sheet({
         </Notice>
       </section>
     );
-  const pay = <Amount minor={item.minor} currency={item.currency} />;
+  const pay = <Amount {...due} />;
   const seat =
     room === undefined ? (
       <span className="ap-bone" style={{ inlineSize: 220 }} />
@@ -1206,6 +1230,7 @@ function Sheet({
                 <Days
                   ref={days}
                   item={item}
+                  due={due}
                   signup={signupIso(item.signup)}
                   value={day}
                   open={calendar}
@@ -1318,6 +1343,7 @@ function Sheet({
           {asking || !day ? null : (
             <Statement
               item={item}
+              due={due}
               day={day}
               twin={twin}
               unknown={about === null}
@@ -1435,12 +1461,14 @@ function Sheet({
 /** Exactly what is about to go on record, right above the thing that records it. */
 function Statement({
   item,
+  due,
   day,
   twin,
   unknown,
   last,
 }: {
   item: Item;
+  due: { minor: string; currency: string };
   day: string;
   /** Said right above the button instead of what to know beforehand. */
   last: ReactNode;
@@ -1457,7 +1485,7 @@ function Statement({
         <Say
           text={c.state}
           with={{
-            amount: <b>{amountText(item.minor, item.currency)}</b>,
+            amount: <b>{amountText(due.minor, due.currency)}</b>,
             name: (
               <b>
                 <bdi>{item.name}</bdi>
@@ -1579,6 +1607,7 @@ function useToday() {
 function Days({
   ref,
   item,
+  due,
   signup,
   value,
   open,
@@ -1588,6 +1617,7 @@ function Days({
 }: {
   ref: React.Ref<HTMLDivElement>;
   item: Item;
+  due: { minor: string; currency: string };
   signup: string;
   value: string | null;
   open: boolean;
@@ -1663,7 +1693,7 @@ function Days({
           }
         >
           <div className="rv-month">
-            <Whose item={item} />
+            <Whose item={item} due={due} />
             <Month
               value={value}
               signup={signup}
