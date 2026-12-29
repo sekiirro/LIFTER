@@ -109,9 +109,12 @@
 }
 .ec-in {
   container: ec-lab / inline-size;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   block-size: 100%;
+}
+.ec-in > :is(.ec-desk, .ec-ph) {
+  flex: 1 1 0;
 }
 :is(.ec, .ec-pop, .ec-keys, .ec-sheet)
   :where(h1, h2, h3, h4, p, ul, ol, dl, dd, blockquote) {
@@ -482,12 +485,7 @@
 .ec-pane[data-pane='week'] {
   margin-inline-end: -12px;
 }
-.ec-pane[data-told] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-}
-/* Changed somewhere else: on the desk above the sheet, where the next word would be written. */
+/* Changed somewhere else: across the desk, above the week and the sheet, which stay one piece. */
 .ec-elsewhere {
   display: flex;
   flex-wrap: wrap;
@@ -496,6 +494,7 @@
   gap: 10px 20px;
   padding: 12px 16px;
   border-radius: 18px;
+  margin-block-end: 12px;
   background: color-mix(in srgb, var(--over-ink) 10%, var(--card));
 }
 .ec-elsewhere > p {
@@ -3293,9 +3292,6 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec[data-kind='phone'] {
   padding: 0;
-}
-.ec[data-kind='phone'] .ec-in {
-  grid-template-rows: minmax(0, 1fr);
 }
 .ec-clients {
   block-size: auto;

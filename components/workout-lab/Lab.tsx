@@ -33,7 +33,7 @@ import { SCENES, sceneData, type Scene } from './client';
 import { Header, PlanName, undoStep } from './Header';
 import { foldPage, foldSide, guest, onKey, onPaste } from './keys';
 import { DayMarks } from './Marks';
-import { Elsewhere, useBehind } from './Elsewhere';
+import { Elsewhere } from './Elsewhere';
 import { openLive, shelfOf, type LiveInit } from './real';
 import {
   openTemplate,
@@ -578,8 +578,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
     all = useLab((s) => s.all);
   const wanted = useLab((s) => s.wide),
     wide = review ? null : wanted;
-  const empty = useLab((s) => !s.program.days.length),
-    behind = useBehind();
+  const empty = useLab((s) => !s.program.days.length);
   const [live, setLive] = useState<Partial<Record<Pane, number>>>({});
   const [peek, setPeek] = useState<Pane | null>(null);
   const folded = focus ? { week: true, muscles: !focus.guest } : kept;
@@ -674,6 +673,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
         onLeave={onLeave}
       />
       <h1 className="sr-only">{lab.t('معمل التمارين', 'Exercise Lab')}</h1>
+      <Elsewhere />
       <div
         className="ec-desk"
         ref={root}
@@ -710,12 +710,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
             onLive={onLive}
           />
         )}
-        <div
-          className="ec-pane"
-          data-pane="page"
-          data-told={behind && !wide ? '' : undefined}
-        >
-          {!wide && <Elsewhere />}
+        <div className="ec-pane" data-pane="page">
           {wide ? (
             <PageRail />
           ) : review ? (

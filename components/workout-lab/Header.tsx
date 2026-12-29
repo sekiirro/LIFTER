@@ -119,7 +119,7 @@ export function gates(lab: Lab): Gate[] {
           };
   return [
     ...(lab.get().save === 'stale' && lab.live()?.behind(lab.get().planId)
-      ? [{ hard: true, text: whose(lab).elsewhere }]
+      ? [{ hard: true, text: t('اختار نسختك الأول', 'Choose a version first') }]
       : []),
     ...(blocked.includes('intake')
       ? [
@@ -194,18 +194,11 @@ export function SaveState() {
   const t = lab.t;
   const save = useLab((s) => s.save);
   const kept = useLab((s) => s.kept !== false);
-  const { template } = lab.get(),
-    own = whose(lab);
+  const { template } = lab.get();
   /* A template has its own word for this: TemplateState. */
   if (template && (save === 'saved' || save === 'saving')) return null;
-  /* What to do about it stands over the sheet: Elsewhere. */
-  if (save === 'stale')
-    return (
-      <span className="ec-save" data-s={save}>
-        <CloudOff size={14} aria-hidden />
-        {own.changed}
-      </span>
-    );
+  /* Said once, across the desk, with what can be done about it: Elsewhere. */
+  if (save === 'stale') return null;
   return (
     <span className="ec-save" data-s={save} role="status">
       {save === 'saved' ? (
