@@ -108,7 +108,7 @@ export function Try({
               <PartFailed
                 title={
                   locale === 'ar'
-                    ? 'شغل المدربين ماتحمّلش'
+                    ? 'شغل المدربين ماظهرش'
                     : 'Your coaches’ work didn’t load'
                 }
                 ask={async () => {

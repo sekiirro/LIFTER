@@ -30,6 +30,7 @@ export type StateWords = {
   checking: string;
   stillStopped: string;
   stillNone: string;
+  stillOff: string;
   slow: string;
   home: string;
   goBack: string;
@@ -46,13 +47,13 @@ export const stateWords: Record<Locale, StateWords> = {
       other: 'ارجع',
     },
     denied: {
-      title: 'صفحة المرتبات مش مفتوحة لحسابك',
-      body: 'المرتبات عند إدارة LIFTER. شغل المدربين هتلاقيه في الفريق.',
+      title: 'صفحة المرتبات مش متاحة لحسابك',
+      body: 'المرتبات بتديرها LIFTER. مدربينك ومتابعتهم في صفحة الفريق.',
       act: 'افتح الفريق',
       other: 'ارجع',
     },
     failed: {
-      title: 'الصفحة ماتحمّلتش',
+      title: 'الصفحة مافتحتش',
       body: 'كل اللي اتسجّل قبل كده محفوظ.',
       act: 'حاول تاني',
       other: 'الرئيسية',
@@ -72,12 +73,12 @@ export const stateWords: Record<Locale, StateWords> = {
     other: {
       title: 'الدخول للجيم ده متوقف',
       body: 'بياناته محفوظة، وإدارة LIFTER هي اللي بترجّع الدخول.',
-      act: 'افتح',
+      act: 'كمّل في',
       other: 'شوف رجع ولا لسه',
     },
     none: {
       title: 'حسابك مش مربوط بأي جيم',
-      body: 'لما LIFTER تربطه، شوف تاني من هنا.',
+      body: 'أول ما LIFTER تربطه هيفتح من هنا. ولو ليك حساب تاني، اخرج وادخل بيه.',
       act: 'شوف تاني',
       other: 'تسجيل الخروج',
     },
@@ -86,18 +87,19 @@ export const stateWords: Record<Locale, StateWords> = {
     outside: 'جرّب تاني. لو فضلت كده، ارجع للرئيسية.',
     later: '. سيبها شوية، أو كمّل من الرئيسية.',
     tried: '، آخر محاولة',
-    itself: 'وكل ما ترجع للصفحة دي هنشوف لوحدنا.',
+    itself: 'وكل ما ترجع للصفحة دي هنتأكد لوحدنا.',
     trying: 'بنحاول…',
-    still: 'لسه ماتحمّلتش',
+    still: 'لسه مافتحتش',
     back: 'النت رجع',
     moment: 'لحظة واحدة.',
     checking: 'بنشوف…',
     stillStopped: 'لسه متوقف',
     stillNone: 'لسه مش مربوط بجيم',
-    slow: 'لسه بتتحمّل، واخدة وقت أطول.',
+    stillOff: 'لسه مفيش إنترنت',
+    slow: 'لسه بتفتح، واخدة وقت أطول.',
     home: 'الرئيسية',
     goBack: 'ارجع',
-    part: 'الجزء ده ماتحمّلش',
+    part: 'الجزء ده ماظهرش',
     kept: 'اللي اتسجّل محفوظ.',
     signedIn: 'داخل باسم',
   },
@@ -110,7 +112,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     denied: {
       title: 'Salaries aren’t open to your account',
-      body: 'LIFTER’s own team handles salaries. Your coaches’ work is in Team.',
+      body: 'LIFTER’s team runs salaries. Your coaches and their follow-ups are in Team.',
       act: 'Open Team',
       other: 'Go back',
     },
@@ -135,12 +137,12 @@ export const stateWords: Record<Locale, StateWords> = {
     other: {
       title: 'Access to this gym is stopped',
       body: 'Its data is kept, and LIFTER’s team can turn access back on.',
-      act: 'Open',
+      act: 'Continue in',
       other: 'Check again',
     },
     none: {
       title: 'Your account has no gym yet',
-      body: 'Once LIFTER connects one, check again here.',
+      body: 'It opens here once LIFTER connects one. If you have another account, sign out and use that.',
       act: 'Check again',
       other: 'Sign out',
     },
@@ -157,6 +159,7 @@ export const stateWords: Record<Locale, StateWords> = {
     checking: 'Checking…',
     stillStopped: 'Still stopped',
     stillNone: 'Still no gym connected',
+    stillOff: 'Still offline',
     slow: 'Still loading. It’s taking longer than usual.',
     home: 'Home',
     goBack: 'Go back',

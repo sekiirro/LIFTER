@@ -215,8 +215,9 @@ export function StateView({
     );
   /* Nothing above the button changes after a fruitless try, so nothing moves under the finger: the answer has a line of
      its own, whose place is kept. */
-  const still =
-    kind === 'failed'
+  const still = cut
+    ? w.stillOff
+    : kind === 'failed'
       ? w.still
       : kind === 'none'
         ? w.stillNone
@@ -334,10 +335,10 @@ export function StateView({
         </div>
         {tries ? (
           <small className="sy-when">
-            {when && !cut && !joined ? (
+            {when && !joined ? (
               <strong key={times} className="sy-new">
                 {still}
-                {kind === 'failed' && times > 1 && !alone ? (
+                {kind === 'failed' && !cut && times > 1 && !alone ? (
                   w.later
                 ) : (
                   <>
