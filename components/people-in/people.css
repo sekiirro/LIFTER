@@ -1454,6 +1454,13 @@
   .pi-pay {
     padding: 14px 18px 12px;
   }
+  /* The card is narrower than the window these payments were made for. The currency stands right above. */
+  .pi-pay .rx-parts {
+    column-gap: 7px;
+  }
+  .pi-pay .rx-parts[data-many] .lrs-amount small {
+    display: none;
+  }
   /* The way on, above the keyboard and above whatever the page is showing. */
   .pi-side > .pi-act,
   .pi-sheet .pi-file > footer {
