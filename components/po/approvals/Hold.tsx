@@ -55,9 +55,46 @@ const virtual = (e: PointerEvent) =>
     !e.detail &&
     e.pointerType === 'mouse');
 
+/** Dark words or light ones: the fill moves away from them. */
+export const inkOf = (el: Element) => {
+  const [r = 255, g = 255, b = 255] = (
+    getComputedStyle(el).color.match(/[\d.]+/g) ?? []
+  ).map(Number);
+  return r + g + b < 384 ? 'dark' : 'light';
+};
+
 /** The line under the button belongs to it. Pressing something there is not pressing elsewhere. */
 const beside = (x: EventTarget | null) =>
   x instanceof Element && !!x.closest('.hd-says');
+
+/**
+ * A finger belongs to the button it came down on, as a key does. On a touch screen the browser gives the press to whatever
+ * lies under the finger when it lifts, and by then this button may have made room for another one: "Check", the next
+ * person, a link. That one was never pressed.
+ */
+function onlyHere(button: HTMLElement, pointer: number) {
+  const swallow = (e: MouseEvent) => {
+    if (button.contains(e.target as Node)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const done = () => {
+    window.removeEventListener('click', swallow, true);
+    window.removeEventListener('pointerdown', done, true);
+  };
+  const lifted = (e: PointerEvent) => {
+    if (e.pointerId !== pointer) return;
+    window.removeEventListener('pointerup', lifted, true);
+    window.removeEventListener('pointercancel', lifted, true);
+    if (e.type === 'pointercancel') return;
+    /* The press of this lift comes right behind it. Whatever goes down after it, or comes later, is a press of its own. */
+    window.addEventListener('click', swallow, true);
+    window.addEventListener('pointerdown', done, true);
+    window.setTimeout(done, 80);
+  };
+  window.addEventListener('pointerup', lifted, true);
+  window.addEventListener('pointercancel', lifted, true);
+}
 
 export function Hold({
   ref,
@@ -135,6 +172,9 @@ export function Hold({
     }
   }, []);
   const go = useCallback((next: Phase) => {
+    /* Which way the fill goes depends on the words that lie on it, and those on the colour of the gym. */
+    const el = button.current;
+    if (el && next !== 'rest') el.dataset.ink = inkOf(el);
     now.current = next;
     setPhase(next);
   }, []);
@@ -327,7 +367,9 @@ export function Hold({
     ghost.current = virtual(e.nativeEvent);
     if (e.button || !e.isPrimary || twice || ghost.current) return;
     if (now.current === 'armed') disarm();
-    if (start()) e.currentTarget.setPointerCapture(e.pointerId);
+    if (!start()) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    onlyHere(e.currentTarget, e.pointerId);
   };
   return (
     <>
@@ -406,7 +448,7 @@ export function Hold({
 }
 
 /** The seal from the journey, coming down on the answer. */
-const Stamp = ({ no }: { no: boolean }) => (
+export const Stamp = ({ no }: { no: boolean }) => (
   <svg className="hd-seal" viewBox="-19 -19 38 38" aria-hidden>
     <path d={SEAL} />
     <path

@@ -45,6 +45,8 @@ import {
   type HoldNote,
 } from '../approvals/Hold';
 import {
+  About as Whose,
+  DueNow,
   Amount,
   amountText,
   dayBits,
@@ -67,7 +69,10 @@ import {
   waitedDays,
   waitText,
   whenText,
+  Name,
+  CalendarReady,
 } from '../approvals/parts';
+import { Recheck, Unheard } from '../approvals/Recheck';
 import { useApprovals, useReview, type Outcome } from '../approvals/store';
 import { Panel } from '../deck/shared';
 import { reviewCopy, splitText } from './copy';
@@ -264,6 +269,26 @@ function Strip({ id, list }: { id: string; list: List | null }) {
   const query = listFrom((k) => params.get(k));
   const at = list?.items.findIndex((i) => i.id === id) ?? -1;
   const near = (by: number) => (at < 0 ? undefined : list!.items[at + by]);
+  const { port, stories } = useApprovals();
+  /* Past the last one here comes the first one of the next page. */
+  const beyond = (by: 1 | -1) =>
+    at >= 0 &&
+    !near(by) &&
+    (by > 0 ? list!.page * PAGE < list!.matched : list!.page > 1);
+  const crossing = useRef(false);
+  const step = async (by: 1 | -1) => {
+    if (near(by)) return go(near(by));
+    if (!beyond(by) || !query || crossing.current) return;
+    crossing.current = true;
+    const to = { ...query, page: list!.page + by };
+    const got = await port.list(to).catch(() => null);
+    crossing.current = false;
+    const who = by > 0 ? got?.list.items[0] : got?.list.items.at(-1);
+    if (!got || !who) return;
+    stories.learn(got.stories);
+    follow(who.id);
+    router.turn(reviewHref(ws, who.id, { ...to, page: got.list.page }));
+  };
   const go = (to?: Item) => {
     if (!to) return;
     follow(to.id);
@@ -283,8 +308,10 @@ function Strip({ id, list }: { id: string; list: List | null }) {
   useKeys(
     (code, e) => {
       if (e.shiftKey) return false;
-      if (code === 'KeyJ' && near(1)) return (go(near(1)), true);
-      if (code === 'KeyK' && near(-1)) return (go(near(-1)), true);
+      if (code === 'KeyJ' && (near(1) || beyond(1)))
+        return (void step(1), true);
+      if (code === 'KeyK' && (near(-1) || beyond(-1)))
+        return (void step(-1), true);
       return false;
     },
     (e) => {
@@ -314,22 +341,22 @@ function Strip({ id, list }: { id: string; list: List | null }) {
           <button
             type="button"
             className="ap-icon"
-            disabled={!near(-1)}
+            disabled={!near(-1) && !beyond(-1)}
             aria-label={t.prev}
-            data-tip={near(-1) ? t.prev : undefined}
+            data-tip={near(-1) || beyond(-1) ? t.prev : undefined}
             data-tip-key="K"
-            onClick={() => go(near(-1))}
+            onClick={() => void step(-1)}
           >
             <ChevronLeft size={18} className="dk-flip" aria-hidden />
           </button>
           <button
             type="button"
             className="ap-icon"
-            disabled={!near(1)}
+            disabled={!near(1) && !beyond(1)}
             aria-label={t.next}
-            data-tip={near(1) ? t.next : undefined}
+            data-tip={near(1) || beyond(1) ? t.next : undefined}
             data-tip-key="J"
-            onClick={() => go(near(1))}
+            onClick={() => void step(1)}
           >
             <ChevronRight size={18} className="dk-flip" aria-hidden />
           </button>
@@ -365,7 +392,7 @@ function Who({
       />
       <div>
         <h1 ref={heading} tabIndex={-1}>
-          <bdi>{name}</bdi>
+          <Name>{name}</Name>
         </h1>
         <p>
           <span className="rv-long">
@@ -423,21 +450,20 @@ function Person({
       const next: Detail =
         o.kind === 'approved'
           ? {
-              ...first,
+              ...now,
               tab: 'approved',
               receipt: o.receipt.day,
               decided: today,
-              subscription:
-                o.receipt.subscription ?? first.subscription ?? 'new',
+              subscription: o.receipt.subscription ?? now.subscription ?? 'new',
               dues: null,
             }
-          : { ...first, tab: 'rejected', decided: today };
+          : { ...now, tab: 'rejected', decided: today };
       setNow(next);
       /* What was just recorded is known, even if the person cannot be read again. */
       stories.learn([next]);
       void stories.read(item.id).then((d) => d && setNow(d));
     },
-    [stories, tell, first],
+    [stories, tell, now],
   );
   /* The answer belongs to who they were when the page asked for it. */
   const [item] = useState(() => itemOf(first, t.noName));
@@ -531,6 +557,7 @@ function Person({
           list={list}
           fromList={fromList}
           reopened={reopened}
+          onRead={setNow}
           onAgain={(d) => onAgain(d ?? now, !d)}
         />
         {tab === 'approved' ? null : (
@@ -586,7 +613,7 @@ function Facts({
     <section className="rv-facts" aria-labelledby="rv-agreed">
       <h2 id="rv-agreed">{c.agreed}</h2>
       <p className="rv-pkg">
-        <bdi>{d.pkg}</bdi>
+        <Name>{d.pkg}</Name>
       </p>
       <p className="rv-total">
         <Say
@@ -732,6 +759,7 @@ function Line({
 
 function Sheet({
   reopened,
+  onRead,
   onAgain,
   item,
   now,
@@ -746,6 +774,7 @@ function Sheet({
 }: {
   reopened: boolean;
   /** With nobody: take back the rejection just made here. */
+  onRead: (now: Detail) => void;
   onAgain: (now?: Detail) => void;
   item: Item;
   now: Detail;
@@ -761,7 +790,8 @@ function Sheet({
   fromList: boolean;
 }) {
   const { c, t, locale, shell } = useCopy();
-  const { ws, stories } = useApprovals();
+  const { ws, stories, port } = useApprovals();
+  const { ways } = port;
   const twin = !!about?.twins.length;
   const params = useSearchParams();
   const router = useGo();
@@ -780,6 +810,16 @@ function Sheet({
     still ? 200 : 620,
   );
   const { day, asking, busy, trouble, won, locked, reconsider } = review;
+  const { unsure, checking, due, detail } = review;
+  /* The plan beside this and the amount in it are always of one reading, whoever read last. */
+  useEffect(() => {
+    if (detail && !outcome) onRead(detail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when it was read, not when it was decided
+  }, [detail]);
+  useEffect(() => {
+    if (!outcome && now.tab === item.tab) review.take(now);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when the page read them again
+  }, [now]);
   const sheet = useRef<HTMLElement>(null);
   const light = useRef<HTMLSpanElement>(null);
   const hold = useRef<HoldHandle>(null);
@@ -800,9 +840,7 @@ function Sheet({
     setTopicWas(topic);
     setNote(null);
   }
-  const suspended = !!shell.workspaces.find(
-    (w) => w.id === ws && w.status === 'suspended',
-  );
+  const suspended = shell.byId.get(ws)?.status === 'suspended';
   const leaving = now.leaving || trouble === 'leaving';
   const decided = !!outcome || (now.tab !== 'pending' && !review.open);
   const deciding = !decided && !leaving;
@@ -815,7 +853,8 @@ function Sheet({
     !trouble &&
     !asking &&
     !suspended;
-  const doubt = useDoubt(item, day, false);
+  const second = useDoubt(item, day, false);
+  const doubt = review.was ? <DueNow review={review} /> : second;
 
   /* The light of the row that was pressed becomes the light of this sheet. */
   useLayoutEffect(() => {
@@ -946,7 +985,9 @@ function Sheet({
     },
     (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        if (ready) {
+        if (unsure) {
+          if (!checking) void review.check();
+        } else if (ready) {
           if (e.metaKey) hold.current?.focus();
           else hold.current?.hold('Enter');
         }
@@ -987,7 +1028,7 @@ function Sheet({
         </Notice>
       </section>
     );
-  const pay = <Amount minor={item.minor} currency={item.currency} />;
+  const pay = <Amount {...due} />;
   const seat =
     room === undefined ? (
       <span className="ap-bone" style={{ inlineSize: 220 }} />
@@ -998,12 +1039,16 @@ function Sheet({
     ) : room.used >= room.limit ? (
       <>
         {say(c.seatFull, { n: String(room.limit) })}{' '}
-        <Link
-          className="ap-link"
-          href={`${go.workspace}${go.workspace.includes('?') ? '&' : '?'}section=seats`}
-        >
-          {c.seatGo}
-        </Link>
+        {ways.seats ? (
+          <Link
+            className="ap-link"
+            href={`${go.workspace}${go.workspace.includes('?') ? '&' : '?'}section=seats`}
+          >
+            {c.seatGo}
+          </Link>
+        ) : (
+          c.seatAsk
+        )}
       </>
     ) : (
       say(c.seatRoom, { n: String(room.limit - room.used) })
@@ -1041,10 +1086,17 @@ function Sheet({
           live
         />
       ) : suspended && deciding ? (
-        <Notice title={c.suspended} body={c.suspendedSub}>
-          <Link className="ap-quiet" href={go.workspace}>
-            {c.suspendedGo}
-          </Link>
+        <Notice
+          title={c.suspended}
+          body={
+            ways.resume ? c.suspendedSub : `${c.suspendedSub} ${c.suspendedAsk}`
+          }
+        >
+          {ways.resume ? (
+            <Link className="ap-quiet" href={go.workspace}>
+              {c.suspendedGo}
+            </Link>
+          ) : null}
         </Notice>
       ) : null}
 
@@ -1147,11 +1199,14 @@ function Sheet({
                       </button>
                     </>
                   ) : coach.state === 'assigned' ? (
-                    <bdi>{coach.name}</bdi>
+                    <Name>{coach.name}</Name>
                   ) : coach.state === 'none' ? (
                     <>
                       {c.coachNone}{' '}
-                      <Link className="ap-link" href="/clients?coach=none">
+                      <Link
+                        className="ap-link"
+                        href={`/clients?workspace=${encodeURIComponent(ws)}&coach=none`}
+                      >
                         {c.coachGo}
                       </Link>
                     </>
@@ -1187,6 +1242,8 @@ function Sheet({
               {suspended ? null : (
                 <Days
                   ref={days}
+                  item={item}
+                  due={due}
                   signup={signupIso(item.signup)}
                   value={day}
                   open={calendar}
@@ -1204,15 +1261,15 @@ function Sheet({
                 <p className="rv-proof">{c.proof}</p>
               )}
             </Line>
+            {/* What may change the answer stands before it. What follows by itself comes after. */}
             <Line mark="will" label={c.sub} i={1}>
               {c.subYes}
             </Line>
-            <Line mark="will" label={c.coach} i={2}>
-              {c.coachYes}
-            </Line>
-            <Line mark={full ? 'warn' : 'will'} label={c.seat} i={3}>
-              {seat}
-            </Line>
+            {full ? (
+              <Line mark="warn" label={c.seat} i={2}>
+                {seat}
+              </Line>
+            ) : null}
           </>
         )}
       </dl>
@@ -1248,7 +1305,9 @@ function Sheet({
                   <Say
                     text={c.openPayments}
                     with={{
-                      more: <span className="rv-long">{c.openMore}</span>,
+                      more: ways.correct ? (
+                        <span className="rv-long">{c.openMore}</span>
+                      ) : null,
                     }}
                   />
                 </span>
@@ -1288,16 +1347,8 @@ function Sheet({
             </button>
           </footer>
         ) : null
-      ) : trouble ? (
+      ) : trouble && !unsure ? (
         <footer ref={foot} className="rv-foot">
-          {day && trouble === 'unavailable' ? (
-            <Statement
-              item={item}
-              day={day}
-              twin={twin}
-              unknown={about === null}
-            />
-          ) : null}
           <TroubleNote review={review} item={item} />
         </footer>
       ) : (
@@ -1305,13 +1356,18 @@ function Sheet({
           {asking || !day ? null : (
             <Statement
               item={item}
+              due={due}
               day={day}
               twin={twin}
               unknown={about === null}
+              last={unsure && !won ? <Unheard review={review} /> : null}
             />
           )}
+          {asking && unsure && !won ? <Unheard review={review} /> : null}
           <div className="rv-acts">
-            {asking ? (
+            {unsure ? (
+              <Recheck review={review} />
+            ) : asking ? (
               <Hold
                 key="no"
                 ref={hold}
@@ -1376,12 +1432,26 @@ function Sheet({
               </button>
             ) : null}
           </div>
-          <HoldSays
-            note={note}
-            no={asking}
-            onSwitch={() => hold.current?.rest()}
-          />
+          {unsure ? null : (
+            <HoldSays
+              note={note}
+              no={asking}
+              onSwitch={() => hold.current?.rest()}
+            />
+          )}
         </footer>
+      )}
+      {decided || leaving || asking ? null : (
+        <dl className="rv-lines rv-after">
+          <Line mark="will" label={c.coach} i={3}>
+            {c.coachYes}
+          </Line>
+          {full ? null : (
+            <Line mark="will" label={c.seat} i={4}>
+              {seat}
+            </Line>
+          )}
+        </dl>
       )}
       <KeySheet
         open={help}
@@ -1404,28 +1474,34 @@ function Sheet({
 /** Exactly what is about to go on record, right above the thing that records it. */
 function Statement({
   item,
+  due,
   day,
   twin,
   unknown,
+  last,
 }: {
   item: Item;
+  due: { minor: string; currency: string };
   day: string;
+  /** Said right above the button instead of what to know beforehand. */
+  last: ReactNode;
   /** Nobody could check the names. Silence would look like there is no one else. */
   unknown: boolean;
   /** Someone else has this name, so say which one this is. */
   twin: boolean;
 }) {
   const { c, locale } = useCopy();
+  const { ways } = useApprovals().port;
   return (
-    <p className="rv-state" role="status">
+    <div className="rv-state" role="status">
       <span key={day}>
         <Say
           text={c.state}
           with={{
-            amount: <b>{amountText(item.minor, item.currency)}</b>,
+            amount: <b>{amountText(due.minor, due.currency)}</b>,
             name: (
               <b>
-                <bdi>{item.name}</bdi>
+                <Name>{item.name}</Name>
               </b>
             ),
             when: <b>{whenText(day, locale, true)}</b>,
@@ -1449,8 +1525,8 @@ function Statement({
           <span>{c.twinLost}</span>
         </span>
       ) : null}
-      <small>{c.history}</small>
-    </p>
+      {last ?? <small>{ways.correct ? c.history : c.final}</small>}
+    </div>
   );
 }
 
@@ -1543,6 +1619,8 @@ function useToday() {
 /** The likely days one press away, every other day two. None is chosen for you. */
 function Days({
   ref,
+  item,
+  due,
   signup,
   value,
   open,
@@ -1551,6 +1629,8 @@ function Days({
   onPick,
 }: {
   ref: React.Ref<HTMLDivElement>;
+  item: Item;
+  due: { minor: string; currency: string };
   signup: string;
   value: string | null;
   open: boolean;
@@ -1589,6 +1669,7 @@ function Days({
   };
   return (
     <div className="rv-when">
+      <CalendarReady item={item} />
       <h3 id="rv-ask">{c.ask}</h3>
       <div
         ref={ref}
@@ -1615,7 +1696,7 @@ function Days({
           onOpenChange={setOpen}
           label={t.calendar}
           align="end"
-          className="ap-pop rv-cal"
+          className="ap-pop ap-cal rv-cal"
           trigger={
             <button type="button" aria-pressed={!!other} disabled={off}>
               <b>{c.another}</b>
@@ -1626,6 +1707,7 @@ function Days({
           }
         >
           <div className="rv-month">
+            <Whose item={item} due={due} />
             <Month
               value={value}
               signup={signup}

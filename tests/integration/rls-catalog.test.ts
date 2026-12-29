@@ -721,6 +721,7 @@ describe('tenancy security catalog (T007)', () => {
           'registration_approval_story',
           // Spellings of one name, for the Registration review page.
           'registration_name_key',
+          'registration_review_facts', // 20270330003000
           // Seats are taken when a subscription starts.
           'workspace_client_room',
           'guard_subscription_start_seat',
@@ -1433,6 +1434,7 @@ describe('tenancy security catalog (T007)', () => {
             ![
               'registration_approval_story',
               'registration_name_key',
+              'registration_review_facts', // 20270330003000
               'workspace_client_room',
               'guard_subscription_start_seat',
               'guard_registration_link_room',

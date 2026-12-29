@@ -209,39 +209,6 @@ describe('structural contracts', () => {
 
 /* ---------- D02-005 / F01-003 / F02-*: token contrast ---------- */
 describe('text token contrast (WCAG 1.4.3)', () => {
-  const studio = read('components/approvals/studio/studio.css');
-  const token = (block: string, name: string) =>
-    new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(
-      block,
-    )?.[1] as `#${string}`;
-  const light = studio.slice(
-    studio.indexOf('--text:'),
-    studio.indexOf('--text:') + 400,
-  );
-  const darkStart = studio.indexOf("data-theme='dark']");
-  const dark = studio.slice(
-    studio.indexOf('--text:', darkStart),
-    studio.indexOf('--text:', darkStart) + 400,
-  );
-
-  it('approvals studio light text2/text3 pass on the tab pill, filter and panel surfaces', () => {
-    for (const bg of ['#e3e3e5', '#f0f0f2', '#ffffff'] as const) {
-      expect(contrastRatio(token(light, 'text2'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-      expect(contrastRatio(token(light, 'text3'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-    }
-  });
-
-  it('approvals studio dark text3 passes on panel surfaces', () => {
-    for (const bg of ['#161618', '#1a1a1b'] as const)
-      expect(contrastRatio(token(dark, 'text3'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-  });
-
   it('app --text3 passes on revenue radio surfaces in both themes', () => {
     const m = /--text3: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/i.exec(
       read('app/globals.css'),

@@ -4,7 +4,13 @@
  * The Arrival. The money already came; what is missing is the day. A person opens where they stand in the list, their
  * payment comes down from their row, and you put it on the day it came.
  */
-import { ChevronDown, ChevronRight, ChevronUp, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  X,
+} from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -20,7 +26,6 @@ import {
   queryFrom,
   type Item,
 } from '../../../lib/platform-owner/registration-approvals';
-import { useDeckContext } from '../deck/context';
 import { PHONE, useFlow, useMedia } from './flow';
 import {
   Amount,
@@ -44,12 +49,16 @@ import {
   useWords,
   Wait,
   whenText,
+  Name,
+  CalendarReady,
 } from './parts';
+import { Stamp } from './Hold';
 import { Review } from './Review';
 import {
   putAddress,
   useApprovals,
   useQueue,
+  type Flight,
   type Queue,
   type Row,
 } from './store';
@@ -134,6 +143,13 @@ export function Arrival({ find }: { find: string | null }) {
     [shown, queue, draft],
   );
 
+  /* Somebody may have been read again since the list was. The row then says the same amount as their card. */
+  const asKnown = (item: Item): Item => {
+    const pay = stories.get(item.id)?.parts[0];
+    return pay && pay.minor !== item.minor
+      ? { ...item, minor: pay.minor }
+      : item;
+  };
   const left = rows.filter((r) => !r.outcome);
   const at = left.findIndex((r) => r.item.id === shown);
   const after = (id: string) => {
@@ -143,10 +159,29 @@ export function Arrival({ find }: { find: string | null }) {
       rows.slice(0, Math.max(0, i)).find((r) => !r.outcome)
     )?.item;
   };
+  const pages = Math.ceil((data?.matched ?? 0) / PAGE);
+  const beyond = (by: 1 | -1) =>
+    !!data && (by > 0 ? data.page < pages : data.page > 1);
+  /** On the way over the end of a page: who to open there. */
+  const edge = useRef<{ page: number; first: boolean } | null>(null);
   const step = (by: 1 | -1) => {
     const to = left[at + by];
-    if (to) show(to.item.id);
+    if (to) return show(to.item.id);
+    if (at < 0 || busy.current || !beyond(by)) return;
+    edge.current = { page: data!.page + by, first: by > 0 };
+    setOpen(null);
+    ask({ page: data!.page + by });
   };
+  useEffect(() => {
+    const to = edge.current;
+    if (!to) return;
+    /* Something else was asked for since. */
+    if (query.page !== to.page) return void (edge.current = null);
+    if (data?.page !== to.page) return;
+    edge.current = null;
+    const who = to.first ? data.items[0] : data.items.at(-1);
+    if (who) show(who.id);
+  }, [data, query.page, show]);
   /* Between closed rows the arrows move focus; a day under the hand keeps its own arrows. */
   const walk = (by: 1 | -1) => {
     if (shown) return step(by);
@@ -172,12 +207,12 @@ export function Arrival({ find }: { find: string | null }) {
 
   /* The shell heard of someone new, or that someone was decided elsewhere. The list follows, unless a person is open or was
      just decided: nothing moves while it is being used. */
-  const news = useDeckContext();
-  const waits = news?.decisions.find(
-    (d) => d.kind === 'registration' && d.workspaceId === ws,
-  )?.quantity;
-  const heard = news?.asOf ?? null;
+  const waits = shell.waitingOn('approvals');
+  const heard = shell.asOf;
   const known = data?.totals.pending;
+  /* On the platform a workspace has one of LIFTER's finishes. In its own frame it has its own colour, from the page. */
+  const gym = shell.byId.get(ws);
+  const finish = gym?.look ? undefined : gym?.finish;
   const { busy: reading, refresh } = queue;
   const followed = useRef<number | null>(null);
   useEffect(() => {
@@ -187,7 +222,8 @@ export function Arrival({ find }: { find: string | null }) {
       reading ||
       shown ||
       kept ||
-      (waits ?? 0) === known ||
+      waits === null ||
+      waits === known ||
       heard <= (data?.at ?? 0) ||
       followed.current === heard
     )
@@ -234,6 +270,7 @@ export function Arrival({ find }: { find: string | null }) {
 
   return (
     <main className="ap ar" data-tab={query.tab}>
+      {query.tab === 'pending' ? <CalendarReady item={left[0]?.item} /> : null}
       <Head
         queue={queue}
         mark={<ArrivalMark />}
@@ -268,9 +305,7 @@ export function Arrival({ find }: { find: string | null }) {
                   data-open={on || undefined}
                   data-leaving={(!on && leaving === id) || undefined}
                   data-done={r.outcome ? r.outcome.kind : undefined}
-                  data-finish={
-                    shell.workspaces.find((w) => w.id === ws)?.finish
-                  }
+                  data-finish={finish}
                 >
                   <span className="ar-plate" aria-hidden />
                   {r.outcome ? (
@@ -282,10 +317,11 @@ export function Arrival({ find }: { find: string | null }) {
                     />
                   ) : (
                     <Line
-                      item={r.item}
+                      item={asKnown(r.item)}
                       twin={twin(r.item)}
                       open={on}
                       draft={drafts[id] ?? null}
+                      unheard={stories.flights.get(id)}
                       onPress={() => show(on ? null : id)}
                       onNear={() => {
                         if (!stories.get(id)) void stories.read(id);
@@ -299,8 +335,8 @@ export function Arrival({ find }: { find: string | null }) {
                             ? [(data.page - 1) * PAGE + at + 1, data.matched]
                             : null
                         }
-                        first={at <= 0}
-                        last={at === left.length - 1}
+                        first={at <= 0 && !beyond(-1)}
+                        last={at === left.length - 1 && !beyond(1)}
                         onStep={step}
                         onClose={() => show(null)}
                       />
@@ -308,7 +344,7 @@ export function Arrival({ find }: { find: string | null }) {
                   )}
                   {on || leaving === id ? (
                     <Review
-                      item={r.item}
+                      item={asKnown(r.item)}
                       twin={twin(r.item)}
                       phone={phone}
                       folding={!on}
@@ -425,6 +461,7 @@ function Line({
   twin,
   open,
   draft,
+  unheard,
   onPress,
   onNear,
   children,
@@ -433,12 +470,24 @@ function Line({
   twin: boolean;
   open: boolean;
   draft: string | null;
+  /** Something was sent for them. Without an answer nobody may call it unsaved. */
+  unheard: Flight | undefined;
   onPress: () => void;
   onNear: () => void;
   children: ReactNode;
 }) {
   const { t, locale } = useWords();
   const pending = item.tab === 'pending';
+  const lost = unheard?.unheard && unheard.from === item.tab;
+  const note = open
+    ? null
+    : lost
+      ? unheard.what === 'approve'
+        ? t.unheardYes
+        : t.unheardNo
+      : draft
+        ? say(t.notSaved, { day: shortDay(draft, locale, t) })
+        : null;
   const sub =
     open || twin
       ? say(t.signedTip, { when: twinText(item.signup, locale) })
@@ -448,7 +497,7 @@ function Line({
       <button
         type="button"
         className="ar-row"
-        data-note={(draft && !open) || undefined}
+        data-note={!!note || undefined}
         aria-expanded={open}
         aria-controls={open ? `r-${item.id}` : undefined}
         onClick={onPress}
@@ -459,11 +508,11 @@ function Line({
         <span className="ar-person">
           <Face id={item.id} name={item.name} />
           <span className="ar-who" data-twin={(twin && !open) || undefined}>
-            <bdi data-name id={`t-${item.id}`}>
+            <Name data-name id={`t-${item.id}`}>
               {item.name}
-            </bdi>
+            </Name>
             <small className="ar-with">
-              <bdi>{item.pkg}</bdi>
+              <Name>{item.pkg}</Name>
               {pending ? <Wait at={item.signup} /> : null}
             </small>
             {sub ? (
@@ -473,7 +522,7 @@ function Line({
             ) : null}
           </span>
         </span>
-        <bdi className="ar-pkg">{item.pkg}</bdi>
+        <Name className="ar-pkg">{item.pkg}</Name>
         <span className="ar-pay">
           <span className="ar-num" data-pay>
             <Amount minor={item.minor} currency={item.currency} />
@@ -487,9 +536,9 @@ function Line({
           )}
         </span>
         <ChevronDown size={16} aria-hidden />
-        {draft && !open ? (
-          <small className="ar-note">
-            {say(t.notSaved, { day: shortDay(draft, locale, t) })}
+        {note ? (
+          <small className="ar-note" data-lost={lost || undefined}>
+            {note}
           </small>
         ) : null}
         <span className="sr-only">
@@ -609,17 +658,19 @@ function Done({
   return (
     <div className="ar-line ar-done" ref={main} tabIndex={-1}>
       <div className="ar-row">
-        <Face
-          id={row.item.id}
-          name={name}
-          badge={
-            o.kind === 'approved'
-              ? 'yes'
-              : o.kind === 'rejected'
-                ? 'no'
-                : 'other'
-          }
-        />
+        {o.kind === 'taken' ? (
+          <span className="ar-seal" data-other aria-hidden>
+            <AlertTriangle size={20} />
+          </span>
+        ) : (
+          <span
+            className="ar-seal"
+            data-no={o.kind === 'rejected' || undefined}
+            aria-hidden
+          >
+            <Stamp no={o.kind === 'rejected'} />
+          </span>
+        )}
         <p role="status" className="ar-who">
           <b>
             <Say

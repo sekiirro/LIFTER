@@ -126,7 +126,7 @@ returns jsonb language plpgsql volatile security definer set search_path = '' as
 declare got jsonb; sub public.subscriptions%rowtype;
 begin
   if auth.uid() is null or p_workspace is null or not coalesce(app_private.f12_u5_authorized(p_workspace, 'record_payment'), false) then
-    return jsonb_build_object('status', 'not_permitted');
+    raise exception 'not_permitted' using errcode = '42501';
   end if;
   select * into sub from public.subscriptions x where x.workspace_id = p_workspace and x.id = p_subscription;
   if not found then return jsonb_build_object('status', 'not_found'); end if;

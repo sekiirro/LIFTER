@@ -123,7 +123,7 @@ declare
   earlier boolean;
   answer jsonb;
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   oldest := (this_month - interval '24 months')::date;
   if not isfinite(m) or extract(day from m) <> 1 or m > this_month or m < oldest then
     return jsonb_build_object('status', 'invalid_input');
@@ -197,7 +197,7 @@ declare
   this_month date := date_trunc('month', (statement_timestamp() at time zone 'Africa/Cairo')::date)::date;
   answer jsonb;
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   with sums as materialized (
     select date_trunc('month', l.day::timestamp)::date as mon, sum(l.egp) as net, sum(-l.egp) filter (where l.kind = 'back') as back
     from app_private.money_lines(p_workspace, (this_month - interval '24 months')::date, (this_month + interval '1 month')::date) l
@@ -219,7 +219,7 @@ declare
   needle text := app_private.wo_money_needle(left(p_search, 80));
   answer jsonb;
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   if p_month is null or not isfinite(p_month) or extract(day from p_month) <> 1 or (p_day is not null and p_day not between 1 and 31)
     or p_page is null or p_page not between 1 and 10000 or p_size is null or p_size not between 1 and 50 then
     return jsonb_build_object('status', 'invalid_input');
@@ -316,7 +316,7 @@ create function public.wo_money_open(p_workspace uuid)
 returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
 declare today date := (statement_timestamp() at time zone 'Africa/Cairo')::date; answer jsonb; shown uuid[];
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   with open_rows as materialized (
     select o.*, row_number() over (partition by o.kind order by case when o.kind = 'undated' then null else o.due_on end, o.began desc, o.id) as rn
     from app_private.wo_money_open_rows(p_workspace) o
@@ -338,7 +338,7 @@ create function public.wo_money_open_page(p_workspace uuid, p_kind text, p_searc
 returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
 declare needle text := app_private.wo_money_needle(left(p_search, 80)); answer jsonb; shown uuid[];
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   if p_kind is null or p_kind not in ('late', 'coming', 'undated') or p_page is null or p_page not between 1 and 10000
     or p_size is null or p_size not between 1 and 50 then return jsonb_build_object('status', 'invalid_input'); end if;
   with matched as materialized (
@@ -362,7 +362,7 @@ declare
   today date := (statement_timestamp() at time zone 'Africa/Cairo')::date;
   sub uuid; ob uuid; the_plan uuid; s public.subscriptions%rowtype; c public.clients%rowtype; state jsonb; steps jsonb; ups jsonb;
 begin
-  if not app_private.wo_money_allowed(p_workspace) then return jsonb_build_object('status', 'not_permitted'); end if;
+  if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   select i.subscription_id, i.id into sub, ob from public.subscription_installments i where i.workspace_id = p_workspace and i.id = p_id;
   if sub is null then select e.subscription_id, e.obligation_id into sub, ob from public.payment_events e where e.workspace_id = p_workspace and e.id = p_id; end if;
   if sub is null then select a.subscription_id, a.obligation_id into sub, ob from public.refund_allocation_events a where a.workspace_id = p_workspace and a.id = p_id; end if;

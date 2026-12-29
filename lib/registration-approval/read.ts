@@ -605,40 +605,6 @@ export async function readSubscriptionCommission(
   };
 }
 
-export type InboxSort = 'newest' | 'oldest' | 'payment_low' | 'payment_high';
-export type InboxStatus = 'pending-approval' | 'approved' | 'rejected';
-
-export type InboxQuery = {
-  workspaceId: string;
-  status: InboxStatus;
-  search: string;
-  packageName: string | null;
-  currency: string | null;
-  sort: InboxSort;
-  page: number;
-};
-
-export type InboxItem = {
-  client_id: string;
-  name: string;
-  signup_time: string;
-  approval_state: string;
-  package_name: string;
-  first_amount_minor: string;
-  currency: string;
-};
-
-export type InboxData = {
-  status: 'ok';
-  page: number;
-  matched: number;
-  totals: ApprovalQueueTotals;
-  packages: string[];
-  currencies: string[];
-  pending_first_payments: { currency: string; amount_minor: string }[];
-  items: InboxItem[];
-};
-
 export type DetailData = {
   client_id: string;
   name: string;
@@ -661,69 +627,13 @@ export type DetailData = {
   }[];
 };
 
-const INBOX_KEYS = [
-  'workspaceId',
-  'status',
-  'search',
-  'packageName',
-  'currency',
-  'sort',
-  'page',
-];
-
-function inboxFailure(data: unknown): ReadFailure {
+function detailFailure(data: unknown): ReadFailure {
   return {
     status:
       object(data) && data.status === 'not_permitted'
         ? 'not_permitted'
         : 'unavailable',
   };
-}
-
-export async function readRegistrationApprovalInbox(
-  input: unknown,
-): Promise<InboxData | ReadFailure> {
-  if (
-    !object(input) ||
-    !uuid(input.workspaceId) ||
-    Object.keys(input).some((key) => !INBOX_KEYS.includes(key)) ||
-    !['pending-approval', 'approved', 'rejected'].includes(
-      input.status as string,
-    ) ||
-    !['newest', 'oldest', 'payment_low', 'payment_high'].includes(
-      input.sort as string,
-    ) ||
-    typeof input.search !== 'string' ||
-    input.search.length > 200 ||
-    !(input.packageName === null || typeof input.packageName === 'string') ||
-    !(input.currency === null || typeof input.currency === 'string') ||
-    !Number.isSafeInteger(input.page) ||
-    Number(input.page) < 1
-  )
-    return { status: 'unavailable' };
-  const data = await callReader(
-    'registration_approval_inbox',
-    {
-      workspace_id: input.workspaceId,
-      status_filter: input.status,
-      search: input.search,
-      package_filter: input.packageName,
-      currency_filter: input.currency,
-      sort: input.sort,
-      page_number: input.page,
-    },
-    input.workspaceId,
-    'approve_registration',
-    true,
-  );
-  if (
-    !object(data) ||
-    data.status !== 'ok' ||
-    !Array.isArray(data.items) ||
-    !object(data.totals)
-  )
-    return inboxFailure(data);
-  return data as unknown as InboxData;
 }
 
 export async function readRegistrationApprovalDetail(
@@ -744,7 +654,7 @@ export async function readRegistrationApprovalDetail(
     true,
   );
   if (!object(data) || data.status !== 'ok' || !object(data.item))
-    return inboxFailure(data);
+    return detailFailure(data);
   // The record page reads through the link-based review RPC.
   const record = await readRegistrationApprovalReview(input);
   return {

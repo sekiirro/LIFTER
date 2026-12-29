@@ -54,6 +54,19 @@ async function ask(
   await tx`reset role`;
   return row!.v as Raw;
 }
+/** Inside the transaction, so that what follows a refusal still runs. */
+const refused = async (tx: TransactionSql, body: () => Promise<unknown>) => {
+  let code = '',
+    message = '';
+  try {
+    await tx.savepoint(async () => {
+      await body();
+    });
+  } catch (e) {
+    ({ code, message } = e as { code: string; message: string });
+  }
+  return `${code} ${message}`;
+};
 const as = (user: string | null, name: string, args: Raw) =>
   db.begin((tx) => ask(tx, user, name, args));
 const wo = (name: string, args: Raw = {}) =>
@@ -138,26 +151,24 @@ const reads = (): [string, Raw][] => [
 
 describe('who may read a gym’s money', () => {
   it('answers its owner, and nobody else at the gym or outside it', async () => {
-    const other = await as(f.woA.userId, 'wo_money_month', {
-      p_workspace: f.wsB.id,
-      p_month: first,
-    });
-    expect(other).toEqual({ status: 'not_permitted' });
+    await expect(
+      as(f.woA.userId, 'wo_money_month', {
+        p_workspace: f.wsB.id,
+        p_month: first,
+      }),
+    ).rejects.toMatchObject({ code: '42501' });
     for (const [name, args] of reads()) {
       expect(await wo(name, args), name).toMatchObject({ status: 'ok' });
       for (const user of [
         f.salesA.userId,
         f.trainerA.userId,
         f.trainerB.userId,
+        null,
       ])
-        expect(
-          await as(user, name, { p_workspace: ws, ...args }),
+        await expect(
+          as(user, name, { p_workspace: ws, ...args }),
           name,
-        ).toEqual({ status: 'not_permitted' });
-      await expect(
-        as(null, name, { p_workspace: ws, ...args }),
-        name,
-      ).rejects.toMatchObject({ code: '42501' });
+        ).rejects.toMatchObject({ code: '42501' });
     }
   });
   it('stops answering an owner who no longer has the gym', async () => {
@@ -170,9 +181,11 @@ describe('who may read a gym’s money', () => {
         ['staff_upgrade_options', { p_subscription: made[0]! }] as const,
       ])
         expect(
-          await ask(tx, f.woA.userId, name, { p_workspace: ws, ...args }),
+          await refused(tx, () =>
+            ask(tx, f.woA.userId, name, { p_workspace: ws, ...args }),
+          ),
           name,
-        ).toEqual({ status: 'not_permitted' });
+        ).toMatch(/^42501/);
     });
   });
   it('doesn’t find a client of another gym', async () => {
@@ -442,19 +455,6 @@ describe('moving to a bigger package', () => {
     (
       await tx`select count(*)::int as n from public.subscription_upgrades where subscription_id = ${p.sid}`
     )[0]!.n as number;
-  /** Inside the transaction, so that what follows a refusal still runs. */
-  const refused = async (tx: TransactionSql, body: () => Promise<unknown>) => {
-    let code = '',
-      message = '';
-    try {
-      await tx.savepoint(async () => {
-        await body();
-      });
-    } catch (e) {
-      ({ code, message } = e as { code: string; message: string });
-    }
-    return `${code} ${message}`;
-  };
   const paid = async (tx: TransactionSql) => {
     await activate(tx, g, p);
     for (const seq of [2, 3])
@@ -480,7 +480,7 @@ describe('moving to a bigger package', () => {
         ]);
       }
       for (const user of [g.trainerA.userId, g.trainerB.userId]) {
-        expect(await options(tx, user)).toEqual({ status: 'not_permitted' });
+        expect(await refused(tx, () => options(tx, user))).toMatch(/^42501/);
         expect(await refused(tx, () => move(tx, user))).toMatch(/^42501/);
       }
       expect(await refused(tx, () => options(tx, null))).toMatch(/^42501/);

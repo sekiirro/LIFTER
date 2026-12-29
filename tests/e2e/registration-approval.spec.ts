@@ -68,7 +68,7 @@ async function signIn(
   );
 }
 
-/** The Platform Owner decides by holding the button until it fills. */
+/** Whoever decides holds the button until it fills. */
 async function holdToDecide(page: Page) {
   const button = page.locator('.rv-acts .hd');
   await button.scrollIntoViewIfNeeded();
@@ -240,6 +240,72 @@ test('platform owner approves, observes the pre-activation collection guard, and
   } finally {
     await workspaceOwnerContext.close();
   }
+});
+
+test('gym owner decides on the same page; an answer that got lost, a reload and a second press still record one payment', async ({
+  page,
+  context: browserContext,
+}) => {
+  test.setTimeout(120_000);
+  test.skip(
+    !process.env.DB_URL && !process.env.SUPABASE_DB_URL,
+    'Requires the disposable Stack A fixture.',
+  );
+  const fixture = await createPendingClient([
+    { seq: 1, amount_minor: '400', due_offset_days: 0 },
+    { seq: 2, amount_minor: '800', due_offset_days: 30 },
+  ]);
+  const ws = encodeURIComponent(fixture.context.wsA.id);
+  await signIn(browserContext, fixture.context.woA.client);
+  await browserContext.addCookies([
+    { name: LOCALE_COOKIE, value: 'en', url: origin },
+  ]);
+  const keys: string[] = [];
+  let lose = true;
+  await page.route('**/registration-approvals/**', async (route) => {
+    const body = route.request().postData() ?? '';
+    const key = /"key":"([^"]+)"/.exec(body)?.[1];
+    if (key && body.includes('"day"')) {
+      keys.push(key);
+      if (lose) {
+        lose = false;
+        /* The server hears it. Its answer never comes back. */
+        await route.fetch();
+        return route.abort('connectionreset');
+      }
+    }
+    return route.continue();
+  });
+  await page.goto(
+    `/registration-approvals/${fixture.target.id}?workspace=${ws}`,
+  );
+  await expect(page.locator('.rv-days button').first()).toBeEnabled();
+  await page.locator('.rv-days button').first().click();
+  await holdToDecide(page);
+  const check = page.getByRole('button', { name: 'Check if it was recorded' });
+  await expect(check).toBeVisible();
+  await check.click();
+  await expect(page.locator('.rv-sheet[data-face="yes"]')).toBeVisible();
+  expect(new Set(keys).size).toBe(1);
+  expect(keys).toHaveLength(2);
+  /* Only LIFTER corrects a payment, so nothing here offers it. */
+  await page.reload();
+  await expect(page.locator('.rv-sheet[data-face="yes"]')).toBeVisible();
+  await expect(page.getByText(/correct/i)).toHaveCount(0);
+  const db = sql();
+  try {
+    const [n] = await db`select count(*)::int as n from public.payment_events e
+      join public.subscriptions s on s.id = e.subscription_id where s.client_id = ${fixture.target.id}`;
+    expect(n!.n).toBe(1);
+  } finally {
+    await db.end();
+  }
+  /* Somebody who owns another gym finds nothing here. */
+  await signIn(browserContext, fixture.context.actors.woB.client);
+  const denied = await page.goto(
+    `/registration-approvals/${fixture.target.id}?workspace=${ws}`,
+  );
+  expect(denied?.status()).toBe(404);
 });
 
 test('client status updates after PO rejection and reconsideration without signing in again', async ({

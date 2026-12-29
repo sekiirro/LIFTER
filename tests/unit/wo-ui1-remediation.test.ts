@@ -33,8 +33,12 @@ describe('UI-1 Arabic copy', () => {
     ])
       expect(read(file), file).not.toMatch(/الفورمز|فورمات|فورم(?! الدخول)/);
   });
-  it('uses Western digits in approvals studio copy', () => {
-    expect(read('components/approvals/studio/copy.ts')).not.toMatch(/[٠-٩۰-۹]/);
+  it('uses Western digits in approvals copy', () => {
+    for (const file of [
+      'components/po/approvals/copy.ts',
+      'components/po/approval-detail/copy.ts',
+    ])
+      expect(read(file), file).not.toMatch(/[٠-٩۰-۹]/);
   });
   it('phone placeholder is an example number, per-field duplicate copy exists', () => {
     expect(s93P19wEn['s93.add.phonePlaceholder']).toBe('e.g. 010 1234 5678');
