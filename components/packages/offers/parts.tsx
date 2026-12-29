@@ -1,7 +1,14 @@
 'use client';
 
 /** The title, LIFTER's share, and the empty page. */
-import { LockKeyhole, PackageOpen, X } from 'lucide-react';
+import {
+  CloudOff,
+  LockKeyhole,
+  PackageOpen,
+  RotateCw,
+  Unlink,
+  X,
+} from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { shareOf, type Locale } from './model';
 import type { Desk } from './shelf';
@@ -22,7 +29,8 @@ export function Head({
   t,
   children,
 }: {
-  desk: Desk;
+  /** Absent when there is no price list to choose from. */
+  desk?: Desk;
   t: Words;
   children?: ReactNode;
 }) {
@@ -32,7 +40,7 @@ export function Head({
       <h1 tabIndex={-1}>{t.title}</h1>
       <div className="of-head-end">
         {children}
-        {desk.lists.length > 1 ? (
+        {desk && desk.lists.length > 1 ? (
           <div
             className="of-lists"
             role="group"
@@ -143,13 +151,63 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
   );
 }
 
-export const Empty = ({ l }: { l: Locale }) => {
+export const Empty = ({ l, off }: { l: Locale; off?: boolean }) => {
   const t = wordsFor(l);
   return (
     <div className="of-empty">
-      <PackageOpen size={28} aria-hidden />
-      <h2>{t.empty}</h2>
-      <p>{t.emptyWhy}</p>
+      {off ? (
+        <Unlink size={28} aria-hidden />
+      ) : (
+        <PackageOpen size={28} aria-hidden />
+      )}
+      <h2>{off ? t.off : t.empty}</h2>
+      <p>{off ? t.offWhy : t.emptyWhy}</p>
     </div>
   );
 };
+/** The page couldn't be read. Nothing is known, so nothing is said about packages. */
+export const Unread = ({
+  l,
+  busy,
+  onAgain,
+}: {
+  l: Locale;
+  busy: boolean;
+  onAgain: () => void;
+}) => {
+  const t = wordsFor(l);
+  return (
+    <div className="of-empty" role="alert">
+      <CloudOff size={28} aria-hidden />
+      <h2>{t.unread}</h2>
+      <p>{t.unreadWhy}</p>
+      <button
+        type="button"
+        className="of-again"
+        aria-disabled={busy || undefined}
+        onClick={() => !busy && onAgain()}
+      >
+        <RotateCw size={17} aria-hidden data-busy={busy || undefined} />
+        {busy ? t.asking : t.again}
+      </button>
+    </div>
+  );
+};
+/** The page while its first answer is on the way: its own shapes, no invented figure. */
+export const Waiting = ({ l }: { l: Locale }) => (
+  <main className="of" aria-busy>
+    <header className="of-head">
+      <Mark />
+      <h1>{wordsFor(l).title}</h1>
+    </header>
+    <p role="status" className="sr-only">
+      {wordsFor(l).asking}
+    </p>
+    <div className="of-wait" aria-hidden>
+      <i />
+      <i />
+      <i />
+      <i />
+    </div>
+  </main>
+);

@@ -30,7 +30,8 @@ export type Shelf = {
 export type List = { key: string; market: Offer['market']; currency: string };
 
 export const LEVELS: Level[] = [1, 2, 3];
-export const listKey = (o: Offer) => `${o.market}|${o.currency}`;
+export const listKey = (o: Pick<Offer, 'market' | 'currency'>) =>
+  `${o.market}|${o.currency}`;
 export function listsOf(offers: Offer[]): List[] {
   const all = new Map<string, List>();
   for (const o of offers)

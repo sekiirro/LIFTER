@@ -72,6 +72,13 @@ const ar = {
     `${o.name}، ${arLength(o)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
   emptyWhy: 'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتلاقيها هنا.',
+  off: 'روابط التسجيل مقفولة هنا',
+  offWhy:
+    'LIFTER قفلتها للجيم ده، والباقات بتظهر معاها. الروابط اللي اتبعتت شغالة لحد ميعادها.',
+  unread: 'الباقات ما اتقرتش',
+  unreadWhy: 'الاتصال قطع أو فيه عطل. جرّب تاني كمان شوية.',
+  again: 'جرّب تاني',
+  asking: 'بنقرا الباقات',
   linkIs: 'الرابط للباقة دي',
   heldTo: 'بتقارنها بـ',
   makeIt: 'خلّي الرابط ليها',
@@ -120,6 +127,14 @@ const en: typeof ar = {
   empty: 'No packages on sale yet',
   emptyWhy:
     'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
+  off: 'Registration links are off here',
+  offWhy:
+    'LIFTER switched them off for this gym, and the packages go with them. Links already sent keep working until they expire.',
+  unread: 'The packages couldn’t be read',
+  unreadWhy:
+    'The connection broke or something is down. Try again in a moment.',
+  again: 'Try again',
+  asking: 'Reading the packages',
   linkIs: 'The link is for this one',
   heldTo: 'Compared with',
   makeIt: 'Link this one instead',

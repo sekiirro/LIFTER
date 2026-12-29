@@ -6,16 +6,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { OwnerFixtures } from '../../../po/deck-showcase/OwnerFixtures';
 import { useDeckContext } from '../../../po/deck/context';
 import { SampleLinks } from '../../../po/links/showcase/SampleLinks';
-import { Chooser } from '../Chooser';
-import { Gets } from '../Gets';
-import { Empty, Head, Share } from '../parts';
+import { OffersPage } from '../OffersPage';
 import { later, shelfFor, type Case } from '../sample';
-import { useOfferKeys } from '../keys';
-import type { Offer } from '../model';
-import { useShelf } from '../shelf';
-import { Stage } from '../Stage';
-import { wordsFor } from '../words';
-import '../offers.css';
 
 export type Look = 'talk';
 
@@ -80,44 +72,20 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
     with: q.get('with') ?? undefined,
     at: q.get('at') ?? undefined,
   }));
-  const desk = useShelf(shelf, kept);
-  const l = deck.locale;
-  const t = wordsFor(l);
-  /* The link is made over this page: the call goes on where it was. */
-  const [asked, setAsked] = useState<string | null>(null);
-  const link = (o: Offer) => setAsked(o.id);
-  useOfferKeys(desk, t, link);
-  if (!desk.a)
-    return (
-      <main className="of">
-        <Head desk={desk} t={t} />
-        <Empty l={l} />
-      </main>
-    );
   return (
-    <>
-      <main className="of">
-        <Head desk={desk} t={t}>
-          <Share desk={desk} l={l} />
-        </Head>
-        <Stage desk={desk} l={l} onLink={link} />
-        <div className="of-below">
-          <Chooser desk={desk} l={l} />
-          <Gets desk={desk} l={l} />
-        </div>
-      </main>
-      {asked ? (
+    <OffersPage
+      shelf={shelf}
+      kept={kept}
+      l={deck.locale}
+      maker={(id, offers, done) => (
         <SampleLinks
           scene="full"
-          offers={desk.offers.map((o) => ({
+          offers={offers.map((o) => ({
             versionId: o.id,
             nameEn: o.name,
             nameAr: o.name,
             market: o.market,
-            tier: {
-              ar: shelf.levels[o.level],
-              en: shelf.levels[o.level],
-            },
+            tier: { ar: shelf.levels[o.level], en: shelf.levels[o.level] },
             tierRank: o.level,
             durationDays: o.days,
             durationMonths: o.months,
@@ -126,16 +94,16 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
             commissionBp: o.bp,
             lastDay: o.season?.last ?? null,
           }))}
-          start={asked}
+          start={id}
           over={{
-            done: () => setAsked(null),
+            done,
             stuck: () =>
               router.push(
                 `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}`,
               ),
           }}
         />
-      ) : null}
-    </>
+      )}
+    />
   );
 }

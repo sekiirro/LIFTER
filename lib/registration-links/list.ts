@@ -62,7 +62,6 @@ export async function loadLinkOffers(
           tier: { ar: tier('ar'), en: tier('en') },
           tierRank: offer.tier_rank,
           durationDays: v.duration_days as number,
-          durationMonths: (v.duration_months as number | null) ?? null,
           priceMinor: v.price_minor as string,
           currency: v.currency as string,
           commissionBp: rates.get(v.id) ?? null,

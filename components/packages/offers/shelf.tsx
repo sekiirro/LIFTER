@@ -32,7 +32,13 @@ function keep(p: Places | null) {
   if (url.href !== window.location.href)
     window.history.replaceState(window.history.state, '', url);
 }
-export type Kept = { link?: string; with?: string; at?: string };
+export type Kept = {
+  link?: string;
+  with?: string;
+  at?: string;
+  /** The price list to begin with, when no package is named. */
+  list?: string;
+};
 
 const begin = (offers: Offer[]): Places | null => {
   const first = opening(offers);
@@ -72,7 +78,9 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
       places: { held: hand ? [y!, x] : [x, y ?? null], hand } as Places,
     };
   });
-  const [picked, setKey] = useState(was?.key ?? lists[0]?.key ?? '');
+  const [picked, setKey] = useState(
+    was?.key ?? kept.list ?? lists[0]?.key ?? '',
+  );
   const key = lists.some((x) => x.key === picked)
     ? picked
     : (lists[0]?.key ?? '');

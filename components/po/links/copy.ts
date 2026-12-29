@@ -76,6 +76,8 @@ const en = {
   commissionWhy: 'Your client never sees this',
   lastDay: (d: string) => `Buy by ${sellDay(d, 'en-GB')}`,
   optional: 'Only your team sees this',
+  /** LIFTER reads a gym's notes too, so a gym isn't promised otherwise. */
+  optionalGym: 'Your client never sees this',
   works: (when: string) => `Works until ${when}`,
   hide: 'Hide',
   show: 'Show',
@@ -244,6 +246,7 @@ const ar: Copy = {
   commissionWhy: 'العميل مش بيشوفها',
   lastDay: (d) => `آخر يوم للشرا ${sellDay(d, 'ar-EG-u-nu-latn')}`,
   optional: 'فريقك بس اللي بيشوفها',
+  optionalGym: 'العميل مش بيشوفها',
   works: (when) => `شغال لحد ${when}`,
   hide: 'اخفي',
   show: 'اظهر',

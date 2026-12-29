@@ -150,6 +150,7 @@ const en = {
     n === 1
       ? '1 client is already waiting.'
       : `${n} clients are already waiting.`,
+  fullGym: 'LIFTER adds seats when you ask.',
   fullGo: 'Add seats',
   fullOther: 'Review clients',
   fullAsk:
@@ -163,10 +164,14 @@ const en = {
   offTitle: 'Registration links are off here',
   offBody:
     'Turn them on in the workspace’s settings. Links already sent keep working until they expire.',
+  offGym:
+    'LIFTER switched them off for this gym. Links already sent keep working until they expire.',
   offGo: 'Open workspace settings',
   noPackTitle: 'No package to sell yet',
   noPackBody:
     'Publish a package for this workspace, then come back for its links.',
+  noPackGym:
+    'LIFTER sets the packages and their prices. As soon as they are out you can make links for them.',
   noPackGo: 'Open packages',
 
   /* managing */
@@ -394,6 +399,7 @@ const ar: Words = {
     'هتقدر تعمل روابط تاني أول ما مكان يفضى. الروابط اللي اتبعتت واقفة لحد وقتها، وترجع تشتغل لو مكان فضي قبل ما تنتهي.',
   fullWaiting: (n) =>
     `فيه ${arN(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} مستنيين مكان فعلًا.`,
+  fullGym: 'LIFTER بتزوّد الأماكن لما تطلب.',
   fullGo: 'زوّد الأماكن',
   fullOther: 'راجع العملاء',
   fullAsk: 'اطلب من صاحب مساحة العمل يزوّد الأماكن، أو ينهي اشتراك خلص.',
@@ -405,9 +411,12 @@ const ar: Words = {
   offTitle: 'روابط التسجيل مقفولة هنا',
   offBody:
     'شغّلها من إعدادات مساحة العمل. الروابط اللي اتبعتت شغالة لحد ميعادها.',
+  offGym: 'LIFTER قفلتها للجيم ده. الروابط اللي اتبعتت شغالة لحد ميعادها.',
   offGo: 'افتح إعدادات مساحة العمل',
   noPackTitle: 'لسه مفيش باقة تبيعها',
   noPackBody: 'انشر باقة لمساحة العمل دي، وارجع اعمل روابطها.',
+  noPackGym:
+    'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتقدر تعمل روابطها.',
   noPackGo: 'افتح الباقات',
 
   open: 'شغالة',

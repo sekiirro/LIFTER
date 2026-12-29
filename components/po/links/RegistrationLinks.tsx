@@ -762,7 +762,7 @@ export function RegistrationLinks({
             <label className="rx-note" data-flip="note">
               <span>
                 {t.note}
-                <small>{c.optional}</small>
+                <small>{shell.plan.whole ? c.optional : c.optionalGym}</small>
               </span>
               <input
                 value={draft.note}
