@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { Item, SeatKind } from './model';
+import type { Item, Person, SeatKind } from './model';
 import type { LinePlan } from './plan';
 
 /** Why one did not go through, in the owner's terms. */
@@ -31,6 +31,8 @@ export type Done = {
   missed?: Missed;
   /** In place of the usual words, for something that was settled elsewhere. */
   says?: string;
+  /** Said without naming a place. */
+  alone?: boolean;
 };
 export type Priorities = {
   plan: LinePlan;
@@ -63,8 +65,25 @@ export type Priorities = {
     /** Who was settled there meanwhile, while others still wait in the same row. */
     settled?: string;
   } | null;
+  /** Everything, while `items` is narrowed by a name or to what is new: the heading never changes with a search. */
+  all?: readonly Item[];
   /** Finds a person in everything that waits. Left out where there is nothing to find. */
-  find?: { text: string; set: (text: string) => void; busy: boolean };
+  find?: {
+    text: string;
+    set: (text: string) => void;
+    busy: boolean;
+    failed: boolean;
+  };
+  /** Only what was not opened yet. */
+  news?: { n: number; on: boolean; set: (on: boolean) => void };
+  /** What an address names, as a row of this board. Left out where the address names the row itself. */
+  placeOf?: (asked: string) => string | null;
+  /** Asks for more people of one row than came with it: all, or one part of them. They arrive in `loaded`. False: no answer. */
+  load?: (item: Item, part: string, skip: number) => Promise<boolean>;
+  /** The chosen kind and gathering stand in the address, so the way back finds them. */
+  remember?: boolean;
+  /** What was loaded so far, so the way back finds it again. */
+  loaded?: ReadonlyMap<string, Person[]>;
 };
 export const PrioritiesContext = createContext<Priorities | null>(null);
 export function usePriorities(): Priorities {

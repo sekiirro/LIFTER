@@ -2365,3 +2365,172 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* ------------------------------------------------- finding, and what is new */
+.ln-find {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.ln-field {
+  display: flex;
+  flex: 0 1 230px;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  block-size: 44px;
+  padding-inline: 13px 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+  cursor: text;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.ln-field:focus-within {
+  background: var(--card);
+  box-shadow: 0 0 0 var(--focus-width) var(--ring);
+}
+.ln-field > svg {
+  flex: none;
+}
+.ln-field[data-busy] > svg {
+  animation: ln-think 900ms ease-in-out infinite alternate;
+}
+@keyframes ln-think {
+  to {
+    opacity: 0.35;
+  }
+}
+.ln-field input {
+  flex: 1;
+  min-inline-size: 0;
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  outline: none !important;
+  appearance: none;
+}
+.ln-field input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.ln-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.ln-field button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.ln-field kbd {
+  flex: none;
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  font: var(--t-badge);
+  text-align: center;
+}
+.ln-news {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+  font: var(--t-button);
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--in),
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.ln-news i,
+.ln-fresh-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--gym-data, var(--tint-fill));
+}
+.ln-news:active {
+  scale: 0.97;
+}
+.ln-news[aria-pressed='true'] {
+  background: var(
+    --gym-wash-strong,
+    color-mix(in srgb, var(--tint-fill) 16%, transparent)
+  );
+  color: var(--label);
+}
+.ln-name {
+  position: relative;
+}
+.ln-name > .ln-fresh-dot {
+  position: absolute;
+  inset-inline-start: 25px;
+  top: 7px;
+  box-shadow: 0 0 0 2.5px var(--card);
+}
+.ln-nobody {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 56px 16px 64px;
+  text-align: center;
+}
+.ln-nobody h2 {
+  font: var(--t-ask);
+}
+.ln-nobody p {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ln-nobody h2 + p {
+  margin-block-start: -10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-news:hover {
+    color: var(--label);
+  }
+}
+@media (max-width: 1240px) {
+  .ln-controls:has(> .ln-find) {
+    flex-wrap: wrap;
+  }
+  .ln-controls > .ln-find {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .ln-find .ln-field {
+    flex: 1;
+  }
+}
+@media (max-width: 1023px) {
+  .ln-field kbd {
+    display: none;
+  }
+  .ln-phone .ln-name > .ln-fresh-dot {
+    position: relative;
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    justify-self: end;
+    inset: auto;
+    translate: 1px -1px;
+    z-index: 1;
+  }
+}

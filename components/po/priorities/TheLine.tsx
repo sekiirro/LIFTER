@@ -37,6 +37,7 @@ import { When, type AxisHandle } from './Axis';
 import { Card } from './cards';
 import { usePriorities } from './context';
 import type { LineCopy } from './copy';
+import { Find } from './Find';
 import { Fresh } from './Fresh';
 import { useGlide } from './glide';
 import { Hints } from './Hints';
@@ -57,9 +58,11 @@ const FAR = 30;
 const at = (d: number) => 1 - Math.sqrt(Math.min(d, FAR) / FAR);
 const TICKS = [30, 14, 7, 3, 1];
 const PER_GROUP = 6;
-const forget = (name: string) => {
+const forget = (name: string) => keep(name, null);
+const keep = (name: string, value: string | null) => {
   const url = new URL(location.href);
-  url.searchParams.delete(name);
+  if (value) url.searchParams.set(name, value);
+  else url.searchParams.delete(name);
   window.history.replaceState(null, '', url);
 };
 
@@ -90,11 +93,26 @@ export function TheLine() {
   const compact = useCompactViewport();
   const still = !!useReducedMotion();
   const params = useSearchParams();
-  const asked = params.get('item');
+  const named = params.get('item');
+  const asked = named && data.placeOf ? data.placeOf(named) : named;
   const group = params.get('group');
 
-  const [only, setOnly] = useState<Kind | 'all'>('all');
-  const [by, setBy] = useState<By>(plan.by);
+  const { remember } = data;
+  const [only, keepOnly] = useState<Kind | 'all'>(
+    () => (remember && (params.get('kind') as Kind | null)) || 'all',
+  );
+  const [by, keepBy] = useState<By>(() => {
+    const had = remember && params.get('by');
+    return had === 'kind' || had === 'place' ? had : plan.by;
+  });
+  const setOnly = (next: Kind | 'all') => {
+    keepOnly(next);
+    if (remember) keep('kind', next === 'all' ? null : next);
+  };
+  const setBy = (next: By) => {
+    keepBy(next);
+    if (remember) keep('by', next === plan.by ? null : next);
+  };
   const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState<string | null>(
     asked ?? data.back?.key ?? null,
@@ -225,7 +243,7 @@ export function TheLine() {
     setOpen(null);
     setClosing(false);
     /* The address no longer names what is closed, so the same item can be asked for again. */
-    if (asked) forget('item');
+    if (named) forget('item');
     to?.focus({ preventScroll: true });
   };
   const { seen: look } = data;
@@ -284,19 +302,35 @@ export function TheLine() {
     bars[bars.indexOf(el) + (down ? 1 : -1)]?.focus();
   };
 
+  const field = useRef<HTMLInputElement>(null);
+  const finds = !!data.find;
+  const chips = kinds.length > 1 ? kinds.length + 1 : 0;
+  const pick = useRef<(n: number) => void>(() => {});
   useEffect(() => {
-    if (!ready || open || closing || !view.length) return;
+    pick.current = (n) => setOnly(n ? kinds[n - 1]! : 'all');
+  });
+  useEffect(() => {
+    if (!ready || open || closing || !(view.length || finds)) return;
     const clear = tellPageKeys(t.title, [
       [t.next, ['J']],
       [t.prev, ['K']],
+      ...(chips ? ([[t.filter, ['1', String(chips)]]] as const) : []),
+      ...(finds ? ([[t.find, ['/']]] as const) : []),
     ]);
     const walk = (e: globalThis.KeyboardEvent) => {
-      if (
-        e.shiftKey ||
-        !['KeyJ', 'KeyK'].includes(e.code) ||
-        !pageKeyAllowed(e)
-      )
+      if (e.shiftKey || !pageKeyAllowed(e)) return;
+      if (finds && (e.code === 'Slash' || e.key === '/')) {
+        e.preventDefault();
+        field.current?.focus();
         return;
+      }
+      const digit = /^Digit([1-9])$/.exec(e.code);
+      if (digit && +digit[1]! <= chips) {
+        e.preventDefault();
+        pick.current(+digit[1]! - 1);
+        return;
+      }
+      if (!['KeyJ', 'KeyK'].includes(e.code)) return;
       const rows = Array.from(
         board.current?.querySelectorAll<HTMLElement>('.ln-row [data-key]') ??
           [],
@@ -313,23 +347,24 @@ export function TheLine() {
       clear();
       document.removeEventListener('keydown', walk);
     };
-  }, [ready, open, closing, view.length, t]);
+  }, [ready, open, closing, view.length, t, chips, finds]);
 
   if (data.status === 'failed') return <Lost />;
   if (data.status === 'loading') return <Bones plan={plan} />;
 
   const sum = (list: readonly Item[]) =>
     list.reduce((n, i) => n + plan.size(i), 0);
-  const mine = items.filter(plan.mine);
+  const whole = data.all ?? items;
+  const mine = whole.filter(plan.mine);
   /* The first number is the reader's; the longest wait is anybody's, and says whose. */
-  const waits = items
+  const waits = whole
     .filter((i) => plan.size(i))
     .map((i) => ({ i, d: days(i, now) }))
     .filter((x): x is { i: Item; d: number } => x.d !== null)
     .sort((a, b) => b.d - a.d);
   const oldest = waits[0];
-  const others = plan.others?.(items, locale);
-  const named = oldest && plan.names?.(oldest.i, locale);
+  const others = plan.others?.(whole, locale);
+  const whose = oldest && plan.names?.(oldest.i, locale);
   const hasNext =
     view.some((i) => plan.look(i) === 'ahead') &&
     (filter === 'all' || filter === view.find((i) => i.kind === filter)?.kind);
@@ -367,7 +402,9 @@ export function TheLine() {
   const said =
     finished && data.last?.n && data.last.item.key === opened?.key
       ? t.done(data.last.item.kind, data.last.n)
-      : null;
+      : finished && !data.settle
+        ? t.done(opened.kind, 0)
+        : null;
   let n = 0;
 
   return (
@@ -420,7 +457,7 @@ export function TheLine() {
                 <Hourglass size={15} aria-hidden />
                 <span>
                   {t.longest} <b>{t.waited(oldest.d)}</b>
-                  {named ? <bdi className="ln-fact-who">{named}</bdi> : null}
+                  {whose ? <bdi className="ln-fact-who">{whose}</bdi> : null}
                 </span>
                 <ChevronRight size={15} className="dk-flip" aria-hidden />
               </button>
@@ -429,32 +466,46 @@ export function TheLine() {
         </div>
         <Fresh onGone={() => setTold((x) => x + 1)} />
       </header>
-      {kinds.length > 1 ? (
+      {kinds.length > 1 || data.find ? (
         <div className="ln-controls" data-slide="controls">
-          <Segments<Kind | 'all'>
-            label={t.filter}
-            value={filter}
-            onChange={setOnly}
-            options={[
-              {
-                value: 'all',
-                label: t.all,
-                count: plan.sums ? sum(items) : undefined,
-                hint: t.counted,
-              },
-              ...kinds.map((k) => {
-                const some = items.filter((i) => i.kind === k);
-                const people = some.reduce((n, i) => n + countOf(i), 0);
-                return {
-                  value: k,
-                  label: t.kinds[k],
-                  /* Only decisions are counted, so these add up to All. */
-                  count: sum(some) || undefined,
-                  hint: t.inside[k]?.(people, some.length),
-                };
-              }),
-            ]}
-          />
+          {kinds.length > 1 ? (
+            <Segments<Kind | 'all'>
+              label={t.filter}
+              value={filter}
+              onChange={setOnly}
+              options={[
+                {
+                  value: 'all',
+                  label: t.all,
+                  count: plan.sums ? sum(items) : undefined,
+                  hint: t.counted,
+                },
+                ...kinds.map((k) => {
+                  const some = items.filter((i) => i.kind === k);
+                  const people = some.reduce((n, i) => n + countOf(i), 0);
+                  return {
+                    value: k,
+                    label: t.kinds[k],
+                    /* Only decisions are counted, so these add up to All. */
+                    count: sum(some) || undefined,
+                    hint: t.inside[k]?.(people, some.length),
+                  };
+                }),
+              ]}
+            />
+          ) : (
+            <span />
+          )}
+          {data.find ? (
+            <Find
+              field={field}
+              onDown={() =>
+                board.current
+                  ?.querySelector<HTMLElement>('.ln-row [data-key]')
+                  ?.focus()
+              }
+            />
+          ) : null}
           <Segments<By>
             quiet
             label={t.by}
@@ -515,6 +566,9 @@ export function TheLine() {
           ))}
           <b />
         </div>
+        {!view.length && data.find && (data.find.text || data.news?.on) ? (
+          <Nobody />
+        ) : null}
         {groups.map((g) => {
           const shown = cut(g);
           const rest = g.items.length - shown.length;
@@ -552,7 +606,9 @@ export function TheLine() {
             </section>
           );
         })}
-        {calm.length ? (
+        {!whole.length && plan.Empty ? (
+          <plan.Empty />
+        ) : calm.length && !data.all ? (
           <ul className="ln-calm">
             {calm.map((k, n) => (
               <li
@@ -728,6 +784,7 @@ const RowOf = memo(function RowOf({
           <Icon size={17} />
         </span>
       )}
+      {i.fresh ? <i className="ln-fresh-dot" aria-hidden /> : null}
       {by === 'kind' ? <Name item={i} hint /> : <span>{t.kinds[i.kind]}</span>}
     </span>
   );
@@ -835,6 +892,7 @@ const RowOf = memo(function RowOf({
                 ))}
               <span className="sr-only" dir={shell.dir}>
                 <Name item={i} />
+                {i.fresh ? `. ${t.news(i.fresh)}` : null}
               </span>
             </button>
           </span>
@@ -915,6 +973,30 @@ function Arrivals({
   );
 }
 
+/** Looked for and not found. It says so on the board, and the way back is under it. */
+function Nobody() {
+  const { t } = useLine();
+  const { find, news } = usePriorities();
+  return (
+    <div className="ln-nobody" role="status">
+      <p>
+        {find?.failed ? t.findFailed : find?.text ? t.findNone : t.newsNone}
+      </p>
+      <button
+        type="button"
+        className="ln-second"
+        onClick={() => {
+          if (find?.failed) return find.set(find.text);
+          find?.set('');
+          news?.set(false);
+        }}
+      >
+        <span>{find?.failed ? t.retry : t.showAll}</span>
+      </button>
+    </div>
+  );
+}
+
 /** What just happened, out of the way of the board, with the way back when there is one. */
 function Snack({ onSeats }: { onSeats: (key: string) => void }) {
   const { t } = useLine();
@@ -960,9 +1042,11 @@ function Snack({ onSeats }: { onSeats: (key: string) => void }) {
               ) : (
                 <>
                   <b>{last.says ?? t.done(last.item.kind, last.n)}</b>{' '}
-                  <span>
-                    <Name item={last.item} />
-                  </span>
+                  {last.alone ? null : (
+                    <span>
+                      <Name item={last.item} />
+                    </span>
+                  )}
                 </>
               )}
             </p>

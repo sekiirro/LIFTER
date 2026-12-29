@@ -7,6 +7,7 @@
 import {
   AlarmClock,
   CalendarX2,
+  CircleCheck,
   CircleUserRound,
   ClipboardList,
   Info,
@@ -17,6 +18,8 @@ import {
   UserRoundPlus,
   UsersRound,
 } from 'lucide-react';
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { useDeckPage } from '../../deck/context';
 import { Peep } from '../../people/Peep';
 import type { Figure } from '../../people/figure';
@@ -162,8 +165,48 @@ export const planFor = (coaches: ReadonlyMap<string, Coach>): LinePlan => ({
       ),
     };
   },
+  Empty,
   Card: WorkCard,
 });
+
+/** A workspace that has nobody yet. Saying that everything is answered would be true and useless. */
+function Empty() {
+  const { locale, ws, href } = useDeckPage();
+  const w = ownerWords(locale);
+  const t = ownerLine(locale);
+  if (ws?.clients !== 0)
+    return (
+      <ul className="ln-calm">
+        {(
+          [
+            'registration',
+            'overdue',
+            'checkin',
+            'plan',
+            'swap',
+            'ending',
+          ] as const
+        ).map((k, n) => (
+          <li key={k} style={{ '--n': n } as CSSProperties}>
+            <CircleCheck size={20} aria-hidden />
+            {t.clear[k]}
+          </li>
+        ))}
+      </ul>
+    );
+  return (
+    <div className="ln-nobody">
+      <h2>{w.emptyTitle}</h2>
+      <p>{w.emptyBody}</p>
+      <Link
+        className="ln-go"
+        href={href({ key: 'registrationLinks', ws: ws.id })}
+      >
+        <span>{w.emptyGo}</span>
+      </Link>
+    </div>
+  );
+}
 
 function You({ size, name }: { size: number; name: string }) {
   const letters = name

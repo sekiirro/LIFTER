@@ -386,7 +386,9 @@
   position: relative;
   grid-column: 1 / span var(--hot);
   grid-row: 1;
-  padding: 7px 10px 2px;
+  display: flex;
+  justify-content: center;
+  padding: 7px 4px 2px;
   font: var(--t-meta);
   white-space: nowrap;
 }
@@ -466,9 +468,26 @@
   color: var(--sys-green-text);
 }
 @media (max-width: 1023px) {
+  /* The words explain the number; the note behind them still opens on a tap. */
+  .ln-fact:has(.ln-told) > svg {
+    display: none;
+  }
+  .ln-told > i.ln-skin {
+    margin-inline-end: 0;
+  }
   .ln-fact-who {
     display: block;
     margin: 0;
     font: var(--t-meta);
   }
+}
+
+.ln-remind {
+  margin-inline-start: auto;
+}
+.ln-remind[data-done] svg {
+  color: var(--sys-green-text);
+}
+.ln-second.ln-more .ln-soft {
+  font: var(--t-meta);
 }

@@ -17,7 +17,8 @@ const enSay: Say = {
   registration: (n) => e(n, 'client to approve', 'clients to approve'),
   overdue: (n) => e(n, 'late payment', 'late payments'),
   checkin: (n) => e(n, 'check-in unanswered', 'check-ins unanswered'),
-  plan: (n) => e(n, 'first plan not delivered', 'first plans not delivered'),
+  plan: (n) =>
+    e(n, 'client waiting for a first plan', 'clients waiting for a first plan'),
   swap: (n) => e(n, 'food swap requested', 'food swaps requested'),
   unsent: (n) =>
     e(n, 'client hasn’t sent a check-in', 'clients haven’t sent a check-in'),
@@ -33,9 +34,7 @@ const arSay: Say = {
   checkin: (n) =>
     `${c(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة')} من غير رد`,
   plan: (n) =>
-    n === 1
-      ? 'أول خطة لسه ما اتسلمتش'
-      : `أول خطة لـ${c(n, '', 'عميلين', 'عملاء', 'عميل').replace(/^(\d)/, ' $1')} لسه ما اتسلمتش`,
+    `${c(n, 'عميل واحد مستني', 'عميلين مستنيين', 'عملاء مستنيين', 'عميل مستنيين')} أول خطة`,
   swap: (n) => `${c(n, 'طلب واحد', 'طلبين', 'طلبات', 'طلب')} تغيير أكل`,
   unsent: (n) =>
     `${c(n, 'عميل واحد لسه ما بعتش', 'عميلين لسه ما بعتوش', 'عملاء لسه ما بعتوش', 'عميل لسه ما بعتوش')} المتابعة`,
@@ -63,9 +62,6 @@ const more = {
       plan: 'first plan',
       swap: 'food swap',
     } as Partial<Record<Kind, string>>,
-    find: 'Find a client',
-    findNone: 'Nobody by that name is waiting',
-    findClear: 'Clear',
     first: {
       checkin: (who: string, d: string) =>
         `${who} has waited ${d} for an answer`,
@@ -86,7 +82,7 @@ const more = {
     endsOn: (d: string) => `Last day ${d}`,
     endedOn: (d: string) => `Ended ${d}`,
     hot: 'Last 72 hours',
-    hotN: (n: number) => `${n.toLocaleString('en')} in the last 72 hours`,
+    hotN: (n: number) => `${n.toLocaleString('en')} within 72 hours`,
     left: (d: number) =>
       d === 0 ? 'ends today' : d === 1 ? 'ends tomorrow' : `${d} days left`,
     firstEnd: (d: number) =>
@@ -97,6 +93,17 @@ const more = {
           : `first in ${d} days`,
     whole: (n: number) => `Open all ${n.toLocaleString('en')}`,
     open: 'Open',
+    moreFailed: 'The next ones didn’t load.',
+    of: (n: number) => `of ${n.toLocaleString('en')}`,
+    remind: (who: string, what: string) => `${who}, ${what}:`,
+    andMore: (n: number) => `and ${n.toLocaleString('en')} more`,
+    remindCopy: 'Copy a reminder',
+    remindHint: 'Names and waits, ready to paste. Nothing is sent.',
+    copied: 'Copied',
+    copyFailed: 'Couldn’t copy',
+    emptyTitle: 'Nothing can wait here yet',
+    emptyBody: 'The first client who signs up will show up on this line.',
+    emptyGo: 'Registration links',
     openFirst: { old: 'Open the oldest', next: 'Open the first to end' },
     ages: ['7 days or more', '3 to 6 days', '1 to 2 days', 'under a day'],
     agesPick: 'How long each has waited. Press a part to see its clients.',
@@ -124,9 +131,6 @@ const more = {
       plan: 'أول خطة لـ',
       swap: 'تغيير أكل',
     } as Partial<Record<Kind, string>>,
-    find: 'دوّر على عميل',
-    findNone: 'مفيش حد بالاسم ده مستني',
-    findClear: 'مسح',
     first: {
       checkin: (who: string, d: string) => `${who} مستني رد من ${d}`,
       plan: (who: string, d: string) => `${who} مستني أول خطة من ${d}`,
@@ -144,7 +148,7 @@ const more = {
     endsOn: (d: string) => `آخر يوم ${d}`,
     endedOn: (d: string) => `خلص ${d}`,
     hot: 'آخر 72 ساعة',
-    hotN: (n: number) => `${n.toLocaleString('en')} في آخر 72 ساعة`,
+    hotN: (n: number) => `${n.toLocaleString('en')} خلال 72 ساعة`,
     left: (d: number) =>
       d === 0
         ? 'بيخلص النهارده'
@@ -159,8 +163,19 @@ const more = {
           : `أولهم بعد ${c(d, 'يوم', 'يومين', 'أيام', 'يوم')}`,
     whole: (n: number) => `افتح الـ${n.toLocaleString('en')} كلهم`,
     open: 'افتح',
+    moreFailed: 'الباقي ما وصلش.',
+    of: (n: number) => `من ${n.toLocaleString('en')}`,
+    remind: (who: string, what: string) => `${who}، ${what}:`,
+    andMore: (n: number) => `و${n.toLocaleString('en')} كمان`,
+    remindCopy: 'انسخ تذكير',
+    remindHint: 'الأسماء ومدة الانتظار جاهزة للصق. مفيش حاجة بتتبعت.',
+    copied: 'اتنسخ',
+    copyFailed: 'ما اتنسخش',
+    emptyTitle: 'لسه مفيش حاجة تستنى هنا',
+    emptyBody: 'أول عميل يسجّل هيظهر على الخط ده.',
+    emptyGo: 'روابط التسجيل',
     openFirst: { old: 'افتح الأقدم', next: 'افتح أول واحد بيخلص' },
-    ages: ['7 أيام وأكتر', '3 لـ 6 أيام', 'يوم أو يومين', 'أقل من يوم'],
+    ages: ['7 أيام وأكتر', '3 لـ 6 أيام', 'يوم ويومين', 'أقل من يوم'],
     agesPick: 'كل واحد مستني من قد إيه. اضغط على جزء تشوف عملاءه.',
     since: (d: string) => `مستني من ${d}`,
     insteadOf: (food: string) => `بدل \u2068${food}\u2069`,
@@ -235,6 +250,7 @@ const words: Record<'en' | 'ar', LineCopy> = {
     } as LineCopy['goTo'],
     short: shortOf(enSay, base.en, 'Client'),
     openIt: 'Open the longest wait',
+    done: () => 'All settled',
   },
   ar: {
     ...base.ar,
@@ -277,6 +293,7 @@ const words: Record<'en' | 'ar', LineCopy> = {
       ending: 'صفحة العملاء',
       ended: 'صفحة العملاء',
     } as LineCopy['goTo'],
+    done: () => 'خلصوا كلهم',
     short: shortOf(arSay, base.ar, 'العميل'),
   },
 };

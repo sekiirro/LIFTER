@@ -60,6 +60,8 @@ export type LinePlan = {
   bell: (kind: Kind) => string | undefined;
   /** A hook: it may ask the frame. */
   usePlace: (i: Item) => Place;
+  /** Instead of what was checked, where there is nothing yet that could wait. null: the usual words. */
+  Empty?: () => ReactNode;
   /** What opens, for the kinds only this reader has. */
   Card?: (p: { item: Item }) => ReactNode;
 };

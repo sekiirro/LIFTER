@@ -4,7 +4,14 @@
  * What opens for a workspace owner. Each kind answers the owner's question about it: who has waited, what is missing, what
  * was asked, when it ends. Nothing is settled here; every line opens its exact record.
  */
-import { ArrowRight, Check, Circle, CircleCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  Circle,
+  CircleCheck,
+  Copy,
+} from 'lucide-react';
 import Link from 'next/link';
 import {
   Fragment,
@@ -26,7 +33,8 @@ import { useLine } from '../use';
 import { Spread, zoneCount, zoneOf } from './Spread';
 import { ownerWords } from './words';
 
-const SHOWN = 8;
+/** How many come with one question for more. */
+export const PAGE = 20;
 function useWords() {
   const { t, locale } = useLine();
   const { now } = usePriorities();
@@ -110,50 +118,176 @@ function Line({
   );
 }
 
-function List<T extends { id: string }>({
+/**
+ * The first few people come with the row. The rest is asked for in parts, and everything stays reachable from here: all of
+ * them, one stretch of time, one day.
+ */
+function usePeople(
+  item: Extract<Item, { people: Person[] }>,
+  part: string,
+  n: number,
+  here: (p: Person) => boolean,
+) {
+  const { load, loaded } = usePriorities();
+  const key = `${item.key}|${part}`;
+  const [state, setState] = useState<'rest' | 'busy' | 'failed'>('rest');
+  const mine = item.people.filter(here);
+  const list = [...mine];
+  const had = new Set(mine.map((p) => p.id));
+  for (const p of loaded?.get(key) ?? [])
+    if (!had.has(p.id) || list.some((x) => x.pinned && x.id === p.id)) {
+      const at = list.findIndex((x) => x.id === p.id);
+      if (at >= 0) list.splice(at, 1);
+      had.add(p.id);
+      list.push(p);
+    }
+  /* Always the longest wait first, wherever a page came from. */
+  list.sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity));
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => void (live.current = false);
+  }, []);
+  const more = async () => {
+    if (state === 'busy' || !load) return;
+    setState('busy');
+    const got = await load(
+      item,
+      part,
+      list.filter((p) => !p.pinned).length,
+    ).catch(() => false);
+    if (!live.current) return;
+    setState(got ? 'rest' : 'failed');
+  };
+  /* A part that did not come with the row at all is asked for at once. */
+  const none = !list.length && n > 0;
+  const asked = useRef('');
+  useEffect(() => {
+    if (!none || asked.current === key) return;
+    asked.current = key;
+    void more();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one question for one part
+  }, [none, key]);
+  return { list, n, left: Math.max(0, n - list.length), state, more };
+}
+type People = ReturnType<typeof usePeople>;
+
+function List({
   of,
-  n,
   head,
   children,
 }: {
-  of: readonly T[];
-  n: number;
+  of: People;
   /** Said once before the people it is true of. */
-  head?: (p: T, before: T | undefined) => ReactNode;
-  children: (p: T) => ReactNode;
+  head?: (p: Person, before: Person | undefined) => ReactNode;
+  children: (p: Person) => ReactNode;
 }) {
   const { t } = useLine();
-  const { back } = usePriorities();
-  const [all, setAll] = useState(
-    () => of.findIndex((p) => p.id === back?.id) >= SHOWN,
-  );
-  const shown = all || of.length <= SHOWN + 1 ? of : of.slice(0, SHOWN);
+  const { w } = useWords();
+  const { list, left, state, more } = of;
   return (
     <>
-      <ul className="ln-rows ln-lines-of">
-        {shown.map((p, k) => (
+      <ul
+        className="ln-rows ln-lines-of"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          const links = [...e.currentTarget.querySelectorAll('a')];
+          const to =
+            links[
+              links.indexOf(e.target as HTMLAnchorElement) +
+                (e.key === 'ArrowDown' ? 1 : -1)
+            ];
+          if (!to) return;
+          e.preventDefault();
+          to.focus();
+        }}
+      >
+        {list.map((p, k) => (
           <Fragment key={p.id}>
-            {head?.(p, shown[k - 1])}
+            {head?.(p, list[k - 1])}
             {children(p)}
           </Fragment>
         ))}
+        {!list.length && state === 'busy'
+          ? [46, 38, 52].map((x) => (
+              <li key={x} className="ln-pick" data-bone aria-hidden>
+                <i className="ln-hole" data-tile />
+                <span className="ln-who">
+                  <i className="ln-hole" style={{ inlineSize: `${x}%` }} />
+                  <i className="ln-hole" style={{ inlineSize: `${x - 14}%` }} />
+                </span>
+              </li>
+            ))
+          : null}
       </ul>
-      {shown.length < of.length || all ? (
+      {state === 'failed' ? (
+        <p className="ln-note" role="alert">
+          <AlertTriangle size={18} aria-hidden />
+          <span>{w.moreFailed}</span>
+          <button type="button" className="ln-text" onClick={more}>
+            {t.retry}
+          </button>
+        </p>
+      ) : left && list.length ? (
         <button
           type="button"
-          className="ln-text ln-more"
+          className="ln-second ln-more"
           data-flip
-          onClick={() => setAll(!all)}
+          data-busy={state === 'busy' || undefined}
+          onClick={more}
         >
-          {all ? t.fewer : t.more(of.length - shown.length)}
+          <span>{t.more(Math.min(PAGE, left))}</span>
+          {left > PAGE ? <span className="ln-soft">{w.of(left)}</span> : null}
         </button>
       ) : null}
-      {n > of.length && (all || shown.length === of.length) ? (
-        <p className="ln-soft" data-flip>
-          {t.firstOf(of.length, n)}
-        </p>
-      ) : null}
     </>
+  );
+}
+
+/**
+ * What an owner does next is talk to the coach, somewhere else. The names and the waits go along as a message that is ready
+ * to paste. Nothing is sent from here.
+ */
+function Remind({ item }: { item: Item }) {
+  const { w, t, ago } = useWords();
+  const { name } = usePriorities().plan.usePlace(item);
+  const [done, setDone] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (done === null) return;
+    const id = setTimeout(() => setDone(null), 2400);
+    return () => clearTimeout(id);
+  }, [done]);
+  if (!('people' in item) || item.kind === 'smaller') return null;
+  const some = item.people.slice(0, 8);
+  const text = [
+    w.remind(name, t.short(item)),
+    ...some.map(
+      (p) => `- ${p.name}${p.handle ? ` (${p.handle})` : ''}: ${ago(p.at)}`,
+    ),
+    ...(item.n > some.length ? [w.andMore(item.n - some.length)] : []),
+  ].join('\n');
+  return (
+    <button
+      type="button"
+      className="ln-second ln-remind"
+      data-done={done || undefined}
+      data-hint={w.remindHint}
+      onClick={() =>
+        void navigator.clipboard.writeText(text).then(
+          () => setDone(true),
+          () => setDone(false),
+        )
+      }
+    >
+      {done ? (
+        <Check size={16} strokeWidth={3} aria-hidden />
+      ) : (
+        <Copy size={16} aria-hidden />
+      )}
+      <span role="status">
+        {done === null ? w.remindCopy : done ? w.copied : w.copyFailed}
+      </span>
+    </button>
   );
 }
 
@@ -173,11 +307,12 @@ function Foot({
     <div className="ln-commit-row" data-flip>
       {n > 1 ? (
         <Link href={hrefOf(item)} prefetch={false} className="ln-text ln-open">
-          {n > SHOWN ? w.whole(n) : t.goTo[item.kind]}
+          {t.goTo[item.kind]}
         </Link>
       ) : (
         <span />
       )}
+      {item.hands === 'coach' && n > 1 ? <Remind item={item} /> : null}
       {first ? (
         <Link
           href={first.href}
@@ -197,6 +332,7 @@ function Foot({
 }
 
 type Group = Extract<Item, { kind: WorkKind }>;
+const all = () => true;
 
 /** One half of a first plan, under its own heading. */
 function Half({ out, name }: { out: boolean; name: string }) {
@@ -217,6 +353,7 @@ function Half({ out, name }: { out: boolean; name: string }) {
 
 /** Which half is missing is read down a column, not out of sentences. */
 function Plans({ item }: { item: Group }) {
+  const people = usePeople(item, 'all', item.n, all);
   const { w, ago } = useWords();
   return (
     <Frame foot={<Foot item={item} first={item.people[0]} />}>
@@ -225,7 +362,7 @@ function Plans({ item }: { item: Group }) {
         <span>{w.halves.workout}</span>
         <span>{w.halves.nutrition}</span>
       </div>
-      <List of={item.people} n={item.n}>
+      <List of={people}>
         {(p) => (
           <Line
             item={item}
@@ -251,11 +388,12 @@ function Plans({ item }: { item: Group }) {
 
 /** The client's own words lead; everything else is who and since when. */
 function Swaps({ item }: { item: Group }) {
+  const people = usePeople(item, 'all', item.n, all);
   const { w, ago } = useWords();
   return (
     <Frame foot={<Foot item={item} first={item.people[0]} />}>
       <Settled item={item} />
-      <List of={item.people} n={item.n}>
+      <List of={people}>
         {(p) => (
           <Line
             item={item}
@@ -279,13 +417,15 @@ function Work({ item }: { item: Group }) {
   const { w, locale, ago, now } = useWords();
   const day = (at: number | null) => (at === null ? '' : dayText(at, locale));
   const [zone, setZone] = useState<number | null>(null);
-  const people =
-    zone === null
-      ? item.people
-      : item.people.filter((p) => zoneOf((now - (p.at ?? now)) / DAY) === zone);
   const n = zone === null ? item.n : zoneCount(item.spread ?? [], zone);
+  const people = usePeople(
+    item,
+    zone === null ? 'all' : `z${zone}`,
+    n,
+    (p) => zone === null || zoneOf((now - (p.at ?? now)) / DAY) === zone,
+  );
   return (
-    <Frame foot={<Foot item={item} first={people[0]} />}>
+    <Frame foot={<Foot item={item} first={people.list[0]} />}>
       <Settled item={item} />
       {item.kind === 'unsent' ? (
         <p className="ln-says" data-flip>
@@ -295,7 +435,7 @@ function Work({ item }: { item: Group }) {
       {item.kind === 'checkin' && item.spread && item.n >= 5 ? (
         <Spread of={item.spread} zone={zone} onZone={setZone} />
       ) : null}
-      <List key={zone ?? 'all'} of={people} n={n}>
+      <List key={zone ?? 'all'} of={people}>
         {(p) => (
           <Line
             item={item}
@@ -355,9 +495,10 @@ function Money({
           </p>
         </section>
       ) : null}
-      <List of={rows} n={countOf(item)}>
-        {(r) => (
+      <ul className="ln-rows ln-lines-of">
+        {rows.map((r) => (
           <Line
+            key={r.id}
             item={item}
             p={{ id: r.id, name: r.name, handle: r.handle, href: r.href ?? '' }}
             under={<bdi>{r.detail}</bdi>}
@@ -378,8 +519,8 @@ function Money({
               </>
             }
           />
-        )}
-      </List>
+        ))}
+      </ul>
     </Frame>
   );
 }
@@ -395,12 +536,15 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
     weekday: 'short',
     timeZone: 'UTC',
   });
-  const people = item.people.filter(
+  const n = day ? (item.days.find((d) => d.day === day)?.n ?? 0) : item.n;
+  const people = usePeople(
+    item,
+    day ? `d${day}` : 'all',
+    n,
     (p) => !day || (p.at !== null && cairoDay(p.at) === day),
   );
-  const n = day ? (item.days.find((d) => d.day === day)?.n ?? 0) : item.n;
   return (
-    <Frame foot={<Foot item={item} first={people[0]} />}>
+    <Frame foot={<Foot item={item} first={people.list[0]} />}>
       <Settled item={item} />
       <div
         className="ln-week"
@@ -444,7 +588,6 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
       <List
         key={day ?? 'all'}
         of={people}
-        n={n}
         head={(p, before) => {
           if (p.at === null) return null;
           if (before?.at && cairoDay(before.at) === cairoDay(p.at)) return null;

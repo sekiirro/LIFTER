@@ -12,6 +12,8 @@ export const SCENES = [
   'part',
   'long',
   'same',
+  'slow',
+  'deaf',
 ] as const;
 export type Scene = (typeof SCENES)[number];
 const NAMES = [
@@ -81,6 +83,7 @@ export function sampleFor(
     const name = NAMES[i % NAMES.length]!;
     return {
       id: `${ws}-${i}`,
+      event: `event:${ws}-${i}`,
       name,
       ...(name === 'Mariam Adel'
         ? { handle: i % 2 ? '@mariam_adel' : '@mariam.elsayed_2027' }
@@ -116,7 +119,7 @@ export function sampleFor(
       hands: who === 'you' ? 'you' : who === 'client' ? 'client' : 'coach',
       since: now - waits[0]! * DAY,
       n: waits.length,
-      people: waits.slice(0, 20).map((d, i) =>
+      people: waits.map((d, i) =>
         person(d, tab, {
           ...each(i),
           ...(i < 2 && who !== 'client' ? { fresh: true } : {}),
@@ -142,6 +145,8 @@ export function sampleFor(
       const i = k % 4;
       return {
         id: p.id,
+        event: p.event,
+        fresh: i === 1,
         name: p.name,
         handle: p.handle,
         detail: p.pack!,

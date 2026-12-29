@@ -17,6 +17,8 @@ export type Row = {
   /** Where this one is settled, for a reader who does not settle it here. */
   href?: string;
   handle?: string;
+  event?: string;
+  fresh?: boolean;
   /** Salaries: incentives less deductions already inside the amount. */
   extra?: string;
 };
@@ -29,6 +31,8 @@ export type Person = {
   /** Only when two people in view share the name. */
   handle?: string;
   href: string;
+  /** The bell's own name for it, for reading and for the address. */
+  event?: string;
   /** Since when, or for an ending the last moment. null: not recorded. */
   at: number | null;
   /** The half of a first plan that is still missing. */
@@ -38,6 +42,8 @@ export type Person = {
   says?: string;
   /** Package, always Latin. */
   pack?: string;
+  /** Named by an address and standing further down than the first few: shown in its place, never counted as a page. */
+  pinned?: boolean;
   /** Whose client it is, where the row itself does not say so. */
   coach?: string;
   fresh?: boolean;
@@ -57,6 +63,8 @@ type Base = {
   since: number | null;
   /** Left out where every item is the reader's own. */
   hands?: Hands;
+  /** What is inside could not be read. */
+  broken?: boolean;
   /** Not opened yet. Left out where the page does not say so. */
   fresh?: number;
 };

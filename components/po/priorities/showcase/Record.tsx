@@ -4,14 +4,13 @@
 import { ArrowLeft, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useDeckPage } from '../../deck/context';
-import { kept } from './place';
+import { settle } from './samplePort';
 
 export function Record({ id }: { id: string }) {
   const { ws, locale } = useDeckPage();
   const router = useRouter();
   if (!ws) return null;
   const ar = locale === 'ar';
-  const who = kept(ws.id).stood?.name ?? id;
   return (
     <main
       style={{
@@ -26,7 +25,7 @@ export function Record({ id }: { id: string }) {
         <span>{ar ? 'الأولويات' : 'Priorities'}</span>
       </button>
       <h1 style={{ font: 'var(--t-page)' }}>
-        <bdi>{who}</bdi>
+        {ar ? 'سجل العميل' : 'The client’s record'}
       </h1>
       <p>
         {ar
@@ -37,7 +36,7 @@ export function Record({ id }: { id: string }) {
         type="button"
         className="ln-go"
         onClick={() => {
-          kept(ws.id).done.add(id);
+          settle(ws.id, id);
           router.back();
         }}
       >
