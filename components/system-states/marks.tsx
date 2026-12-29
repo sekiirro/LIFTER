@@ -641,7 +641,7 @@ export function NextDoor({
 
 /* ---- not open to this account */
 const front = (v: number, y: number) =>
-  `translate(58 ${y + 13.5 + v * 13}) scale(${1 + v * 0.07}) translate(-58 ${-(y + 13.5)})`;
+  `translate(58 ${y + 13.5 + v * 17}) scale(${1 + v * 0.08}) translate(-58 ${-(y + 13.5)})`;
 /** One drawer has a lock. The one below is the reader's, and it is already a little open. */
 export function Drawers({ lean = false }: { lean?: boolean }) {
   const still = useReducedMotionPref();
@@ -651,7 +651,7 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
   const file = useAttr<SVGGElement>(
     out,
     'transform',
-    (v) => `translate(0 ${6 - v * 6})`,
+    (v) => `translate(0 ${12 - v * 12})`,
   );
   const lock = useAttr<SVGGElement>(
     shake,
@@ -708,15 +708,15 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
             rx="2"
             className="sy-inside"
           />
-          <g ref={file} transform="translate(0 2.7)">
+          <g ref={file} transform="translate(0 5.4)">
             <path
               className="sy-b sy-o"
-              d="M24 62V42.5a2 2 0 0 1 2-2h18l3 3h22V62Z"
+              d="M24 66V38a2 2 0 0 1 2-2h17l4 4h25V66Z"
             />
             <path
               className="sy-o"
               fill={tint}
-              d="M44 62V46a2 2 0 0 1 2-2h42a2 2 0 0 1 2 2v16Z"
+              d="M36 68V47a2.5 2.5 0 0 1 2.5-2.5H60l4-4h24.500a2.500 2.500 0 0 1 2.500 2.500V68Z"
             />
           </g>
           <g ref={drawer} transform={front(0.55, 42.5)}>
@@ -787,8 +787,8 @@ export function Pass({
     >
       {(tint) => (
         <g ref={ref}>
-          <path className="sy-tube-i" d="M36 3 62 34M94 3 68 34" />
-          <path className="sy-tube-c" d="M36 3 62 34M94 3 68 34" />
+          <path className="sy-tube-i" d="M62 34C30 16 38 4 65 4S100 16 68 34" />
+          <path className="sy-tube-c" d="M62 34C30 16 38 4 65 4S100 16 68 34" />
           <path className="sy-b sy-o" d="M59 28h12v12H59Z" />
           <path className="sy-b" d={CARD} />
           <path

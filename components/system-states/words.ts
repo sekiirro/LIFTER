@@ -19,6 +19,8 @@ export type StateWords = {
   later: string;
   /** When it was last tried: the one new thing a fruitless try can tell. */
   tried: string;
+  /** Where only waiting helps: coming back to this page asks again. */
+  itself: string;
   trying: string;
   still: string;
   back: string;
@@ -79,6 +81,7 @@ export const stateWords: Record<Locale, StateWords> = {
     find: 'دوّر على العميل',
     later: 'اللي اتسجّل محفوظ. سيبها شوية وجرّب، أو كمّل من الرئيسية.',
     tried: 'آخر محاولة',
+    itself: 'وكل ما ترجع للصفحة دي هنشوف لوحدنا.',
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
     back: 'النت رجع',
@@ -139,6 +142,7 @@ export const stateWords: Record<Locale, StateWords> = {
     later:
       'What you saved is safe. Give it a little while, or carry on from Home.',
     tried: 'Last tried',
+    itself: 'We also check each time you come back to this page.',
     trying: 'Trying…',
     still: 'It still didn’t load',
     back: 'Back online',

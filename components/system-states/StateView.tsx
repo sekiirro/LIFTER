@@ -166,6 +166,21 @@ export function StateView({
     was.current = net;
   }, [net, kind, go]);
 
+  /* Whoever waits for LIFTER goes away to ask, and comes back. Coming back is the question: a read, never a write. */
+  const waits = !!way;
+  const last = useRef(0);
+  useEffect(() => {
+    if (!waits) return;
+    last.current = Date.now();
+    const seen = () => {
+      if (document.hidden || Date.now() - last.current < 4000) return;
+      last.current = Date.now();
+      void go();
+    };
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, [waits, go]);
+
   const asking = busy ? 'asking' : 'down';
   const picture =
     kind === 'lost' ? (
@@ -310,6 +325,8 @@ export function StateView({
               <span key={times} className="sy-new">
                 {w.tried} <bdi>{when}</bdi>
               </span>
+            ) : waits ? (
+              w.itself
             ) : null}
           </small>
         ) : null}

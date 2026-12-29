@@ -11,7 +11,11 @@
   --c-lit: var(--gym-lit, var(--tint-fill));
   /* On the white of the drawings: the same in light and dark. */
   --tint-1: color-mix(in oklab, var(--c-mid) 88%, #fff);
-  --tint-2: color-mix(in oklab, var(--c-deep) 84%, #fff);
+  --tint-2: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--c-deep) 50%, var(--c-mid)) 92%,
+    #fff
+  );
 }
 .sy {
   /* On the page itself. */
@@ -411,9 +415,8 @@
   inset-block-end: 32px;
   inset-inline: 16px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 8px;
   inline-size: fit-content;
   max-inline-size: calc(100% - 32px);
   margin-inline: auto;
@@ -439,13 +442,12 @@
 /* ---- one part of a page */
 .sy-part {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
   padding: 16px 20px;
 }
 .sy-part p {
-  flex: 1 1 8em;
+  flex: 1;
   margin: 0;
   font: 650 17px/28px var(--font-sans);
   color: var(--label);
@@ -456,6 +458,7 @@
   color: var(--label-2);
 }
 .sy-part-act {
+  flex: none;
   min-block-size: 44px;
   padding: 8px 14px;
   border-radius: 22px;
@@ -480,10 +483,12 @@
   .sy-leaving {
     --k: 0.86;
   }
+  .sy:not(.sy-within, [data-alone]) {
+    min-block-size: calc(100svh - 56px - 64px);
+  }
   .sy {
     --s-title: 700 25px/32px var(--font-sans);
     --s-act: 600 17px/24px var(--font-sans);
-    min-block-size: calc(100svh - 56px - 64px);
     padding: 20px;
   }
   .sy:lang(ar) {
@@ -509,6 +514,12 @@
   }
   .sy-act {
     padding-inline: 20px;
+  }
+  .sy[data-kind='other'] .sy-act {
+    padding-inline: 16px;
+  }
+  .sy[data-kind='other'] .sy-fwd {
+    display: none;
   }
   .sy-404 {
     font-size: 76px;
