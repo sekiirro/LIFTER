@@ -184,7 +184,10 @@ describe('what the database answers, as a board', () => {
     const at = (kind: string) => listHref({ kind } as Item, 'g').split('?');
     expect(at('checkin')[0]).toBe('/trainer-check-ins');
     expect(at('overdue')[0]).toBe('/payments');
-    expect(at('ending')[1]).toBe('workspace=g&expiry=expiring');
+    expect(at('ending')[1]).toBe('workspace=g&is=expiring&within=168');
+    expect(
+      listHref({ kind: 'plan', hands: 'coach', ws: COACH } as Item, 'g'),
+    ).toBe(`/clients?workspace=g&by=${COACH}`);
   });
 });
 

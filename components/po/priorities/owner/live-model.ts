@@ -242,6 +242,8 @@ export function peopleFrom(
 export function listHref(item: Item, ws: string): string {
   const at = (path: string, more: Record<string, string> = {}) =>
     `${path}?${new URLSearchParams({ workspace: ws, ...more })}`;
+  /* A coach's row leads to that coach's people. */
+  const by = item.hands === 'coach' && item.ws ? item.ws : undefined;
   switch (item.kind) {
     case 'registration':
       return at('/registration-approvals');
@@ -249,12 +251,12 @@ export function listHref(item: Item, ws: string): string {
       return at('/payments');
     case 'checkin':
     case 'unsent':
-      return at('/trainer-check-ins');
+      return at('/trainer-check-ins', by ? { trainer: by } : {});
     case 'ending':
-      return at('/clients', { expiry: 'expiring' });
+      return at('/clients', { is: 'expiring', within: '168' });
     case 'ended':
-      return at('/clients', { expiry: 'expired' });
+      return at('/clients', { is: 'expired' });
     default:
-      return at('/clients');
+      return at('/clients', by ? { by } : {});
   }
 }
