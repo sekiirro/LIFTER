@@ -138,8 +138,6 @@ describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
       viewer: { role: 'trainer', userId: SELF },
       initialMine: true,
       workspaceId,
-      canAdd: false,
-      initialTrainerFacets: null,
     });
   });
 
@@ -156,15 +154,15 @@ describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
   it('honours ?scope=all and ignores a Team Overview ?trainer= deep link for trainers', async () => {
     await render('trainer', { scope: 'all', trainer: OTHER_TRAINER });
     expect(v2Filters(0)).toEqual({});
-    expect(tableProps()).toMatchObject({
-      initialMine: false,
-      initialTrainerId: null,
-    });
+    expect(tableProps()).toMatchObject({ initialMine: false });
+    expect(JSON.stringify(tableProps())).not.toContain(OTHER_TRAINER);
   });
 
   it('never loads or passes other trainers’ identities to a trainer', async () => {
     await render('trainer');
     expect(mocks.facets).not.toHaveBeenCalled();
+    expect(tableProps().canAdd ?? false).toBe(false);
+    expect(tableProps().initialTrainerFacets ?? null).toBeNull();
     expect(JSON.stringify(tableProps())).not.toContain('Other Coach');
   });
 

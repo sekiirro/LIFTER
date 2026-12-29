@@ -75,7 +75,6 @@ import {
   toggleSelected,
   type FilterCategory,
   type FilterState,
-  type StatusFilter,
 } from '../../lib/client-directory/table-filters';
 import {
   countsFrom,
@@ -184,12 +183,6 @@ export type ClientsTableProps = {
   onSteps?: (turn: ((d: 1 | -1) => boolean) | null) => void;
   /** Clients can be taken out as CSV. */
   canExport?: boolean;
-  /** Deep link (Team Overview): `rows` were already loaded with this trainer filter. */
-  initialTrainerId?: string | null;
-  /** The states a link asked for, already applied to `rows`. */
-  initialStatus?: StatusFilter[];
-  /** The Package options a link asked for, already applied to `rows`. */
-  initialPackageIds?: string[];
   /** Overview links count "ending soon" over 14 days; the list keeps that window while it is open. */
   expiringHours?: number;
   rows: ClientDirectoryRow[];
@@ -1180,9 +1173,6 @@ export function ClientsTable({
   initialTrainerFacets = null,
   canAdd = false,
   canReassignTrainer = false,
-  initialTrainerId = null,
-  initialStatus,
-  initialPackageIds,
   expiringHours: askedHours,
   viewer = null,
   initialMine = false,
@@ -1318,16 +1308,9 @@ export function ClientsTable({
   const [filters, setFilters] = useState<FilterState>(() =>
     start
       ? start.filters
-      : viewer
-        ? initialMine
-          ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
-          : EMPTY_FILTERS
-        : {
-            ...EMPTY_FILTERS,
-            trainerIds: initialTrainerId ? [initialTrainerId] : [],
-            status: initialStatus ?? [],
-            packageIds: initialPackageIds ?? [],
-          },
+      : viewer && initialMine
+        ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
+        : EMPTY_FILTERS,
   );
   /* The longer window belongs to the filter it came with. */
   const expiringHours =
