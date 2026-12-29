@@ -142,7 +142,9 @@ export function AddPeople({
     if (!el?.open || leaving.current) return;
     leaving.current = true;
     if (!popped) {
-      if (ours()) {
+      if (own.current) {
+        /* The step back asked for a moment ago is this one too. */
+      } else if (ours()) {
         own.current++;
         history.back();
       } else
@@ -180,7 +182,7 @@ export function AddPeople({
     /* A moment later: a step added while the browser is still going back is taken back with it. */
     const push = () =>
       setTimeout(() => {
-        if (!stands.current || ours()) return;
+        if (!stands.current || leaving.current || ours()) return;
         History.prototype.pushState.call(
           history,
           { ...history.state, ad: true },

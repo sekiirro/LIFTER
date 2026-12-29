@@ -78,7 +78,7 @@ export function carry(from: Spot, to: HTMLElement | null, ms = 460) {
 const carried = (home: HTMLElement) =>
   new Map(
     [...home.querySelectorAll<HTMLElement>('[data-carry]')]
-      .filter((el) => el.offsetParent && said(el))
+      .filter((el) => el.offsetParent && !el.closest('.lrs-ghost') && said(el))
       .map((el) => [el.dataset.carry!, el]),
   );
 
@@ -143,6 +143,9 @@ export function turn(
     ],
     { duration: 130, easing: 'ease-out' },
   );
+  /* What travels is not also seen leaving. */
+  for (const x of home.querySelectorAll<HTMLElement>('.lrs-ghost [data-carry]'))
+    if (next.has(x.dataset.carry!)) x.style.visibility = 'hidden';
   if (now)
     play(
       now,
@@ -156,6 +159,7 @@ export function turn(
 
 /* ------------------------------------------------------------ in and out */
 
+let going: Animation | null = null;
 /** The button's own plate becomes the surface, and the surface the button's plate. */
 export function unfold(
   home: HTMLElement,
@@ -166,6 +170,8 @@ export function unfold(
   done?: () => void,
 ) {
   land();
+  if (going) going.onfinish = null;
+  going = null;
   home.querySelectorAll('.ad-plate').forEach((x) => x.remove());
   stop(home);
   const seen = button?.isConnected ? button.getBoundingClientRect() : null;
@@ -231,7 +237,7 @@ export function unfold(
     play(
       part,
       into
-        ? [{ opacity: 0 }, { opacity: 0, offset: 0.24 }, { opacity: 1 }]
+        ? [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }]
         : [{ opacity: 1 }, { opacity: 0 }],
       { duration: into ? ms : 110, fill: 'both', easing: 'ease-out' },
     );
@@ -250,5 +256,6 @@ export function unfold(
     if (!into) button!.style.opacity = '';
     done?.();
   };
+  going = run;
   run.onfinish = end;
 }

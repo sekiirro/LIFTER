@@ -287,7 +287,14 @@ export function Agree({
             {bad === 'length' ? t.m.pickLength : ''}
           </p>
         </div>
-      ) : null}
+      ) : loading ? null : (
+        <div className="ad-field" data-flip="lengths">
+          <div className="ad-label">
+            <span>{t.m.length}</span>
+          </div>
+          <p className="ad-later">{t.m.lengthLater}</p>
+        </div>
+      )}
       {offer ? (
         <div className="ad-pay lrs" data-flip="pay">
           <Payment draft={draft} change={change} />
