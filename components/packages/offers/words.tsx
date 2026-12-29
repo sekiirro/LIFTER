@@ -62,7 +62,7 @@ const ar = {
   length: arLength,
   /** With "the", the way it is said. */
   the: (d: number) =>
-    d === 30 ? 'الشهر' : d === 60 ? 'الشهرين' : `الـ ${arLength(d)}`,
+    d === 30 ? 'الشهر الواحد' : d === 60 ? 'الشهرين' : `الـ ${arLength(d)}`,
   aMonth: 'في الشهر',
   link: 'اعمل رابط',
   linkFor: (n: string, d: string, p: string) => `اعمل رابط ${n}، ${d}، ${p}`,
@@ -215,10 +215,10 @@ export function spoken(
       </>
     );
     const month = !d.month ? (
-      'والشهر بنفس السعر.'
+      'والشهر بيطلع بنفس السعر.'
     ) : (
       <>
-        {d.total > 0 === d.month > 0 ? 'والشهر كمان ' : 'بس الشهر '}
+        {d.total > 0 === d.month > 0 ? 'والشهر كمان بيطلع ' : 'بس الشهر بيطلع '}
         {way(d.month)} بـ {m(d.month)}.
       </>
     );

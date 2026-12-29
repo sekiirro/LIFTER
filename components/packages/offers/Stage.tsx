@@ -88,17 +88,6 @@ function Place({
           </p>
         ) : null}
       </div>
-      {/* On a phone the other one is a line, and its second price a line under it. */}
-      {twin && !hand ? (
-        <p className="of-also">
-          <Tag size={13} aria-hidden />
-          {twin.season ? t.offerPrice : t.regular}{' '}
-          <b dir="ltr">{num(twin.minor)}</b>
-          {twin.season ? (
-            <span>{t.lastDay(twin.season.last, today)}</span>
-          ) : null}
-        </p>
-      ) : null}
       {prices ? (
         <div
           className="of-prices"
@@ -121,6 +110,17 @@ function Place({
             </button>
           ))}
         </div>
+      ) : null}
+      {/* On a phone the other one is a line, and its second price a line under it. */}
+      {twin && !hand ? (
+        <p className="of-also">
+          <Tag size={13} aria-hidden />
+          {twin.season ? t.offerPrice : t.regular}{' '}
+          <b dir="ltr">{num(twin.minor)}</b>
+          {twin.season ? (
+            <span>{t.lastDay(twin.season.last, today)}</span>
+          ) : null}
+        </p>
       ) : null}
       <footer>
         {hand ? (
