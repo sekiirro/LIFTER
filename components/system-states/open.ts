@@ -23,7 +23,7 @@ const ground = (from: Element | null) => {
     const c = getComputedStyle(e).backgroundColor;
     if (c && c !== 'transparent' && !/, 0\)$|\/ 0\)$/.test(c)) return c;
   }
-  return 'Canvas';
+  return 'var(--bg)';
 };
 
 /** Taken while the state still stands. `inside`: which part of the drawing the page comes through. */

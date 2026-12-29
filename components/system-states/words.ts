@@ -33,7 +33,6 @@ export type StateWords = {
   stillOff: string;
   slow: string;
   home: string;
-  goBack: string;
   part: string;
   kept: string;
   signedIn: string;
@@ -98,7 +97,6 @@ export const stateWords: Record<Locale, StateWords> = {
     stillOff: 'لسه مفيش إنترنت',
     slow: 'لسه بتفتح، واخدة وقت أطول.',
     home: 'الرئيسية',
-    goBack: 'ارجع',
     part: 'الجزء ده ماظهرش',
     kept: 'باقي الصفحة شغّال.',
     signedIn: 'داخل باسم',
@@ -162,7 +160,6 @@ export const stateWords: Record<Locale, StateWords> = {
     stillOff: 'Still offline',
     slow: 'Still loading. It’s taking longer than usual.',
     home: 'Home',
-    goBack: 'Go back',
     part: 'This part didn’t load',
     kept: 'The rest of the page works.',
     signedIn: 'Signed in as',
