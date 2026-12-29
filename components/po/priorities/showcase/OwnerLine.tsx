@@ -2,7 +2,7 @@
 
 /** The Line of a workspace owner as the product runs it, on invented data. */
 import { useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDeckPage } from '../../deck/context';
 import { PrioritiesContext, type Priorities } from '../context';
 import { planFor } from '../owner/ownerPlan';
@@ -38,7 +38,6 @@ function Board({
   const [sample] = useState(() => {
     const all = sampleFor(ws, scene, now, base);
     const { done, stood } = kept(ws);
-    kept(ws).stood = null;
     const items = all.items.flatMap((i) => without(i, done));
     /* Whoever stood on somebody who is settled now stands on the next one in that row. */
     const row = stood && items.find((i) => i.key === stood.key);
@@ -59,6 +58,10 @@ function Board({
     };
   });
   const { items, coaches, back } = sample;
+  /* Forgotten only once it is on the screen: a render that React throws away must not use it up. */
+  useEffect(() => {
+    kept(ws).stood = null;
+  }, [ws]);
   const [last, setLast] = useState<Priorities['last']>(() => {
     const { gone } = sample;
     const item = gone && sample.was.find((i) => i.key === gone.key);
