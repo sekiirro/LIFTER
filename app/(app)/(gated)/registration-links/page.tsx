@@ -20,6 +20,7 @@ import { RegistrationLinksManager } from '../../../../components/registration-li
 import styles from '../../../../components/registration-links/links.module.css';
 import { LiveLinks } from '../../../../components/po/links/LiveLinks';
 import { readLinksFirst } from '../../../../lib/platform-owner/registration-links.server';
+import { ownerContext } from '../../../../lib/owner-operations/read';
 import { workspaceIsThere } from '../../../../lib/platform-owner/workspace-studio-page.server';
 const mainClass =
   'mx-auto flex w-full min-w-0 max-w-[56rem] flex-col gap-4 px-4 py-6 md:px-5 md:py-8';
@@ -52,12 +53,23 @@ export default async function RegistrationLinksPage({
   const params = await searchParams;
   if (actor.role === 'platform_owner' && params.workspace === undefined)
     return <ChooseWorkspace page="registrationLinks" />;
-  // The Platform Owner's own page. What follows it belongs to workspace owners and Sales.
+  // One page for the Platform Owner and the owners of gyms. What follows them belongs to Sales.
   if (actor.role === 'platform_owner') {
     const { workspace } = params;
     if (!isUuid(workspace) || (await workspaceIsThere(workspace)) === false)
       notFound();
     return <LiveLinks ws={workspace} first={readLinksFirst(workspace)} />;
+  }
+  if (actor.role === 'workspace_owner') {
+    const { workspace } = await ownerContext(params.workspace, actor);
+    if (!workspace) return <EmptyState title={m['registration.noWorkspace']} />;
+    return (
+      <LiveLinks
+        key={workspace}
+        ws={workspace}
+        first={readLinksFirst(workspace)}
+      />
+    );
   }
   let workspaces: { id: string; name: string }[];
   try {
@@ -105,7 +117,6 @@ export default async function RegistrationLinksPage({
         key={`${actor.userId}:${workspaceId}`}
         workspaceId={workspaceId}
         workspaces={workspaces}
-        useShellWorkspace={actor.role === 'workspace_owner'}
         offers={offers}
         initial={list.data}
         canSchedule={authorize(
@@ -113,7 +124,7 @@ export default async function RegistrationLinksPage({
           'configure_installment_schedule',
           workspaceId,
         )}
-        canSeeCommission={actor.role === 'workspace_owner'}
+        canSeeCommission={false}
         locale={locale}
       />
     </main>

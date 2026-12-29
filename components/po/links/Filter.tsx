@@ -92,6 +92,8 @@ type Choice = {
   art: ReactNode;
   /** Said before the word, where the drawing already shows it. */
   said?: string;
+  /** What is seen where the whole word has no room. */
+  short?: string;
 };
 /** One question. Its answers are drawn as what they are; each says how many links it leaves, and lets go when pressed again. */
 function Group({
@@ -144,7 +146,14 @@ function Group({
             {x.art}
             <span>
               {x.said ? <span className="sr-only">{`${x.said} `}</span> : null}
-              {x.text}
+              {x.short && x.short !== x.text ? (
+                <>
+                  <span className="sr-only">{x.text}</span>
+                  <span aria-hidden>{x.short}</span>
+                </>
+              ) : (
+                x.text
+              )}
             </span>
             <small>{x.n}</small>
           </button>
@@ -212,14 +221,14 @@ const Coin = ({ of, locale }: { of: string; locale: Locale }) => (
   </span>
 );
 /** A leaf for each month it runs, up to three. */
-const Leaves = ({ days }: { days: number }) => {
-  const n = Math.min(3, Math.max(1, Math.round(days / 30)));
+const Leaves = ({ days, months }: { days: number; months?: number }) => {
+  const n = Math.min(3, Math.max(1, months ?? Math.round(days / 30)));
   return (
     <span className="rx-stack" aria-hidden>
       {Array.from({ length: n }, (_, k) => (
         <i key={k} style={css({ '--k': n - 1 - k })} />
       ))}
-      <b data-long={days > 99 || undefined}>{days}</b>
+      <b data-long={(months ?? days) > 99 || undefined}>{months ?? days}</b>
       <Tick />
     </span>
   );
@@ -500,12 +509,14 @@ function Choices({ find, onDone }: { find: Finding; onDone: () => void }) {
           value={q.duration ? String(q.duration) : ''}
           choices={data.durations.map((d) => {
             const n = facets.duration[d] ?? 0;
+            const months = data.months?.[d];
             return {
               key: String(d),
-              text: t.dayWord(d),
-              said: String(d),
+              text: months ? t.monthWord(months) : t.dayWord(d),
+              short: months ? t.monthShort(months) : undefined,
+              said: String(months ?? d),
               n,
-              art: <Leaves days={d} />,
+              art: <Leaves days={d} months={months} />,
             };
           })}
           onPick={(k) => set({ duration: k ? Number(k) : null })}

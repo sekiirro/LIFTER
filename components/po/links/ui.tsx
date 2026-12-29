@@ -36,8 +36,13 @@ export function accentOf(name: string) {
 export function Tile({
   name,
   days,
+  months,
   ...rest
-}: { name: string; days: number } & ComponentProps<'span'>) {
+}: {
+  name: string;
+  days: number;
+  months?: number | null;
+} & ComponentProps<'span'>) {
   return (
     <span
       className="rx-tile"
@@ -45,7 +50,8 @@ export function Tile({
       aria-hidden
       {...rest}
     >
-      <b data-long={days > 99 || undefined}>{days}</b>
+      {/* The number the words beside it count: months or days. */}
+      <b data-long={(months ?? days) > 99 || undefined}>{months ?? days}</b>
     </span>
   );
 }

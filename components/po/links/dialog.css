@@ -1669,3 +1669,115 @@ dialog.rx-dialog[open] {
     max-block-size: 34dvh;
   }
 }
+
+/* ------------------------------------------- over the page that asked */
+/* The package comes along as it was lit there. */
+.rx[data-over] :is(.rx-chosen, .rx-pass),
+:root[data-theme='dark'] .rx[data-over] :is(.rx-chosen, .rx-pass) {
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+  color: var(--gym-ink);
+}
+.rx[data-over] .rx-chosen {
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  padding: 16px;
+}
+.rx-seal {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.rx[data-over] .rx-chosen-name > span {
+  font: 650 20px/26px var(--font-sans);
+}
+.rx[data-over] .rx-chosen .rx-price {
+  font: 700 28px/34px var(--font-sans);
+}
+.rx[data-over] .rx-chosen :is(small, svg),
+.rx[data-over] .rx-chosen .rx-price small {
+  color: var(--gym-ink);
+}
+.rx[data-over] .rx-chosen .rx-seal svg {
+  color: var(--gym-deep);
+}
+/* On that light everything reads in its ink, and its one main button is white as on the page. */
+.rx[data-over] .rx-pass :is(small, .rx-price, .rx-pass-ends, .rx-pass-ends *),
+.rx[data-over] .rx-pass-name > span {
+  color: var(--gym-ink);
+}
+.rx[data-over] .rx-pass-name > span {
+  font: 650 18px/24px var(--font-sans);
+}
+.rx[data-over] .rx-pass :is(.rx-mark-track, .rx-mark-life, .rx-mark-hand) {
+  stroke: var(--gym-ink);
+}
+.rx[data-over] .rx-pass .rx-price {
+  font-weight: 700;
+}
+.rx[data-over] .rx-take .rx-btn[data-main] {
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.rx[data-over] .rx-take .rx-btn:not([data-main]) {
+  background: color-mix(in srgb, var(--gym-deep) 55%, transparent);
+  color: var(--gym-ink);
+}
+.rx[data-over] .rx-pass-name small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.rx-swap-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--gym-deep) 45%, transparent);
+  color: var(--gym-ink);
+  font: var(--t-help);
+  font-weight: 600;
+}
+@media (max-width: 799px) {
+  /* Behind a sheet the page is only dimmed: blurring all of it holds up the first frames on a phone. */
+  .rx[data-over] .rx-dialog::backdrop {
+    background: color-mix(in srgb, var(--overlay) 86%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 430px) {
+  /* An address that isn't being read needs no more than its end. */
+  .rx-url-says[data-hidden] {
+    overflow: hidden;
+  }
+  .rx-url-says[data-hidden] > :last-child {
+    display: flex;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+  /* Copying the message is seen without scrolling; its words follow. The order of the keys stays the same. */
+  .rx[data-over] .rx-says {
+    order: 1;
+  }
+  /* A long name and a long price: one under the other. */
+  .rx[data-over] .rx-chosen {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .rx[data-over] .rx-chosen-price {
+    grid-area: 2 / 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    text-align: start;
+  }
+  .rx[data-over] .rx-chosen > :is(svg, .rx-swap-word) {
+    grid-area: 1 / 3 / 3;
+  }
+}

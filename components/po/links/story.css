@@ -36,7 +36,7 @@ dialog.rx-side:dir(rtl) {
 .rx-side-layer + .rx-side-layer {
   background: linear-gradient(
     200deg,
-    color-mix(in oklab, var(--tint-fill) 84%, var(--sys-cyan)),
+    var(--gym-mid, color-mix(in oklab, var(--tint-fill) 84%, var(--sys-cyan))),
     var(--tint-fill)
   );
 }

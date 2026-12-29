@@ -1,4 +1,5 @@
 /** Every word on both prototypes. Arabic is written on its own, not translated from the English. */
+import { durationLabel } from '../../../lib/packages/pricing-model';
 import type { Locale } from '../../../lib/design/preferences';
 import type { LinkStatus } from '../../../lib/registration-links/list-model';
 
@@ -24,7 +25,12 @@ const en = {
     string
   >,
   days: (n: number) => enN(n, 'day', 'days'),
+  /** A package's own length: months only when it is sold by the month. */
+  term: (days: number, months?: number | null) =>
+    durationLabel({ key: '', days, months: months ?? null }, 'en'),
   dayWord: (n: number): string => (n === 1 ? 'day' : 'days'),
+  monthWord: (n: number): string => (n === 1 ? 'month' : 'months'),
+  monthShort: (n: number): string => (n === 1 ? 'mo' : 'mos'),
   payments: (n: number) => (n < 2 ? 'One payment' : `${n} payments`),
   links: (n: number) => enN(n, 'link', 'links'),
   left: (h: number, m: number) =>
@@ -114,7 +120,7 @@ const en = {
   stay: 'Stay',
   leaveGo: 'Leave it',
   stale: (was: string, now: string) =>
-    `The price changed from ${was} to ${now} while you were here. Check it, then try again.`,
+    `The price changed from ${was} to ${now} while you were here. Check it before you create the link.`,
   staleOther:
     'This package changed while you were here. Check it, then try again.',
   gone: 'This package isn’t on sale any more. Choose another one.',
@@ -144,6 +150,7 @@ const en = {
     n === 1
       ? '1 client is already waiting.'
       : `${n} clients are already waiting.`,
+  fullGym: 'LIFTER adds seats when you ask.',
   fullGo: 'Add seats',
   fullOther: 'Review clients',
   fullAsk:
@@ -157,10 +164,14 @@ const en = {
   offTitle: 'Registration links are off here',
   offBody:
     'Turn them on in the workspace’s settings. Links already sent keep working until they expire.',
+  offGym:
+    'LIFTER switched them off for this gym. Links already sent keep working until they expire.',
   offGo: 'Open workspace settings',
   noPackTitle: 'No package to sell yet',
   noPackBody:
     'Publish a package for this workspace, then come back for its links.',
+  noPackGym:
+    'LIFTER sets the packages and their prices. As soon as they are out you can make links for them.',
   noPackGo: 'Open packages',
 
   /* managing */
@@ -245,6 +256,7 @@ const en = {
   moveJoint: (a: number, b: number) =>
     `Move money between payment ${a} and payment ${b}`,
   makeLink: 'Create link',
+  makeLinkAt: (price: string) => `Create link for ${price}`,
   whoRegistered: 'Who registered',
   waitingShort: 'Waiting',
   making: 'Creating…',
@@ -261,7 +273,11 @@ const ar: Words = {
     'الملاحظات، ومين سجّل، وحالة الموافقة، وعدد الأماكن، وميعاد الرابط الجاي محتاجين شغل في السيرفر الأول. افتح حالة “today” تشوف الصفحة من غيرهم.',
   market: { Egypt: 'مصر', International: 'دولي' },
   days: (n) => arN(n, 'يوم واحد', 'يومين', 'أيام', 'يوم'),
+  term: (days, months) =>
+    durationLabel({ key: '', days, months: months ?? null }, 'ar'),
   dayWord: (n) => (n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوم'),
+  monthWord: (n) => (n > 2 && n <= 10 ? 'شهور' : 'شهر'),
+  monthShort: (n) => (n > 2 && n <= 10 ? 'شهور' : 'شهر'),
   payments: (n) =>
     n < 2 ? 'دفعة واحدة' : arN(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة'),
   links: (n) => arN(n, 'رابط واحد', 'رابطين', 'روابط', 'رابط'),
@@ -354,7 +370,7 @@ const ar: Words = {
   stay: 'خليك هنا',
   leaveGo: 'امشي من غيره',
   stale: (was, now) =>
-    `السعر اتغير من ${was} لـ ${now} وإنت هنا. راجعه وجرّب تاني.`,
+    `السعر اتغير من ${was} لـ ${now} وإنت هنا. راجعه قبل ما تعمل الرابط.`,
   staleOther: 'الباقة دي اتغيرت وإنت هنا. راجعها وجرّب تاني.',
   gone: 'الباقة دي مش متاحة للبيع دلوقتي. اختار باقة تانية.',
   daily: 'وصلت لحد النهارده، فالرابط ده ما اتعملش.',
@@ -383,6 +399,7 @@ const ar: Words = {
     'هتقدر تعمل روابط تاني أول ما مكان يفضى. الروابط اللي اتبعتت واقفة لحد وقتها، وترجع تشتغل لو مكان فضي قبل ما تنتهي.',
   fullWaiting: (n) =>
     `فيه ${arN(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} مستنيين مكان فعلًا.`,
+  fullGym: 'LIFTER بتزوّد الأماكن لما تطلب.',
   fullGo: 'زوّد الأماكن',
   fullOther: 'راجع العملاء',
   fullAsk: 'اطلب من صاحب مساحة العمل يزوّد الأماكن، أو ينهي اشتراك خلص.',
@@ -394,9 +411,12 @@ const ar: Words = {
   offTitle: 'روابط التسجيل مقفولة هنا',
   offBody:
     'شغّلها من إعدادات مساحة العمل. الروابط اللي اتبعتت شغالة لحد ميعادها.',
+  offGym: 'LIFTER قفلتها للجيم ده. الروابط اللي اتبعتت شغالة لحد ميعادها.',
   offGo: 'افتح إعدادات مساحة العمل',
   noPackTitle: 'لسه مفيش باقة تبيعها',
   noPackBody: 'انشر باقة لمساحة العمل دي، وارجع اعمل روابطها.',
+  noPackGym:
+    'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتقدر تعمل روابطها.',
   noPackGo: 'افتح الباقات',
 
   open: 'شغالة',
@@ -473,6 +493,7 @@ const ar: Words = {
   back: 'غيّر الباقة',
   moveJoint: (a, b) => `انقل فلوس بين الدفعة ${a} والدفعة ${b}`,
   makeLink: 'اعمل الرابط',
+  makeLinkAt: (price) => `اعمل الرابط بـ ${price}`,
   whoRegistered: 'مين سجّل',
   waitingShort: 'مستني',
   making: 'بنعمل الرابط…',

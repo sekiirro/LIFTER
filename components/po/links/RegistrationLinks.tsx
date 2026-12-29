@@ -4,6 +4,7 @@ import { pageKeyAllowed, tellPageKeys } from '../deck/pageKeys';
 
 /** Registration Links: a list, one button, one dialog that goes from package to link, and the story of each link. */
 import {
+  Link2,
   ArrowLeft,
   Ban,
   ChevronDown,
@@ -31,6 +32,7 @@ import {
   offerName,
   offerOf,
   oncePerPress,
+  moneyIn,
   percent,
   useBack,
   useDraft,
@@ -56,7 +58,21 @@ import { accentOf, PageMark, Price, Tile } from './ui';
 
 type Step = 'pack' | 'terms' | 'ready' | 'message';
 
-export function RegistrationLinks() {
+/** Only the maker, over the page that asked for one link: that page stays where it is, and is there again afterwards. */
+export type Over = {
+  /** Put away, with or without a link. */
+  done: () => void;
+  /** No link can be made now; this page says why. */
+  stuck: () => void;
+};
+
+export function RegistrationLinks({
+  start: asked,
+  over,
+}: {
+  start?: string;
+  over?: Over;
+}) {
   const { t, locale } = useWords();
   const c = copyFor(locale);
   const shell = useDeckContext()!;
@@ -76,6 +92,8 @@ export function RegistrationLinks() {
   } = useData();
   const rows = find.data?.items;
   const [open, setOpen] = useState(false);
+  /* Sent here for one package: until its dialog stands, nothing else is shown. */
+  const [coming, setComing] = useState(!!asked);
   const [step, setStep] = useState<Step>('pack');
   const [made, setMade] = useState<Link | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -101,6 +119,8 @@ export function RegistrationLinks() {
   const stop = useBlock(open ? null : block);
 
   const issue = useIssue(() => {
+    /* Over another page the reason stands in the form: there is no notice behind it to read. */
+    if (over) return;
     /* The last seat went while this was being filled in. */
     setOpen(false);
     hold(false);
@@ -134,7 +154,7 @@ export function RegistrationLinks() {
 
   const { like, fresh, pick } = draft;
   const begin = useCallback(
-    (from?: Link) => {
+    (from?: Link, chosen = offers.length === 1 ? offers[0] : undefined) => {
       clear();
       another();
       hold(true);
@@ -145,13 +165,22 @@ export function RegistrationLinks() {
       openedAt.current = performance.now();
       const same = from && offerOf(offers, from);
       if (from) like(from);
-      else fresh(offers.length === 1 ? offers[0] : undefined);
-      setStep(same || (!from && offers.length === 1) ? 'terms' : 'pack');
+      else fresh(chosen);
+      setStep(same || (!from && chosen) ? 'terms' : 'pack');
       setShowing(false);
       setOpen(true);
     },
     [clear, another, hold, like, fresh, offers],
   );
+  /* The page behind appears once the dialog has fully come in, however long its first frame takes. */
+  useEffect(() => {
+    if (!coming || !open) return;
+    void Promise.allSettled(
+      (box.current?.getAnimations({ subtree: true }) ?? [])
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ).then(() => setComing(false));
+  }, [coming, open]);
   const go = useCallback((to: Step, change?: () => void, back = false) => {
     morph(
       box.current,
@@ -222,23 +251,49 @@ export function RegistrationLinks() {
 
   const ready = status !== 'loading';
   const can = !block && ready && !blind;
+  const stuck = !!over && ready && !can && !open;
+  const upTo = useRef(over);
   useEffect(() => {
-    if (!ready || open || showing) return;
+    upTo.current = over;
+  });
+  useEffect(() => {
+    if (stuck) upTo.current?.stuck();
+  }, [stuck]);
+  const goBack = () => {
+    over?.done();
+    /* The step this dialog added for the browser's Back goes with it. */
+    setTimeout(() => {
+      if ((history.state as { lrs?: boolean } | null)?.lrs) history.back();
+    }, 60);
+  };
+  /* Once: closing the dialog must not open it again. A package that is not on sale any more leaves the choice open. */
+  const awaited = useRef(asked);
+  useEffect(() => {
+    const id = awaited.current;
+    if (!id || !can) return;
+    awaited.current = undefined;
+    begin(
+      undefined,
+      offers.find((o) => o.versionId === id),
+    );
+  }, [can, begin, offers]);
+  useEffect(() => {
+    if (over || !ready || open || showing) return;
     return tellPageKeys(t.title, [
       ...(can ? [[t.newLink, ['N']] as const] : []),
       ...(rows?.length ? [[t.search, ['/']] as const] : []),
     ]);
-  }, [t, ready, can, open, showing, rows?.length]);
+  }, [over, t, ready, can, open, showing, rows?.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (open || !can || e.shiftKey || !pageKeyAllowed(e)) return;
+      if (over || open || !can || e.shiftKey || !pageKeyAllowed(e)) return;
       if (e.key.toLowerCase() !== 'n' && e.code !== 'KeyN') return;
       e.preventDefault();
       begin();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, can, begin]);
+  }, [over, open, can, begin]);
 
   const show = useCallback((l: Link, from: HTMLElement | null) => {
     row.current =
@@ -309,8 +364,14 @@ export function RegistrationLinks() {
       (next?.id === detail.id ? next : detail))
     : null;
   const comma = locale === 'ar' ? '،' : ',';
+  const Root = over ? 'div' : 'main';
   return (
-    <main className="rx lrs" lang={shell.locale}>
+    <Root
+      className="rx lrs"
+      data-over={over ? '' : undefined}
+      lang={shell.locale}
+      data-coming={(coming && (!ready || can)) || undefined}
+    >
       {region}
       <header className="rx-top">
         <PageMark life={next ? Math.max(0.06, lifeOf(next, now)) : 0} />
@@ -429,14 +490,19 @@ export function RegistrationLinks() {
         label={t.detail}
         lead={
           story ? (
-            <Tile name={story.name_en} days={story.duration_days} data-fly />
+            <Tile
+              name={story.name_en}
+              days={story.duration_days}
+              months={story.duration_months}
+              data-fly
+            />
           ) : null
         }
         title={story ? <bdi>{nameOf(story)}</bdi> : ''}
         sub={
           story
             ? [
-                t.days(story.duration_days),
+                t.term(story.duration_days, story.duration_months),
                 story.market && (t.market[story.market] ?? story.market),
                 story.commission_rate_bp != null &&
                   c.commission(percent(story.commission_rate_bp)),
@@ -494,6 +560,7 @@ export function RegistrationLinks() {
         onGone={() => {
           setAddress(null);
           m.close();
+          if (over) return goBack();
           /* Opened with a key, there was nothing to go back to. */
           const at = document.activeElement;
           if (at === document.body || box.current?.contains(at))
@@ -540,7 +607,12 @@ export function RegistrationLinks() {
                 onKeyDown={oncePerPress}
               >
                 <span className="rx-make">
-                  <span>{t.makeLink}</span>
+                  {/* After a change the button itself says which price it is a yes to. */}
+                  <span>
+                    {trouble?.kind === 'stale' && offer
+                      ? t.makeLinkAt(moneyIn(offer.priceMinor, offer.currency))
+                      : t.makeLink}
+                  </span>
                   <span aria-hidden={!busy}>
                     <i className="rx-spin" aria-hidden />
                     {working ? c.creating : ''}
@@ -612,33 +684,85 @@ export function RegistrationLinks() {
               {offers.length > 1 ? (
                 <span className="sr-only">{c.change} </span>
               ) : null}
-              <Tile name={offer.nameEn} days={offer.durationDays} />
-              <span className="rx-chosen-name">
-                <bdi>{offerName(offer)}</bdi>
-                <small>
-                  {t.days(offer.durationDays)}
-                  {offer.market
-                    ? `${comma} ${t.market[offer.market] ?? offer.market}`
-                    : ''}
-                </small>
-              </span>
-              <span className="rx-chosen-price">
-                <Price minor={offer.priceMinor} currency={offer.currency} />
-                {offer.commissionBp !== null ? (
-                  <small data-hint={c.commissionWhy}>
-                    {c.commission(percent(offer.commissionBp))}
-                  </small>
-                ) : null}
-              </span>
+              {over ? (
+                /* The same mark and the same words as on the page behind: this is the package that was chosen there. */
+                <>
+                  <span className="rx-seal" aria-hidden>
+                    <Link2 size={20} strokeWidth={2.4} />
+                  </span>
+                  <span className="rx-chosen-name">
+                    <span>
+                      <bdi>{offer.tier[locale] || offerName(offer)}</bdi>{' '}
+                      {t.term(offer.durationDays, offer.durationMonths)}
+                    </span>
+                    {offer.tier[locale] &&
+                    offer.tier[locale] !== offerName(offer) ? (
+                      <small>
+                        <bdi>{offerName(offer)}</bdi>
+                      </small>
+                    ) : null}
+                    {offer.lastDay ? (
+                      <small>{c.lastDay(offer.lastDay)}</small>
+                    ) : null}
+                  </span>
+                  <span className="rx-chosen-price">
+                    <Price minor={offer.priceMinor} currency={offer.currency} />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Tile
+                    name={offer.nameEn}
+                    days={offer.durationDays}
+                    months={offer.durationMonths}
+                  />
+                  <span className="rx-chosen-name">
+                    <bdi>{offerName(offer)}</bdi>
+                    <small>
+                      {/* An offer with a name of its own still says which level it is. */}
+                      {offer.tier[locale] &&
+                      offer.tier[locale] !== offerName(offer)
+                        ? `${offer.tier[locale]} `
+                        : ''}
+                      {t.term(offer.durationDays, offer.durationMonths)}
+                      {offer.market
+                        ? `${comma} ${t.market[offer.market] ?? offer.market}`
+                        : ''}
+                    </small>
+                  </span>
+                  <span className="rx-chosen-price">
+                    <Price minor={offer.priceMinor} currency={offer.currency} />
+                    {offer.commissionBp !== null ? (
+                      <small data-hint={c.commissionWhy}>
+                        {c.commission(percent(offer.commissionBp))}
+                      </small>
+                    ) : null}
+                  </span>
+                </>
+              )}
               {offers.length > 1 ? (
-                <ChevronsUpDown size={17} aria-hidden />
+                over ? (
+                  <span className="rx-swap-word" aria-hidden>
+                    {c.changeShort}
+                    <ChevronsUpDown size={15} />
+                  </span>
+                ) : (
+                  <ChevronsUpDown size={17} aria-hidden />
+                )
               ) : null}
             </button>
+            {/* A new price is told where the price stands. */}
+            {trouble?.kind === 'stale' ? (
+              <p className="rx-note-line" data-warn role="alert">
+                <TriangleAlert size={17} aria-hidden />
+                <span>{trouble.text}</span>
+              </p>
+            ) : null}
             <Payment draft={draft} change={(fn) => morph(box.current, fn)} />
             <label className="rx-note" data-flip="note">
               <span>
                 {t.note}
-                <small>{c.optional}</small>
+                <small>{shell.plan.whole ? c.optional : c.optionalGym}</small>
               </span>
               <input
                 value={draft.note}
@@ -649,7 +773,9 @@ export function RegistrationLinks() {
                 onChange={(e) => draft.setNote(e.target.value)}
               />
             </label>
-            {trouble && trouble.kind !== 'full' ? (
+            {trouble &&
+            trouble.kind !== 'stale' &&
+            (over || trouble.kind !== 'full') ? (
               <p className="rx-note-line" data-warn role="alert">
                 <TriangleAlert size={17} aria-hidden />
                 <span>{trouble.text}</span>
@@ -659,6 +785,9 @@ export function RegistrationLinks() {
         ) : step === 'ready' && made && address ? (
           <Ready
             link={made}
+            level={
+              over ? offer?.tier[locale] || made[`name_${locale}`] : undefined
+            }
             address={address}
             hand={hand}
             m={m}
@@ -671,6 +800,6 @@ export function RegistrationLinks() {
           <Writer m={m} link={made} address={address} />
         ) : null}
       </Dialog>
-    </main>
+    </Root>
   );
 }
