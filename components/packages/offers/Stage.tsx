@@ -5,18 +5,18 @@
  * the one it is for, and the light opens where it lands.
  */
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link2, Tag } from 'lucide-react';
+import { Layers, Link2, Tag } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import {
-  calledAt,
   lengthOf,
   monthly,
+  samePackage,
   twinOf,
   type Locale,
   type Offer,
 } from './model';
 import type { Desk } from './shelf';
-import { alone, Money, money, num, spoken, wordsFor } from './words';
+import { alone, Money, num, spoken, wordsFor } from './words';
 
 const GO = { type: 'spring', visualDuration: 0.36, bounce: 0.1 } as const;
 
@@ -41,7 +41,11 @@ function Place({
   const twin = twinOf(o, desk.offers);
   const prices = twin ? (o.season ? [twin, o] : [o, twin]) : null;
   const { today } = desk.shelf;
-  const called = (x: Offer) => calledAt(x, x === o ? twin : o, level);
+  /* At one level and length stand two prices of one package, or two packages. */
+  const two = !!twin && !samePackage(o, twin, level);
+  const own = o.name !== level;
+  const kind = (x: Offer) =>
+    x.season ? t.seasonUntil(t.lastDay(x.season.last, today)) : t.allYear;
   const old = desk.before[at];
   return (
     <article className="of-place" data-hand={hand || undefined}>
@@ -74,15 +78,14 @@ function Place({
                 {/* On a phone the whole line is the button, so the line says what it does. */}
                 <span className="of-do" aria-hidden>
                   {t.makeIt}
+                  {own ? ':' : null}
                 </span>
               </>
             )}
-            {o.name !== level ? (
-              <span
-                className="of-own"
-                data-twice={(hand && !!called(o)) || undefined}
-              >
-                {`${t.comma} ${o.name}`}
+            {own ? (
+              <span className="of-own" data-twice={(hand && two) || undefined}>
+                {hand ? ': ' : ' '}
+                <bdi>{o.name}</bdi>
               </span>
             ) : null}
           </p>
@@ -101,8 +104,7 @@ function Place({
           {o.season && !prices ? (
             <span className="of-last">
               <Tag size={15} aria-hidden />
-              {t.offerPrice}
-              {t.comma} {t.lastDay(o.season.last, today)}
+              {kind(o)}
             </span>
           ) : null}
         </p>
@@ -118,9 +120,11 @@ function Place({
         <div
           className="of-prices"
           role="group"
-          aria-label={`${level} ${length}`}
+          aria-label={`${level} ${length}${two ? `${t.comma} ${t.twoPackages}` : ''}`}
           data-at={prices.indexOf(o)}
+          data-two={two || undefined}
         >
+          {two ? <p className="of-two">{t.twoPackages}</p> : null}
           {prices.map((x) => (
             <button
               key={x.season ? 'offer' : 'regular'}
@@ -128,14 +132,19 @@ function Place({
               aria-pressed={x === o}
               onClick={() => desk.reprice(at, x)}
             >
-              <span>{x.season ? t.offerPrice : t.regular}</span>
-              {called(x) ? (
-                <em>
-                  <bdi>{called(x)}</bdi>
-                </em>
-              ) : null}
+              <span>
+                {two ? (
+                  <bdi>{x.name}</bdi>
+                ) : x.season ? (
+                  t.offerPrice
+                ) : (
+                  t.regular
+                )}
+              </span>
               <b dir="ltr">{num(x.minor)}</b>
-              {x.season ? (
+              {two ? (
+                <small>{kind(x)}</small>
+              ) : x.season ? (
                 <small>{t.lastDay(x.season.last, today)}</small>
               ) : null}
             </button>
@@ -145,15 +154,21 @@ function Place({
       {/* On a phone the other one is a line, and its second price a line under it. */}
       {twin && !hand ? (
         <p className="of-also">
-          <Tag size={13} aria-hidden />
-          {twin.season ? t.offerPrice : t.regular}{' '}
+          {two ? (
+            <Layers size={13} aria-hidden />
+          ) : (
+            <Tag size={13} aria-hidden />
+          )}
+          {two ? t.another : twin.season ? t.offerPrice : t.regular}{' '}
           <b dir="ltr">{num(twin.minor)}</b>
-          {called(twin) ? (
+          {two ? (
             <em>
-              <bdi>{called(twin)}</bdi>
+              <bdi>{twin.name}</bdi>
             </em>
           ) : null}
-          {twin.season ? (
+          {two ? (
+            <span>{kind(twin)}</span>
+          ) : twin.season ? (
             <span>{t.lastDay(twin.season.last, today)}</span>
           ) : null}
         </p>
@@ -163,11 +178,15 @@ function Place({
           <button
             type="button"
             className="of-go"
-            aria-label={t.linkFor(level, length, money(o.minor, o.currency))}
+            aria-label={t.linkFor(
+              level,
+              length,
+              `${num(o.minor)} ${o.currency}`,
+            )}
             /* The second press of a double one, which gave this package the link, isn't a wish to make it. */
             onClick={(e) => e.detail < 2 && onLink(o)}
           >
-            {t.link}
+            {t.link}{' '}
             <b dir="ltr">
               {num(o.minor)} {o.currency}
             </b>

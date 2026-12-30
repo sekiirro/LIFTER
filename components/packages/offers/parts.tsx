@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { shareOf, type Locale } from './model';
+import { samePackage, shareOf, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { Money, wordsFor, type Words } from './words';
 
@@ -98,6 +98,15 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
     };
   }, [on]);
   if (!desk.a) return null;
+  /* Which of the two that stand at one level and length is meant. */
+  const priceOf = (o: Offer) => {
+    const other = twinOf(o, desk.offers);
+    return other && !samePackage(o, other, desk.shelf.levels[o.level])
+      ? `${t.comma} ${o.name}`
+      : o.season
+        ? `${t.comma} ${other ? t.offerPrice : t.seasonal}`
+        : null;
+  };
   return (
     <div className="of-share" ref={box}>
       <button
@@ -126,7 +135,7 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
                 <div key={i} data-hand={i === desk.hand || undefined}>
                   <dt>
                     <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o)}
-                    {o.season ? `${t.comma} ${t.offerPrice}` : null}
+                    {priceOf(o)}
                   </dt>
                   <dd>
                     <Money minor={shareOf(o)} currency={o.currency} />

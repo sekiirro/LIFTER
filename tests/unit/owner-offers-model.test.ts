@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calledAt,
   lengthOf,
   monthly,
   onSale,
   opening,
+  samePackage,
   split,
   textOf,
   twinOf,
@@ -90,25 +90,27 @@ describe('the season', () => {
   });
 });
 
-describe('the name at a price', () => {
+describe('a regular and a seasonal price', () => {
   const season = { last: null };
-  it('is said at both when two packages are called differently', () => {
-    const a = offer({ name: 'Move Better Starter' });
-    const b = offer({ id: 'y', name: 'Strength and Fitness', season });
-    expect(calledAt(a, b, 'Silver')).toBe('Move Better Starter');
-    expect(calledAt(b, a, 'Silver')).toBe('Strength and Fitness');
+  const same = (a: string, b: string, level: string) => {
+    const x = offer({ name: a });
+    const y = offer({ id: 'y', name: b, season });
+    expect(samePackage(y, x, level)).toBe(samePackage(x, y, level));
+    return samePackage(x, y, level);
+  };
+  it('belong to one package when the names say so', () => {
+    expect(same('Move Better', 'Move Better', 'Gold')).toBe(true);
+    expect(same('Move Better', 'Move Better Ramadan', 'Gold')).toBe(true);
+    expect(same('Plus', 'New Year Plus', 'Plus')).toBe(true);
+    expect(same('Plus Coaching', 'New Year Plus', 'Plus')).toBe(true);
   });
-  it('is not said when they share it, when there is no second price, or when it is only the level’s', () => {
-    const a = offer();
-    expect(calledAt(a, offer({ id: 'y', season }), 'Gold')).toBeNull();
-    expect(calledAt(offer({ name: 'Own' }), null, 'Gold')).toBeNull();
-    expect(calledAt(a, offer({ name: 'New Year', season }), 'Plus')).toBeNull();
-    /* The level's own name in both: the level stands above them already. */
-    const year = offer({ name: 'New Year Plus', season });
-    expect(calledAt(year, a, 'Plus')).toBeNull();
-    expect(calledAt(year, offer({ name: 'Starter' }), 'Plus')).toBe(
-      'New Year Plus',
+  it('are two packages when they are called differently', () => {
+    expect(same('Move Better Starter', 'Strength and Fitness', 'Gold')).toBe(
+      false,
     );
+    expect(same('Starter', 'New Year Plus', 'Plus')).toBe(false);
+    /* A part of a word is not the name. */
+    expect(same('Fit', 'Fitness', 'Gold')).toBe(false);
   });
 });
 it('opens with two levels where every level has one length', () => {

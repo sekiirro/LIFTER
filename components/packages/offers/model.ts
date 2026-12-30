@@ -53,7 +53,7 @@ export const byLength = (a: Offer, b: Offer) => a.days - b.days;
 export const steps = (offers: Offer[], level: Level) =>
   offers.filter((o) => o.level === level && !o.season).sort(byLength);
 
-/** The same package at its other price: the seasonal one, or the regular one. */
+/** What else is sold at the same level and length: the seasonal one, or the regular one. `samePackage` tells what it is to this one. */
 export const twinOf = (o: Offer, offers: Offer[]) =>
   offers.find(
     (x) =>
@@ -62,15 +62,16 @@ export const twinOf = (o: Offer, offers: Offer[]) =>
       lengthOf(x) === lengthOf(o) &&
       !!x.season !== !!o.season,
   ) ?? null;
+const carries = (name: string, part: string) =>
+  ` ${name} `.includes(` ${part} `);
 /**
- * The name to say at a price while two prices stand together: when the two packages are called differently, so nobody takes one
- * for the other. Null where both have one name, and where both names carry the level's own ("Plus", "New Year Plus"): the level
- * stands above them. A name that is only the level's isn't said twice.
+ * A regular and a seasonal price are two prices of one package only when the names say so: one name, one within the other, or
+ * both with the level's own ("Plus", "New Year Plus"). Else they are two packages, and neither is an offer on the other.
  */
-export function calledAt(o: Offer, other: Offer | null, level: string) {
-  if (!other || o.name === other.name || o.name === level) return null;
-  return o.name.includes(level) && other.name.includes(level) ? null : o.name;
-}
+export const samePackage = (a: Offer, b: Offer, level: string) =>
+  carries(a.name, b.name) ||
+  carries(b.name, a.name) ||
+  (carries(a.name, level) && carries(b.name, level));
 /** What can be sold today: a seasonal offer ends with its last selling day. */
 export const onSale = (o: Offer, today: string) =>
   !o.season?.last || o.season.last >= today;
