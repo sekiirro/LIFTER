@@ -7,7 +7,7 @@ import type { Locale } from '../../../lib/design/preferences';
 import type { PriorityItem } from '../../../lib/priorities/contract';
 import { copyFor, toRow } from '../../../lib/priorities/model';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
-import { clientsText, deckCopies, type DeckCopy } from './copy';
+import { clientsText, deckCopies, figure, type DeckCopy } from './copy';
 import {
   pageLabel,
   pageWords,
@@ -277,7 +277,7 @@ export const ownerPlan: DeckPlan = {
     w.status
       ? c[w.status]
       : waiting
-        ? c.waitingYou.replace('{n}', String(waiting.n))
+        ? c.waitingYou.replace('{n}', figure(waiting.n))
         : w.clients === null
           ? ''
           : clientsText(w.clients, locale),

@@ -294,18 +294,23 @@ export function decisionText(kind: string, n: number, locale: Locale): string {
   }
 }
 
+/** A count as the frame writes it: Western digits and a separator from 1,000 in both languages. */
+const figures = new Intl.NumberFormat('en');
+export const figure = (n: number) => figures.format(n);
+
 export function clientsText(n: number, locale: Locale): string {
-  if (locale === 'en') return n === 1 ? '1 client' : `${n} clients`;
+  if (locale === 'en') return n === 1 ? '1 client' : `${figure(n)} clients`;
   if (n === 1) return 'عميل واحد';
   if (n === 2) return 'عميلين';
   const tail = n % 100;
-  return `${n} ${tail >= 3 && tail <= 10 ? 'عملاء' : 'عميل'}`;
+  return `${figure(n)} ${tail >= 3 && tail <= 10 ? 'عملاء' : 'عميل'}`;
 }
 
 export function workspacesText(n: number, locale: Locale): string {
-  if (locale === 'en') return n === 1 ? '1 workspace' : `${n} workspaces`;
+  if (locale === 'en')
+    return n === 1 ? '1 workspace' : `${figure(n)} workspaces`;
   if (n === 1) return 'مساحة واحدة';
   if (n === 2) return 'مساحتين';
   const tail = n % 100;
-  return `${n} ${tail >= 3 && tail <= 10 ? 'مساحات' : 'مساحة'}`;
+  return `${figure(n)} ${tail >= 3 && tail <= 10 ? 'مساحات' : 'مساحة'}`;
 }

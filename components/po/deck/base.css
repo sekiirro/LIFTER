@@ -435,11 +435,10 @@
   .dk-dialog::backdrop {
     transition: none;
   }
-  .dk-cmd.dk-cmd :is(.dk-cmd-body, .dk-cmd-mark, .dk-cmd-foot) {
+  .dk-cmd.dk-cmd .dk-cmd-mark {
     transition: none;
   }
-  .dk-cmd.dk-cmd .dk-cmd-set,
-  .dk-cmd.dk-cmd .dk-cmd-set > div {
+  .dk-cmd.dk-cmd .dk-cmd-set {
     animation: none;
   }
 }
@@ -611,26 +610,17 @@
 .dk-cmd-try {
   font: var(--t-meta);
 }
-/* Everything under the bar. Its lower edge is the only thing that moves: growing is prompt, and shrinking
-   waits a moment, so a quick run of letters settles once instead of pumping. */
+/* Everything under the bar, always as tall as its answers. Opened a hundred times a day: its size is never animated. */
 .dk-cmd-body {
   display: flex;
   flex-direction: column;
   flex: none;
   max-block-size: calc(min(600px, 70dvh) - 68px);
   overflow: clip;
-  transition: block-size 200ms var(--in);
 }
-.dk-cmd-body[data-less] {
-  transition-delay: 90ms;
-}
-/* Opening: the bar lands and is still settling when the rest unfolds from it. */
-.dk-cmd[data-fresh] .dk-cmd-body {
-  transition: block-size 440ms var(--ease-out) 60ms;
-}
-.dk-command:not([open]) .dk-cmd-body {
-  block-size: 0 !important;
-  transition: block-size 190ms cubic-bezier(0.4, 0, 0.2, 1);
+.dk-dialog.dk-command[open]:has(> .dk-cmd),
+.dk-dialog.dk-command[open]:has(> .dk-cmd)::backdrop {
+  transition-duration: 150ms;
 }
 .dk-cmd-list {
   flex: 1;
@@ -641,7 +631,7 @@
   scrollbar-color: transparent transparent;
 }
 @media (hover: hover) {
-  .dk-cmd:not([data-fresh]) .dk-cmd-list:hover {
+  .dk-cmd-list:hover {
     scrollbar-color: var(--label-3) transparent;
   }
 }
@@ -649,24 +639,9 @@
 .dk-cmd[data-typed] .dk-cmd-set {
   animation: dk-swap 160ms ease-out;
 }
-.dk-cmd[data-fresh] .dk-cmd-set > div {
-  animation: dk-settle 320ms var(--in) 90ms backwards;
-}
-.dk-cmd[data-fresh] .dk-cmd-set > div:nth-child(2) {
-  animation-delay: 130ms;
-}
-.dk-cmd[data-fresh] .dk-cmd-set > div:nth-child(n + 3) {
-  animation-delay: 170ms;
-}
 @keyframes dk-swap {
   from {
     opacity: 0.35;
-  }
-}
-@keyframes dk-settle {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
   }
 }
 .dk-cmd-in {
@@ -685,11 +660,6 @@
 }
 .dk-cmd-mark[data-still] {
   transition: opacity 200ms ease-out;
-}
-@starting-style {
-  .dk-cmd[data-fresh] .dk-cmd-mark {
-    opacity: 0;
-  }
 }
 .dk-cmd-head {
   padding: 12px 12px 4px;
@@ -734,12 +704,6 @@
   padding: 10px 20px 12px;
   color: var(--label-2);
   font: var(--t-meta);
-  transition: opacity 200ms ease-out 240ms;
-}
-@starting-style {
-  .dk-cmd[data-fresh] .dk-cmd-foot {
-    opacity: 0;
-  }
 }
 .dk-place {
   font: var(--t-menu);
@@ -758,7 +722,6 @@
   .dk-cmd .dk-cmd-body.dk-cmd-body {
     flex: 1;
     min-block-size: 0;
-    block-size: auto !important;
     max-block-size: none;
   }
   .dk-cmd-foot,

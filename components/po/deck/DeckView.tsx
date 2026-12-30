@@ -69,6 +69,7 @@ import { DeckContext } from './context';
 import { NewsCount } from '../../releases/whats-new/Entry';
 import { BrandScope } from '../../ui/BrandScope';
 import { platformPlace, type DeckKey, type Place } from './core';
+import { figure } from './copy';
 import {
   AccountPanel,
   CommandPanel,
@@ -204,7 +205,7 @@ function Row({
         data-tour={plan.tour(k)}
         data-tip={shell.rail && !onGo ? label : undefined}
         data-tip-key={`G ${plan.letters[k]}`}
-        data-tip-n={n || undefined}
+        data-tip-n={n ? figure(n) : undefined}
       >
         <span className="dk-nav-icon" aria-hidden>
           <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
@@ -214,7 +215,7 @@ function Row({
         {shell.hinting ? (
           <Kbd>{plan.letters[k]}</Kbd>
         ) : n ? (
-          <span className="dk-nav-n">{n}</span>
+          <span className="dk-nav-n">{figure(n)}</span>
         ) : unknown ? (
           <span className="dk-nav-unknown" data-tip={shell.c.countsFailed}>
             <CloudOff size={15} aria-hidden />
@@ -636,9 +637,9 @@ function OtherOwn({ shell, onGo }: { shell: Deck; onGo: () => void }) {
       </span>
       {n ? (
         <span className="dk-badge" data-quiet>
-          <span aria-hidden>{n}</span>
+          <span aria-hidden>{figure(n)}</span>
           <span className="sr-only">
-            {c.waitingYou.replace('{n}', String(n))}
+            {c.waitingYou.replace('{n}', figure(n))}
           </span>
         </span>
       ) : null}
@@ -666,11 +667,12 @@ function PhoneBottom({ shell }: { shell: Deck }) {
           className="dk-ph-tab-icon"
           aria-hidden
           {...held(key === k, shell)}
+          data-long={(!!n && figure(n).length > 2) || undefined}
         >
           <Icon size={22} strokeWidth={key === k ? 2.25 : 1.75} />
           {n ? (
             <span className="dk-badge" data-quiet={plan.wears || undefined}>
-              {n}
+              {figure(n)}
             </span>
           ) : k === 'priorities' && cantTell(shell) ? (
             <span className="dk-badge" data-quiet>
