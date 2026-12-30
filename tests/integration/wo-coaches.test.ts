@@ -235,12 +235,13 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
 
   it('counts what Home and Priorities count, coach by coach', async () => {
     await inRollback(async (tx) => {
-      const all = await people(tx);
+      /* Only clients with a coach, so the one who loses theirs is the only one waiting without. */
+      const all = (await people(tx)).filter((p) => p.coach);
       await seed(tx, async () => {
         for (const [i, p] of all.slice(0, 9).entries())
           await sent(tx, p.id, 10 + i * 9, 1);
         /* Two weeks of one client are one line. */
-        await sent(tx, all[0]!.id, 2);
+        await sent(tx, all[0]!.id, 2, 2);
         await tx`delete from public.client_trainer_assignments where client_id = ${all[3]!.id}`;
       });
       await as(tx, OWNER);
@@ -313,6 +314,8 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
   it('tells every row past the first ones, once, for thirty coaches too', async () => {
     await inRollback(async (tx) => {
       const [first] = await people(tx);
+      await as(tx, OWNER);
+      const before = (await work(tx)).coaches.filter((g) => g.id).length;
       await seed(tx, async () => {
         await quiet(tx);
         await tx`insert into public.staff_profiles (user_id, role, display_name)
@@ -334,7 +337,7 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
       });
       await as(tx, OWNER);
       const w = await work(tx, 'checkin');
-      expect(w.coaches.filter((g) => g.id).length).toBeGreaterThanOrEqual(34);
+      expect(w.coaches.filter((g) => g.id)).toHaveLength(before + 30);
       const g = w.coaches.find((x) => x.id === COACH)!;
       expect(g.kinds.checkin!.count).toBe(130);
       expect(g.items).toHaveLength(9);

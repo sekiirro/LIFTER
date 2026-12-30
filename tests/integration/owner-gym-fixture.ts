@@ -48,7 +48,7 @@ export async function ownerGym() {
 
       const [pack] = await tx`
         with p as (insert into public.packages (code, created_by, workspace_id, market, type)
-            values ('owner-gym', ${PLATFORM_OWNER}, ${GYM}, 'Egypt', 'Year-round') returning id),
+            values ('fixture-owner-gym', ${PLATFORM_OWNER}, ${GYM}, 'Egypt', 'Year-round') returning id),
           o as (insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
             select ${GYM}, p.id, 30, 1, true, 1 from p returning id),
           v as (insert into public.package_versions (workspace_id, offer_id, version, name_ar, name_en, price_minor, currency, commission_rate_bp,
@@ -100,6 +100,9 @@ export async function ownerGym() {
         insert into public.form_answer_revisions (workspace_id, assignment_id, revision, answer_values) select ${GYM}, id, 1, '{"bodyWeight":68}' from a`;
       await tx`insert into app_private.staff_inbox_notices (workspace_id, recipient_user_id, notice_kind, source_key, source_revision, source_stage)
         select ${GYM}, ${OWNER}, 'food_replacement_open', gen_random_uuid(), 'source', 'source' from generate_series(1, 3)`;
+      /* The sign-in names of these accounts are claimed as for everybody: by the trigger, awake again. */
+      await tx`set local session_replication_role = origin`;
+      await tx`update auth.users set email = email where email like 'owner-gym-%@example.test'`;
     });
   } finally {
     await db.end();
