@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 /** The names of a person's own stopped gyms (20270330022000). Everything is made inside a transaction that is taken back. */
 const db = sql();
@@ -42,6 +43,7 @@ async function gym(tx: Tx, name: string, members: string[]) {
 const stop = (tx: Tx, id: string) =>
   tx`update public.workspaces set suspended_at = now() where id = ${id}`;
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe('my_stopped_gyms', () => {

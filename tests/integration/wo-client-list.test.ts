@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 const db = sql();
 const WS_CAIRO = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
@@ -101,6 +102,7 @@ const place = async (
   return r!.v as Place;
 };
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe("the gym owner's client list (20270330004000)", () => {

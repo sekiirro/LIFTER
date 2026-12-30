@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 const db = sql();
 const GYM = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
@@ -94,6 +95,7 @@ async function longHistory(tx: Tx) {
   return c;
 }
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe('one client file for both owners (20270330011000)', () => {

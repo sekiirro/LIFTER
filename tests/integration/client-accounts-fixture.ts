@@ -601,6 +601,7 @@ export async function pendingHttpAccess(
             'wo_home_turns',
             'wo_home_month',
             'wo_home_clients',
+            'wo_leaderboard_month',
             'registration_approval_payment_context',
             // PB9 theme read is intentionally callable, with a not_permitted envelope for pending clients.
             'client_workspace_look_read',

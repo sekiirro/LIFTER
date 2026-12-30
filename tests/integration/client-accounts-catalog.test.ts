@@ -518,6 +518,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           'wo_home_turns',
                           'wo_home_month',
                           'wo_home_clients',
+                          'wo_leaderboard_month',
                           'registration_approval_payment_context',
                         ].includes(fn.proname) &&
                           value.status === 'not_permitted') ||

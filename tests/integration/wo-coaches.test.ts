@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 /** The gym owner's Team, Follow-ups and Leaderboard (20270330020000). Everything is made inside a transaction that is taken back. */
 const db = sql();
@@ -176,6 +177,7 @@ const optOut = (tx: Tx, c: string) =>
   tx`insert into public.client_leaderboard_opt_outs (workspace_id, client_id, actor_user_id, audit_event_id) values (${GYM}, ${c}, ${c}, 1)`;
 
 describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
+  beforeAll(ownerGym);
   afterAll(() => db.end());
 
   it('open for the owner of this gym and nobody else', async () => {

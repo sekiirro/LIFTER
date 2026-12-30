@@ -1,6 +1,7 @@
 import type { TransactionSql } from 'postgres';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 const db = sql();
 const GYM = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
@@ -51,6 +52,7 @@ const clientOf = async (tx: Tx, gym: string) =>
     await tx`select id from public.clients where workspace_id = ${gym}::uuid order by created_at, id limit 1`
   )[0]!.id as string;
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe('keys for unsaved work in a browser', () => {

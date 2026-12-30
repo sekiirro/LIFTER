@@ -1,5 +1,6 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 /**
  * A weekly check-in that was sent and waits for a review is never hidden by one the client did not send, and one nobody sent
@@ -145,6 +146,7 @@ const everywhere = async (tx: Tx) => {
 const feedOf = (tx: Tx) =>
   tx`select client_id, vkind, event_key from app_private.wo_priorities_feed(${GYM}::uuid, ${OWNER}::uuid, false) where vkind in ('plan', 'review')`;
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe('a sent check-in comes before the ones that were never sent (20270330005100)', () => {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { ownerGym } from './owner-gym-fixture';
 
 const db = sql();
 const WS_CAIRO = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
@@ -32,6 +33,7 @@ async function asRole(
   await tx.unsafe('set local role authenticated');
 }
 
+beforeAll(ownerGym);
 afterAll(() => db.end());
 
 describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000..20270330001000)', () => {
