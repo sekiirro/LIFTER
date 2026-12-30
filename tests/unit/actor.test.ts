@@ -112,6 +112,40 @@ describe('server actor verification', () => {
     );
     expect(mocks.from).toHaveBeenCalledTimes(4);
   });
+  /* W04-9: a page that could not ask fails; it neither opens nor sends anybody to sign in. */
+  it.each(['no way there', 'a failed read', 'no answer to a read'])(
+    'a page neither opens nor redirects on %s',
+    async (kind) => {
+      vi.useFakeTimers();
+      try {
+        if (kind === 'no way there')
+          mocks.getUser.mockRejectedValue(new Error('network'));
+        else {
+          mocks.getUser.mockResolvedValue({
+            data: { user: { id: 'verified' } },
+            error: null,
+          });
+          const answer =
+            kind === 'a failed read'
+              ? Promise.resolve({ data: null, error: { message: 'down' } })
+              : new Promise(() => {});
+          mocks.from.mockReturnValue({
+            select: () => ({
+              eq: () => Object.assign(answer, { maybeSingle: () => answer }),
+            }),
+          });
+        }
+        const page = requireActor().catch((error: Error) => error.name);
+        const action = getActor();
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(await page).toBe('ActorUnavailable');
+        expect(await action).toBeNull();
+        expect(mocks.redirect).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
   it('redirects protected pages without an actor', async () => {
     mocks.redirect.mockImplementation(() => {
       throw new Error('redirect');

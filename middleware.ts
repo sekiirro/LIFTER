@@ -2,17 +2,51 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { readServerEnv } from './lib/supabase/env';
 import { omitApiKeyBearer } from './lib/supabase/api-key-fetch';
+import {
+  askSession,
+  UNAVAILABLE_HEADER,
+  UNAVAILABLE_PATH,
+  type Session,
+} from './lib/auth/session';
 
 /**
  * Forward the request URL to server components (R-NOTFOUND-200): layouts do not receive
  * search params, and the route gate must run in `app/(app)/layout.tsx`. Always overwritten
  * here, so a client-supplied value can never reach the layout.
  */
-function withGateHeaders(request: NextRequest) {
+function gateHeaders(request: NextRequest) {
   const forwarded = new Headers(request.headers);
   forwarded.set('x-lifter-pathname', request.nextUrl.pathname);
   forwarded.set('x-lifter-search', request.nextUrl.search.replace(/^\?/, ''));
-  return NextResponse.next({ request: { headers: forwarded } });
+  forwarded.delete(UNAVAILABLE_HEADER);
+  return forwarded;
+}
+function withGateHeaders(request: NextRequest) {
+  return NextResponse.next({ request: { headers: gateHeaders(request) } });
+}
+
+/**
+ * Nobody could say who is asking. Nothing runs and nothing is opened. A page says so at its own address; everything
+ * else, a write above all, gets a plain "not now" and has not happened.
+ */
+function nobodyAnswered(request: NextRequest) {
+  const headers = { 'Cache-Control': 'private, no-store', 'Retry-After': '5' };
+  const reads = request.method === 'GET' || request.method === 'HEAD';
+  if (!reads || request.nextUrl.pathname.startsWith('/api/'))
+    return NextResponse.json(
+      { error: 'unavailable' },
+      { status: 503, headers },
+    );
+  const url = request.nextUrl.clone();
+  url.pathname = UNAVAILABLE_PATH;
+  url.search = '';
+  const forwarded = gateHeaders(request);
+  forwarded.set(UNAVAILABLE_HEADER, '1');
+  return NextResponse.rewrite(url, {
+    status: 503,
+    headers,
+    request: { headers: forwarded },
+  });
 }
 
 /**
@@ -47,7 +81,8 @@ export async function middleware(request: NextRequest) {
   applySampleLook(request);
   let response = withGateHeaders(request);
   const env = readServerEnv();
-  let authenticated = false;
+  /* Without settings there is nobody to ask: the sign-in page says so. */
+  let session: Session = { status: 'out' };
   if (env) {
     try {
       const client = createServerClient(env.url, env.anonKey, {
@@ -63,12 +98,12 @@ export async function middleware(request: NextRequest) {
           },
         },
       });
-      const { data, error } = await client.auth.getUser();
-      authenticated = !error && !!data.user;
+      session = await askSession(client);
     } catch {
-      authenticated = false;
+      session = { status: 'unknown' };
     }
   }
+  const authenticated = session.status === 'in';
   const path = request.nextUrl.pathname;
   // Exactly one non-empty segment, with an optional single trailing slash. Next
   // usually canonicalizes the slash before middleware; keeping this exact-shape
@@ -111,6 +146,12 @@ export async function middleware(request: NextRequest) {
       /\.(?:ico|png|jpe?g|gif|svg|webp|avif|css|js|map|woff2?|ttf|txt|webmanifest)$/i.test(
         path,
       ));
+  if (session.status === 'unknown' && !publicPath) {
+    const response = nobodyAnswered(request);
+    if (registrationTree || brandingProxyTree)
+      setRegistrationPrivacyHeaders(response);
+    return response;
+  }
   if (!authenticated && !publicPath) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';

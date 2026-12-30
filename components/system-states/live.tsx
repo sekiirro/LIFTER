@@ -257,6 +257,31 @@ export function FailedPage({
   );
 }
 
+/**
+ * In place of a page while LIFTER can't say who is asking. The address is the page's own, so asking again means asking
+ * for that address, and a reload brings it.
+ */
+export function NobodyAnswers() {
+  const path = usePathname() ?? '/';
+  return (
+    <StateView
+      kind="failed"
+      alone
+      said={path === '/' ? { other: null } : undefined}
+      otherHref="/"
+      ask={async () => {
+        const answer = await fetch(location.href, {
+          method: 'HEAD',
+          cache: 'no-store',
+          redirect: 'manual',
+        });
+        return answer.status !== 503;
+      }}
+      renew={() => location.reload()}
+    />
+  );
+}
+
 /* ---- pressed without a net */
 
 /**
