@@ -1126,7 +1126,8 @@ html:has(dialog.ad[open]) {
   font: 600 18px/26px var(--font-latin);
   text-align: inherit;
 }
-.ad-lengths label:has(:checked) span {
+/* The words after the ticked one. Asked from the label with :has(), every new element on the page restyled all of it. */
+.ad-lengths :checked ~ span {
   color: var(--label);
 }
 .ad-field[data-bad] :is(.ad-packs, .ad-lengths) {
@@ -1791,7 +1792,7 @@ html:has(dialog.ad[open]) {
 .ad-counts [data-part='need'] b {
   color: var(--bad);
 }
-.ad-counts label:has(:checked) span {
+.ad-counts :checked ~ span {
   color: var(--label);
 }
 .ad-counts .ad-ring {

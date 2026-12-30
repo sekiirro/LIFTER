@@ -28,7 +28,10 @@
   }
 }
 @media (min-width: 1840px) {
-  :has(> [data-shell-page-content] [data-client-record]) {
+  /* The frame round the page, by its name: without one, every element of every page was watched. */
+  :where(.dk-stage, [data-slot='sidebar-inset']):has(
+    > [data-shell-page-content] [data-client-record]
+  ) {
     position: relative;
     --record-shell-offset: 0px;
     --record-header-offset: 58px;
