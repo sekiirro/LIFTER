@@ -533,7 +533,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_trainer_facets(uuid)',
-    migration: '20270224000000_unassigned_clients_one_definition.sql',
+    migration: '20270330004000_one_client_list_for_both_owners.sql',
     name: 'public.staff_client_trainer_facets',
   },
   {
