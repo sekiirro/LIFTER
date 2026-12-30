@@ -106,13 +106,13 @@ export const s92RecordEn = {
   's92.rec.err.permTitle': 'Access restricted',
   's92.rec.exp.activeTitle': 'Active Subscription',
   's92.rec.exp.activeBody':
-    "The client's subscription expires in {remaining_days} days, on {expiry_date}.",
+    "The client's subscription has {remaining_days} days left. The last day is {expiry_date}.",
   's92.rec.exp.expiringTitle': 'Expiring Soon',
   's92.rec.exp.expiringBody':
-    "The client's subscription expires in {remaining_time}. Contact the client for renewal.",
+    "The client's subscription has {remaining_time} left. Contact the client for renewal.",
   's92.rec.exp.expiredTitle': 'Subscription Expired',
   's92.rec.exp.expiredBody':
-    "The client's subscription expired {elapsed_time} ago, on {expiry_date}.",
+    "The client's subscription expired {elapsed_time} ago. The last day was {expiry_date}.",
   's92.rec.exp.frozenTitle': 'Subscription Frozen',
   's92.rec.exp.frozenBody':
     'The subscription has been frozen for {elapsed_time} and will resume on {resumption_date}.',

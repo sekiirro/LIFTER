@@ -1,5 +1,5 @@
 export const s100ClientEn = {
-  's100.cl.expiresIn': 'Expires in {d}',
+  's100.cl.expiresIn': '{d} left',
   's100.cl.expiredAgo': 'Expired {d} ago',
   's100.cl.expiresToday': 'Expires today',
   's100.cl.expiredToday': 'Expired today',

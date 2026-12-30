@@ -25,8 +25,10 @@ export type Subscription = {
   phrase: { text: string; tone: 'quiet' | 'warning' | 'danger' } | null;
   packageName: string | null;
   totalDays: number | null;
-  remainingSeconds: number | null;
-  expiryDate: string | null;
+  /** Today counted, as on the subscription page. */
+  daysLeft: number | null;
+  /** The last day with access. */
+  lastDay: string | null;
 };
 
 export function Overview({
@@ -88,9 +90,7 @@ export function Overview({
   ] as const;
   const total = subscription?.totalDays ?? null;
   const left =
-    subscription?.remainingSeconds != null
-      ? Math.max(0, Math.floor(subscription.remainingSeconds / 86_400))
-      : null;
+    subscription?.daysLeft != null ? Math.max(0, subscription.daysLeft) : null;
   const used =
     total && phrase
       ? phrase.tone === 'danger'
@@ -150,9 +150,9 @@ export function Overview({
                       <strong data-tone={phrase.tone}>{phrase.text}</strong>
                     )}
                   </p>
-                  {subscription.expiryDate && (
+                  {subscription.lastDay && (
                     <p className={styles.caption}>
-                      <bdi>{subscription.expiryDate}</bdi>
+                      <bdi>{subscription.lastDay}</bdi>
                     </p>
                   )}
                 </div>

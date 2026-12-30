@@ -9,7 +9,8 @@
  *      approved vs genuine zero vs unapproved) + Check-in Follow-ups (Recharts stacked weekly chart)
  *   4. Performance Points 3×2 category grid (no horizontal divider lines) + InfoTooltip & rules
  * Strictly preserves all authorized metrics, date semantics, privacy rules (never other staff,
- * strikes, reasons, or points→money conversion), and static formatting for financial totals.
+ * or strikes), and static formatting for financial totals. Points of a closed month go into the next salary (spec 027,
+ * 2026-12-25); the amount comes from payroll, never from a sum made here.
  */
 import NumberFlow from '@number-flow/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -91,14 +92,14 @@ const COPY = {
     historyPending: 'Not approved yet',
     historyZero: 'Approved · 0',
     payNote:
-      'Salary is set once for you, not per workspace. Points never convert to money automatically.',
+      'Basic salary is set once for you, not per workspace. If your points have a value, a closed month’s points are added to the next month’s salary.',
     points: 'Performance points',
     pointsUnavailable: 'Points for this month didn’t load.',
     pointsTotal: 'Total',
     pointsSoFar: 'In progress',
     pointsFinal: 'Final',
     pointsInfo:
-      'Points reflect eligible new clients and delivery timeliness. They never convert into salary automatically.',
+      'Points reflect eligible new clients and delivery timeliness. Once a month closes, points above zero can add to the next salary. Points below zero never lower the basic salary.',
     cat: {
       earned: 'New clients',
       transformationFeedback: 'Transformation feedback',
@@ -165,14 +166,14 @@ const COPY = {
     historyPending: 'لسه ماتعتمدش',
     historyZero: 'معتمد · 0',
     payNote:
-      'المرتب بيتحدد ليك مرة واحدة، مش لكل جيم. النقط عمرها ما بتتحول لفلوس لوحدها.',
+      'المرتب الأساسي بيتحدد ليك مرة واحدة، مش لكل جيم. لو نقطك ليها قيمة، نقط الشهر بعد ما يتقفل بتتضاف لمرتب الشهر اللي بعده.',
     points: 'نقط الأداء',
     pointsUnavailable: 'نقط الشهر ده ماتحمّلتش.',
     pointsTotal: 'الإجمالي',
     pointsSoFar: 'لحد دلوقتي',
     pointsFinal: 'نهائي',
     pointsInfo:
-      'النقط بتعكس العملاء الجداد المستحقين والالتزام بالمواعيد، ومش بتتحول لمرتب لوحدها.',
+      'النقط بتعكس العملاء الجداد المستحقين والالتزام بالمواعيد. لما الشهر يتقفل، النقط اللي فوق الصفر ممكن تزوّد المرتب اللي بعده. النقط اللي تحت الصفر عمرها ما بتقلل المرتب الأساسي.',
     cat: {
       earned: 'عملاء جداد',
       transformationFeedback: 'تقييم التحوّل',

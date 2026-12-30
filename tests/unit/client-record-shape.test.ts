@@ -11,11 +11,18 @@ import {
   monthlyCounts,
   normalizeLifecycle,
   recordHref,
-  remainingParts,
+  accessEnd,
+  expiryPhrase,
+  trainerLabel,
   resolveRecordTab,
   seriesSummary,
   tierStatusKey,
 } from '../../lib/client-record/shape';
+import {
+  addCairoDays,
+  cairoDateAt,
+  daysBetweenCairoDates,
+} from '../../lib/time/cairo-calendar';
 import { getMessages } from '../../lib/i18n';
 
 const m = (id: string, type: string, on: string, value: number) => ({
@@ -76,34 +83,6 @@ describe('client record status and tier mapping', () => {
     expect(
       displayName({ firstName: null, lastName: null, platformUsername: 'sa' }),
     ).toBe('sa');
-    expect(
-      remainingParts({
-        lifecycle: 'active',
-        remainingSeconds: 5 * 86_400 + 10,
-        elapsedSeconds: null,
-      }),
-    ).toEqual({ kind: 'days', n: 5 });
-    expect(
-      remainingParts({
-        lifecycle: 'expiring',
-        remainingSeconds: 7_200,
-        elapsedSeconds: null,
-      }),
-    ).toEqual({ kind: 'hours', n: 2 });
-    expect(
-      remainingParts({
-        lifecycle: 'expired',
-        remainingSeconds: null,
-        elapsedSeconds: 3 * 86_400,
-      }),
-    ).toEqual({ kind: 'ago', n: 3 });
-    expect(
-      remainingParts({
-        lifecycle: 'frozen',
-        remainingSeconds: null,
-        elapsedSeconds: null,
-      }).kind,
-    ).toBe('none');
   });
 });
 
@@ -203,47 +182,65 @@ describe('check-in review state (CT-URG-7)', () => {
   });
 });
 
-describe('expiryPhrase', () => {
+describe('when a subscription ends', () => {
   const words = {
-    expiresIn: 'Expires in {d}',
+    expiresIn: '{d} left',
     expiredAgo: 'Expired {d} ago',
     expiresToday: 'Expires today',
     expiredToday: 'Expired today',
   };
-  const day = 86_400;
-  it('says "Expired 3 days ago", never "Expires in", for expired clients', async () => {
-    const { expiryPhrase } = await import('../../lib/client-record/shape');
-    const out = expiryPhrase(
-      {
-        lifecycle: 'expired',
-        remainingSeconds: null,
-        elapsedSeconds: 3 * day,
-      },
-      'en',
-      words,
-    );
-    expect(out?.text).toBe('Expired 3 days ago');
-    expect(out?.tone).toBe('danger');
+  // Access is over at midnight in Cairo, when 8 February begins.
+  const over = '2027-02-07T22:00:00+00:00';
+  const say = (
+    lifecycle: Parameters<typeof expiryPhrase>[0]['lifecycle'],
+    now: string,
+  ) =>
+    expiryPhrase({ lifecycle, left: accessEnd(over, now)!.left }, 'en', words);
+
+  it('gives the last day with access and counts today, like the subscription page', () => {
+    const now = '2026-12-30T10:00:00Z';
+    const end = accessEnd(over, now)!;
+    const exclusive = cairoDateAt(over);
+    expect(cairoDateAt(end.lastDay)).toBe('2027-02-07');
+    // What SubscriptionPanel does with the same facts.
+    expect(cairoDateAt(end.lastDay)).toBe(addCairoDays(exclusive, -1));
+    expect(end.left).toBe(daysBetweenCairoDates(cairoDateAt(now), exclusive));
+    expect(end.left).toBe(40);
+    expect(accessEnd(null)).toBeNull();
   });
-  it('says "Expires in N days" for active clients and nothing for others', async () => {
-    const { expiryPhrase } = await import('../../lib/client-record/shape');
+  it('gives the same count early and late on one day', () => {
+    expect(accessEnd(over, '2026-12-29T22:30:00Z')!.left).toBe(40);
+    expect(accessEnd(over, '2026-12-30T21:30:00Z')!.left).toBe(40);
+  });
+  it('says it in words, from the last day to the days after', () => {
+    expect(say('active', '2026-12-30T10:00:00Z')?.text).toBe('40 days left');
+    expect(say('expiring', '2027-02-06T10:00:00Z')?.text).toBe('2 days left');
+    expect(say('expiring', '2027-02-07T10:00:00Z')?.text).toBe('Expires today');
+    expect(say('expired', '2027-02-08T10:00:00Z')?.text).toBe('Expired today');
+    expect(say('expired', '2027-02-11T10:00:00Z')).toEqual({
+      text: 'Expired 3 days ago',
+      tone: 'danger',
+    });
+    expect(say('frozen', '2026-12-30T10:00:00Z')).toBeNull();
     expect(
-      expiryPhrase(
-        {
-          lifecycle: 'active',
-          remainingSeconds: 29 * day,
-          elapsedSeconds: day,
-        },
-        'en',
-        words,
-      )?.text,
-    ).toBe('Expires in 29 days');
-    expect(
-      expiryPhrase(
-        { lifecycle: 'other', remainingSeconds: null, elapsedSeconds: null },
-        'en',
-        words,
-      ),
+      expiryPhrase({ lifecycle: 'active', left: null }, 'en', words),
     ).toBeNull();
+  });
+});
+
+describe('whose client it is, as a trainer reads it', () => {
+  it('says nobody only when there is nobody', () => {
+    const of = (isAssignedToMe: boolean, hasResponsibleTrainer: boolean) =>
+      trainerLabel({ isAssignedToMe, hasResponsibleTrainer }, 'en');
+    expect(of(true, true)).toBe('You');
+    // A colleague's client: the name is hidden, that there is one is not.
+    expect(of(false, true)).toBe('Another trainer');
+    expect(of(false, false)).toBeNull();
+    expect(
+      trainerLabel(
+        { isAssignedToMe: false, hasResponsibleTrainer: true },
+        'ar',
+      ),
+    ).toBe('مدرب تاني');
   });
 });

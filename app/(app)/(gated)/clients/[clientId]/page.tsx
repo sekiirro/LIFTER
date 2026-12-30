@@ -38,7 +38,10 @@ import {
 import {
   buildSeries,
   displayName,
+  accessEnd,
+  dayCount,
   expiryPhrase,
+  trainerLabel,
   lifecycleStatusKey,
   normalizeLifecycle,
   recordHref,
@@ -74,7 +77,6 @@ import { CheckinsPanel } from '../../../../../components/client-record/CheckinsP
 import { ProgressPanel } from '../../../../../components/client-record/ProgressPanel';
 import { ClientPlans } from '../../../clients/[clientId]/ClientPlans';
 import { ClientDetailsTabs } from '../../../clients/[clientId]/ClientDetailsTabs';
-import { readStaffDisplayNames } from '../../../../../lib/staff/display-names';
 import { TpRecordVisit } from '../../../../../components/tp/clients/TpRecordVisit';
 import { TrainerSubscriptionTab } from '../../../../../components/tp/subscription/TrainerSubscriptionTab';
 import { FollowupButton } from '../../../clients/[clientId]/progress/FollowupButton';
@@ -142,18 +144,18 @@ function sortTimelineNewestFirst(
 function buildExpiryCopy({
   m,
   lifecycle,
-  effectiveExpiry,
   resumptionDate,
-  remainingSeconds,
+  end,
   elapsedSeconds,
+  locale,
   fmt,
 }: {
   m: Messages;
   lifecycle: RecordLifecycle;
-  effectiveExpiry: string | null;
   resumptionDate: string | null;
-  remainingSeconds: number | null;
+  end: ReturnType<typeof accessEnd>;
   elapsedSeconds: number | null;
+  locale: Locale;
   fmt: (iso: string | null) => string;
 }): ExpiryStatusCopy | null {
   const fmtDuration = (secs: number | null) => {
@@ -199,13 +201,13 @@ function buildExpiryCopy({
     };
   }
 
-  if (!effectiveExpiry) return null;
-  const expDate = fmt(effectiveExpiry);
+  if (!end) return null;
+  const expDate = fmt(end.lastDay);
 
   if (lifecycle === 'expired') {
-    const elapsed = fmtDuration(elapsedSeconds);
+    const elapsed = dayCount(Math.max(0, -end.left), locale);
     return {
-      summary: `${expDate} (${elapsed})`,
+      summary: `${expDate} (${end.left < 0 ? elapsed : m['s100.cl.expiredToday']})`,
       title: m['s92.rec.exp.expiredTitle'],
       body: m['s92.rec.exp.expiredBody']
         .replace('{elapsed_time}', elapsed)
@@ -215,9 +217,9 @@ function buildExpiryCopy({
   }
 
   if (lifecycle === 'expiring') {
-    const rem = fmtDuration(remainingSeconds);
+    const rem = dayCount(Math.max(1, end.left), locale);
     return {
-      summary: `${expDate} (${rem})`,
+      summary: `${expDate} (${end.left > 1 ? rem : m['s100.cl.expiresToday']})`,
       title: m['s92.rec.exp.expiringTitle'],
       body: m['s92.rec.exp.expiringBody'].replace('{remaining_time}', rem),
       ariaLabel: `${m['s92.rec.exp.expiringTitle']}: ${expDate}`,
@@ -225,15 +227,8 @@ function buildExpiryCopy({
   }
 
   // Active (>72h)
-  const days =
-    remainingSeconds !== null
-      ? Math.max(0, Math.floor(remainingSeconds / 86_400))
-      : 0;
-  const remLabel =
-    remainingSeconds !== null
-      ? m['s92.rec.daysLeft'].replace('{n}', String(days))
-      : null;
-  const summary = remLabel ? `${expDate} (${remLabel})` : expDate;
+  const days = Math.max(0, end.left);
+  const summary = `${expDate} (${m['s92.rec.daysLeft'].replace('{n}', String(days))})`;
   return {
     summary,
     title: m['s92.rec.exp.activeTitle'],
@@ -395,10 +390,6 @@ export default async function ClientDetailsPage({
   if (notes && notes.status === 'invalid_input') notFound();
 
   const row = record.status === 'ok' ? record.row : null;
-  const selfName = isTrainer
-    ? ((await readStaffDisplayNames(session, [actor.userId]))?.[actor.userId] ??
-      null)
-    : null;
   const name = row ? displayName(row) : null;
   const lifecycle = row ? normalizeLifecycle(row.lifecycleState) : null;
   const okProgress = progress && progress.status === 'ok' ? progress : null;
@@ -437,12 +428,12 @@ export default async function ClientDetailsPage({
           )
       : null;
 
+  const end = row ? accessEnd(row.effectiveExpiry) : null;
   const phrase = row
     ? expiryPhrase(
         {
           lifecycle: lifecycle!,
-          remainingSeconds: row.remainingSeconds,
-          elapsedSeconds: row.elapsedSeconds,
+          left: end?.left ?? null,
         },
         locale,
         {
@@ -465,11 +456,7 @@ export default async function ClientDetailsPage({
           workspaceId,
           clientId,
           trainerDisplay: isTrainer
-            ? trainerSelfLabel(
-                record.row.responsibleTrainerName,
-                selfName,
-                locale,
-              )
+            ? trainerLabel(record.row, locale)
             : undefined,
         })
       : null;
@@ -655,20 +642,14 @@ export default async function ClientDetailsPage({
                 phrase,
                 packageName: row.packageName,
                 totalDays: row.purchasedDuration,
-                remainingSeconds: row.remainingSeconds,
-                expiryDate: row.effectiveExpiry
-                  ? day.format(new Date(row.effectiveExpiry))
-                  : null,
+                daysLeft: end?.left ?? null,
+                lastDay: end ? day.format(new Date(end.lastDay)) : null,
               }
             : null
         }
         trainerName={
           isTrainer
-            ? trainerSelfLabel(
-                row?.responsibleTrainerName ?? null,
-                selfName,
-                locale,
-              )
+            ? row && trainerLabel(row, locale)
             : (row?.responsibleTrainerName ?? null)
         }
         goalLabel={
@@ -826,10 +807,10 @@ function buildGroups({
   const expiryCopy = buildExpiryCopy({
     m,
     lifecycle,
-    effectiveExpiry: row.effectiveExpiry,
     resumptionDate: row.resumptionDate,
-    remainingSeconds: row.remainingSeconds,
+    end: accessEnd(row.effectiveExpiry),
     elapsedSeconds: row.elapsedSeconds,
+    locale,
     fmt,
   });
   const tier = tierStatusKey(row.packageTierRank);
@@ -971,7 +952,7 @@ function buildGroups({
             (trainerDisplay === undefined
               ? row.responsibleTrainerName
               : trainerDisplay) ?? none,
-          muted: !row.responsibleTrainerName,
+          muted: !row.hasResponsibleTrainer,
         },
       ],
     },
@@ -1371,16 +1352,4 @@ async function CheckinsSection({
       }}
     />
   );
-}
-
-/** Trainer view of the responsible trainer: self → "You", someone else → anonymous (Decision A). */
-function trainerSelfLabel(
-  responsible: string | null,
-  selfName: string | null,
-  locale: Locale,
-): string | null {
-  if (!responsible) return null;
-  if (selfName && responsible.trim() === selfName.trim())
-    return locale === 'ar' ? 'إنت' : 'You';
-  return locale === 'ar' ? 'مدرب تاني' : 'Another trainer';
 }

@@ -3392,6 +3392,9 @@
   font: var(--t-lead);
   letter-spacing: -0.015em;
 }
+.cx:lang(ar) .ck-top h2 {
+  letter-spacing: 0;
+}
 .ck-top header p {
   color: var(--soft);
 }
@@ -3499,6 +3502,10 @@ button.rv-week:active > svg {
 .rv-week[data-s='ahead'] > b {
   color: var(--soft);
   font-weight: 500;
+}
+/* On the tinted ground of the open week the soft grey is too faint. */
+.cx .rv-week[aria-pressed='true'] > small {
+  color: color-mix(in srgb, var(--label) 74%, transparent);
 }
 .cx .rv-week[data-s='waiting'] > small {
   color: #8a4a00;
