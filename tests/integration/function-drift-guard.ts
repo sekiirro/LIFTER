@@ -418,6 +418,11 @@ export const guardedFunctions = [
     name: 'public.actor_suspended_workspaces',
   },
   {
+    identity: 'public.my_stopped_gyms()',
+    migration: '20270330022000_my_stopped_gyms.sql',
+    name: 'public.my_stopped_gyms',
+  },
+  {
     identity: 'public.po_platform_client_counts(date,integer,uuid,integer)',
     migration: '20270222000000_po_command_center_reads.sql',
     name: 'public.po_platform_client_counts',
