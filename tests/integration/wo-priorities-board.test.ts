@@ -130,8 +130,9 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
       const free = await tx`
         select c.id, exists (select 1 from app_private.wo_priorities_work(${GYM}::uuid) w where w.client_id = c.id and w.kind = 'plan') as plan
         from public.clients c where c.workspace_id = ${GYM}::uuid and c.approval_state = 'approved' and c.deletion_state = 'active' order by c.id`;
-      const both = free.find((c) => c.plan)!.id as string,
-        unsent = free.find((c) => !c.plan)!.id as string;
+      const planned = free.find((c) => c.plan);
+      const both = (planned ?? free[0]!).id as string,
+        unsent = free.find((c) => !c.plan && c.id !== both)!.id as string;
       await tx`delete from public.form_assignments a using app_private.form_assignment_policies p
         where p.id = a.policy_id and p.trigger_kind = 'weekly_checkin' and a.workspace_id = ${GYM}::uuid`;
       const weeks = await tx`
@@ -143,6 +144,22 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
         where p.workspace_id = ${GYM}::uuid and p.trigger_kind = 'weekly_checkin'
         returning id, client_id`;
       const sent = weeks.find((w) => w.client_id === both)!.id as string;
+      /* A gym made for the tests has nobody who waits for a plan and no open swap. */
+      if (!planned) {
+        const [first] = await tx`
+          insert into public.form_assignments (workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
+            occurrence_key, client_deadline_at, policy_id, configured_by)
+          select workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
+            'initial:' || client_id::text, client_deadline_at, policy_id, configured_by
+          from public.form_assignments where id = ${sent}::uuid returning id`;
+        await tx`insert into app_private.form_submissions (workspace_id, assignment_id, revision, submitted_at)
+          values (${GYM}::uuid, ${first!.id}::uuid, 1, now() - interval '5 hours')`;
+        await tx`insert into app_private.form_submission_slas (workspace_id, assignment_id, rule_id, start_date, day_five_date, deadline_at)
+          values (${GYM}::uuid, ${first!.id}::uuid, 'test', current_date, current_date + 5, now() + interval '5 days')`;
+      }
+      await tx`insert into public.food_replacement_requests (workspace_id, client_id, plan_id, plan_version_id, item_id, request_text, requested_by)
+        select ${GYM}::uuid, ${unsent}::uuid, gen_random_uuid(), gen_random_uuid(), 'test', 'test', ${unsent}::uuid
+        where not exists (select 1 from public.food_replacement_requests where workspace_id = ${GYM}::uuid and status = 'open')`;
       await tx`insert into public.form_answer_revisions
         select (jsonb_populate_record(null::public.form_answer_revisions, to_jsonb(r) || jsonb_build_object(
           'id', gen_random_uuid(), 'workspace_id', ${GYM}::text, 'assignment_id', ${sent}::text, 'revision', 1))).*

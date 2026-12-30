@@ -237,7 +237,11 @@ describe('the list in Settings', () => {
       p_first: f.wsA.id,
     });
     expect(found.rows.map((r) => r.id)).toContain(f.wsA.id);
-    expect(found.total).toBeLessThan(found.everything);
+    expect(found.total).toBeLessThanOrEqual(found.everything);
+    /* Every gym here is called "Fixture": only its own address name tells one from the others. */
+    const alone = await list({ p_query: f.wsA.slug });
+    expect(alone.rows.map((r) => r.id)).toEqual([f.wsA.id]);
+    expect(alone.total).toBe(1);
     const one = await list({ p_limit: 1 });
     const two = await list({ p_limit: 1, p_offset: 1 });
     expect(one.rows).toHaveLength(1);
