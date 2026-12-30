@@ -114,7 +114,6 @@ function Inside({ at }: { at: { stopped: Gym; open: Gym } | null }) {
       client={list.client}
       said={{ act: list.label }}
       actHref={list.href}
-      onAct={() => location.assign(list.href)}
       otherHref="/"
     />
   ) : (

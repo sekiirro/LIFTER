@@ -102,7 +102,7 @@ export function open(
     copy.style.transformOrigin = `${hole.left + hole.width / 2 - box.left}px ${hole.top + hole.height / 2 - box.top}px`;
   const beside = [
     ...copy.querySelectorAll<HTMLElement | SVGElement>(
-      '.sy-stack > :not(.sy-art), .sy-top, [data-shut], [data-shut] ~ .sy-o',
+      `.sy-stack > :not(.sy-art), .sy-top, .sy-shade, [data-shut] ~ .sy-o, ${copy.dataset.through === '[data-shut]' ? '[data-door]' : '[data-shut]'}`,
     ),
   ];
   const strip =
