@@ -49,10 +49,12 @@ export function UpgradeView({
     if (moved && got) said.current?.scrollIntoView({ block: 'center' });
   }, [moved, got]);
   const cur = plan.cur ?? 'EGP';
-  const paid = [...plan.steps.filter((s) => s.paid), ...plan.ups].reduce(
-    (a, s) => a + s.minor - (s.back ?? 0),
-    0,
-  );
+  const paid =
+    plan.had ??
+    [...plan.steps.filter((s) => s.paid), ...plan.ups].reduce(
+      (a, s) => a + s.minor - (s.back ?? 0),
+      0,
+    );
   const o = got?.offers.find((x) => x.id === pick) ?? null;
   const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
   const send = async () => {

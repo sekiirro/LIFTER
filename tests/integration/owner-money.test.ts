@@ -8,6 +8,7 @@ import {
   openFrom,
   openPageFrom,
   planFrom,
+  unbroken,
   upgradeFrom,
 } from '../../lib/owner-money/shape';
 import { sumsOf } from '../../components/money/model';
@@ -373,6 +374,65 @@ describe('one client', () => {
         }),
       )!;
       expect(lines.lines).toBe(0);
+    });
+  });
+  it('opens an upgrade with the term it was added to, under the name that term was sold as', async () => {
+    const { g, p } = await real();
+    await probe(async (tx) => {
+      await activate(tx, g, p);
+      const [sold] =
+        await tx`select offer_id, app_private.wo_pack_label(name_en, duration_days) as name from public.package_versions where id = ${g.p.versionId}`;
+      const bigger = randomUUID();
+      const add = async (
+        kind: 'renewal' | 'upgrade',
+        n: number,
+        at: string,
+      ) => {
+        const id = randomUUID();
+        if (kind === 'renewal') {
+          await tx`insert into public.subscription_renewals(id,workspace_id,client_id,predecessor_subscription_id,subscription_id,package_offer_id,package_version_id,expected_revision,recording_date,service_start_date,service_end_exclusive,recorded_by,recorded_at)
+            values(${id},${g.wsA.id},${p.t.id},${p.sid},${p.sid},${sold!.offer_id as string},${g.p.versionId},${n},${today}::date,${today}::date,${today}::date + 61,${g.po.userId},${today}::date + ${at}::time)`;
+          await tx`insert into public.subscription_installments(workspace_id,subscription_id,renewal_id,renewal_commission_rate_bp,seq,amount_minor,currency,issued_day_offset,due_on,source_kind)
+            values(${g.wsA.id},${p.sid},${id},1000,4,500,'USD',0,${today}::date,'renewal_schedule')`;
+        } else
+          await tx`insert into public.subscription_upgrades(id,workspace_id,client_id,subscription_id,operation_id,package_offer_id,package_version_id,tier_rank,package_price_minor,currency,commission_rate_bp,duration_days,credit_minor,additional_payment_minor,commission_minor,expected_revision,recorded_by,recorded_at)
+            values(${id},${g.wsA.id},${p.t.id},${p.sid},${randomUUID()},${sold!.offer_id as string},${bigger},2,2000,'USD',1000,90,1200,800,80,${n},${g.po.userId},${today}::date + ${at}::time)`;
+        return id;
+      };
+      const open = async (id: string) =>
+        planFrom(
+          await ask(tx, g.woA.userId, 'wo_money_plan', {
+            p_workspace: g.wsA.id,
+            p_id: id,
+          }),
+          id,
+        )!;
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into public.package_versions select (jsonb_populate_record(v, jsonb_build_object('id', ${bigger}::uuid, 'version', 990, 'name_en', 'Bigger', 'duration_days', 90))).* from public.package_versions v where v.id = ${g.p.versionId}`;
+      const early = await add('upgrade', 0, '01:00');
+      const renewal = await add('renewal', 1, '02:00');
+      const late = await add('upgrade', 2, '03:00');
+      const refund = randomUUID();
+      await tx`insert into public.refund_allocation_events(id,workspace_id,subscription_id,refund_operation_id,source_upgrade_id,amount_minor,commission_minor,currency,effective_on,recorded_by)
+        values(${refund},${g.wsA.id},${p.sid},${randomUUID()},${early},-100,-10,'USD',${today}::date,${g.po.userId})`;
+      await tx`set local session_replication_role = origin`;
+      const [part] =
+        await tx`select id from public.subscription_installments where renewal_id = ${renewal}`;
+      // Added before the renewal: the first purchase, with its three parts and only its own upgrade.
+      for (const id of [early, refund, p.rows[0]!.id as string]) {
+        const x = await open(id);
+        expect(x.steps.map((q) => q.of)).toEqual([3, 3, 3]);
+        expect(x.ups.map((q) => q.id)).toEqual([early]);
+        expect(x.termName).toBe(unbroken(sold!.name as string));
+        expect(x.packName).toContain('Bigger');
+      }
+      // Added while the renewed term runs: that term.
+      for (const id of [late, part!.id as string]) {
+        const x = await open(id);
+        expect(x.steps.map((q) => q.of)).toEqual([1]);
+        expect(x.ups.map((q) => q.id)).toEqual([late]);
+        expect(x.termName).toBe(unbroken(sold!.name as string));
+      }
     });
   });
   it('counts a renewal from one, and still names its instalments by their own number', async () => {

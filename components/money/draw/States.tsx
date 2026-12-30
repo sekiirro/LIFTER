@@ -8,10 +8,12 @@ import { Mark } from './bits';
 
 export function Blank({
   w,
+  page,
   kind,
   again,
 }: {
   w: Words;
+  page: 'money' | 'payments';
   kind: 'empty' | 'failed' | 'wait';
   again?: () => void;
 }) {
@@ -21,7 +23,7 @@ export function Blank({
       <header className="mn-head">
         <Mark />
         <div className="mn-name">
-          <h1 tabIndex={-1}>{t.money}</h1>
+          <h1 tabIndex={-1}>{page === 'money' ? t.money : t.pays3}</h1>
         </div>
       </header>
       <section
@@ -36,7 +38,13 @@ export function Blank({
         </div>
         {kind === 'wait' ? null : (
           <div>
-            <h2>{kind === 'empty' ? t.emptyTitle : t.failTitle}</h2>
+            <h2>
+              {kind === 'empty'
+                ? t.emptyTitle
+                : page === 'money'
+                  ? t.failTitle
+                  : t.failPays}
+            </h2>
             <p>{kind === 'empty' ? t.emptySay : t.failSay}</p>
             {kind === 'empty' ? (
               <Link

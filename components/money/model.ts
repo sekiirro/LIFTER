@@ -82,7 +82,12 @@ export type Plan = {
   clientId: string;
   client: string;
   username?: string;
+  /** What they are on today. */
   packName: string;
+  /** What this purchase or renewal was sold as, where that is another package. */
+  termName?: string;
+  /** Another term than the present one: what they paid in the present one, less what went back. */
+  had?: Minor;
   cur?: string;
   from: string;
   until: string | null;

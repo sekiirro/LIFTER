@@ -20,6 +20,7 @@ import type {
   Offer,
   OpenKind,
   OpenPage,
+  Others,
   Pay,
   Plan,
   Step,
@@ -32,6 +33,8 @@ export type PayPage = {
   rows: Pay[];
   count: number;
   minor: number;
+  /** Paid in another currency and without a rate yet: not in `minor`. */
+  others: Others;
   lines: number;
 };
 export type MoneyPort = {
