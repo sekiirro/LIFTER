@@ -9,7 +9,7 @@ import { useDeckContext } from '../po/deck/context';
 import { useShellCopy } from '../shell/wo/hooks';
 import { askGyms, askHere } from './ask';
 import type { Gym } from './gyms.server';
-import { goneAfter, open, takeOpening } from './open';
+import { open, takeOpening, UP } from './open';
 import { reach } from './reach';
 import { StateView, type Tried } from './StateView';
 import { stateWords } from './words';
@@ -128,13 +128,13 @@ function Inside({ at }: { at: { stopped: Gym; open: Gym } | null }) {
 
 /* ---- one of two gyms is stopped */
 
-/** One goes in through that door. How long that takes; nothing where movement is not wanted. */
+/** One goes in through that door. How long until it stands open; nothing where movement is not wanted. */
 function through(door: string) {
   const page = document.querySelector<HTMLElement>('[data-state-page]');
   const going = page && takeOpening('door', page, door);
   if (!going) return 0;
   open(going, true);
-  return goneAfter('door');
+  return UP;
 }
 
 function OneStopped({ stopped, open: next }: { stopped: Gym; open: Gym }) {

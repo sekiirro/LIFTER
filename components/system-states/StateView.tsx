@@ -411,7 +411,7 @@ export function StateView({
             )}
           </To>
           {/* Without a net there is nowhere else to go, except back to a page that never left. */}
-          {other && !joined && (!cut || onStay) ? (
+          {other && (onStay || (!joined && !cut)) ? (
             <To
               href={second || onStay ? undefined : find ? actHref : otherHref}
               plain={alone || plain}

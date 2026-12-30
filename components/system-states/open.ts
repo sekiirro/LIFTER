@@ -63,8 +63,11 @@ export function takeOpening(
   return { way, copy, box, hole, ground: ground(page) };
 }
 
-/** When the old state has left, counted by the clock: a hidden tab draws no frames. */
-export const goneAfter = (way: Way) => MS[way] * GONE[way] + 40;
+/**
+ * When the shutter is up, counted by the clock: a hidden tab draws no frames. Fetching begins here, so the page is on its
+ * way while one goes in, and no empty place is left standing.
+ */
+export const UP = MS.door * 0.44;
 
 /** `stay`: the page itself is being fetched anew. The old state leaves, and its ground stands until then. */
 export function open(
@@ -110,7 +113,7 @@ export function open(
   const gone = GONE[way];
   const at = (t: number) => {
     /* First everything that was here leaves, then the page shows. The two are never seen together. */
-    floor.style.opacity = String(1 - ROLL(part(t, gone, 1)));
+    floor.style.opacity = String((1 - part(t, gone, 1)) ** 2.4);
     if (!hole) return void (copy.style.opacity = String(1 - part(t, 0, gone)));
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.44))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
