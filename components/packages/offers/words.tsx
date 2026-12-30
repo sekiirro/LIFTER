@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { durationLabel } from '../../../lib/packages/pricing-model';
 import {
   monthly,
+  samePackage,
   type Diff,
   type Level,
   type Locale,
@@ -61,15 +62,14 @@ const ar = {
         : `الـ ${arLength(d)}`,
   aMonth: 'في الشهر',
   link: 'اعمل رابط',
-  linkFor: (n: string, d: string, p: string) => `اعمل رابط ${n}، ${d}، ${p}`,
+  /** Begins with the words on the button, so somebody who speaks to the page can say them. */
+  linkFor: (n: string, d: string, p: string) => `اعمل رابط ${p}: ${n} ${d}`,
   gets: 'اللي بياخده العميل',
   only: { ar: 'مكتوب بالعربي بس', en: 'مكتوب بالإنجليزي بس' },
   more: 'اقرا الباقي',
   less: 'اقفل',
   share: 'نصيب LIFTER',
   shareOwn: 'من السعر، ومش للعميل',
-  pick: (o: Offer) =>
-    `${o.name}، ${arLength(o)}، ${money(o.minor, o.currency)}`,
   empty: 'لسه مفيش باقات للبيع',
   emptyWhy: 'LIFTER هي اللي بتحط الباقات وأسعارها. أول ما تنزل هتلاقيها هنا.',
   off: 'روابط التسجيل مقفولة هنا',
@@ -86,6 +86,11 @@ const ar = {
   regular: 'السعر العادي',
   offerPrice: 'سعر العرض',
   offer: 'عرض',
+  allYear: 'طول السنة',
+  seasonal: 'موسمية',
+  seasonUntil: (last: string) => `موسمية، ${last}`,
+  twoPackages: 'باقتين مختلفتين',
+  another: 'باقة تانية',
   comma: '،',
   priceMoved: (was: string): ReactNode => (
     <>
@@ -116,14 +121,13 @@ const en: typeof ar = {
   the: (d) => enLength(d),
   aMonth: 'a month',
   link: 'Create a link',
-  linkFor: (n, d, p) => `Create a link for ${n}, ${d}, ${p}`,
+  linkFor: (n, d, p) => `Create a link ${p}: ${n} ${d}`,
   gets: 'What the client gets',
   only: { ar: 'Written in Arabic only', en: 'Written in English only' },
   more: 'Read the rest',
   less: 'Close',
   share: 'LIFTER’s share',
   shareOwn: 'Part of the price, not for clients',
-  pick: (o) => `${o.name}, ${enLength(o)}, ${money(o.minor, o.currency)}`,
   empty: 'No packages on sale yet',
   emptyWhy:
     'LIFTER sets the packages and their prices. They appear here as soon as they are out.',
@@ -142,6 +146,12 @@ const en: typeof ar = {
   regular: 'Regular price',
   offerPrice: 'Offer price',
   offer: 'Offer',
+  allYear: 'All year',
+  seasonal: 'Seasonal',
+  seasonUntil: (last) =>
+    `Seasonal, ${last.charAt(0).toLowerCase()}${last.slice(1)}`,
+  twoPackages: 'Two different packages',
+  another: 'Another package',
   comma: ',',
   priceMoved: (was) => (
     <>
@@ -183,6 +193,7 @@ export function spoken(
   const { of, than } = d;
   const m = (x: number) => <Say minor={x} c={of.currency} l={l} />;
   const n = (o: Offer) => <bdi>{levels[o.level]}</bdi>;
+  const named = (o: Offer) => <bdi>{o.name}</bdi>;
   const t = wordsFor(l);
   const oneMonth = of.months === 1;
   if (l === 'ar') {
@@ -190,9 +201,11 @@ export function spoken(
     if (d.sameLength) {
       const price = d.sameLevel && !!of.season !== !!than.season;
       const [x, y] = price
-        ? of.season
-          ? ['سعر العرض', 'السعر العادي']
-          : ['السعر العادي', 'سعر العرض']
+        ? !samePackage(of, than, levels[of.level])
+          ? [named(of), named(than)]
+          : of.season
+            ? ['سعر العرض', 'السعر العادي']
+            : ['السعر العادي', 'سعر العرض']
         : [n(of), n(than)];
       if (!d.total)
         return (
@@ -249,9 +262,11 @@ export function spoken(
   if (d.sameLength) {
     const price = d.sameLevel && !!of.season !== !!than.season;
     const [x, y] = price
-      ? of.season
-        ? ['The offer', 'the regular price']
-        : ['The regular price', 'the offer']
+      ? !samePackage(of, than, levels[of.level])
+        ? [named(of), named(than)]
+        : of.season
+          ? ['The offer', 'the regular price']
+          : ['The regular price', 'the offer']
       : [n(of), n(than)];
     if (!d.total)
       return (

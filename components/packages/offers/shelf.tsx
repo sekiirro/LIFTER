@@ -11,6 +11,7 @@ import {
   listsOf,
   onSale,
   opening,
+  samePackage,
   type Offer,
   type Shelf,
 } from './model';
@@ -46,8 +47,8 @@ const begin = (offers: Offer[]): Places | null => {
 };
 const inList = (offers: Offer[], key: string) =>
   offers.filter((o) => listKey(o) === key);
-/** The same offer today: itself, its new version, or the regular price once a seasonal one is over. */
-const nowOf = (o: Offer | null, offers: Offer[]) => {
+/** The same offer today: itself, its new version, or the regular price of the same package once a seasonal one is over. */
+const nowOf = (o: Offer | null, offers: Offer[], levels: Shelf['levels']) => {
   if (!o) return null;
   const here = offers.filter(
     (x) => x.level === o.level && lengthOf(x) === lengthOf(o),
@@ -55,7 +56,7 @@ const nowOf = (o: Offer | null, offers: Offer[]) => {
   return (
     here.find((x) => x.id === o.id) ??
     here.find((x) => !x.season === !o.season) ??
-    here.find((x) => !x.season) ??
+    here.find((x) => !x.season && samePackage(x, o, levels[o.level])) ??
     null
   );
 };
@@ -91,10 +92,10 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
   /* Only what somebody chose goes into the address. */
   const [chosen, setChosen] = useState(!!was);
   const places = useMemo((): Places | null => {
-    const now = stood?.held.map((o) => nowOf(o, offers));
+    const now = stood?.held.map((o) => nowOf(o, offers, shelf.levels));
     if (!now?.[0] || (stood!.held[1] && !now[1])) return begin(offers);
     return { held: now as Places['held'], hand: stood!.hand };
-  }, [stood, offers]);
+  }, [stood, offers, shelf.levels]);
   useEffect(() => keep(chosen ? places : null), [chosen, places]);
   const pair: [Offer | null, Offer | null] = places?.held ?? [null, null];
   const hand = places?.hand ?? 0;
@@ -107,7 +108,8 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
       x &&
       (x.minor !== o.minor || !x.season !== !o.season) &&
       x.level === o.level &&
-      lengthOf(x) === lengthOf(o)
+      lengthOf(x) === lengthOf(o) &&
+      (!x.season === !o.season || samePackage(x, o, shelf.levels[o.level]))
       ? x
       : null;
   });

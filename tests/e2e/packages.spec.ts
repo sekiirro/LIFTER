@@ -125,7 +125,7 @@ test.describe('local-stack authenticated package acceptance (required for review
     await expect(held).toContainText('read-only-pricing-fixture');
     await expect(held).toContainText(/123\.45\s*USD/);
     await expect(
-      page.getByRole('button', { name: /^Create a link for/ }),
+      page.getByRole('button', { name: /^Create a link 123\.45 USD/ }),
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: m['packages.publish'], exact: true }),

@@ -2,11 +2,11 @@
 
 /** Every package on sale: a level reads along its lengths. Two marks travel here, one for each place above. */
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Tag } from 'lucide-react';
+import { Layers, Tag } from 'lucide-react';
 import {
-  calledAt,
   differ,
   lengthOf,
+  samePackage,
   twinOf,
   type Locale,
   type Offer,
@@ -138,22 +138,14 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                     {t.notSold}
                   </span>
                 );
-              const twin = o.season ? null : twinOf(o, offers);
               const held = pair.findIndex(
                 (z) => z?.level === x && lengthOf(z) === lengthOf(d),
               );
               /* The price that is applied above is the one that stands here. */
               const told = held < 0 ? o : pair[held]!;
-              const other =
-                twin && !told.season
-                  ? [
-                      t.offerPrice,
-                      num(twin.minor),
-                      calledAt(twin, o, desk.shelf.levels[x]),
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
-                  : null;
+              const level = desk.shelf.levels[told.level];
+              const other = twinOf(told, offers);
+              const two = !!other && !samePackage(told, other, level);
               return (
                 <button
                   key={`${x}${lengthOf(d)}`}
@@ -161,7 +153,6 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                   className="of-cell"
                   aria-pressed={held === hand}
                   data-held={held < 0 ? undefined : held === hand ? 'link' : ''}
-                  aria-label={`${t.pick(told)}${other ? `${t.comma} ${other}` : ''}`}
                   data-x={i}
                   data-y={y}
                   tabIndex={held === hand ? 0 : -1}
@@ -176,19 +167,32 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                     take(told);
                   }}
                 >
+                  {/* The name is what stands here, with the words between that the table shows by its place. */}
                   <span className="of-label">
-                    <bdi>{desk.shelf.levels[told.level]}</bdi> {t.length(told)}
+                    <bdi>{level}</bdi> {t.length(told)}
+                  </span>{' '}
+                  <b dir="ltr">{num(told.minor)}</b>{' '}
+                  <span className="sr-only">
+                    {told.currency}
+                    {told.name !== level ? `${t.comma} ${told.name}` : null}
+                    {other ? t.comma : null}
                   </span>
-                  <b dir="ltr">{num(told.minor)}</b>
-                  {told.season ? (
+                  {two ? (
                     <small>
-                      <Tag size={12} aria-hidden />
-                      {t.offer}
+                      <Layers size={12} aria-hidden />
+                      <span className="sr-only">{`${t.another} ${other.name} `}</span>
+                      <span dir="ltr">{num(other.minor)}</span>
                     </small>
-                  ) : twin ? (
+                  ) : told.season ? (
                     <small>
                       <Tag size={12} aria-hidden />
-                      <span dir="ltr">{num(twin.minor)}</span>
+                      {other ? t.offer : t.seasonal}
+                    </small>
+                  ) : other ? (
+                    <small>
+                      <Tag size={12} aria-hidden />
+                      <span className="sr-only">{`${t.offerPrice} `}</span>
+                      <span dir="ltr">{num(other.minor)}</span>
                     </small>
                   ) : null}
                 </button>

@@ -332,8 +332,14 @@
   display: none;
 }
 /* Its columns hold prices of six or seven signs. Longer ones, or no room: one line for each package, name and price in full. */
-.of-label {
-  display: none;
+/* Its place in the table shows it; heard, it begins the button's name. */
+.of-grid:not([data-wide]) .of-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 @container range (max-width: 620px) {
   .of-grid[data-wide] {
@@ -387,8 +393,10 @@
   z-index: 1;
   display: grid;
   grid-auto-rows: 1fr;
+  /* Where the two begin, under the line that says what they are. */
+  --cap: 4px;
   inline-size: 264px;
-  padding: 4px;
+  padding: var(--cap) 4px 4px;
   border-radius: 24px;
   background: var(--quiet);
 }
@@ -398,7 +406,7 @@
 .of-prices::before {
   position: absolute;
   z-index: -1;
-  inset: 4px 4px 50%;
+  inset: var(--cap) 4px calc(2px + 50% - var(--cap) / 2);
   border-radius: 20px;
   background: var(--card);
   box-shadow: var(--lift);
@@ -447,27 +455,32 @@
   grid-row: 1 / 3;
   grid-column: 2;
 }
-/* Two packages with a name each: the name stands at its price before it is chosen. */
-.of .of-prices button:has(em) {
+/* Not two prices of one package but two packages: that is said above them, and each stands under its own name. */
+.of-prices[data-two] {
+  --cap: 32px;
+}
+.of-two {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline: 18px;
+  font: var(--t-meta);
+}
+.of-place[data-hand] .of-two {
+  color: var(--gym-ink);
+}
+.of .of-prices[data-two] button {
   padding-block: 9px;
 }
-.of .of-prices em {
+.of-prices[data-two] button > span {
   display: -webkit-box;
   overflow: hidden;
-  grid-column: 1;
-  color: inherit;
-  font: var(--t-meta);
   overflow-wrap: anywhere;
   white-space: normal;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
-.of .of-prices button:has(em) small {
-  grid-row: 3;
-}
-.of-prices button:has(em) b {
-  grid-row: 1 / 4;
-  grid-column: 2;
+.of .of-prices[data-two] small {
+  white-space: normal;
 }
 .of .of-prices button:last-child :is(b, small) {
   color: var(--gym-text);
@@ -491,10 +504,10 @@
   background: color-mix(in srgb, var(--label) 20%, var(--card));
 }
 
-.of-pair[data-wide] .of-prices button:is(:has(small), :has(em)) b {
+.of-pair[data-wide] .of-prices button:has(small) b {
   grid-row: 1;
 }
-.of .of-pair[data-wide] .of-prices :is(small, em) {
+.of .of-pair[data-wide] .of-prices small {
   grid-column: 1 / -1;
 }
 
@@ -1123,7 +1136,7 @@
     inline-size: 100%;
   }
   .of-prices::before {
-    inset: 4px;
+    inset: var(--cap) 4px 4px;
     inset-inline-end: 50%;
   }
   .of-prices[data-at='1']::before {
@@ -1142,12 +1155,8 @@
   .of-prices b {
     font-size: 18px;
   }
-  .of-prices button:has(small) b,
-  .of-prices button:has(em) b {
+  .of-prices button:has(small) b {
     grid-row: 1;
-  }
-  .of .of-prices em {
-    grid-column: 1 / -1;
   }
 }
 
@@ -1553,7 +1562,7 @@
     grid-auto-flow: row;
   }
   .of-pair[data-wide] .of-prices::before {
-    inset: 4px 4px 50%;
+    inset: var(--cap) 4px calc(2px + 50% - var(--cap) / 2);
   }
   .of-pair[data-wide] .of-prices[data-at='1']::before,
   :root[dir='ltr'] .of-pair[data-wide] .of-prices[data-at='1']::before {
@@ -1603,10 +1612,24 @@
     grid-auto-flow: row;
   }
   .of-prices::before {
-    inset: 4px 4px 50%;
+    inset: var(--cap) 4px calc(2px + 50% - var(--cap) / 2);
   }
   .of-prices[data-at='1']::before,
   :root[dir='ltr'] .of-prices[data-at='1']::before {
+    translate: 0 100%;
+  }
+}
+
+/* Two names side by side break over three lines here. */
+@media (max-width: 559px) {
+  .of-prices[data-two] {
+    grid-auto-flow: row;
+  }
+  .of-prices[data-two]::before {
+    inset: var(--cap) 4px calc(2px + 50% - var(--cap) / 2);
+  }
+  .of-prices[data-two][data-at='1']::before,
+  :root[dir='ltr'] .of-prices[data-two][data-at='1']::before {
     translate: 0 100%;
   }
 }
@@ -1657,7 +1680,7 @@
     grid-auto-flow: row;
   }
   .of-prices::before {
-    inset: 4px 4px 50%;
+    inset: var(--cap) 4px calc(2px + 50% - var(--cap) / 2);
   }
   .of-prices[data-at='1']::before,
   :root[dir='ltr'] .of-prices[data-at='1']::before {
