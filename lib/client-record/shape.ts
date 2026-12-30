@@ -5,6 +5,12 @@
  */
 import type { StatusKey } from '../../components/ds/StatusPill';
 import type { ProgressMeasurement } from '../progress-coaching/types';
+import {
+  addCairoDays,
+  cairoDateAt,
+  cairoDateStart,
+  daysBetweenCairoDates,
+} from '../time/cairo-calendar';
 
 export const RECORD_TABS = [
   'overview',
@@ -114,25 +120,43 @@ export function displayName(row: {
   return full || row.platformUsername?.trim() || null;
 }
 
-/** Remaining/elapsed time as a whole count in the largest useful unit. */
-export function remainingParts(input: {
-  lifecycle: RecordLifecycle;
-  remainingSeconds: number | null;
-  elapsedSeconds: number | null;
-}): { kind: 'days' | 'hours' | 'ago' | 'none'; n: number } {
-  if (input.lifecycle === 'expired' && input.elapsedSeconds !== null)
-    return {
-      kind: 'ago',
-      n: Math.max(0, Math.floor(input.elapsedSeconds / 86_400)),
-    };
-  if (input.remainingSeconds === null) return { kind: 'none', n: 0 };
-  if (input.remainingSeconds < 86_400)
-    return {
-      kind: 'hours',
-      n: Math.max(0, Math.ceil(input.remainingSeconds / 3_600)),
-    };
-  return { kind: 'days', n: Math.floor(input.remainingSeconds / 86_400) };
+/**
+ * Whom a trainer reads as the client's trainer: "You", or that it is somebody else, without a name (Decision A). The
+ * directory hides a colleague's name but says there is one. Null only when there is truly nobody.
+ */
+export function trainerLabel(
+  row: { isAssignedToMe: boolean; hasResponsibleTrainer: boolean },
+  locale: 'en' | 'ar',
+): string | null {
+  if (row.isAssignedToMe) return locale === 'ar' ? 'إنت' : 'You';
+  if (row.hasResponsibleTrainer)
+    return locale === 'ar' ? 'مدرب تاني' : 'Another trainer';
+  return null;
 }
+
+/**
+ * When a subscription ends, as its own page says it: the last day with access, and the days left with today counted.
+ * The directory gives the moment access is over, which is already the next day. `left` is 0 or less once it has ended.
+ */
+export function accessEnd(
+  effectiveExpiry: string | null,
+  now: Date | string = new Date(),
+): { lastDay: string; left: number } | null {
+  if (!effectiveExpiry) return null;
+  const over = cairoDateAt(effectiveExpiry);
+  return {
+    lastDay: cairoDateStart(addCairoDays(over, -1)),
+    left: daysBetweenCairoDates(cairoDateAt(now), over),
+  };
+}
+
+/** "1 day", "40 days", in the page's language. */
+export const dayCount = (n: number, locale: 'en' | 'ar') =>
+  new Intl.NumberFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
+    style: 'unit',
+    unit: 'day',
+    unitDisplay: 'long',
+  }).format(n);
 
 export type SeriesPoint = { id: string; on: string; value: number };
 export type MetricSeries = {
@@ -297,12 +321,12 @@ export function defaultCheckin<T extends CheckinRow>(
   return sorted.find((r) => canMarkReviewed(r)) ?? sorted[0]!;
 }
 
-/** "Expired 3 days ago" / "Expires in 29 days" from the directory's authoritative counters. */
+/** "Expired 3 days ago" / "29 days left", the same count the subscription page shows. */
 export function expiryPhrase(
   input: {
     lifecycle: RecordLifecycle;
-    remainingSeconds: number | null;
-    elapsedSeconds: number | null;
+    /** From `accessEnd`. */
+    left: number | null;
   },
   locale: 'en' | 'ar',
   words: {
@@ -313,23 +337,22 @@ export function expiryPhrase(
   },
 ): { text: string; tone: 'quiet' | 'warning' | 'danger' } | null {
   if (
-    input.lifecycle !== 'active' &&
-    input.lifecycle !== 'expiring' &&
-    input.lifecycle !== 'expired'
+    input.left === null ||
+    (input.lifecycle !== 'active' &&
+      input.lifecycle !== 'expiring' &&
+      input.lifecycle !== 'expired')
   )
     return null;
-  const { kind, n } = remainingParts(input);
-  if (kind === 'none') return null;
-  const unit = kind === 'hours' ? 'hour' : 'day';
-  const amount = new Intl.NumberFormat(
-    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
-    { style: 'unit', unit, unitDisplay: 'long' },
-  ).format(n);
   const expired = input.lifecycle === 'expired';
+  const n = expired ? Math.max(0, -input.left) : input.left;
+  // The last day itself counts as one day left.
   const text =
-    n === 0
+    n <= (expired ? 0 : 1)
       ? words[expired ? 'expiredToday' : 'expiresToday']
-      : words[expired ? 'expiredAgo' : 'expiresIn'].replace('{d}', amount);
+      : words[expired ? 'expiredAgo' : 'expiresIn'].replace(
+          '{d}',
+          dayCount(n, locale),
+        );
   return {
     text,
     tone: expired
