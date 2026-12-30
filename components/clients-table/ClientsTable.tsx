@@ -37,19 +37,16 @@ import {
   URGENCY_TONE,
   displayName,
   durationParts,
-  durationUnits,
   expiryState,
   nextSort,
   packageTone,
   statusKey,
   urgencyDetail,
-  type ExpiryState,
 } from '../../lib/client-directory/table-model';
 import {
   clientsTableCopy,
   countUnit,
   fill,
-  formatSpan,
   type ClientsTableCopy,
 } from '../../lib/client-directory/table-copy';
 import { numberingLocale } from '../../lib/i18n/format';
@@ -132,6 +129,8 @@ import {
   writeListAddress,
   type ListAddress,
 } from '../../lib/client-directory/list-address';
+import { accessEnd } from '../../lib/client-record/shape';
+import { expiryCard } from '../../lib/client-directory/expiry-card';
 import { DEFAULT_SORT } from '../../lib/client-directory/table-model';
 import { Pager } from './Pager';
 import { SearchWords } from './SearchWords';
@@ -263,33 +262,7 @@ function dateOnly(value: string | null, locale: Locale): string {
   if (!value) return '—';
   if (/^\d{4}-\d{2}-\d{2}$/.test(value))
     return formatCalendarDate(value, locale);
-  return formatPublishedAt(value, locale);
-}
-
-function expiryCard(
-  row: ClientDirectoryRow,
-  state: ExpiryState,
-  copy: ClientsTableCopy,
-  locale: Locale,
-) {
-  const card = copy.tooltip[state];
-  const expiryDate = dateOnly(row.effectiveExpiry, locale);
-  const values: Record<string, string | number> = {
-    remaining_days: Math.floor((row.remainingSeconds ?? 0) / 86_400),
-    remaining_time: formatSpan(
-      durationUnits(row.remainingSeconds ?? 0),
-      copy,
-      locale,
-    ),
-    elapsed_time: formatSpan(
-      durationUnits(row.elapsedSeconds ?? 0),
-      copy,
-      locale,
-    ),
-    expiry_date: expiryDate,
-    resumption_date: dateOnly(row.resumptionDate, locale),
-  };
-  return { title: card.title, body: fill(card.body, values) };
+  return MONTH_DATE(locale).format(new Date(value));
 }
 
 function urgencySentence(
@@ -693,10 +666,12 @@ function ExpiryCell({
         <PoTerm row={row} locale={locale} />
       </div>
     );
-  const card = expiryCard(row, state, copy, locale);
-  const date = row.effectiveExpiry
-    ? MONTH_DATE(locale).format(new Date(row.effectiveExpiry))
-    : null;
+  const card = expiryCard(row, state, copy, locale, (value) =>
+    dateOnly(value, locale),
+  );
+  // The last day with access, as in the client's own file.
+  const end = accessEnd(row.effectiveExpiry);
+  const date = end ? MONTH_DATE(locale).format(new Date(end.lastDay)) : null;
   return (
     <div role="cell" data-col="expiry" className="ct-cell">
       <ExpiryTooltip

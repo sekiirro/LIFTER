@@ -48,6 +48,8 @@ export type ClientsTableCopy = {
   fetchErrorTitle: string;
   fetchErrorBody: string;
   tooltip: Record<ExpiryState, { title: string; body: string }>;
+  /** The last day with access, and the first one without: no count of days reads well there. */
+  tooltipToday: { ends: string; ended: string };
   toolbar: {
     label: string;
     searchLabel: string;
@@ -167,18 +169,23 @@ const en: ClientsTableCopy = {
   updating: 'Updating the list',
   fetchErrorTitle: 'Couldn’t load clients',
   fetchErrorBody: 'Check your connection and try again.',
+  tooltipToday: {
+    ends: "Today, {expiry_date}, is the last day of the client's subscription. Contact the client for renewal.",
+    ended:
+      "The client's subscription expired today. The last day was {expiry_date}.",
+  },
   tooltip: {
     active: {
       title: 'Active Subscription',
-      body: "The client's subscription expires in {remaining_days} days, on {expiry_date}.",
+      body: "The client's subscription has {remaining_days} days left. The last day is {expiry_date}.",
     },
     expiringSoon: {
       title: 'Expiring Soon',
-      body: "The client's subscription expires in {remaining_time}. Contact the client for renewal.",
+      body: "The client's subscription has {remaining_time} left. The last day is {expiry_date}. Contact the client for renewal.",
     },
     expired: {
       title: 'Subscription Expired',
-      body: "The client's subscription expired {elapsed_time} ago, on {expiry_date}.",
+      body: "The client's subscription expired {elapsed_time} ago. The last day was {expiry_date}.",
     },
     frozen: {
       title: 'Subscription Frozen',
@@ -315,18 +322,22 @@ const ar: ClientsTableCopy = {
   updating: 'بيحدّث القايمة',
   fetchErrorTitle: 'مقدرناش نحمّل العملاء',
   fetchErrorBody: 'اتأكد من الاتصال وجرّب تاني.',
+  tooltipToday: {
+    ends: 'النهارده، {expiry_date}، آخر يوم في اشتراك العميل. تواصل معاه عشان يجدد.',
+    ended: 'اشتراك العميل انتهى النهارده، وآخر يوم كان {expiry_date}.',
+  },
   tooltip: {
     active: {
       title: 'اشتراك نشط',
-      body: 'فاضل {remaining_days} يوم على انتهاء اشتراك العميل، وهينتهي يوم {expiry_date}.',
+      body: 'فاضل {remaining_days} يوم في اشتراك العميل، وآخر يوم {expiry_date}.',
     },
     expiringSoon: {
       title: 'الاشتراك قرب ينتهي',
-      body: 'فاضل {remaining_time} على انتهاء اشتراك العميل، تواصل معاه عشان يجدد',
+      body: 'فاضل {remaining_time} في اشتراك العميل، وآخر يوم {expiry_date}. تواصل معاه عشان يجدد.',
     },
     expired: {
       title: 'الاشتراك منتهي',
-      body: 'اشتراك العميل انتهى من {elapsed_time}، يوم {expiry_date}.',
+      body: 'اشتراك العميل انتهى من {elapsed_time}، وآخر يوم كان {expiry_date}.',
     },
     frozen: {
       title: 'الاشتراك مجمد',
