@@ -19,13 +19,15 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /* ---- there is no such page */
 
 /** The list the address belonged to, read from the address alone. A stranger's client and a typing mistake look the same. */
-function useList(): { href: string; label: string; client: boolean } | null {
+function useList(
+  coach: boolean,
+): { href: string; label: string; client: boolean } | null {
   const deck = useDeckContext();
   const { locale } = useShellCopy();
   const path = usePathname() ?? '/';
   const all = stateWords[locale].lost.act;
   if (!deck)
-    return activeTpDestination(path) === 'clients'
+    return coach && activeTpDestination(path) === 'clients'
       ? { href: '/clients', label: all, client: false }
       : null;
   const { key } = deck.plan.placeFrom(path, new URLSearchParams());
@@ -60,11 +62,14 @@ function useLeftBehind() {
 export function LostPage({
   alone,
   at,
+  coach = false,
 }: {
   alone?: boolean;
+  /** Has a list of clients, but no frame that says so. */
+  coach?: boolean;
   at?: { stopped: Gym; open: Gym } | null;
 }) {
-  return alone ? <Outside /> : <Inside at={at ?? null} />;
+  return alone ? <Outside /> : <Inside at={at ?? null} coach={coach} />;
 }
 
 function Outside() {
@@ -79,11 +84,17 @@ function Outside() {
   );
 }
 
-function Inside({ at }: { at: { stopped: Gym; open: Gym } | null }) {
+function Inside({
+  at,
+  coach,
+}: {
+  at: { stopped: Gym; open: Gym } | null;
+  coach: boolean;
+}) {
   const { locale } = useShellCopy();
   const w = stateWords[locale];
   const router = useRouter();
-  const list = useList();
+  const list = useList(coach);
   const gym = useSearchParams()?.get('workspace') ?? null;
   const leftBehind = useLeftBehind();
   const [later, setLater] = useState(at);

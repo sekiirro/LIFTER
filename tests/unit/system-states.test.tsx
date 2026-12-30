@@ -134,9 +134,13 @@ describe('who is told about a stopped gym', () => {
 describe('ways on', () => {
   it('a coach on a dead client link gets the list, elsewhere Home', () => {
     at.path = '/clients/nothing';
-    expect(renderToStaticMarkup(<LostPage />)).toContain('href="/clients"');
+    expect(renderToStaticMarkup(<LostPage coach />)).toContain(
+      'href="/clients"',
+    );
+    /* A client or a sales person has no such list. */
+    expect(renderToStaticMarkup(<LostPage />)).not.toContain('href="/clients"');
     at.path = '/nowhere';
-    const html = renderToStaticMarkup(<LostPage />);
+    const html = renderToStaticMarkup(<LostPage coach />);
     expect(html).toContain('href="/"');
     expect(html).not.toContain('href="/clients"');
   });
