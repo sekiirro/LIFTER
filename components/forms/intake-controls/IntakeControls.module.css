@@ -1100,7 +1100,8 @@
   background: transparent;
   color: var(--label);
   font: inherit;
-  font-size: 0.9375rem;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: 16px;
   padding: 6px 4px;
 }
 

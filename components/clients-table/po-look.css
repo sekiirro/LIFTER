@@ -449,6 +449,8 @@
   background: none;
   color: var(--label);
   font: var(--t-item);
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: 16px;
 }
 .ct-find input::placeholder {
   color: var(--label-2-solid);
@@ -591,6 +593,7 @@
   background: var(--fill-3);
   color: var(--label);
   font: inherit;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }

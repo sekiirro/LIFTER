@@ -537,7 +537,8 @@
   background: transparent;
   color: var(--label);
   font: inherit;
-  font-size: 15px;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: 16px;
   line-height: 1.5;
   resize: none;
   overflow-y: auto;

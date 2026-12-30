@@ -14,10 +14,17 @@ const FOLDERS = [
   'plans/nutrition',
   'workout-templates',
   'plan-discovery',
+  // The client's own form.
+  'forms',
+  'cp/questionnaire',
+  'clients-table',
+  'wo/coaches',
+  'po/links',
+  'po/priorities',
 ];
 /** Fields that carry a class of their own, so their rule does not say "input". */
 const BY_CLASS =
-  /\.(gm-(input|figure|find-field)[\w-]*|xlb-(input|make-name|make-ar)|ec-(num-in|start-in|day-note|plan-note|note-in|side-find|bar-type|ex-note)|nx-(num|note|pastebox|meal-name)|nl-(input|select))$/;
+  /\.(gm-(input|figure|find-field)[\w-]*|xlb-(input|make-name|make-ar)|ec-(num-in|start-in|day-note|plan-note|note-in|side-find|bar-type|ex-note)|nx-(num|note|pastebox|meal-name)|nl-(input|select)|zchField|tagInput|growField|(num|height|rctDirect)Input)$/;
 
 const sheets = (folder: string) =>
   readdirSync(join('components', folder), { recursive: true })
@@ -47,8 +54,13 @@ describe.each(FOLDERS)('text fields of %s', (folder) => {
     const floor = /max\(\s*(\d+)px/.exec(value);
     if (floor) return Number(floor[1]);
     const name = /var\((--[\w-]+)\)/.exec(value);
-    if (/^\s*var\(/.test(value) && name) return token(name[1]!);
-    return px(value);
+    if (/^\s*var\(/.test(value) && name) {
+      const known = token(name[1]!);
+      // A token from somewhere else says nothing here, so the rule has to say 16 px itself.
+      return Number.isFinite(known) ? known : null;
+    }
+    const rem = /^\s*([\d.]+)rem/.exec(value);
+    return rem ? Number(rem[1]) * 16 : px(value);
   };
 
   it('are never under 16 px', () => {
@@ -63,6 +75,7 @@ describe.each(FOLDERS)('text fields of %s', (folder) => {
         const field = one
           .replace(/\s+/g, ' ')
           .trim()
+          .replace(':not(:lang(ar))', '')
           .replace(
             /:(?:is|where)\([^()]*\b(?:input|textarea)\b[^()]*\)$/,
             'input',

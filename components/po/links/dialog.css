@@ -768,6 +768,10 @@ dialog.rx-dialog[open] {
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.rx-days input:not(:lang(ar)) {
+  font-size: 16px;
+}
 .rx-days:has(input:focus-visible) {
   outline: var(--focus-width) solid var(--ring);
 }
@@ -841,6 +845,10 @@ dialog.rx-dialog[open] {
   transition:
     background-color 180ms ease-out,
     box-shadow 180ms ease-out;
+}
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.rx-note input:not(:lang(ar)) {
+  font-size: 16px;
 }
 .rx-note input::placeholder {
   color: var(--soft);
@@ -1347,6 +1355,7 @@ dialog.rx-dialog[open] {
   inline-size: 100%;
   min-block-size: 38px;
   font: var(--t-label);
+  font-size: 16px;
 }
 .rx-write-view {
   display: none;

@@ -73,6 +73,10 @@
   font: var(--t-body);
   outline: none;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.gla-find input:not(:lang(ar)) {
+  font-size: 16px;
+}
 .gla-heads {
   display: none;
 }
