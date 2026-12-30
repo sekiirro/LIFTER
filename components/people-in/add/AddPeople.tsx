@@ -568,6 +568,8 @@ export function AddPeople({
                   type="button"
                   role="tab"
                   aria-selected={k === method}
+                  /* A phone shows the short word only. */
+                  aria-label={`${t.m.tabs[k]}${some[k] && k !== method ? `${t.comma}${t.m.draft}` : ''}`}
                   aria-controls={`ad-panel-${k}`}
                   tabIndex={k === method ? 0 : -1}
                   onClick={() => void change(k)}
@@ -577,11 +579,7 @@ export function AddPeople({
                   <Icon size={18} strokeWidth={2.2} aria-hidden />
                   <span>{t.m.tabs[k]}</span>
                   <span aria-hidden>{t.m.short[k]}</span>
-                  {some[k] && k !== method ? (
-                    <em>
-                      <span className="sr-only">{t.m.draft}</span>
-                    </em>
-                  ) : null}
+                  {some[k] && k !== method ? <em aria-hidden /> : null}
                 </button>
               );
             })}
