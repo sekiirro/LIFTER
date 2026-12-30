@@ -61,13 +61,13 @@
   background: var(--nx-press);
 }
 .nx .nx-tags > li > input {
-  inline-size: 104px;
+  inline-size: 116px;
   min-block-size: 30px;
   border: 1px dashed color-mix(in srgb, var(--nx-ink) 26%, transparent);
   border-radius: 9px;
   background: transparent;
   color: var(--nx-ink);
-  font-size: var(--t-meta);
+  font-size: max(16px, var(--t-meta));
   padding-inline: 10px;
 }
 .nx .nx-tags > li > input::placeholder {

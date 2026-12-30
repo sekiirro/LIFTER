@@ -198,6 +198,10 @@
   padding: 0;
   margin: 0;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.fr-studio) :where(input, textarea) {
+  font-size: max(16px, 1em);
+}
 :where(.fr-studio) :where(button) {
   cursor: pointer;
   touch-action: manipulation;
@@ -494,6 +498,8 @@
   grid-area: 1 / 1;
   min-inline-size: 0;
   font: inherit;
+  /* The drawn words and the field over them are one size, or the caret leaves its letter. */
+  font-size: max(16px, 1em);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

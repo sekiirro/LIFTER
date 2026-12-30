@@ -834,6 +834,8 @@
   background: none;
   color: inherit;
   font: inherit;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: max(16px, 1em);
   font-variant-numeric: tabular-nums;
   letter-spacing: inherit;
   text-align: center;

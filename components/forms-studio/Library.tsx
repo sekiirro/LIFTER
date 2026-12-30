@@ -287,12 +287,9 @@ function Arrived({ news, all: total }: { news: Entry[]; all: number }) {
                 }
               >
                 <Face name={client.name[lang]} seed={client.id} size={36} />
-                <b>
-                  <bdi>{client.name[lang]}</bdi>
-                </b>
-                <small>
-                  <bdi>{title[lang] || title.ar || title.en}</bdi>
-                </small>
+                {/* The line that is cut has the direction, so a long name gives way at its own end. */}
+                <b dir="auto">{client.name[lang]}</b>
+                <small dir="auto">{title[lang] || title.ar || title.en}</small>
                 <time>{waiting(e.answeredOn!, today, lang)}</time>
               </button>
             </li>

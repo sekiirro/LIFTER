@@ -61,6 +61,7 @@
   background: none;
   color: var(--label);
   font: var(--t-body) !important;
+  font-size: max(16px, 1em) !important;
   outline: none !important;
 }
 .d3-who input::placeholder {

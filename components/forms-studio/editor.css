@@ -1123,6 +1123,8 @@ html[data-fs-lifting] :is(body, button) {
 .fr-ph-body header b {
   font: var(--t-small);
   font-weight: 600;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

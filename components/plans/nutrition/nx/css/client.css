@@ -158,6 +158,8 @@
   font-size: 17px;
   font-weight: 680;
   line-height: 1.45;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

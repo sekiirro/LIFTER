@@ -142,6 +142,10 @@
   color: inherit;
   letter-spacing: inherit;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) :where(input) {
+  font-size: max(16px, 1em);
+}
 :where(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) :where(button) {
   cursor: pointer;
   text-align: start;
