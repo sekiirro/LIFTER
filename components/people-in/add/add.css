@@ -30,6 +30,11 @@ dialog.ad {
   --soft: color-mix(in srgb, var(--label) 68%, var(--card));
   --hair: color-mix(in srgb, var(--label) 11%, transparent);
   --edge: color-mix(in srgb, var(--label) 14%, transparent);
+  /* Where something can be written or chosen: at least 3 to 1 on the card and on the field itself. */
+  --bound: light-dark(
+    color-mix(in srgb, var(--label) 48%, var(--card)),
+    color-mix(in srgb, var(--label) 40%, var(--card))
+  );
   --ground: color-mix(in srgb, var(--label) 5%, var(--card));
   --ground-2: color-mix(in srgb, var(--label) 9%, var(--card));
   --sunk: color-mix(in srgb, var(--label) 7%, transparent);
@@ -147,33 +152,47 @@ dialog.ad[data-moving][style*='--hold'] .ad-now:not(.lrs-ghost) {
   inset: 0;
   background: var(--tint-fill);
 }
+/* The page behind goes dark on a layer of its own: it is on its way while the window is still being made. */
 dialog.ad::backdrop {
+  background: none;
+}
+.ad-dim {
+  position: fixed;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: light-dark(
     color-mix(in srgb, black 24%, transparent),
     color-mix(in srgb, black 46%, transparent)
   );
   -webkit-backdrop-filter: blur(2.5px);
   backdrop-filter: blur(2.5px);
-  opacity: 1;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 260ms ease-out;
 }
+.ad-dim[data-on] {
+  opacity: 1;
+}
 @starting-style {
-  dialog.ad[open]::backdrop {
+  .ad-dim[data-on]:popover-open {
     opacity: 0;
   }
-}
-dialog.ad[data-leaving]::backdrop {
-  opacity: 0;
 }
 @media (prefers-contrast: more) {
   dialog.ad {
     --edge: color-mix(in srgb, var(--label) 62%, var(--card));
+    --bound: color-mix(in srgb, var(--label) 78%, var(--card));
     --hair: color-mix(in srgb, var(--label) 40%, var(--card));
     --soft: var(--label);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  dialog.ad::backdrop {
+  .ad-dim {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: color-mix(in srgb, black 66%, transparent);
@@ -222,7 +241,7 @@ html:has(dialog.ad[open]) {
   outline: none;
 }
 .ad ::placeholder {
-  color: color-mix(in srgb, var(--label) 52%, var(--card));
+  color: color-mix(in srgb, var(--label) 60%, var(--card));
   opacity: 1;
 }
 .ad input {
@@ -617,7 +636,7 @@ html:has(dialog.ad[open]) {
   block-size: 48px;
   border-radius: var(--radius-xl);
   background: var(--ground);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  box-shadow: inset 0 0 0 1px var(--bound);
   font: var(--t-value);
   transition:
     box-shadow 160ms ease,
@@ -667,6 +686,90 @@ html:has(dialog.ad[open]) {
   border-radius: var(--radius-xl);
   color: var(--soft);
   transition: color 150ms ease;
+}
+/* The line through the eye is drawn when it closes. */
+.ad-eye svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ad-eye path:last-child {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms var(--out);
+}
+.ad-eye[aria-pressed='true'] path:last-child {
+  stroke-dashoffset: 1.05;
+}
+.ad-eye + .ad-tool {
+  margin-inline-start: -8px;
+}
+.ad-in[data-secret='covered'] input:not(:placeholder-shown) {
+  letter-spacing: 0.12em;
+}
+.ad-secret {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  margin-block: -8px;
+}
+.ad-secret bdi {
+  min-inline-size: 0;
+  margin-inline-end: 4px;
+  overflow-wrap: anywhere;
+  animation: ad-shown 180ms var(--out);
+}
+.ad-secret .ad-tool {
+  inline-size: 40px;
+  block-size: 40px;
+}
+@keyframes ad-shown {
+  from {
+    opacity: 0;
+  }
+}
+.ad-by-hand {
+  flex-wrap: wrap;
+}
+.ad-by-hand > span {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+.ad-by-hand textarea {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  outline: none;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--bound);
+  color: var(--label);
+  font: 500 16px/24px var(--font-mono);
+  text-align: left;
+  resize: none;
+}
+.ad-by-hand textarea:focus {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.ad-coming .ad-now {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-block-size: 280px;
+  color: var(--soft);
+}
+.ad-tabs button[data-coming] > svg {
+  animation: ad-wait 900ms ease-in-out infinite alternate;
+}
+@keyframes ad-wait {
+  to {
+    opacity: 0.3;
+  }
 }
 .ad-turned {
   animation: ad-turned 420ms var(--glide);
@@ -973,7 +1076,7 @@ html:has(dialog.ad[open]) {
   grid-auto-columns: minmax(0, 1fr);
   border-radius: var(--radius-xl);
   background: var(--ground);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  box-shadow: inset 0 0 0 1px var(--bound);
 }
 :is(.ad-packs, .ad-lengths) label {
   position: relative;
@@ -1926,9 +2029,6 @@ html:has(dialog.ad[open]) {
   }
 }
 @media (max-width: 760px) {
-  .ad-field:has(#ad-password) .ad-label > small {
-    display: none;
-  }
   dialog.ad,
   dialog.ad[data-wide] {
     --pad: 16px;
@@ -1985,16 +2085,12 @@ html:has(dialog.ad[open]) {
     min-inline-size: 36px;
   }
   .ad-grid {
-    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     gap: 24px 12px;
   }
-  .ad-in input#ad-password {
-    padding-inline: 0 10px;
-  }
-  .ad .ad-in input:is(#ad-password, #ad-username) {
+  .ad .ad-in input:is(#ad-telegram, #ad-username) {
     padding: 0 0 0 12px;
   }
-  .ad:lang(ar) .ad-in input:is(#ad-password, #ad-username) {
+  .ad:lang(ar) .ad-in input:is(#ad-telegram, #ad-username) {
     padding: 0 12px 0 0;
   }
   /* A finger brings a file from its list: name, mobile and package are enough to show the shape. */
@@ -2026,8 +2122,8 @@ html:has(dialog.ad[open]) {
   .ad-field:has(#ad-phone, #ad-email, #ad-birth) {
     grid-column: 1 / -1;
   }
-  .ad-field:has(#ad-telegram) {
-    order: 2;
+  /* A password that can be read needs the whole line, beside its two tools. */
+  .ad-field:has(#ad-password) {
     grid-column: 1 / -1;
   }
   #ad-panel-client .ad-scroll {
@@ -2190,12 +2286,12 @@ html:has(dialog.ad[open]) {
   }
 }
 @media (max-width: 374px) {
-  .ad .ad-in input:is(#ad-password, #ad-username) {
+  .ad .ad-in input:is(#ad-telegram, #ad-username) {
     padding: 0 0 0 10px;
     font-size: 16px;
     letter-spacing: -0.02em;
   }
-  .ad:lang(ar) .ad-in input:is(#ad-password, #ad-username) {
+  .ad:lang(ar) .ad-in input:is(#ad-telegram, #ad-username) {
     padding: 0 10px 0 0;
   }
   .ad .rx-parts,
@@ -2237,9 +2333,13 @@ html:has(dialog.ad[open]) {
   .ad-spin {
     animation-duration: 1.6s !important;
   }
+  .ad-tabs button[data-coming] > svg {
+    animation: none !important;
+    opacity: 0.45;
+  }
 }
 @media (max-width: 340px) {
-  .ad-field:has(:is(#ad-username, #ad-password)) {
+  .ad-field:has(:is(#ad-username, #ad-telegram)) {
     grid-column: 1 / -1;
   }
   .ad .rx-parts[data-many] .lrs-amount small {

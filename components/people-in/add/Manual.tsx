@@ -45,6 +45,7 @@ import { Moments } from './Moments';
 import { play, stop } from '../../po/links/motion';
 import { GLIDE, turn } from './motion';
 import { Choose } from './Pop';
+import { SecretInput, SecretText } from './Secret';
 
 type Extra = 'telegram' | 'username' | 'password';
 const focus = (home: HTMLElement | null, id: string) => {
@@ -342,7 +343,7 @@ export function Manual({
   useEffect(() => {
     back.current = () => go(step - 1);
   });
-  const signs = saved && !who.copied && !who.blocked;
+  const signs = saved && !who.taking;
   /** Said once before the password is let go. */
   const [sure, setSure] = useState(false);
   const name = some || signs ? first || '' : null;
@@ -380,8 +381,39 @@ export function Manual({
   const good = (f: Fact) => !!p[f] && !who.faults[f] && who.asking !== f;
   const uid = useId();
 
+  /* Selected for whoever has to copy it themselves; the browser's own word that it was copied counts. */
+  const byHand = useRef<HTMLTextAreaElement>(null);
+  const copy = async () => {
+    if (await who.copy(home.current)) return;
+    requestAnimationFrame(() => {
+      byHand.current?.focus({ preventScroll: true });
+      byHand.current?.select();
+    });
+  };
   const trouble =
-    state.name === 'unsure' ? (
+    who.blocked && step === 2 ? (
+      <div className="ad-trouble ad-by-hand" role="alert">
+        <CircleAlert size={18} aria-hidden />
+        <span>{t.m.blockedCopy}</span>
+        <textarea
+          ref={byHand}
+          readOnly
+          rows={2}
+          dir="ltr"
+          aria-label={t.m.byHand}
+          value={who.signIn}
+          onFocus={(e) => e.currentTarget.select()}
+          onCopy={(e) => {
+            const {
+              selectionStart: a,
+              selectionEnd: b,
+              value,
+            } = e.currentTarget;
+            if (b - a === value.length) who.took('copied');
+          }}
+        />
+      </div>
+    ) : state.name === 'unsure' ? (
       <p className="ad-trouble" role="status">
         <LoaderCircle className="ad-spin" size={18} aria-hidden />
         <span>
@@ -637,36 +669,34 @@ export function Manual({
         }
       >
         {(say) => (
-          <span className="ad-in">
-            <input
-              id="ad-password"
-              dir="ltr"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              aria-invalid={
-                (extra.password && extraLeft.has('password')) || undefined
-              }
-              aria-describedby={say}
-              value={who.password}
-              onChange={(e) => who.setPassword(e.target.value)}
-              onBlur={() => setExtraLeft((s) => new Set(s).add('password'))}
-              onKeyDown={onward('password')}
-            />
-            <button
-              type="button"
-              className="ad-tool"
-              aria-label={t.another}
-              onClick={who.again}
-            >
-              <RefreshCw
-                key={who.password}
-                className="ad-turned"
-                size={18}
-                aria-hidden
-              />
-            </button>
-          </span>
+          <SecretInput
+            home={home}
+            l={l}
+            id="ad-password"
+            aria-invalid={
+              (extra.password && extraLeft.has('password')) || undefined
+            }
+            aria-describedby={say}
+            value={who.password}
+            onChange={(e) => who.setPassword(e.target.value)}
+            onBlur={() => setExtraLeft((s) => new Set(s).add('password'))}
+            onKeyDown={onward('password')}
+            tools={
+              <button
+                type="button"
+                className="ad-tool"
+                aria-label={t.another}
+                onClick={who.again}
+              >
+                <RefreshCw
+                  key={who.password}
+                  className="ad-turned"
+                  size={18}
+                  aria-hidden
+                />
+              </button>
+            }
+          />
         )}
       </Field>
     </div>
@@ -766,7 +796,16 @@ export function Manual({
           {line(t.fact.birth, dayText(whole(p.birth), l), false)}
           {p.telegram ? line(t.m.telegram, p.telegram) : null}
           {line(t.m.username, who.whole.username)}
-          {line(t.m.password, who.password)}
+          {line(
+            t.m.password,
+            <SecretText
+              home={home}
+              l={l}
+              value={who.password}
+              onCopy={() => void copy()}
+            />,
+            false,
+          )}
         </dl>
       </section>
       <section className="ad-lit" aria-labelledby={`${uid}b`}>
@@ -865,9 +904,9 @@ export function Manual({
             <p aria-live="polite" data-bad={(signs && sure) || undefined}>
               {signs && sure
                 ? t.m.notCopied
-                : who.blocked
-                  ? t.m.blockedCopy
-                  : who.copied
+                : who.taking === 'noted'
+                  ? t.m.notedSub
+                  : who.taking
                     ? t.copied
                     : t.m.copyWhy}
             </p>
@@ -878,7 +917,7 @@ export function Manual({
           ) : null}
         </div>
         {saved ? (
-          who.copied || who.blocked ? (
+          who.taking ? (
             <a className="ad-go" href={port.approval(state.id)}>
               {t.openWaiting}
             </a>
@@ -887,10 +926,14 @@ export function Manual({
               type="button"
               className="ad-go"
               data-first
-              onClick={() => void who.copy()}
+              onClick={() => (who.blocked ? who.took('noted') : void copy())}
             >
-              <Copy size={18} aria-hidden />
-              {t.copySign}
+              {who.blocked ? (
+                <Check size={18} aria-hidden />
+              ) : (
+                <Copy size={18} aria-hidden />
+              )}
+              {who.blocked ? t.m.noted : t.copySign}
             </button>
           )
         ) : step === 1 && offers && !onSale.length ? null : (

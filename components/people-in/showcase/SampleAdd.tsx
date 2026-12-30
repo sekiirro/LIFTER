@@ -3,12 +3,11 @@
 /** Adding people on invented answers. 0100 000 0001 is taken elsewhere, 0100 000 0002 is in this gym. `?try=` says what goes
     wrong: lost (saved, no answer), lost-out (not saved, no answer), gone (package), cut (sheet), none (nothing on sale), slow. */
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useDeckContext } from '../../po/deck/context';
 import { firstFor, OFFERS } from '../../po/links/showcase/samples';
 import { answerLinks } from '../../po/links/showcase/SampleLinks';
-import { LinksProvider } from '../../po/links/store';
-import { AddPeople } from '../add/AddPeople';
+import { AddGate } from '../add/AddGate';
 import type { Many } from '../add/SheetTab';
 import { digits } from '../model';
 import type { Country, Port } from '../store';
@@ -39,6 +38,16 @@ export function SampleAdd({
   });
   const ws = deck.ws?.id;
   const { guard } = deck;
+  const links = useCallback(async () => {
+    const { LinksProvider } = await import('../../po/links/store');
+    return function around(tab: ReactNode) {
+      return (
+        <LinksProvider ws="ws-nile" first={first}>
+          {tab}
+        </LinksProvider>
+      );
+    };
+  }, [first]);
   const [port, many] = useMemo(() => {
     const go = (to: string) =>
       guard(() => router.push(`${to}?workspace=${ws ?? ''}`));
@@ -47,7 +56,7 @@ export function SampleAdd({
   const [offers, setOffers] = useState<typeof OFFERS | null>(null);
   if (!ws) return children;
   return (
-    <AddPeople
+    <AddGate
       offers={offers}
       countries={countries}
       port={port}
@@ -61,11 +70,7 @@ export function SampleAdd({
           scene === 'slow' ? 4000 : 320,
         );
       }}
-      links={(tab) => (
-        <LinksProvider ws="ws-nile" first={first}>
-          {tab}
-        </LinksProvider>
-      )}
+      links={links}
       sample={() =>
         new File(
           [sheetText(scene === 'days' ? 'never' : 'told')],
@@ -74,7 +79,7 @@ export function SampleAdd({
       }
     >
       {children}
-    </AddPeople>
+    </AddGate>
   );
 }
 function answers(

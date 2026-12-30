@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LinkOffer } from '../../lib/registration-links/list-model';
 import type { Installment } from '../../lib/registration-links/validation';
 import { useDraftOf } from '../po/links/logic';
+import { copyText } from './copy';
 import {
   FACTS,
   faultOf,
@@ -140,8 +141,11 @@ export function useNewcomer({
   const [made, setMade] = useState(newPassword);
   const again = useCallback(() => setMade(newPassword()), []);
   const password = made;
-  /** The sign-in was taken along. It can't be seen again. */
-  const [copied, setCopied] = useState(false);
+  /** The very sign-in that was taken along, and how: the clipboard has it, or somebody says they have written it down. */
+  const [took, setTook] = useState<{
+    what: string;
+    how: 'copied' | 'noted';
+  } | null>(null);
   const [blocked, setBlocked] = useState(false);
   const whole = useMemo<Person>(
     () => ({
@@ -153,6 +157,9 @@ export function useNewcomer({
     }),
     [person, password],
   );
+
+  const signIn = `${whole.email}\n${password}`;
+  const taking = took?.what === signIn ? took.how : null;
 
   /** Puts what was found in some words where it belongs. */
   const land = useCallback((found: Piece[]) => {
@@ -222,7 +229,8 @@ export function useNewcomer({
     setTaken({});
     setLeft(new Set());
     again();
-    setCopied(false);
+    setTook(null);
+    setBlocked(false);
     setLanded(null);
     asked.current = { ask: '', mail: '' };
     draft.fresh();
@@ -251,12 +259,19 @@ export function useNewcomer({
     password,
     setPassword: setMade,
     again,
-    copied,
-    copy: () =>
-      navigator.clipboard
-        .writeText(`${whole.email}\n${password}`)
-        .then(() => setCopied(true))
-        .catch(() => setBlocked(true)),
+    /** null while the sign-in has not been taken along. */
+    taking,
+    signIn,
+    copy: async (near?: HTMLElement | null) => {
+      const there = await copyText(signIn, near);
+      setBlocked(!there);
+      if (there) setTook({ what: signIn, how: 'copied' });
+      return there;
+    },
+    took: (how: 'copied' | 'noted') => {
+      setBlocked(false);
+      setTook({ what: signIn, how });
+    },
     /** The browser refused: the words are on the screen to be copied by hand. */
     blocked,
     land,
