@@ -728,3 +728,4 @@ REVOKE ALL ON FUNCTION public.read_priorities_summary(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.read_priorities_summary(uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.read_priorities_filtered(uuid, jsonb, integer, boolean, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.read_priorities_filtered(uuid, jsonb, integer, boolean, text, text) TO authenticated;
+delete from supabase_migrations.schema_migrations where version = '20270329001000';

@@ -102,3 +102,4 @@ begin
 end $function$;
 drop function if exists app_private.upgrade_options(uuid, uuid);
 notify pgrst, 'reload schema';
+delete from supabase_migrations.schema_migrations where version = '20270330002100';

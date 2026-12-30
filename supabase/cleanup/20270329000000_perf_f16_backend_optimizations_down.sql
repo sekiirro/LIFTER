@@ -1184,3 +1184,4 @@ end $function$
 
 
 notify pgrst, 'reload schema';
+delete from supabase_migrations.schema_migrations where version = '20270329000000';

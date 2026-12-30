@@ -968,3 +968,4 @@ REVOKE ALL ON FUNCTION public.staff_client_directory_v2(uuid, jsonb) FROM PUBLIC
 GRANT EXECUTE ON FUNCTION public.staff_client_directory_v2(uuid, jsonb) TO authenticated;
 REVOKE ALL ON FUNCTION public.wo_home_summary(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.wo_home_summary(uuid) TO authenticated;
+delete from supabase_migrations.schema_migrations where version = '20270330001000';

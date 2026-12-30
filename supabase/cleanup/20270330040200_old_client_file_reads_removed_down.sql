@@ -1,4 +1,4 @@
--- Undo of 20270330011900: both readers as they were, with their rights. Reads only, so no data is involved.
+-- Undo of 20270330040200: both readers as they were, with their rights. Reads only, so no data is involved.
 begin;
 CREATE OR REPLACE FUNCTION public.po_client_file(p_workspace_id uuid, p_client_id uuid)
  RETURNS jsonb
@@ -86,5 +86,5 @@ end $function$
 ;
 revoke all on function public.po_client_file(uuid, uuid), public.po_client_answers(uuid, uuid, uuid[]) from public, anon, service_role;
 grant execute on function public.po_client_file(uuid, uuid), public.po_client_answers(uuid, uuid, uuid[]) to authenticated;
-delete from supabase_migrations.schema_migrations where version = '20270330011900';
+delete from supabase_migrations.schema_migrations where version = '20270330040200';
 commit;

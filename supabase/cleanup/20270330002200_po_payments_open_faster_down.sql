@@ -159,3 +159,4 @@ begin
   ) || app_private.po_money_names(coalesce(subs, '{}'));
 end $function$;
 notify pgrst, 'reload schema';
+delete from supabase_migrations.schema_migrations where version = '20270330002200';

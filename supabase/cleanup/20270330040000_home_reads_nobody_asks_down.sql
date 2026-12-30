@@ -1,4 +1,4 @@
--- Undo of 20270330002900: the two reads and the filter as they were on the Lab.
+-- Undo of 20270330040000: the two reads and the filter as they were on the Lab.
 CREATE OR REPLACE FUNCTION public.wo_home_summary(p_workspace_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -535,7 +535,7 @@ begin
   )
   select coalesce(jsonb_agg(jsonb_build_object(
       'client_id', n.id, 'name', n.name, 'approval_state', n.approval_state,
-      'subscription_status', n.sub_status, 'refund_scope', n.refund_scope,
+      'subscription_status', n.sub_status, 'refund_scope', case when n.sub_status = 'refunded' then n.refund_scope end,
       'expiry_bucket', n.expiry_bucket,
       'plans_waiting_for_delivery', coalesce(pw.cnt, 0),
       'pending_food_replacements', coalesce(rw.cnt, 0),
@@ -557,3 +557,4 @@ begin
   return jsonb_build_object('status', 'ok', 'clients', rows, 'has_more', more);
 end $function$;
 notify pgrst, 'reload schema';
+delete from supabase_migrations.schema_migrations where version = '20270330040000';

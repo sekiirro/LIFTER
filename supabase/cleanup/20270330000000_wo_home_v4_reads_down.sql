@@ -4,3 +4,4 @@
 DROP FUNCTION IF EXISTS public.wo_home_turns(uuid);
 DROP FUNCTION IF EXISTS public.wo_home_month(uuid);
 DROP FUNCTION IF EXISTS public.wo_home_clients(uuid);
+delete from supabase_migrations.schema_migrations where version = '20270330000000';

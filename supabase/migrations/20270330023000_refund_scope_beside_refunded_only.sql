@@ -1,15 +1,15 @@
--- What the first Home asked and nobody asks any more: Home v4 reads wo_home_month, wo_home_turns and wo_home_clients, and a gym owner's
--- payments come from wo_money_lines and wo_money_open. No row changes; undo: supabase/cleanup/20270330002900_home_reads_nobody_asks_down.sql.
-drop function public.wo_home_summary(uuid);
-drop function public.wo_home_payments_page(uuid, text, text, text, integer, integer);
-
--- The client directory without the filter only that Home used. Everything else in it is as it was.
-CREATE OR REPLACE FUNCTION public.staff_client_directory(p_workspace_id uuid, p_search text DEFAULT NULL::text, p_approval_state text DEFAULT NULL::text, p_subscription_status text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0, p_assignment text DEFAULT NULL::text)
- RETURNS jsonb
+-- A client who got a part of the money back and keeps the plan is not a refunded client. Since 20270329000000 the directory told
+-- the scope beside a running plan too, and its readers, in this app and in the one before, refuse such a row and the whole answer with it.
+-- Undo: supabase/cleanup/20270330023000_refund_scope_beside_refunded_only_down.sql.
+CREATE OR REPLACE FUNCTION public.staff_client_directory(
+  p_workspace_id uuid, p_search text DEFAULT NULL::text, p_approval_state text DEFAULT NULL::text,
+  p_subscription_status text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0,
+  p_assignment text DEFAULT NULL::text
+) RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
- SET jit TO 'off'
+ SET jit = off
 AS $function$
 declare
   needle text;
@@ -35,6 +35,9 @@ begin
         and m.revoked_at is null and p.role = 'workspace_owner'
     )
   );
+  if p_subscription_status = 'home_expiry' and not can_assign then
+    raise exception 'not_permitted' using errcode = '42501';
+  end if;
   code_needle := case when can_assign then app_private.normalize_client_code(p_search) end;
   if can_assign and p_assignment is not null
     and p_assignment not in ('assigned', 'unassigned') then
@@ -46,7 +49,7 @@ begin
     or (p_approval_state is not null
       and p_approval_state not in ('pending-approval', 'approved', 'rejected'))
     or (p_subscription_status is not null and p_subscription_status not in
-      ('awaiting_activation', 'future', 'active', 'frozen', 'expired', 'refunded', 'expiring')) then
+      ('awaiting_activation', 'future', 'active', 'frozen', 'expired', 'refunded', 'expiring', 'home_expiry')) then
     return jsonb_build_object('status', 'invalid_input');
   end if;
   needle := nullif(btrim(p_search), '');
@@ -112,7 +115,9 @@ begin
     where (not can_assign or p_assignment is null or m.assignment = p_assignment)
       and (p_subscription_status is null
         or (p_subscription_status = 'expiring' and m.expiry_bucket = 'expiring')
-        or (p_subscription_status <> 'expiring'
+        or (p_subscription_status = 'home_expiry' and
+          (m.sub_status = 'expired' or (m.sub_status = 'active' and m.expiry_bucket = 'expiring')))
+        or (p_subscription_status not in ('expiring', 'home_expiry')
           and m.sub_status = p_subscription_status
           and (p_subscription_status <> 'refunded' or m.refund_scope = 'full')))
     order by m.name, m.id offset p_offset limit p_limit + 1
@@ -143,11 +148,16 @@ begin
   )
   select coalesce(jsonb_agg(jsonb_build_object(
       'client_id', n.id, 'name', n.name, 'approval_state', n.approval_state,
-      'subscription_status', n.sub_status, 'refund_scope', n.refund_scope,
+      'subscription_status', n.sub_status, 'refund_scope', case when n.sub_status = 'refunded' then n.refund_scope end,
       'expiry_bucket', n.expiry_bucket,
       'plans_waiting_for_delivery', coalesce(pw.cnt, 0),
       'pending_food_replacements', coalesce(rw.cnt, 0),
       'new_check_ins', coalesce(cw.cnt, 0))
+      || case when p_subscription_status = 'home_expiry' then jsonb_build_object(
+        'subscription_id', n.subscription_id,
+        'effective_expiry', case when n.end_exclusive is not null then app_private.f23_cairo_date_start(n.end_exclusive) end,
+        'expiry_state', case when n.sub_status = 'expired' then 'expired' else 'expiring' end)
+        else '{}'::jsonb end
       || case when can_assign then jsonb_build_object('assignment', n.assignment,
         'client_code', n.client_code) else '{}'::jsonb end order by n.rn)
       filter (where n.rn <= p_limit), '[]'::jsonb), count(*) > p_limit
@@ -159,4 +169,3 @@ begin
 
   return jsonb_build_object('status', 'ok', 'clients', rows, 'has_more', more);
 end $function$;
-notify pgrst, 'reload schema';

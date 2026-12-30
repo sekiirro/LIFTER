@@ -56,3 +56,4 @@ end $function$;
 
 REVOKE ALL ON FUNCTION public.read_priorities_summary(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.read_priorities_summary(uuid) TO authenticated;
+delete from supabase_migrations.schema_migrations where version = '20270330000100';
