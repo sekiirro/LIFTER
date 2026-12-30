@@ -159,6 +159,24 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
     ).rejects.toThrow('NOT_FOUND');
   });
 
+  it('sends a coach to their own review and reads nothing of the gym’s (T01-3)', async () => {
+    requireActorMock.mockResolvedValue({
+      userId: 'coach-1',
+      role: 'trainer',
+      activeWorkspaceIds: [CAIRO],
+    });
+    for (const [search, to] of [
+      [{ workspace: CAIRO }, `/trainer-check-ins?workspace=${CAIRO}`],
+      [{ workspace: 'x' }, '/trainer-check-ins'],
+      [{}, '/trainer-check-ins'],
+    ] as const)
+      await expect(
+        TrainerCheckinsPage({ searchParams: Promise.resolve(search) }),
+      ).rejects.toThrow(new Error(`REDIRECT:${to}`));
+    expect(readTrainerCheckinsMock).not.toHaveBeenCalled();
+    expect(createSessionClientMock).not.toHaveBeenCalled();
+  });
+
   it('sends the Platform Owner to Performance with the workspace, days and coach of the address', async () => {
     requireActorMock.mockResolvedValue({
       userId: 'po-1',

@@ -804,8 +804,9 @@
   animation-delay: -10s;
 }
 
-/* ---- pressed without a net: the page stays where it is, only out of sight */
-:has(> .sy-nonet) > :not(.sy-nonet) {
+/* ---- pressed without a net: the page stays where it is, only out of sight. The mark is set beside it (live.tsx): a rule
+   that asks `:has()` of every element makes the browser restyle the whole page whenever anything is added to it. */
+[data-nonet] > :not(.sy-nonet) {
   display: none !important;
 }
 .sy-nonet {
