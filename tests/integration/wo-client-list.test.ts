@@ -259,6 +259,37 @@ describe("the gym owner's client list (20270330004000)", () => {
     });
   });
 
+  /* 20270330024000: in a gym of 10,000 the older wording compared everybody with everybody, 1.9 s instead of 0.4. */
+  it('looks up who is running once, and answers as the older wording does', async () => {
+    await inRollback(async (tx) => {
+      const made = await copies(tx, WS_CAIRO, 30);
+      await weeks(
+        tx,
+        made.map((c) => c.id as string),
+      );
+      const now =
+          "w.client_id = any (array(select s.client_id from stands s where s.status = 'active'))",
+        before =
+          "(w.workspace_id, w.client_id) in (select s.workspace_id, s.client_id from stands s where s.status = 'active')";
+      const [d] =
+        await tx`select pg_get_functiondef('app_private.po_client_list(jsonb)'::regprocedure) as v`;
+      expect((d!.v as string).split(now)).toHaveLength(2);
+      await tx.unsafe(
+        (d!.v as string)
+          .replace(now, before)
+          .replace('app_private.po_client_list(', 'app_private.zz_older('),
+      );
+      for (const filters of [{}, { workspaceIds: [WS_CAIRO] }]) {
+        const q = tx.json({ ...query({}), filters } as never);
+        const [r] = await tx`
+          with n as (select x::text as r from app_private.po_client_list(${q}::jsonb) x), o as (select x::text as r from app_private.zz_older(${q}::jsonb) x)
+          select (select count(*)::int from n) as many, (select count(*)::int from ((table n except all table o) union all (table o except all table n)) z) as different`;
+        expect(r!.many).toBeGreaterThanOrEqual(30);
+        expect(r!.different).toBe(0);
+      }
+    });
+  });
+
   it('names the same coaches and counts the same people without one as asking client by client', async () => {
     await inRollback(async (tx) => {
       const [slow] = await tx`
