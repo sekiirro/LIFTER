@@ -105,6 +105,10 @@
   font: inherit;
   letter-spacing: 0;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+.nx :where(input, textarea, select) {
+  font-size: max(16px, 1em);
+}
 .nx :where(button) {
   min-block-size: 0;
   padding: 0;
@@ -377,7 +381,7 @@ html[data-nx-morph]::view-transition-new(root) {
   border: 0;
   border-radius: 8px;
   background: var(--fill-4);
-  font-size: var(--t-num);
+  font-size: max(16px, var(--t-num));
   font-variant-numeric: tabular-nums;
   font-weight: 560;
   text-align: center;
@@ -403,7 +407,7 @@ html[data-nx-morph]::view-transition-new(root) {
   border: 0;
   background: none;
   field-sizing: content;
-  font-size: var(--t-meta);
+  font-size: max(16px, var(--t-meta));
   line-height: 1.55;
   outline: none;
   resize: none;
@@ -1315,7 +1319,7 @@ html[dir='rtl'] .nx :is(input, textarea)[dir='auto']:placeholder-shown {
   border: 0;
   border-radius: 12px;
   background: var(--fill-4);
-  font-size: var(--t-name);
+  font-size: max(16px, var(--t-name));
   line-height: 1.7;
   resize: vertical;
 }

@@ -160,7 +160,7 @@ export function LivePhone({
           >
             <ChevronRight size={18} className="fr-flip" />
           </button>
-          <b>
+          <b dir="auto">
             {late.title[lang] ||
               late.title.ar ||
               late.title.en ||

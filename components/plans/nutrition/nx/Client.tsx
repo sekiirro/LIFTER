@@ -262,9 +262,7 @@ export function ClientPanel() {
             {initials(clientName)}
           </span>
           <div>
-            <h3>
-              <bdi>{clientName}</bdi>
-            </h3>
+            <h3 dir="auto">{clientName}</h3>
             <i />
           </div>
         </header>
@@ -324,9 +322,7 @@ export function ClientPanel() {
             {initials(clientName)}
           </span>
           <div>
-            <h3>
-              <bdi>{clientName}</bdi>
-            </h3>
+            <h3 dir="auto">{clientName}</h3>
             <p>
               {goal && <b className="nx-goalchip">{goal}</b>}
               {[

@@ -504,7 +504,7 @@ export function Header({
                   className="ec-client"
                   title={client.name[locale]}
                 >
-                  <span>{client.name[locale]}</span>
+                  <span dir="auto">{client.name[locale]}</span>
                   <ChevronDown size={16} aria-hidden />
                 </button>
               }

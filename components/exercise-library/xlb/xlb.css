@@ -108,6 +108,10 @@
   font: inherit;
   letter-spacing: inherit;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+.xlb :where(input, textarea) {
+  font-size: max(16px, 1em);
+}
 .xlb :where(button) {
   cursor: pointer;
   touch-action: manipulation;

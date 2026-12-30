@@ -1128,7 +1128,7 @@ html[data-nx-dragging] .nx-quick {
   background: none;
   color: var(--nx-ink);
   cursor: inherit;
-  font-size: var(--t-name);
+  font-size: max(16px, var(--t-name));
   margin-block-end: 3px;
   outline: none;
   padding-inline: 36px 8px;

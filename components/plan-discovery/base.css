@@ -125,6 +125,11 @@
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.nt, .nt-menu, .nt-window, .pd-edit, .nt-notices)
+  :where(input, textarea) {
+  font-size: max(16px, 1em);
+}
 :where(.nt, .nt-window, .pd-edit) :where(button) {
   border: 0;
   background: none;
@@ -916,6 +921,7 @@
   color: transparent !important;
   caret-color: var(--tint-fill);
   font: inherit !important;
+  font-size: max(16px, 1em) !important;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

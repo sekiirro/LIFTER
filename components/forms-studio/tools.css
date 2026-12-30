@@ -215,6 +215,7 @@
   inline-size: 197px;
   outline: none;
   font: var(--t-small);
+  font-size: 16px;
 }
 .fr-studio:lang(ar) .fr-tl-ends input {
   inline-size: 162px;
@@ -572,6 +573,7 @@
 }
 .fr-tl-units input {
   inline-size: 128px;
+  font-size: 16px;
 }
 .fr-tl-units [aria-pressed='true'],
 .fr-tl-units [data-on] {

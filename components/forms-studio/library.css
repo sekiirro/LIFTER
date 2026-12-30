@@ -425,7 +425,7 @@
   gap: 9px;
   block-size: 40px;
   padding-inline: 14px 8px;
-  inline-size: 220px;
+  inline-size: 250px;
   border-radius: var(--radius-capsule);
   background: var(--card);
   box-shadow: var(--lift);
@@ -449,6 +449,7 @@
   color: var(--label);
   outline: none;
   font: var(--t-small);
+  font-size: 16px;
 }
 .fr-find button {
   display: grid;

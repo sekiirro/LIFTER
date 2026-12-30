@@ -133,6 +133,10 @@
   font: inherit;
   letter-spacing: 0;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.ec, .ec-pop, .ec-keys, .ec-menu, .ec-sheet) :where(input, textarea) {
+  font-size: max(16px, 1em);
+}
 :where(.ec, .ec-pop, .ec-keys, .ec-sheet) :where(button) {
   cursor: pointer;
   touch-action: manipulation;
@@ -413,6 +417,7 @@
 }
 .ec-plan-name {
   font: var(--t-pane);
+  font-size: 16px;
 }
 .ec-plan-more {
   align-self: center;
@@ -1037,6 +1042,8 @@ html[data-ec-drag] * {
   border-radius: 8px;
   color: var(--soft);
   font: var(--t-small);
+  font-size: 16px;
+  line-height: 1.4;
   resize: none;
   field-sizing: content;
 }
@@ -1529,7 +1536,7 @@ html[data-ec-drag] * {
   justify-self: center;
   border-radius: 8px;
   color: var(--ink);
-  font: 500 15px/32px var(--font-sans);
+  font: 500 16px/32px var(--font-sans);
   text-align: center;
 }
 .ec-strip-table > input:focus {
@@ -1923,6 +1930,7 @@ html[data-ec-drag] * {
   border-radius: 999px;
   background: var(--card);
   font: var(--t-small);
+  font-size: 16px;
 }
 .ec-paste footer {
   display: flex;
@@ -1980,7 +1988,7 @@ html[data-ec-drag] * {
   border-radius: 8px;
   background: var(--well);
   color: var(--ink);
-  font: 500 15px/26px var(--font-sans);
+  font: 500 16px/26px var(--font-sans);
   text-align: center;
 }
 .ec-chosen-do {
@@ -4371,6 +4379,7 @@ html[data-ec-morph]::view-transition-new(root) {
   border-radius: 5px;
   color: inherit;
   font: inherit;
+  font-size: max(16px, 1em);
   text-align: center;
 }
 .ec-pace input:is(:hover, :focus) {
@@ -4428,6 +4437,7 @@ html[data-ec-morph]::view-transition-new(root) {
   border-radius: 14px;
   background: var(--well);
   font: var(--t-body);
+  font-size: 16px;
   text-align: start;
   resize: none;
 }
@@ -4991,6 +5001,7 @@ html[data-ec-morph]::view-transition-new(root) {
   flex: 1;
   min-inline-size: 0;
   font: var(--t-pane);
+  font-size: 16px;
 }
 .ec-bday header small {
   color: var(--soft);
@@ -5056,6 +5067,9 @@ html[data-ec-morph]::view-transition-new(root) {
   min-block-size: 24px;
   padding: 1px 4px;
   font: 500 14px/20px var(--font-sans);
+}
+.ec-brow .ec-num-in {
+  font-size: 16px;
 }
 /* A wide card has room for the name beside its numbers. */
 @container ec-bday (min-width: 420px) {
@@ -6060,6 +6074,7 @@ li[data-asking] .ec-key em {
   border-radius: 10px;
   background: var(--float);
   font: var(--t-go);
+  font-size: 16px;
 }
 .ec-preset label:not(:first-child) :is(input, small) {
   text-align: center;
@@ -6292,6 +6307,8 @@ li[data-asking] .ec-key em {
   border-radius: 12px;
   background: var(--well);
   font: var(--t-small);
+  font-size: 16px;
+  line-height: 1.4;
   resize: none;
   field-sizing: content;
 }
