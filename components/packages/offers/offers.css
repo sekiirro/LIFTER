@@ -1132,7 +1132,8 @@
   }
   .of-prices {
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    /* The marker is half of it, so a longer price must not widen its own half. */
+    grid-auto-columns: minmax(0, 1fr);
     inline-size: 100%;
   }
   .of-prices::before {
@@ -1607,7 +1608,16 @@
     padding-inline: 7px;
   }
 }
-@media (max-width: 379px) {
+@media (min-width: 390px) and (max-width: 429px) {
+  .of .of-pair:not([data-wide]) .of-prices:not([data-two]) button {
+    padding-inline: 8px;
+  }
+  /* Beside a price of 10,000 or more the words take two lines. */
+  .of-pair:not([data-wide]) .of-prices:not([data-two]) button > span {
+    white-space: normal;
+  }
+}
+@media (max-width: 389px) {
   .of-prices {
     grid-auto-flow: row;
   }
