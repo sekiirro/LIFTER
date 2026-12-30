@@ -17,6 +17,7 @@ export type StateWords = {
   find: string;
   /** The same, where no frame stands around it. */
   outside: string;
+  outsideHome: string;
   /** Tried twice, and it still isn't there. */
   later: string;
   /** When it was last tried: the one new thing a fruitless try can tell. */
@@ -94,6 +95,7 @@ export const stateWords: Record<Locale, StateWords> = {
     stopped: 'الدخول ليه متوقف',
     find: 'دوّر على العميل',
     outside: 'جرّب تاني. لو فضلت كده، ارجع للرئيسية.',
+    outsideHome: 'جرّب تاني. لو فضلت كده، ارجع بعد شوية.',
     later: '. سيبها شوية، أو كمّل من الرئيسية.',
     tried: '، آخر محاولة',
     itself: 'وكل ما ترجع للصفحة دي هنتأكد لوحدنا.',
@@ -168,6 +170,9 @@ export const stateWords: Record<Locale, StateWords> = {
     stopped: 'Access is stopped',
     find: 'Search for the client',
     outside: 'Try again. If it stays like this, go back to Home.',
+    /** On Home itself there is nowhere to go back to. */
+    outsideHome:
+      'Try again. If it stays like this, come back in a little while.',
     later: '. Give it a little while, or carry on from Home.',
     tried: ', last tried',
     itself: 'We also check whenever you come back.',

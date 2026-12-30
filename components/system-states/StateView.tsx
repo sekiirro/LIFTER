@@ -321,7 +321,9 @@ export function StateView({
   /* Outside the product nothing is known about what was saved, so nothing is said about it. */
   const body =
     kind === 'failed' && !cut && alone
-      ? w.outside
+      ? said?.other === null
+        ? w.outsideHome
+        : w.outside
       : ((cut ? null : said?.body) ?? say.body);
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const near = {

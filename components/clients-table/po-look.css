@@ -389,8 +389,9 @@
     background: var(--fill-3);
     color: var(--label);
   }
+  /* A finger's height; the line it stands in is as tall already. */
   .ct-po .ct-body .ct-username {
-    min-block-size: 0;
+    min-block-size: 24px;
   }
   .ct-po .ct-body .ct-client > * {
     min-block-size: 24px;

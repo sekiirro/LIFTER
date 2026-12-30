@@ -42,7 +42,8 @@ const AR = {
   team: 'عند المدربين',
   regsN: (n: number) => ar(n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل'),
   paysN: (n: number) => ar(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة'),
-  worksN: (n: number) => ar(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة'),
+  /* Check-ins and first plans together, in the word Team uses for both. */
+  worksN: (n: number) => ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة'),
   late: (part: Part) =>
     ({
       approvals: 'التسجيلات لسه ماوصلتش',
@@ -60,7 +61,7 @@ const AR = {
   /* what waits */
   regs: 'طلبات التسجيل',
   pays: 'الدفعات',
-  works: 'متابعات مستنياك',
+  works: 'حاجات مستنياك',
   many: 'وافق عليهم مع بعض',
   approve: 'وافق',
   record: 'سجّل',
@@ -261,7 +262,7 @@ const EN: LightWords = {
   team: 'With your coaches',
   regsN: (n) => en(n, 'registration', 'registrations'),
   paysN: (n) => en(n, 'payment', 'payments'),
-  worksN: (n) => en(n, 'follow-up', 'follow-ups'),
+  worksN: (n) => en(n, 'task', 'tasks'),
   late: (part) =>
     ({
       approvals: 'registrations not in yet',
@@ -278,7 +279,7 @@ const EN: LightWords = {
   unknown: 'The number isn’t in yet',
   regs: 'Registrations',
   pays: 'Payments',
-  works: 'Follow-ups for you',
+  works: 'Tasks for you',
   many: 'Approve together',
   approve: 'Approve',
   record: 'Record',
