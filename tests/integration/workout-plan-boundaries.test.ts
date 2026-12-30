@@ -297,9 +297,13 @@ describe('a workout plan on its way to another client', () => {
     const [row] = await db<
       { v: WorkoutDocumentV1 }[]
     >`select app_private.workout_for_other_client(${db.json(document as never)}, '{karim}', ${c.wsA.id}) as v`;
-    expect(JSON.stringify(row!.v)).not.toMatch(
-      /SECRET|knee|Karim|كريم|0100|Ahmed|العملية|@/,
-    );
+    /* Without the ids: one in a hundred runs, a random id holds "0100", the start of the phone number. */
+    expect(
+      JSON.stringify(row!.v).replace(
+        /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
+        '',
+      ),
+    ).not.toMatch(/SECRET|knee|Karim|كريم|0100|Ahmed|العملية|@/);
     expect(row!.v.days.map((d) => d.title ?? null)).toEqual(
       titles.map((x, n) => (n < 7 ? null : x)),
     );
