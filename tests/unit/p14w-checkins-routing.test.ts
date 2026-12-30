@@ -10,7 +10,6 @@ const notFoundMock = vi.fn(() => {
 });
 const requireActorMock = vi.fn();
 const createSessionClientMock = vi.fn();
-const readTrainerCheckinsMock = vi.fn();
 
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => redirectMock(url),
@@ -32,13 +31,8 @@ vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: () => createSessionClientMock(),
 }));
 
-vi.mock('../../lib/workforce/checkins', () => ({
-  readTrainerCheckins: (...args: unknown[]) => readTrainerCheckinsMock(...args),
-}));
-
 vi.mock('../../app/(app)/workforce/check-ins/actions', () => ({
   confirmTrainerFollowupAction: vi.fn(),
-  loadMoreTrainerCheckinsAction: vi.fn(),
 }));
 
 const readWorkMock = vi.fn();
@@ -121,7 +115,6 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
       expect(props.ws).toBe(CAIRO);
       expect(await props.first).toBe(said);
     }
-    expect(readTrainerCheckinsMock).not.toHaveBeenCalled();
   });
 
   it('asks for the check-in of the address, and for nothing that is no id', async () => {
@@ -173,7 +166,8 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
       await expect(
         TrainerCheckinsPage({ searchParams: Promise.resolve(search) }),
       ).rejects.toThrow(new Error(`REDIRECT:${to}`));
-    expect(readTrainerCheckinsMock).not.toHaveBeenCalled();
+    expect(createSessionClientMock).not.toHaveBeenCalled();
+    expect(readWorkMock).not.toHaveBeenCalled();
     expect(createSessionClientMock).not.toHaveBeenCalled();
   });
 

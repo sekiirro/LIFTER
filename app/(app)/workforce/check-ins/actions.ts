@@ -5,34 +5,7 @@ import { requireActor } from '../../../../lib/auth/actor';
 import {
   confirmCheckinFollowups,
   confirmTrainerCheckinFollowup,
-  readTrainerCheckins,
 } from '../../../../lib/workforce/checkins';
-
-export async function loadMoreTrainerCheckinsAction(
-  input: {
-    workspaceId: string;
-    from: string;
-    to: string;
-  },
-  offset: number,
-) {
-  const actor = await requireActor();
-  if (
-    !actor.role ||
-    !['trainer', 'workspace_owner'].includes(actor.role) ||
-    !actor.activeWorkspaceIds.includes(input.workspaceId)
-  ) {
-    return { status: 'denied' as const };
-  }
-
-  return readTrainerCheckins({
-    workspaceId: input.workspaceId,
-    from: input.from,
-    to: input.to,
-    limit: 100,
-    offset,
-  });
-}
 
 export async function confirmTrainerFollowupAction(input: {
   workspaceId: string;
