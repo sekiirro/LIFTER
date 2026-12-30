@@ -38,6 +38,17 @@ function phoneSubmission(value: unknown): unknown {
   }
 }
 
+/** A number that says its country itself: +12025550123, or 001 202 555 0123. Null when it is not a whole valid number. */
+export function internationalPhone(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\s*(\+|00)/.test(value)) return null;
+  const phone = parsePhoneNumberFromString(value.trim().replace(/^00/, '+'), {
+    extract: false,
+  });
+  return phone?.isValid() && /^\+[1-9][0-9]{1,14}$/.test(phone.number)
+    ? phone.number
+    : null;
+}
+
 /** Accept a national input and country only; return the sole stored E.164 form. */
 export function normalizePhone(value: unknown): string | null {
   const input = phoneSubmission(value);

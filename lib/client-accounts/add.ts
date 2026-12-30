@@ -6,7 +6,7 @@ export type Adding = {
   /** One per person: asking again with it can never add somebody twice. */
   key: string;
   name: string;
-  /** ISO country, and the number as it was typed. */
+  /** ISO country, and the number as it was typed. Empty: the number begins with its country's code. */
   country: string;
   phone: string;
   email: string;

@@ -14,7 +14,7 @@ export type Fact = 'name' | 'phone' | 'email' | 'birth';
 export const FACTS: readonly Fact[] = ['name', 'phone', 'email', 'birth'];
 export type Person = {
   name: string;
-  /** ISO country, and what was typed after it. */
+  /** ISO country, and what was typed after it. Empty: the number itself says its country, as +1 or 001. */
   country: string;
   phone: string;
   email: string;
@@ -59,14 +59,35 @@ export function national(country: string, typed: string, code: string) {
   let d = digits(plain);
   if (/^(\+|00)/.test(plain)) {
     d = d.replace(/^00/, '');
+    if (!country) return d;
     if (d.startsWith(code)) d = d.slice(code.length);
   } else if (country === 'EG' && d.length === 12 && d.startsWith('20'))
     d = d.slice(2);
   return d.replace(/^0+/, '');
 }
+/** A number out of a sheet: Egyptian unless it says otherwise. The older template wrote {"country":"US","nationalNumber":"…"}. */
+export function placed(cell: string): Pick<Person, 'country' | 'phone'> {
+  const plain = latin(cell).trim();
+  if (plain.startsWith('{'))
+    try {
+      const was = JSON.parse(plain) as Record<string, unknown>;
+      if (
+        typeof was.country === 'string' &&
+        /^[A-Z]{2}$/.test(was.country) &&
+        typeof was.nationalNumber === 'string'
+      )
+        return { country: was.country, phone: was.nationalNumber };
+    } catch {
+      /* Not that after all: judged as it stands. */
+    }
+  return /^(\+|00)(?!20)/.test(plain.replace(/[\s()-]/g, ''))
+    ? { country: '', phone: plain }
+    : { country: 'EG', phone: cell };
+}
 /** 0100 234 5678: an Egyptian mobile the way it is said. */
 export function spoken(country: string, typed: string, code: string) {
   const d = national(country, typed, code);
+  if (!country) return `+${d}`;
   return country === 'EG' && d.length === 10
     ? `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`
     : d.replace(/(\d{3})(?=\d{3})/g, '$1 ');

@@ -121,7 +121,15 @@ function plainly(s: Sheet, j: Judged, c: Col, l: Locale): ReactNode {
       <bdi>{raw}</bdi>
     );
   if (c === 'phone')
-    return <bdi dir="ltr">{raw ? spoken('EG', raw, '20') : ''}</bdi>;
+    return (
+      <bdi dir="ltr">
+        {raw
+          ? /^(EG)?$/.test(j.person.country)
+            ? spoken(j.person.country, j.person.phone, '20')
+            : `${j.person.country} ${j.person.phone}`
+          : ''}
+      </bdi>
+    );
   if (c === 'birth') return j.person.birth ? dayText(j.person.birth, l) : raw;
   return <bdi dir={c === 'email' ? 'ltr' : 'auto'}>{raw}</bdi>;
 }

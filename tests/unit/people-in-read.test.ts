@@ -243,4 +243,63 @@ describe('a sheet', async () => {
     )[1]!;
     expect([again.issues, again.parts]).toEqual([[], null]);
   });
+
+  const sheetOf = (cells: string[]) => {
+    const s = open(
+      'x.csv',
+      [
+        'name,mobile,email,birthday,package',
+        ...cells.map(
+          (c, i) =>
+            `عميل عادل السيد,"${c.replaceAll('"', '""')}",m${i}@example.com,13/4/1998,Plus 3 months`,
+        ),
+      ].join('\n'),
+    );
+    if (typeof s === 'string') throw new Error(s);
+    return s;
+  };
+  it('reads a number of another country, in the old template’s way too', () => {
+    const got = judge(
+      sheetOf([
+        '{"country":"US","nationalNumber":"2025550123"}',
+        '+1 202 555 0124',
+        '00971 50 123 4567',
+        '+20 100 234 5678',
+        '01002345679',
+      ]),
+      OFFERS,
+    ).map((j) => [j.person.country, j.person.phone, j.issues.length]);
+    expect(got).toEqual([
+      ['US', '2025550123', 0],
+      ['', '+1 202 555 0124', 0],
+      ['', '00971 50 123 4567', 0],
+      ['EG', '+20 100 234 5678', 0],
+      ['EG', '01002345679', 0],
+    ]);
+  });
+  it('says who is on LIFTER already: the same person, or only the number', () => {
+    const s = sheetOf(['01002345671', '01002345672', '01002345673']);
+    const used = new Map<string, 'here' | 'taken'>([
+      ['pEG1002345671', 'here'],
+      ['em0@example.com', 'here'],
+      ['pEG1002345672', 'taken'],
+    ]);
+    const got = judge(s, OFFERS, used);
+    expect(got.map((j) => j.already)).toEqual([true, false, false]);
+    expect(got.map((j) => j.issues)).toEqual([
+      [],
+      [{ col: 'phone', issue: 'taken' }],
+      [],
+    ]);
+  });
+  it('does not take a sum for a name', () => {
+    const s = open(
+      'x.csv',
+      'name,mobile,email,birthday,package\n=1+1,01002345671,a@example.com,13/4/1998,Plus 3 months',
+    );
+    if (typeof s === 'string') throw new Error(s);
+    expect(judge(s, OFFERS)[0]!.issues).toEqual([
+      { col: 'name', issue: 'words' },
+    ]);
+  });
 });

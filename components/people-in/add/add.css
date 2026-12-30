@@ -98,7 +98,14 @@ dialog.ad {
     0 28px 80px -16px color-mix(in srgb, black 46%, transparent);
   color: var(--label);
   font: var(--t-body);
+  /* The side the page begins on, whatever direction a number or an address inside has of its own. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
   overscroll-behavior: contain;
+}
+/* The parts of the registration links page keep their own rule: an address begins on its own side. */
+.ad .lrs {
+  text-align: start;
 }
 dialog.ad:lang(ar) {
   --font-sans: var(--font-arabic);
@@ -253,11 +260,7 @@ html:has(dialog.ad[open]) {
 /* A name keeps its own direction and stands where the page begins. */
 .ad :where(bdi, b, strong, input)[dir='auto'],
 .ad-row bdi {
-  text-align: left;
-}
-.ad:lang(ar) :where(bdi, b, strong, input)[dir='auto'],
-.ad:lang(ar) .ad-row bdi {
-  text-align: right;
+  text-align: inherit;
 }
 .ad-fly {
   position: fixed;
@@ -573,8 +576,7 @@ html:has(dialog.ad[open]) {
 }
 .ad-mover {
   position: absolute;
-  inset-block-start: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   z-index: 0;
   inline-size: 36px;
   block-size: 36px;
@@ -650,8 +652,8 @@ html:has(dialog.ad[open]) {
   padding-inline: 14px;
   border-radius: inherit;
 }
-.ad:lang(ar) .ad-in input {
-  text-align: right;
+.ad-in input {
+  text-align: inherit;
 }
 .ad-in:focus-within:not(:has(.ad-code:focus, .ad-tool:focus)),
 .ad-choose.ad-in[aria-expanded='true'] {
@@ -749,7 +751,7 @@ html:has(dialog.ad[open]) {
   box-shadow: inset 0 0 0 1px var(--bound);
   color: var(--label);
   font: 500 16px/24px var(--font-mono);
-  text-align: left;
+  text-align: start;
   resize: none;
 }
 .ad-by-hand textarea:focus {
@@ -1120,10 +1122,7 @@ html:has(dialog.ad[open]) {
 .ad-lengths strong {
   display: block;
   font: 600 18px/26px var(--font-latin);
-  text-align: start;
-}
-.ad:lang(ar) .ad-lengths strong {
-  text-align: right;
+  text-align: inherit;
 }
 .ad-lengths label:has(:checked) span {
   color: var(--label);
@@ -1133,8 +1132,7 @@ html:has(dialog.ad[open]) {
 }
 .ad-ring {
   position: absolute;
-  inset-block-start: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--tint-fill) 13%, transparent);
   box-shadow: inset 0 0 0 2px var(--line);
@@ -1234,9 +1232,6 @@ html:has(dialog.ad[open]) {
 }
 .ad-review dd {
   overflow-wrap: anywhere;
-}
-.ad:lang(ar) .ad-review dd[dir='ltr'] {
-  text-align: right;
 }
 /* The one lit surface: what was agreed. */
 /* The shared payment control draws with the fill: here it takes the shade that can be seen. */
@@ -1656,10 +1651,8 @@ html:has(dialog.ad[open]) {
 .ad-shape bdi {
   color: var(--soft);
   font: 400 14px/22px var(--font-sans);
-  text-align: left;
-}
-.ad:lang(ar) .ad-shape bdi {
-  text-align: right;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 .ad-shape u {
   block-size: 6px;
@@ -1850,9 +1843,6 @@ html:has(dialog.ad[open]) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ad:lang(ar) .ad-row > span > bdi {
-  text-align: right;
-}
 .ad-row > span > span bdi {
   display: inline;
 }
@@ -1908,8 +1898,8 @@ html:has(dialog.ad[open]) {
   background: var(--ground) !important;
   box-shadow: inset 0 0 0 1.5px var(--bad);
 }
-.ad:lang(ar) input.ad-cell-in {
-  text-align: right;
+input.ad-cell-in {
+  text-align: inherit;
 }
 .ad-cell-in:is(:focus, [aria-expanded='true']) {
   box-shadow:

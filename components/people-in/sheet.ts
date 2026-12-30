@@ -7,6 +7,7 @@ import {
   national,
   NOBODY,
   passwordFits,
+  placed,
   telegramFits,
   usernameFits,
   type Person,
@@ -110,7 +111,7 @@ const plain = (name: string) =>
 export type Used = ReadonlyMap<string, 'here' | 'taken' | 'format'>;
 const NOTHING: Used = new Map();
 export const usedKeys = (p: Person) => ({
-  phone: `p${national(p.country, p.phone, '20')}`,
+  phone: `p${p.country}${national(p.country, p.phone, '20')}`,
   email: `e${p.email.trim().toLowerCase()}`,
   username: `u${p.username}`,
 });
@@ -132,7 +133,7 @@ export function judge(
     const person: Person = {
       ...NOBODY,
       name: cell(s, i, 'name'),
-      phone: cell(s, i, 'phone'),
+      ...placed(cell(s, i, 'phone')),
       email: cell(s, i, 'email'),
       birth: dayFrom(birth, s.order ?? 'dmy') ?? '',
     };
@@ -207,7 +208,7 @@ export function judge(
         issues.push({ col: 'email', issue: mailIs });
     }
     let repeatOf: number | null = null;
-    const n = national(person.country, person.phone, '20'),
+    const n = person.country + national(person.country, person.phone, '20'),
       m = person.email.trim().toLowerCase();
     if (!issues.length && !already) {
       const name = plain(person.name),

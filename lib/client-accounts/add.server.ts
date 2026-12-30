@@ -12,7 +12,11 @@ import { isUuid } from '../registration-links/validation';
 import { createSessionClient } from '../supabase/server';
 import { GROUP, MAX_ASKED, type Added, type AddFirst, type InUse } from './add';
 import { parseManualClientRequest } from './manual-create-contract';
-import { normalizePhone, phoneCountryOptions } from './phone';
+import {
+  internationalPhone,
+  normalizePhone,
+  phoneCountryOptions,
+} from './phone';
 
 type Session = NonNullable<Awaited<ReturnType<typeof createSessionClient>>>;
 const record = (v: unknown) =>
@@ -36,7 +40,9 @@ async function owner(ws: unknown): Promise<Session | null> {
 const language = async () =>
   parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
 const numberOf = (country: unknown, typed: unknown) =>
-  normalizePhone(JSON.stringify({ country, nationalNumber: typed }));
+  country === ''
+    ? internationalPhone(typed)
+    : normalizePhone(JSON.stringify({ country, nationalNumber: typed }));
 
 /** What the window needs before the first step: what is on sale, and the countries of a number. */
 export async function readAddFirst(
@@ -168,7 +174,6 @@ async function addOne(
         kept: a.password_kept === true,
       };
     if (a?.status === 'key_used') return { status: 'earlier' };
-    if (a?.status === 'not_permitted') return { status: 'denied' };
     if (a?.status === 'duplicate') {
       const f = a.field;
       if (f !== 'phone' && f !== 'email' && f !== 'username')
@@ -179,13 +184,18 @@ async function addOne(
         taken: { ...known?.[0], [f]: known?.[0]?.[f] ?? 'taken' },
       };
     }
-    if (a?.status === 'invalid_input') {
-      /* The database says no without saying to what. A package that is no longer sold is the usual reason. */
+    if (a?.status === 'invalid_input' || a?.status === 'not_permitted') {
+      /* The database says no without saying to what. A package that isn't sold here any more is the usual reason. */
       const all = await readOwnerOffers(await linksOwner(), ws);
-      if (all && all !== 'denied')
-        if (!linkOffersOf(all).some((o) => o.versionId === r.packageVersionId))
-          return { status: 'gone' };
-      return { status: 'refused' };
+      if (
+        all &&
+        all !== 'denied' &&
+        !linkOffersOf(all).some((o) => o.versionId === r.packageVersionId)
+      )
+        return { status: 'gone' };
+      return {
+        status: a.status === 'not_permitted' ? 'denied' : 'refused',
+      };
     }
     return { status: 'unsure' };
   } catch {

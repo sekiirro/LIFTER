@@ -98,6 +98,7 @@ vi.mock('../../components/clients-table/ClientsTable', () => ({
 }));
 
 import HomePage from '../../app/(app)/(gated)/(home)/page';
+import { AddHere } from '../../components/people-in/AddHere';
 import { Directory } from '../../components/po/clients/Directory';
 import ClientsPage from '../../app/(app)/(gated)/clients/page';
 import ExerciseLibraryPage from '../../app/(app)/(gated)/exercise-library/page';
@@ -215,8 +216,14 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     mocks.actor.mockResolvedValue(po);
     // The Platform Owner has a list of their own: it opens on that one workspace.
     const page = await platformList({ workspace: CAIRO_ID });
-    expect(page.type).toBe(Directory);
-    expect(page.props.ws).toMatchObject({ id: CAIRO_ID });
+    /* The list stands inside the window for adding people to this one gym. */
+    expect(page.type).toBe(AddHere);
+    expect(page.props.ws).toBe(CAIRO_ID);
+    const { children: list } = page.props as unknown as {
+      children: { type: unknown; props: { ws: unknown } };
+    };
+    expect(list.type).toBe(Directory);
+    expect(list.props.ws).toMatchObject({ id: CAIRO_ID });
 
     mocks.actor.mockResolvedValue(foreignWo);
     await expect(

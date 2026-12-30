@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -69,7 +69,12 @@ describe('P01 loading coverage (RCA R5)', () => {
     };
     walk(root);
     expect(pages.length).toBeGreaterThan(10);
-    for (const dir of pages) {
+    /* An address that only leads on draws nothing. A loading page would answer 200 before it could say where to. */
+    const leadsOn = resolve(root, 'clients/add');
+    expect(readFileSync(resolve(leadsOn, 'page.tsx'), 'utf8')).not.toMatch(
+      /return \(/,
+    );
+    for (const dir of pages.filter((x) => x !== leadsOn)) {
       let d = dir;
       let found = false;
       while (d.length >= root.length) {
