@@ -21,6 +21,7 @@ import { isUuid } from '../../../lib/client-notes/validation';
 import { loadPlatformWorkforceRollup } from '../../../lib/platform-owner/platform-reads.server';
 import { readStaffDisplayNames } from '../../../lib/staff/display-names';
 import { ensureRequestedWorkspace } from '../../../lib/workspaces/switcher';
+import { AddHere } from '../../people-in/AddHere';
 import { Directory, type ListStart } from './Directory';
 import { GymDirectory } from './GymDirectory';
 import { goneFrom } from './back';
@@ -130,21 +131,23 @@ export async function GymListPage({
     getClientTablePreferences({ workspaceId: ws.id, tableKey: 'clients' }),
   ]);
   return (
-    <GymDirectory
-      address={address}
-      start={opened}
-      options={{
-        workspaces: workspaces.map((w) => ({ id: w.id, name: w.name })),
-        packages,
-        trainers:
-          coaches.status === 'ok'
-            ? coaches.trainers.map((t) => ({ id: t.id, name: t.displayName }))
-            : [],
-        unassigned: coaches.status === 'ok' ? coaches.unassignedCount : 0,
-      }}
-      ws={ws}
-      preferences={saved.status === 'ok' ? saved.preferences : null}
-    />
+    <AddHere ws={ws.id}>
+      <GymDirectory
+        address={address}
+        start={opened}
+        options={{
+          workspaces: workspaces.map((w) => ({ id: w.id, name: w.name })),
+          packages,
+          trainers:
+            coaches.status === 'ok'
+              ? coaches.trainers.map((t) => ({ id: t.id, name: t.displayName }))
+              : [],
+          unassigned: coaches.status === 'ok' ? coaches.unassignedCount : 0,
+        }}
+        ws={ws}
+        preferences={saved.status === 'ok' ? saved.preferences : null}
+      />
+    </AddHere>
   );
 }
 
@@ -223,17 +226,20 @@ export async function ListPage({
       .map((x) => ({ ...x, name: called[x.id]?.trim() || x.id }))
       .sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <Directory
-      address={address}
-      start={start}
-      options={{
-        workspaces: workspaces.map((w) => ({ id: w.id, name: w.name })),
-        packages,
-        trainers,
-        unassigned: rollup.status === 'ok' ? rollup.data.unassigned_clients : 0,
-      }}
-      ws={ws ?? null}
-      preferences={saved?.status === 'ok' ? saved.preferences : null}
-    />
+    <AddHere ws={ws?.id ?? null}>
+      <Directory
+        address={address}
+        start={start}
+        options={{
+          workspaces: workspaces.map((w) => ({ id: w.id, name: w.name })),
+          packages,
+          trainers,
+          unassigned:
+            rollup.status === 'ok' ? rollup.data.unassigned_clients : 0,
+        }}
+        ws={ws ?? null}
+        preferences={saved?.status === 'ok' ? saved.preferences : null}
+      />
+    </AddHere>
   );
 }

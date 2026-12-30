@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import type { Locale } from '../../../lib/design/preferences';
+import type { Added, InUse } from '../../../lib/client-accounts/add';
 import type { LinkOffer } from '../../../lib/registration-links/list-model';
 import { calm, Money } from '../../po/links/logic';
 import { play } from '../../po/links/motion';
@@ -34,13 +35,17 @@ import {
   onlyThese,
   open,
   questions,
+  usedKeys,
   type Judged,
   type Refused,
   type Sheet,
+  type Used,
 } from '../sheet';
 import { dayText, num, wordsFor } from '../words';
+import type { Lost } from './AddPeople';
 import { lengthOf, Ring } from './Agree';
 import type { Hold } from './LinkTab';
+import { NoOffers } from './Manual';
 import { Moments } from './Moments';
 import { GLIDE, turn } from './motion';
 import { Choose } from './Pop';
@@ -48,13 +53,14 @@ import { Choose } from './Pop';
 /** What the modal knows of the sheet: whether it needs room, and whether the sign-ins are still to be taken along. */
 export type Many2 = Hold & { wide: boolean; signs?: boolean; over?: boolean };
 export type Many = {
-  /** Saves a few at a time. A row without an answer is unknown, never failed. */
+  /** Saves a few at a time. The key makes a row one client however often it is asked; null: no answer at all. */
   save: (
-    rows: Judged[],
-    passwords: string[],
-  ) => Promise<('in' | 'no')[] | null>;
-  /** Which of these are in the gym already. */
-  find: (rows: Judged[]) => Promise<boolean[]>;
+    rows: { key: string; row: Judged; password: string }[],
+  ) => Promise<Added[] | null>;
+  /** Which numbers, e-mails and usernames of these are in use. null: it couldn't be asked. */
+  known: (rows: Judged[]) => Promise<InUse[] | null>;
+  /** Somebody is in: the list behind may ask again. */
+  came: () => void;
   waiting: string;
 };
 type Which = 'need' | 'ready' | 'same' | 'all';
@@ -160,6 +166,7 @@ const Going = memo(function Going({
 
 export function SheetTab({
   offers,
+  lost,
   many,
   packages,
   l,
@@ -171,6 +178,7 @@ export function SheetTab({
   onAgain,
 }: {
   offers: LinkOffer[] | null;
+  lost: Lost;
   many: Many;
   /** Where packages are put on sale. */
   packages: () => void;
@@ -189,7 +197,12 @@ export function SheetTab({
   const [reading, setReading] = useState<string | null>(null);
   const [which, setWhich] = useState<Which>('need');
   const [ins, setIns] = useState<ReadonlySet<number>>(new Set());
-  const [refused, setRefused] = useState<ReadonlySet<number>>(new Set());
+  /** Who stayed out at the last moment, and why. */
+  const [refused, setRefused] = useState<ReadonlyMap<number, string>>(
+    new Map(),
+  );
+  const [used, setUsed] = useState<Used>(new Map());
+  const [looking, setLooking] = useState(false);
   const [run, setRun] = useState<{
     name: 'idle' | 'going' | 'checking' | 'cut' | 'done';
     unknown: number[];
@@ -197,20 +210,78 @@ export function SheetTab({
   const [got, setGot] = useState(false);
   const [sure, setSure] = useState(false);
   const [cols, setCols] = useState(false);
+  /** The password and the key of each row, from its first try on. */
   const words = useRef(new Map<number, string>());
+  const keys = useRef(new Map<number, string>());
+  const names = useRef(new Map<number, string>());
+  const tries = useRef(new Map<number, number>());
   const pick = useRef<HTMLInputElement>(null);
   const list = useMemo(() => offers ?? [], [offers]);
-  const all = useMemo(() => (sheet ? judge(sheet, list) : []), [sheet, list]);
+  const all = useMemo(
+    () => (sheet ? judge(sheet, list, used) : []),
+    [sheet, list, used],
+  );
   const ask = useMemo(
     () => (sheet ? questions(sheet, all) : null),
     [sheet, all],
   );
-  const good = all.filter((j) => !j.issues.length && j.repeatOf === null);
+  const good = all.filter(
+    (j) => !j.issues.length && j.repeatOf === null && !j.already,
+  );
   const need = all.filter((j) => j.issues.length);
-  const same = all.filter((j) => j.repeatOf !== null);
+  const same = all.filter((j) => j.repeatOf !== null || j.already);
   const odd = all.filter((j) => j.odd).length;
   const started = run.name !== 'idle';
   const busy = run.name === 'going' || run.name === 'checking';
+
+  /* Who is on LIFTER already is asked while the list is being looked at, and again for what is corrected. */
+  const { known, came } = many;
+  const heard = useRef(new Set<string>());
+  useEffect(() => {
+    if (started) return;
+    const ask = all.filter((j) => {
+      if (j.issues.length || j.repeatOf !== null || j.already) return false;
+      const k = usedKeys(j.person);
+      return !heard.current.has(k.phone) || !heard.current.has(k.email);
+    });
+    if (!ask.length) return;
+    let off = false;
+    const id = setTimeout(async () => {
+      setLooking(true);
+      const got = await known(ask).catch(() => null);
+      if (off) return;
+      setLooking(false);
+      /* Not heard: nothing is claimed. Whoever is on LIFTER is refused when it is saved. */
+      ask.forEach((j) => {
+        const k = usedKeys(j.person);
+        heard.current.add(k.phone).add(k.email);
+      });
+      if (!got) return;
+      setUsed((was) => {
+        const now = new Map(was);
+        got.forEach((g, i) => {
+          const k = usedKeys(ask[i]!.person);
+          if (g.phone) now.set(k.phone, g.phone);
+          if (g.email) now.set(k.email, g.email);
+          if (g.username && ask[i]!.person.username)
+            now.set(k.username, g.username);
+        });
+        return now.size === was.size ? was : now;
+      });
+    }, 250);
+    return () => {
+      off = true;
+      clearTimeout(id);
+    };
+  }, [all, known, started]);
+  /* Passwords are kept only while they are still to be handed over. */
+  useEffect(() => {
+    const [w, k] = [words.current, keys.current];
+    return () => {
+      w.clear();
+      k.clear();
+    };
+  }, []);
 
   const enter = (s: Sheet) => {
     const first = judge(s, list);
@@ -299,40 +370,94 @@ export function SheetTab({
         behavior: calm() ? 'auto' : 'smooth',
       }),
     );
+  const whyNot = (a: Added): string => {
+    if (a.status === 'taken')
+      return (['phone', 'email'] as const)
+        .flatMap((c) =>
+          a.taken[c] ? [`${t.col[c]}: ${t.issue[a.taken[c]!]}`] : [],
+        )
+        .join(t.comma);
+    return a.status === 'gone' || a.status === 'denied'
+      ? t.m.why[a.status]
+      : a.status === 'unsure'
+        ? t.m.why.lost
+        : t.m.why.refused;
+  };
   const go = async (rows: Judged[], already: ReadonlySet<number>) => {
     setRun({ name: 'going', unknown: [] });
     const done = new Set(already),
-      out = new Set(refused);
+      out = new Map(refused),
+      unsure: number[] = [];
     for (let k = 0; k < rows.length; k += GROUP) {
       const part = rows
         .slice(k, k + GROUP)
         .filter((j) => !done.has(j.i) && !out.has(j.i));
       if (!part.length) continue;
-      for (const j of part)
-        if (!words.current.has(j.i))
-          words.current.set(j.i, j.password ?? newPassword());
       const answer = await many
         .save(
-          part,
-          part.map((j) => words.current.get(j.i)!),
+          part.map((j) => {
+            if (!words.current.has(j.i)) {
+              words.current.set(j.i, j.password ?? newPassword());
+              keys.current.set(j.i, crypto.randomUUID());
+            }
+            return {
+              key: keys.current.get(j.i)!,
+              row: j,
+              password: words.current.get(j.i)!,
+            };
+          }),
         )
         .catch(() => null);
       if (!answer) {
-        setRun({ name: 'cut', unknown: part.map((j) => j.i) });
+        if (done.size) came();
+        setRun({ name: 'cut', unknown: [...unsure, ...part.map((j) => j.i)] });
         follow(part[0]!.i);
         return;
       }
-      part.forEach((j, n) => (answer[n] === 'in' ? done : out).add(j.i));
+      let stop = false;
+      part.forEach((j, n) => {
+        const a = answer[n] ?? { status: 'unsure' as const };
+        if (a.status === 'in') {
+          done.add(j.i);
+          names.current.set(j.i, a.username);
+          /* Saved before with another password: this one would open nothing. */
+          if (!a.kept) words.current.delete(j.i);
+          return;
+        }
+        if (a.status === 'unsure') {
+          const times = (tries.current.get(j.i) ?? 0) + 1;
+          tries.current.set(j.i, times);
+          if (times < 3) return void unsure.push(j.i);
+        }
+        if (a.status === 'denied') stop = true;
+        out.set(j.i, whyNot(a));
+      });
+      if (stop)
+        for (const j of rows)
+          if (!done.has(j.i) && !out.has(j.i)) out.set(j.i, t.m.why.denied);
       setIns(new Set(done));
-      setRefused(new Set(out));
+      setRefused(new Map(out));
       follow(part[part.length - 1]!.i);
+      if (stop) break;
+    }
+    if (done.size) came();
+    if (unsure.length) {
+      setRun({ name: 'cut', unknown: unsure });
+      follow(unsure[0]!);
+      return;
     }
     /* What needed the room is over: it comes back to its size. */
     turn(
       home.current,
       () => {
         setRun({ name: 'done', unknown: [] });
-        onHold({ ...KEPT, signs: true });
+        /* Nobody got in: there is nothing to take along. */
+        setGot(!done.size);
+        onHold(
+          done.size
+            ? { ...KEPT, signs: true }
+            : { ...KEPT, some: false, over: true },
+        );
       },
       { x: 1 },
     );
@@ -342,25 +467,22 @@ export function SheetTab({
         ?.focus({ preventScroll: true }),
     );
   };
-  const again = async () => {
-    const lost = all.filter((j) => run.unknown.includes(j.i));
+  /* The same keys again: whoever was saved is found, whoever wasn't is saved now. */
+  const again = () => {
     setRun((r) => ({ ...r, name: 'checking' }));
-    const there = await many.find(lost).catch(() => null);
-    if (!there) return setRun({ name: 'cut', unknown: run.unknown });
-    const next = new Set(ins);
-    lost.forEach((j, n) => there[n] && next.add(j.i));
-    setIns(next);
-    await go(good, next);
+    return go(good, ins);
   };
 
   const wrong = (x: Judged['issues'][number]) =>
     x.of ? t.sharedWith(num(x.of)) : t.issue[x.issue];
   const why = (j: Judged) =>
     refused.has(j.i)
-      ? t.m.refused(1)
-      : j.repeatOf !== null
-        ? t.repeatOf(num(j.repeatOf))
-        : j.issues.map((x) => `${t.col[x.col]}: ${wrong(x)}`).join(t.comma);
+      ? refused.get(j.i)!
+      : j.already
+        ? t.m.already
+        : j.repeatOf !== null
+          ? t.repeatOf(num(j.repeatOf))
+          : j.issues.map((x) => `${t.col[x.col]}: ${wrong(x)}`).join(t.comma);
   const shown: Record<Which, Judged[]> = { all, need, ready: good, same };
   const nextWrong = (from: HTMLElement) => {
     const wrong = [
@@ -489,9 +611,23 @@ export function SheetTab({
       ),
     );
 
+  const giveSigns = () =>
+    give(
+      'sign-in.csv',
+      `\uFEFFname,email,username,password\r\n${all
+        .filter((j) => ins.has(j.i))
+        .map(
+          (j) =>
+            /* A name that begins like a sum would be worked out by Excel. */
+            `"${j.person.name.replace(/^[=+\-@]+/, '').replaceAll('"', '""')}",${j.person.email},${names.current.get(j.i) ?? ''},${words.current.get(j.i) ?? ''}`,
+        )
+        .join('\r\n')}`,
+    );
   let body: ReactNode, tells: ReactNode, act: ReactNode;
   const none = offers?.length === 0 && !sheet;
-  if (none) {
+  if (lost && !offers) {
+    body = <NoOffers lost={lost} l={l} />;
+  } else if (none) {
     body = (
       <div className="ad-empty">
         <b>{t.m.noPacks}</b>
@@ -596,7 +732,19 @@ export function SheetTab({
     );
     tells = (
       <p aria-live="polite" data-bad={(sure && !got) || undefined}>
-        {got ? t.m.gotSigns : sure ? t.m.notGot : t.m.signsWhy}
+        {!ins.size
+          ? null
+          : got
+            ? t.m.gotSigns
+            : sure
+              ? t.m.notGot
+              : t.m.signsWhy}
+        {/* It can't be known whether a file was kept: until this is closed it can be had again. */}
+        {got && ins.size ? (
+          <button type="button" className="ad-text" onClick={giveSigns}>
+            {t.m.downloadAgain}
+          </button>
+        ) : null}
       </p>
     );
     act = got ? (
@@ -608,17 +756,7 @@ export function SheetTab({
         type="button"
         className="ad-go"
         onClick={() => {
-          give(
-            'sign-in.csv',
-            `\uFEFFname,email,password\r\n${all
-              .filter((j) => ins.has(j.i))
-              .map(
-                (j) =>
-                  /* A name that begins like a sum would be worked out by Excel. */
-                  `"${j.person.name.replace(/^[=+\-@]+/, '').replaceAll('"', '""')}",${j.person.email},${words.current.get(j.i)}`,
-              )
-              .join('\r\n')}`,
-          );
+          giveSigns();
           setGot(true);
           onHold({ ...KEPT, some: false, over: true });
         }}
@@ -819,8 +957,13 @@ export function SheetTab({
                         {box(j, c)}
                         {bad ? (
                           <small id={`ad-why-${j.i}-${c}`}>{wrong(bad)}</small>
-                        ) : c === 'name' && j.repeatOf !== null ? (
-                          <small>{t.repeatOf(num(j.repeatOf))}</small>
+                        ) : c === 'name' &&
+                          (j.already || j.repeatOf !== null) ? (
+                          <small>
+                            {j.already
+                              ? t.m.already
+                              : t.repeatOf(num(j.repeatOf!))}
+                          </small>
                         ) : null}
                       </span>
                     );
@@ -863,6 +1006,8 @@ export function SheetTab({
         <p role="alert" data-bad>
           {t.bad[no]} {t.m.kept}
         </p>
+      ) : looking ? (
+        <p role="status">{t.m.checkingAll}</p>
       ) : out ? (
         <p>
           {t.m.stayOut(out)}

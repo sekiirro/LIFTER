@@ -89,6 +89,8 @@ export type Judged = {
   /** `of`: the line this row shares it with. */
   issues: { col: Col; issue: Issue; of?: number }[];
   repeatOf: number | null;
+  /** This very person is in the gym: the number and the e-mail both. */
+  already: boolean;
   /** The password the sheet brought, when it can be used. */
   password: string | null;
   /** How it is paid, when the sheet says so and it adds up. */
@@ -105,8 +107,20 @@ const plain = (name: string) =>
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
     .replace(/\s+/g, ' ');
+export type Used = ReadonlyMap<string, 'here' | 'taken' | 'format'>;
+const NOTHING: Used = new Map();
+export const usedKeys = (p: Person) => ({
+  phone: `p${national(p.country, p.phone, '20')}`,
+  email: `e${p.email.trim().toLowerCase()}`,
+  username: `u${p.username}`,
+});
 /** Every row falls in exactly one of three: ready, needs somebody, repeated. */
-export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
+export function judge(
+  s: Sheet,
+  offers: readonly LinkOffer[],
+  /** What LIFTER has said about these numbers, e-mails and usernames. */
+  used: Used = NOTHING,
+): Judged[] {
   type One = { row: number; name: string };
   const phones = new Map<string, One>(),
     mails = new Map<string, One>();
@@ -127,7 +141,8 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
     const user = also('username').normalize('NFKC').toLowerCase(),
       gram = also('telegram').replace(/^@/, ''),
       pass = also('password');
-    const userOk = usernameFits(user) && !names.has(user),
+    const userOk =
+        usernameFits(user) && !names.has(user) && !used.has(`u${user}`),
       gramOk = telegramFits(gram) && !grams.has(gram.toLowerCase());
     if (userOk) {
       person.username = user;
@@ -181,10 +196,20 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
       if (parts === undefined) issues.push({ col: 'package', issue: 'parts' });
     }
     const row = i + s.first;
+    const ask = usedKeys(person),
+      phoneIs = used.get(ask.phone),
+      mailIs = used.get(ask.email);
+    const already = phoneIs === 'here' && mailIs === 'here';
+    if (!already) {
+      if (phoneIs && !issues.some((x) => x.col === 'phone'))
+        issues.push({ col: 'phone', issue: phoneIs });
+      if (mailIs && !issues.some((x) => x.col === 'email'))
+        issues.push({ col: 'email', issue: mailIs });
+    }
     let repeatOf: number | null = null;
     const n = national(person.country, person.phone, '20'),
       m = person.email.trim().toLowerCase();
-    if (!issues.length) {
+    if (!issues.length && !already) {
       const name = plain(person.name),
         p = phones.get(n),
         e = mails.get(m);
@@ -205,8 +230,9 @@ export function judge(s: Sheet, offers: readonly LinkOffer[]): Judged[] {
       row,
       person,
       offer,
-      issues,
+      issues: already ? [] : issues,
       repeatOf,
+      already,
       password: pass && passwordFits(pass) ? pass : null,
       parts,
       odd,

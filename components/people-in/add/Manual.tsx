@@ -39,6 +39,7 @@ import {
 import { dayFrom } from '../read';
 import { useNewcomer, type Country, type Port } from '../store';
 import { dayText, wordsFor } from '../words';
+import type { Lost } from './AddPeople';
 import { Agree, lengthOf, Sum, useShelf } from './Agree';
 import { Birth } from './Birth';
 import { Moments } from './Moments';
@@ -231,6 +232,20 @@ function Rail({
   );
 }
 
+export function NoOffers({ lost, l }: { lost: NonNullable<Lost>; l: Locale }) {
+  const t = wordsFor(l);
+  return (
+    <div className="ad-empty" role="alert">
+      <b>{lost.denied ? t.m.failed.denied : t.m.lostOffers}</b>
+      {lost.denied ? null : (
+        <button type="button" className="ad-soft" onClick={lost.retry}>
+          {t.m.retry}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export type Draft = {
   name: string | null;
   back: (() => void) | null;
@@ -241,6 +256,7 @@ export type Draft = {
 };
 export function Manual({
   offers,
+  lost,
   countries,
   port,
   l,
@@ -251,6 +267,7 @@ export function Manual({
 }: {
   /** null: still being read. */
   offers: LinkOffer[] | null;
+  lost: Lost;
   countries: Country[];
   port: Port;
   l: Locale;
@@ -277,7 +294,9 @@ export function Manual({
   const busy = state.name === 'saving' || state.name === 'unsure';
   const extra: Record<Extra, boolean> = {
     telegram: !!p.telegram && !telegramFits(p.telegram.replace(/^@/, '')),
-    username: !!who.whole.username && !usernameFits(who.whole.username),
+    username:
+      !!who.taken.username ||
+      (!!who.whole.username && !usernameFits(who.whole.username)),
     password: !passwordFits(who.password),
   };
   const first = firstName(p.name);
@@ -423,7 +442,14 @@ export function Manual({
     ) : state.name === 'failed' ? (
       <p className="ad-trouble" data-bad role="alert">
         <CircleAlert size={18} aria-hidden />
-        <span>{state.why === 'gone' ? t.gone : t.notFound}</span>
+        <span>
+          {state.why === 'gone' ? t.gone : t.m.failed[state.why]}
+          {state.why === 'earlier' ? (
+            <a className="ad-way" href={port.approval('')}>
+              {t.openWaiting}
+            </a>
+          ) : null}
+        </span>
       </p>
     ) : who.landed && step === 0 ? (
       <p className="ad-trouble" role="status">
@@ -636,7 +662,11 @@ export function Manual({
         id="username"
         label={t.m.username}
         bad={
-          extra.username && extraLeft.has('username') ? t.m.badUsername : null
+          who.taken.username
+            ? t.m.takenUsername
+            : extra.username && extraLeft.has('username')
+              ? t.m.badUsername
+              : null
         }
       >
         {(say) => (
@@ -723,8 +753,17 @@ export function Manual({
     stood.current = now;
   }, [saved, step]);
 
-  const parts = draft.plan.parts;
-  const o = draft.offer;
+  /* What was saved is what is shown, also when it was an earlier try that got through. */
+  const as = state.name === 'saved' ? state.as : null;
+  const o = as?.offer ?? draft.offer;
+  const parts = as?.parts
+    ? as.parts.map((x) => ({
+        amount: BigInt(x.amountMinor),
+        days: x.dueOffsetDays,
+      }))
+    : as
+      ? [{ amount: BigInt(as.offer.priceMinor), days: 0 }]
+      : draft.plan.parts;
   const two = (
     <>
       <div className="ad-who">
@@ -741,7 +780,9 @@ export function Manual({
           <span className="sr-only"> {t.m.client}</span>
         </button>
       </div>
-      {offers && !onSale.length ? (
+      {lost && !offers ? (
+        <NoOffers lost={lost} l={l} />
+      ) : offers && !onSale.length ? (
         <div className="ad-empty">
           <b>{t.m.noPacks}</b>
           <p>{t.m.noPacksSub}</p>
@@ -936,7 +977,7 @@ export function Manual({
               {who.blocked ? t.m.noted : t.copySign}
             </button>
           )
-        ) : step === 1 && offers && !onSale.length ? null : (
+        ) : step === 1 && (offers ? !onSale.length : !!lost) ? null : (
           <button
             type="button"
             className="ad-go"

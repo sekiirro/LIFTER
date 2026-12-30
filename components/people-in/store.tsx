@@ -2,6 +2,7 @@
 
 /** One person being written down: what is typed, what was heard back, and what may be asked for. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { InUse } from '../../lib/client-accounts/add';
 import type { LinkOffer } from '../../lib/registration-links/list-model';
 import type { Installment } from '../../lib/registration-links/validation';
 import { useDraftOf } from '../po/links/logic';
@@ -21,23 +22,32 @@ import {
 import { dayFrom, orderOf, pieces, type Piece } from './read';
 
 export type Country = { code: string; name: string; callingCode: string };
-export type Taken = Partial<Record<Fact, 'taken' | 'here'>>;
+export type Taken = InUse;
+/** What was asked to be saved, exactly: the same again gives the same client. */
+export type Sent = {
+  person: Person;
+  /** The username was typed, not proposed. */
+  chosen: boolean;
+  offer: LinkOffer;
+  parts: Installment[] | null;
+};
 export type Answer =
-  | { status: 'ok'; id: string }
+  | { status: 'ok'; id: string; username: string }
   | { status: 'taken'; taken: Taken }
   | { status: 'gone' }
+  /** An earlier try with this key was saved, with other details. */
+  | { status: 'earlier' }
+  | { status: 'denied' }
+  | { status: 'refused' }
   | { status: 'lost' };
 /** Everything that leaves the page. The product answers here, or a sample. */
 export type Port = {
   /** What of this person is in use, asked before anything is saved. */
   look: (p: Person) => Promise<Taken>;
-  save: (
-    p: Person,
-    offer: LinkOffer,
-    parts: Installment[] | null,
-  ) => Promise<Answer>;
-  /** After an answer that never came: is exactly this person in the gym? */
-  find: (p: Person) => Promise<{ id: string } | null>;
+  /** The key makes it one client however often it is asked. */
+  save: (key: string, what: Sent) => Promise<Answer>;
+  /** Somebody is in: the list behind may ask again. */
+  came: () => void;
   approval: (id: string) => string;
   links: () => void;
   packages: () => void;
@@ -47,8 +57,12 @@ export type State =
   | { name: 'open' }
   | { name: 'saving' }
   | { name: 'unsure' }
-  | { name: 'failed'; why: 'none' | 'gone' }
-  | { name: 'saved'; id: string; late: boolean };
+  | {
+      name: 'failed';
+      why: 'none' | 'gone' | 'earlier' | 'denied' | 'refused';
+    }
+  /** `as`: what was saved, which after a lost answer can be an earlier version of what stands in the fields. */
+  | { name: 'saved'; id: string; late: boolean; username: string; as: Sent };
 
 export function useNewcomer({
   offers,
@@ -81,7 +95,8 @@ export function useNewcomer({
     setState((s) => (s.name === 'failed' ? { name: 'open' } : s));
     setTaken((t) => {
       const next = { ...t };
-      for (const k of Object.keys(patch)) if (k in next) delete next[k as Fact];
+      for (const k of Object.keys(patch))
+        if (k in next) delete next[k as keyof Taken];
       return next;
     });
   }, []);
@@ -120,7 +135,7 @@ export function useNewcomer({
       const got = await look(latest.current).catch(() => null);
       if (id !== seq.current) return;
       setAsking(null);
-      if (got) setTaken(got);
+      if (got) setTaken((t) => ({ ...got, username: t.username }));
     }, 250);
     return () => clearTimeout(t);
   }, [ask, mail, look]);
@@ -128,7 +143,10 @@ export function useNewcomer({
   const faults = useMemo(
     () =>
       Object.fromEntries(
-        FACTS.map((f) => [f, own[f] ?? taken[f] ?? null]),
+        FACTS.map((f) => [
+          f,
+          own[f] ?? (f === 'phone' || f === 'email' ? taken[f] : null) ?? null,
+        ]),
       ) as Record<Fact, Fault | null>,
     [own, taken],
   );
@@ -192,34 +210,65 @@ export function useNewcomer({
   );
 
   const busy = useRef(false);
+  /** One key for this person until somebody is saved with it, whatever is corrected in between. */
+  const [key, setKey] = useState(() => crypto.randomUUID());
+  /** Tries nobody answered: one of them may have been saved. */
+  const unheard = useRef<Sent[]>([]);
   const save = async () => {
     if (busy.current || missing.length || !draft.offer) return null;
     const parts = draft.terms();
     if (parts === undefined) return null;
     busy.current = true;
+    const send = (x: Sent) =>
+      port.save(key, x).catch((): Answer => ({ status: 'lost' }));
+    let sent: Sent = {
+      person: whole,
+      chosen: !!person.username,
+      offer: draft.offer,
+      parts,
+    };
+    let late = false;
     setState({ name: 'saving' });
-    let a = await port
-      .save(whole, draft.offer, parts)
-      .catch((): Answer => ({ status: 'lost' }));
-    if (a.status === 'lost') {
+    let a = await send(sent);
+    /* No answer: the same is asked again. If the first one was saved, this finds it. */
+    for (const pause of [900, 2200]) {
+      if (a.status !== 'lost') break;
+      late = true;
       setState({ name: 'unsure' });
-      const it = await port.find(whole).catch(() => null);
-      if (it) {
-        setState({ name: 'saved', id: it.id, late: true });
-        busy.current = false;
-        return 'ok';
+      await new Promise((r) => setTimeout(r, pause));
+      a = await send(sent);
+    }
+    if (a.status === 'earlier')
+      for (const x of unheard.current) {
+        const b = await send(x);
+        if (b.status !== 'ok') continue;
+        a = b;
+        sent = x;
+        late = true;
+        break;
       }
-      a = { status: 'lost' };
+    if (a.status === 'lost') {
+      unheard.current = [...unheard.current, sent];
       setState({ name: 'failed', why: 'none' });
-    } else if (a.status === 'ok')
-      setState({ name: 'saved', id: a.id, late: false });
-    else if (a.status === 'gone') {
-      draft.fresh();
-      setState({ name: 'failed', why: 'gone' });
-    } else {
+    } else if (a.status === 'ok') {
+      unheard.current = [];
+      setMade(sent.person.password);
+      setPerson({ ...sent.person, username: a.username });
+      setState({
+        name: 'saved',
+        id: a.id,
+        late,
+        username: a.username,
+        as: sent,
+      });
+      port.came();
+    } else if (a.status === 'taken') {
       setTaken(a.taken);
       setLeft(new Set(FACTS));
       setState({ name: 'open' });
+    } else {
+      if (a.status === 'gone') draft.fresh();
+      setState({ name: 'failed', why: a.status });
     }
     busy.current = false;
     return a.status;
@@ -234,6 +283,8 @@ export function useNewcomer({
     setLanded(null);
     asked.current = { ask: '', mail: '' };
     draft.fresh();
+    unheard.current = [];
+    setKey(crypto.randomUUID());
     setState({ name: 'open' });
   };
 
@@ -244,11 +295,10 @@ export function useNewcomer({
     code,
     countries,
     faults,
+    taken,
     /** The fault to say out loud now, if any. */
     said: (f: Fact) =>
-      faults[f] === 'taken' || faults[f] === 'here' || left.has(f)
-        ? faults[f]
-        : null,
+      (faults[f] && !own[f]) || left.has(f) ? faults[f] : null,
     asking,
     leave: (f: Fact) =>
       setLeft((s) => (s.has(f) || !person[f] ? s : new Set(s).add(f))),

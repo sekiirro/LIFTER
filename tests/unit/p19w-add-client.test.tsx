@@ -22,13 +22,17 @@ vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND');
   },
+  redirect: (to: string) => {
+    throw new Error(`NEXT_REDIRECT ${to}`);
+  },
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('../../components/ui/Select', () => import('./helpers/select-double'));
 vi.mock('../../app/(app)/clients/actions', () => ({
   createManualClientAction: mocks.create,
 }));
-vi.mock('../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
+vi.mock('../../lib/auth/actor', () => ({ requireCachedActor: mocks.actor }));
+vi.mock('../../lib/route-gate', () => ({ enforceRouteGate: async () => {} }));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mocks.session,
 }));
@@ -44,7 +48,7 @@ import {
   scheduleFromRows,
 } from '../../app/(app)/clients/add/InstallmentSchedule';
 import { ManualClientForm } from '../../app/(app)/clients/add/ManualClientForm';
-import AddClientPage from '../../app/(app)/(gated)/clients/add/page';
+import AddClientPage from '../../app/(app)/clients/add/page';
 import { FlowBack, MultiStepFlow } from '../../components/ui/MultiStepFlow';
 import { PhoneInput } from '../../components/ui/PhoneInput';
 import { phoneCountryOptions } from '../../lib/client-accounts/phone';
@@ -577,7 +581,7 @@ describe('P19W /clients/add page gate', () => {
     ).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
-  it('CRIT-08: renders EmptyState as h2 (not h3) when offers are empty', async () => {
+  it('opens the window over the list, for this gym and nothing else', async () => {
     mocks.actor.mockResolvedValue({
       userId: ws,
       role: 'workspace_owner',
@@ -587,16 +591,23 @@ describe('P19W /clients/add page gate', () => {
     for (const m of ['select', 'eq']) q[m] = vi.fn(() => q);
     q.maybeSingle = vi
       .fn()
-      .mockResolvedValue({ data: { id: ws }, error: null });
+      .mockResolvedValueOnce({ data: { id: ws }, error: null })
+      .mockResolvedValueOnce({ data: { id: ws }, error: null })
+      .mockResolvedValueOnce({ data: null, error: null });
     mocks.session.mockResolvedValue({ from: () => q });
-    mocks.links.mockResolvedValue({ status: 'ok', offers: [] });
-    const html = renderToStaticMarkup(
-      await AddClientPage({
-        searchParams: Promise.resolve({ workspace: ws, method: 'manual' }),
-      }),
-    );
-    expect(html).toContain('<h1');
-    expect(html).toContain('<h2');
-    expect(html).not.toContain('<h3');
+    for (const method of [undefined, 'manual'])
+      await expect(
+        AddClientPage({
+          searchParams: Promise.resolve({
+            workspace: ws,
+            method,
+            next: 'https://elsewhere.example',
+          } as never),
+        }),
+      ).rejects.toThrow(`NEXT_REDIRECT /clients?workspace=${ws}&add=client`);
+    /* A gym that is not there is not found. */
+    await expect(
+      AddClientPage({ searchParams: Promise.resolve({ workspace: ws }) }),
+    ).rejects.toThrow('NEXT_NOT_FOUND');
   });
 });

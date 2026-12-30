@@ -453,14 +453,25 @@ describe('ClientsTable authorisation + states (CT-TRN, CT-LD, CT-TEST-1)', () =>
   it('gives every row a labelled Actions pill and the toolbar a CSV Import entry', async () => {
     const { ClientsTable } =
       await import('../../components/clients-table/ClientsTable');
+    const { AskContext } = await import('../../components/people-in/add/ask');
+    const open = vi.fn();
     await mount(
-      createElement(ClientsTable, {
-        ...base,
-        rows: [row()] as never,
-        canAdd: true,
-      }),
+      createElement(
+        AskContext.Provider,
+        { value: { open, resume: null, came: 0 } },
+        createElement(ClientsTable, {
+          ...base,
+          rows: [row()] as never,
+          canAdd: true,
+        }),
+      ),
     );
     await flush();
+    const button = [...host.querySelectorAll('button')].find((x) =>
+      x.textContent?.includes('Import CSV'),
+    )!;
+    act(() => button.click());
+    expect(open).toHaveBeenCalledWith('sheet', button, true);
     // touch / hover reveal swaps the Joined date; the pill exists once the row is active
     expect(host.textContent).toContain('Import CSV');
     expect(host.querySelectorAll('[role=row][data-client-id]')).toHaveLength(1);

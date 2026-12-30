@@ -41,6 +41,9 @@ type Parts = {
   sheet?: { Tab: typeof SheetTab };
 };
 type Around = (tab: ReactNode) => ReactNode;
+/** The page counts who came; this only opens. */
+export type Asking = Omit<Ask, 'came'>;
+export type Lost = { denied: boolean; retry: () => void } | null;
 const FREE: Hold = { some: false, ask: () => true, back: null };
 /** Rows of a sheet, not a message somebody wrote: every line has the same columns. */
 const tabular = (text: string) => {
@@ -82,6 +85,7 @@ export function AddPeople({
   sample,
   onOpen,
   onAsk,
+  lost = null,
 }: {
   offers: LinkOffer[] | null;
   countries: Country[];
@@ -94,7 +98,9 @@ export function AddPeople({
   /** What is on sale is asked for when somebody comes near. */
   onOpen?: () => void;
   /** How the page asks for this, and what the page says on its button. */
-  onAsk: (ask: Ask) => void;
+  onAsk: (ask: Asking) => void;
+  /** What is on sale could not be read. */
+  lost?: Lost;
 }) {
   const t = wordsFor(l);
   const ref = useRef<HTMLDialogElement>(null);
@@ -471,7 +477,7 @@ export function AddPeople({
     : some.sheet
       ? 'sheet'
       : null;
-  const value = useMemo<Ask>(
+  const value = useMemo<Asking>(
     () => ({
       open: (m, from, key) => show(m ?? resumeTo ?? 'client', from, key),
       near: onOpen,
@@ -594,6 +600,7 @@ export function AddPeople({
             <Manual
               key={`c${round.client}`}
               offers={offers}
+              lost={lost}
               countries={countries}
               port={port}
               l={l}
@@ -653,6 +660,7 @@ export function AddPeople({
             <Sheet
               key={`s${round.sheet}`}
               offers={offers}
+              lost={lost}
               many={many}
               packages={port.packages}
               l={l}

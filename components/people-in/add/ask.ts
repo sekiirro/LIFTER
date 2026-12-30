@@ -12,6 +12,8 @@ export type Ask = {
   near?: () => void;
   /** Something was begun and put away. */
   resume: string | null;
+  /** Goes up each time somebody has been added: a list may ask for the same page again. */
+  came: number;
 };
 export const AskContext = createContext<Ask | null>(null);
 /** null where nobody can be added from here. */

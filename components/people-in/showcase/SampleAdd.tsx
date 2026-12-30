@@ -54,9 +54,9 @@ export function SampleAdd({
     return answers(scene, go, `/registration-approvals?workspace=${ws ?? ''}`);
   }, [scene, guard, router, ws]);
   const [offers, setOffers] = useState<typeof OFFERS | null>(null);
-  if (!ws) return children;
   return (
     <AddGate
+      ws={ws ?? null}
       offers={offers}
       countries={countries}
       port={port}
@@ -89,7 +89,11 @@ function answers(
 ): [Port, Many] {
   let tries = 0,
     asked = 0;
-  const inside = new Set<string>();
+  const inside = new Map<string, string>();
+  const count = (what: '__saves' | '__twice') => {
+    const w = window as unknown as Record<string, number>;
+    w[what] = (w[what] ?? 0) + 1;
+  };
   return [
     {
       look: async (p) => {
@@ -103,22 +107,28 @@ function answers(
               ? { email: 'taken' }
               : {};
       },
-      save: async () => {
-        const w = window as unknown as { __saves?: number };
-        w.__saves = (w.__saves ?? 0) + 1;
+      save: async (key, { person }) => {
         await wait(900);
         tries++;
         if (scene === 'gone' && tries === 1) return { status: 'gone' };
         if (scene === 'taken' && tries === 1)
           return { status: 'taken', taken: { email: 'taken' } };
-        if ((scene === 'lost' || scene === 'lost-out') && tries === 1)
+        if (scene === 'denied') return { status: 'denied' };
+        /* Not saved, and nobody answers for a while. */
+        if (scene === 'lost-out' && tries <= 3) return { status: 'lost' };
+        if (!inside.has(key)) {
+          inside.set(key, person.email);
+          count('__saves');
+        } else if (inside.get(key) !== person.email)
+          return { status: 'earlier' };
+        if (
+          (scene === 'lost' && tries === 1) ||
+          (scene === 'late' && tries <= 3)
+        )
           return { status: 'lost' };
-        return { status: 'ok', id: 'sample' };
+        return { status: 'ok', id: 'sample', username: person.username };
       },
-      find: async () => {
-        await wait(1600);
-        return scene === 'lost' ? { id: 'sample' } : null;
-      },
+      came: () => undefined,
       approval: () => approvals,
       links: () => go('/registration-links'),
       packages: () => go('/packages'),
@@ -127,21 +137,26 @@ function answers(
     {
       save: async (rows) => {
         await wait(170);
-        if (scene === 'cut' && ++asked === 12) {
-          rows.slice(0, 7).forEach((j) => inside.add(j.person.email));
-          return null;
+        const cut = scene === 'cut' && ++asked === 12;
+        for (const { key, row } of cut ? rows.slice(0, 7) : rows) {
+          if (inside.has(key)) continue;
+          if ([...inside.values()].includes(row.person.email)) count('__twice');
+          inside.set(key, row.person.email);
         }
-        const w = window as unknown as { __twice?: number };
-        for (const j of rows) {
-          if (inside.has(j.person.email)) w.__twice = (w.__twice ?? 0) + 1;
-          inside.add(j.person.email);
-        }
-        return rows.map(() => 'in');
+        return cut
+          ? null
+          : rows.map(({ row }) => ({
+              status: 'in' as const,
+              id: `s${row.i}`,
+              username: row.person.username,
+              kept: true,
+            }));
       },
-      find: async (rows) => {
-        await wait(900);
-        return rows.map((j) => inside.has(j.person.email));
+      known: async (rows) => {
+        await wait(300);
+        return rows.map(() => ({}));
       },
+      came: () => undefined,
       waiting: approvals,
     },
   ];

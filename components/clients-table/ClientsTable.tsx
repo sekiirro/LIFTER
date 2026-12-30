@@ -99,7 +99,7 @@ import { ClientsToolbar } from './ClientsToolbar';
 import { RowActions } from './RowActions';
 import { SelectionBar } from './SelectionBar';
 import { ExportStatus } from './ExportStatus';
-import { CsvImportDialog } from './CsvImportDialog';
+import { useAddPeople } from '../people-in/add/ask';
 import { TrainerReassign } from './TrainerReassign';
 import { useClientExport } from './use-client-export';
 import MorphingPageDots from '../ui/MorphingPageDots';
@@ -1231,8 +1231,8 @@ export function ClientsTable({
     locale,
     resolveWorkspaceId: gymOf,
   });
-  const [importing, setImporting] = useState(false);
-  const importBtnRef = useRef<HTMLButtonElement>(null);
+  /** null where nobody can be added from this list. */
+  const adding = useAddPeople();
   const [selectingAll, setSelectingAll] = useState(false);
   const [selectAllNotice, setSelectAllNotice] = useState<string | null>(null);
   const fmt = useCallback(
@@ -1595,6 +1595,34 @@ export function ClientsTable({
     void loadFirst();
     // loadFirst changes with the query; this effect is the single "query changed" trigger
   }, [loadFirst, request]);
+
+  /* Somebody was added from the window over this list: the same page of the same question again, without a word. What is
+     selected, where one stands and where the hand is stay as they are. */
+  const came = adding?.came ?? 0;
+  const had = useRef(came);
+  const reload = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    reload.current = async () => {
+      const mine = seq.current,
+        page = pageSeq.current;
+      const now = await port.open(request(null), pageIndex).catch(() => null);
+      if (
+        now?.status !== 'ok' ||
+        mine !== seq.current ||
+        page !== pageSeq.current
+      )
+        return;
+      setRows(now.rows);
+      setPageIndex(now.page);
+      setPageCursors((prev) => startsFrom(now, prev));
+      setPageCounts(countsFrom(now.total));
+    };
+  });
+  useEffect(() => {
+    if (had.current === came || preview) return;
+    had.current = came;
+    void reload.current();
+  }, [came, preview]);
 
   const goToPage = useCallback(
     async (targetIndex: number) => {
@@ -2141,11 +2169,8 @@ export function ClientsTable({
                       resetDisabled={layout.isDefault}
                       resetLabel={copy.toolbar.resetLayout}
                       onImport={
-                        canAdd && workspaceId && !preview
-                          ? (from) => {
-                              importBtnRef.current = from;
-                              setImporting(true);
-                            }
+                        canAdd && adding && workspaceId && !preview
+                          ? (from) => adding?.open('sheet', from)
                           : undefined
                       }
                       onExport={
@@ -2182,14 +2207,15 @@ export function ClientsTable({
             actionsExtra={
               scopeSwitch ?? (
                 <>
-                  {canAdd && Boolean(workspaceId) && !preview ? (
+                  {canAdd && adding && Boolean(workspaceId) && !preview ? (
                     <button
                       type="button"
                       className="ct-tool"
-                      onClick={(event) => {
-                        importBtnRef.current = event.currentTarget;
-                        setImporting(true);
-                      }}
+                      aria-haspopup="dialog"
+                      onPointerEnter={adding.near}
+                      onClick={(e) =>
+                        adding.open('sheet', e.currentTarget, !e.detail)
+                      }
                     >
                       <Upload size={16} aria-hidden="true" />
                       {actionsCopy.import.button}
@@ -2582,18 +2608,6 @@ export function ClientsTable({
               if (!preview) void exporter.run([...selected], kind, format);
             }}
           />
-          {canAdd && workspaceId ? (
-            <CsvImportDialog
-              open={importing}
-              onOpenChange={setImporting}
-              workspaceId={workspaceId}
-              dir={dir}
-              copy={actionsCopy}
-              fmt={fmt}
-              onImported={() => void loadFirst()}
-              returnFocusRef={importBtnRef}
-            />
-          ) : null}
           <div className="sr-only" role="status" aria-live="polite">
             {busy ? copy.updating : announce} {layout.message}
             {layout.saveState === 'error' ? copy.toolbar.layoutSaveError : ''}
