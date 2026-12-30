@@ -39,6 +39,8 @@ export async function ownerGym() {
           on conflict do nothing`;
         await tx`insert into public.staff_profiles (user_id, role, display_name) values (${id}, ${role}, ${name}) on conflict do nothing`;
       }
+      /* The number of Platform Owners is kept beside them, by a trigger that sleeps here. */
+      await tx`update app_private.f3_platform_owner_state set owner_count = (select count(*) from public.staff_profiles where role = 'platform_owner') where singleton`;
       await tx`insert into public.workspaces (id, name, slug, created_by) values
         (${GYM}, 'P9 Cairo Studio', 'owner-gym-cairo', ${PLATFORM_OWNER}), (${OTHER_GYM}, 'P9 Alexandria Studio', 'owner-gym-alexandria', ${PLATFORM_OWNER})`;
       await tx`insert into public.workspace_memberships (workspace_id, user_id, granted_by)
