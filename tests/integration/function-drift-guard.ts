@@ -368,7 +368,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_preview_client_overage(uuid,integer)',
-    migration: '20270328000000_refund_part_keeps_plan.sql',
+    migration: '20270330031000_platform_client_counts_together.sql',
     name: 'public.po_preview_client_overage',
   },
   {
@@ -424,7 +424,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_platform_client_counts(date,integer,uuid,integer)',
-    migration: '20270222000000_po_command_center_reads.sql',
+    migration: '20270330031000_platform_client_counts_together.sql',
     name: 'public.po_platform_client_counts',
   },
   {
