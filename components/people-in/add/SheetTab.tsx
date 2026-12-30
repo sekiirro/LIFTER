@@ -230,8 +230,8 @@ export function SheetTab({
     [sheet, list, used],
   );
   const ask = useMemo(
-    () => (sheet ? questions(sheet, all) : null),
-    [sheet, all],
+    () => (sheet ? questions(sheet, all, list) : null),
+    [sheet, all, list],
   );
   const good = all.filter(
     (j) => !j.issues.length && j.repeatOf === null && !j.already,
@@ -505,6 +505,7 @@ export function SheetTab({
   };
   const options = list.map((o) => ({
     id: o.versionId,
+    name: o.nameEn,
     find: `${o.nameEn} ${lengthOf(o, l)}`,
     text: (
       <>
@@ -520,6 +521,10 @@ export function SheetTab({
     ),
   }));
 
+  const optionsOf = (name: string | null) => [
+    ...options.filter((x) => x.name === name),
+    ...options.filter((x) => x.name !== name),
+  ];
   const box = (j: Judged, c: Col): ReactNode => {
     const bad = j.issues.find((x) => x.col === c);
     const raw = cell(sheet!, j.i, c);
@@ -537,7 +542,7 @@ export function SheetTab({
               /* Known, but its payments don't add up: its name, whatever the sheet calls it. */
               <span dir="ltr">{j.offer.nameEn}</span>
             ) : raw ? (
-              <bdi>{raw}</bdi>
+              <span dir="auto">{raw}</span>
             ) : (
               t.choosePack
             )
@@ -880,13 +885,18 @@ export function SheetTab({
           ? null
           : ask?.packs.map((q) => (
               <div key={q.key} className="ad-quest">
-                <p>{t.m.whatIs(q.words, q.rows.length)}</p>
+                <p>
+                  {(q.name ? t.m.howLong : t.m.whatIs)(q.words, q.rows.length)}
+                </p>
                 <Choose
                   className="ad-soft"
-                  label={t.m.whatIs(q.words, q.rows.length)}
+                  label={(q.name ? t.m.howLong : t.m.whatIs)(
+                    q.words,
+                    q.rows.length,
+                  )}
                   value={null}
                   shown={t.choosePack}
-                  options={options}
+                  options={optionsOf(q.name)}
                   wide={280}
                   onPick={(id) =>
                     settle(() =>

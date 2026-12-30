@@ -21,6 +21,7 @@ import {
   match,
   orderOf,
   packageFor,
+  packageNamed,
   table,
   type Col,
   type Extra,
@@ -174,7 +175,15 @@ export function judge(
     const issues: Judged['issues'] = [];
     for (const col of COLS) {
       if (col === 'package') {
-        if (!offer) issues.push({ col, issue: words ? 'unknown' : 'missing' });
+        if (!offer)
+          issues.push({
+            col,
+            issue: !words
+              ? 'missing'
+              : packageNamed(words, offers)
+                ? 'length'
+                : 'unknown',
+          });
         continue;
       }
       if (col === 'name' && broken(person.name)) {
@@ -244,12 +253,23 @@ export function judge(
   });
 }
 /** What is worth settling first: one answer, many rows. */
-export function questions(s: Sheet, all: readonly Judged[]) {
-  const packs = new Map<string, { words: string; rows: number[] }>();
+export function questions(
+  s: Sheet,
+  all: readonly Judged[],
+  offers: readonly LinkOffer[],
+) {
+  const packs = new Map<
+    string,
+    { words: string; rows: number[]; name: string | null }
+  >();
   for (const j of all)
-    if (j.issues.some((x) => x.issue === 'unknown')) {
+    if (j.issues.some((x) => x.issue === 'unknown' || x.issue === 'length')) {
       const words = cell(s, j.i, 'package');
-      const q = packs.get(said(words)) ?? { words, rows: [] };
+      const q = packs.get(said(words)) ?? {
+        words,
+        rows: [],
+        name: packageNamed(words, offers),
+      };
       q.rows.push(j.i);
       packs.set(said(words), q);
     }

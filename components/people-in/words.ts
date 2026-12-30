@@ -3,7 +3,8 @@ import type { Locale } from '../../lib/design/preferences';
 import type { Fact, Fault } from './model';
 import type { Col } from './read';
 
-export type Issue = Fault | 'broken' | 'unknown' | 'shared' | 'parts';
+export type Issue =
+  Fault | 'broken' | 'unknown' | 'length' | 'shared' | 'parts';
 const en = {
   close: 'Close',
   namePlace: 'Full name',
@@ -87,6 +88,7 @@ const en = {
     here: 'already in this gym',
     broken: 'letters are broken',
     unknown: 'unknown package',
+    length: 'how long isn’t written',
     shared: 'used in another row',
     parts: 'payments don’t add up to the price',
     username: 'username',
@@ -238,6 +240,8 @@ const en = {
     both2: 'here or repeated',
     row: 'Row',
     column: 'Column in the sheet',
+    howLong: (x: string, n: number) =>
+      `How long is “${x}”? ${n === 1 ? 'It’s in 1 row' : `It’s in ${n} rows`}`,
     whatIs: (x: string, n: number) =>
       `What package is “${x}”? ${n === 1 ? 'It’s in 1 row' : `It’s in ${n} rows`}`,
     whichDate: 'Which one is right for',
@@ -348,6 +352,7 @@ const ar: Words = {
     here: 'موجود في الجيم',
     broken: 'الحروف مكسّرة',
     unknown: 'مش من باقاتك',
+    length: 'المدة مش مكتوبة',
     shared: 'مكتوب في صف تاني',
     parts: 'مجموع الدفعات مش قد السعر',
     username: 'اسم المستخدم',
@@ -503,6 +508,8 @@ const ar: Words = {
     both2: 'موجودين أو متكررين',
     row: 'صف',
     column: 'العمود في الشيت',
+    howLong: (x: string, n: number) =>
+      `«${x}» مدتها قد إيه؟ ${n === 1 ? 'مكتوبة في صف واحد' : n === 2 ? 'مكتوبة في صفين' : `مكتوبة في ${n} ${n <= 10 ? 'صفوف' : 'صف'}`}`,
     whatIs: (x: string, n: number) =>
       `«${x}» تبقى أنهي باقة؟ ${n === 1 ? 'مكتوبة في صف واحد' : n === 2 ? 'مكتوبة في صفين' : `مكتوبة في ${n} ${n <= 10 ? 'صفوف' : 'صف'}`}`,
     whichDate: 'أنهي تاريخ الصح لـ',

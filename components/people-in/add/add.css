@@ -1933,7 +1933,7 @@ input.ad-cell-in {
   justify-content: space-between;
 }
 .ad-cell-in.ad-choose > :not(svg),
-.ad-cell-in.ad-choose > * > [dir='ltr'] {
+.ad-cell-in.ad-choose > * > [dir] {
   display: block;
   min-inline-size: 0;
   overflow: hidden;

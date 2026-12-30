@@ -185,12 +185,41 @@ const SAID: [RegExp, string][] = [
   [/بلس|plus/i, 'plus'],
   [/ايليت|إيليت|اليت|elite/i, 'elite'],
 ];
-const MONTHS: [RegExp, number][] = [
-  [/سنه|سنوي|year|12 ?(m|شه)/i, 12],
-  [/نص سنه|6 ?(m|شه)|سته? شه/i, 6],
-  [/3 ?(m|شه)|تلات|ثلاث|ربع سنه|quarter/i, 3],
-  [/شهر(?!ين)|monthly|1 ?m/i, 1],
-];
+/** How long, in the words people use: months, or days when it says days. */
+function lengthIn(s: string): { months: number } | { days: number } | null {
+  if (/نص سنه|half a? ?year/.test(s)) return { months: 6 };
+  const days = /(\d{1,3}) ?(?:days?|d\b|يوم|ايام)/.exec(s);
+  if (days) return { days: Number(days[1]) };
+  const years = /(\d) ?(?:years?|سنين|سنوات)/.exec(s);
+  if (years) return { months: Number(years[1]) * 12 };
+  const months = /(\d{1,2}) ?(?:m|شه)/.exec(s);
+  if (months) return { months: Number(months[1]) };
+  if (/شهرين/.test(s)) return { months: 2 };
+  if (/سنتين/.test(s)) return { months: 24 };
+  if (/ربع سنه|(تلات|ثلاث)\S* (شه|اشه)|quarter/.test(s)) return { months: 3 };
+  if (/(ست|سته) (شه|اشه)/.test(s)) return { months: 6 };
+  if (/سنه|سنوي|year|annual/.test(s)) return { months: 12 };
+  return /شهر|month/.test(s) ? { months: 1 } : null;
+}
+/** The package these words name, whatever its length: one of the gym's own names, or a level as it is said in Arabic. */
+export function packageNamed(
+  text: string,
+  offers: readonly LinkOffer[],
+): string | null {
+  const s = ` ${plain(text).replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+  let best: { name: string; size: number } | null = null;
+  for (const o of offers)
+    for (const n of [o.nameEn, o.nameAr]) {
+      const words = plain(n)
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim();
+      if (words && words.length > (best?.size ?? 0) && s.includes(` ${words} `))
+        best = { name: o.nameEn, size: words.length };
+    }
+  if (best) return best.name;
+  const level = SAID.find(([r]) => r.test(s))?.[1];
+  return offers.find((o) => plain(o.nameEn) === level)?.nameEn ?? null;
+}
 /** The one package on sale that these words can only mean, or nothing. */
 export function packageFor(
   text: string,
@@ -199,23 +228,39 @@ export function packageFor(
   const id = text.trim().toLowerCase();
   const known = offers.find((o) => o.versionId.toLowerCase() === id);
   if (known) return known;
-  const s = plain(text);
-  if (!s) return null;
-  const whole = offers.filter(
-    (o) => plain(o.nameEn) === s || plain(o.nameAr) === s,
-  );
-  if (whole.length === 1) return whole[0]!;
-  const name = SAID.find(([r]) => r.test(s))?.[1];
-  const half = /نص سنه/.test(s);
-  const long = half ? 6 : MONTHS.find(([r]) => r.test(s))?.[1];
-  if (!name || !long) return null;
-  const fits = offers.filter(
+  const name = packageNamed(text, offers);
+  if (!name) return null;
+  const of = offers.filter((o) => o.nameEn === name);
+  /* What is left once the name is out: a number in the name is not a length. */
+  let rest = plain(text);
+  for (const n of [of[0]!.nameEn, of[0]!.nameAr])
+    if (plain(n)) rest = rest.replace(plain(n), ' ');
+  const long = lengthIn(rest);
+  const egp = !/usd|\$|دولار/.test(rest);
+  const fits = of.filter(
     (o) =>
-      plain(o.nameEn) === name &&
-      o.durationMonths === long &&
-      (o.currency === 'EGP') === !/usd|\$|دولار/.test(s),
+      (!long ||
+        ('days' in long
+          ? o.durationDays === long.days
+          : o.durationMonths
+            ? o.durationMonths === long.months
+            : o.durationDays === long.months * 30)) &&
+      (o.currency === 'EGP') === egp,
   );
-  return fits.length === 1 ? fits[0]! : null;
+  if (fits.length === 1) return fits[0]!;
+  /* Sold in one currency only: nobody has to say which. */
+  if (!fits.length && egp) {
+    const other = of.filter(
+      (o) =>
+        long &&
+        ('days' in long
+          ? o.durationDays === long.days
+          : (o.durationMonths ?? o.durationDays / 30) === long.months),
+    );
+    if (other.length === 1 && !of.some((o) => o.currency === 'EGP'))
+      return other[0]!;
+  }
+  return null;
 }
 
 /* ---------------------------------------------------------------- messages */

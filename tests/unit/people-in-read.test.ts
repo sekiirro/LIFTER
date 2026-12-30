@@ -146,9 +146,9 @@ describe('a sheet', async () => {
       [303, 143],
       [304, 252],
     ]);
-    expect(questions(s, all)).toEqual({
+    expect(questions(s, all, OFFERS)).toEqual({
       day: null,
-      packs: [{ key: 'vip', words: 'VIP', rows: [72, 190] }],
+      packs: [{ key: 'vip', words: 'VIP', rows: [72, 190], name: null }],
     });
   });
   it('asks which number is the day when the file never says', () => {
@@ -160,7 +160,7 @@ describe('a sheet', async () => {
     );
     if (typeof s === 'string') throw new Error(s);
     expect(s.order).toBe(null);
-    expect(questions(s, judge(s, OFFERS)).day).toBeTruthy();
+    expect(questions(s, judge(s, OFFERS), OFFERS).day).toBeTruthy();
   });
   it('refuses with its own reason', () => {
     expect(open('a', 'name,phone\n')).toBe('empty');
@@ -300,6 +300,65 @@ describe('a sheet', async () => {
     if (typeof s === 'string') throw new Error(s);
     expect(judge(s, OFFERS)[0]!.issues).toEqual([
       { col: 'name', issue: 'words' },
+    ]);
+  });
+
+  it('knows the packages of any gym by their own names, and says when only the length is missing', () => {
+    const own = (
+      nameEn: string,
+      nameAr: string,
+      months: number,
+      currency = 'EGP',
+    ) => ({
+      ...OFFERS[0]!,
+      versionId: `${nameEn}-${months}`,
+      nameEn,
+      nameAr,
+      currency,
+      durationMonths: months,
+      durationDays: months * 30,
+    });
+    const gym = [
+      own('Move Better Starter', 'بداية الحركة', 1),
+      own('Move Better Starter', 'بداية الحركة', 3),
+      own('Fit 12', 'فيت 12', 1),
+      own('Fit 12', 'فيت 12', 6),
+      own('Daily Balance Plan', 'خطة توازن يومية', 1, 'USD'),
+      own('Steady', 'ثبات', 1),
+    ];
+    const id = (x: string) => packageFor(x, gym)?.versionId ?? null;
+    expect(
+      [
+        'Move Better Starter 3 months',
+        'move better starter - 90 days',
+        'بداية الحركة شهر',
+        'Fit 12, 6 months',
+        'fit 12 (1 month)',
+        'Daily Balance Plan 1 month',
+        'Steady',
+      ].map(id),
+    ).toEqual([
+      'Move Better Starter-3',
+      'Move Better Starter-3',
+      'Move Better Starter-1',
+      'Fit 12-6',
+      'Fit 12-1',
+      'Daily Balance Plan-1',
+      'Steady-1',
+    ]);
+    expect(
+      ['Move Better Starter', 'Fit 12', 'VIP', 'Better 3 months'].map(id),
+    ).toEqual([null, null, null, null]);
+    const s = open(
+      'x.csv',
+      'name,mobile,email,birthday,package\nمنى عادل السيد,01002345671,a@example.com,13/4/1998,Move Better Starter\nهدى عادل السيد,01002345672,b@example.com,13/4/1998,VIP',
+    );
+    if (typeof s === 'string') throw new Error(s);
+    const all = judge(s, gym);
+    expect(all.map((j) => j.issues[0]!.issue)).toEqual(['length', 'unknown']);
+    expect(questions(s, all, gym).packs.map((q) => q.name)).toEqual([
+      'Move Better Starter',
+      null,
     ]);
   });
 });
