@@ -231,6 +231,8 @@ const en = {
     ready2: 'Ready',
     need2: 'Need you',
     same2: 'Repeated',
+    inside2: 'already here',
+    both2: 'here or repeated',
     row: 'Row',
     column: 'Column in the sheet',
     whatIs: (x: string, n: number) =>
@@ -486,6 +488,8 @@ const ar: Words = {
     ready2: 'جاهزين',
     need2: 'محتاجينك',
     same2: 'متكررين',
+    inside2: 'موجودين في الجيم',
+    both2: 'موجودين أو متكررين',
     row: 'صف',
     column: 'العمود في الشيت',
     whatIs: (x: string, n: number) =>

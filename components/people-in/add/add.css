@@ -1909,6 +1909,14 @@ input.ad-cell-in {
 .ad-cell-in.ad-choose {
   justify-content: space-between;
 }
+.ad-cell-in.ad-choose > :not(svg),
+.ad-cell-in.ad-choose > * > [dir='ltr'] {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ad-row[data-in] > span:first-child {
   color: var(--word);
 }

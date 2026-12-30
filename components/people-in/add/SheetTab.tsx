@@ -238,7 +238,10 @@ export function SheetTab({
   );
   const need = all.filter((j) => j.issues.length);
   const same = all.filter((j) => j.repeatOf !== null || j.already);
-  const odd = all.filter((j) => j.odd).length;
+  const odd = all.filter(
+    (j) => j.odd && !j.already && j.repeatOf === null,
+  ).length;
+  const inside = same.filter((j) => j.already).length;
   const started = run.name !== 'idle';
   const busy = run.name === 'going' || run.name === 'checking';
 
@@ -529,7 +532,16 @@ export function SheetTab({
           value={null}
           empty
           invalid
-          shown={raw ? <bdi>{raw}</bdi> : t.choosePack}
+          shown={
+            j.offer ? (
+              /* Known, but its payments don't add up: its name, whatever the sheet calls it. */
+              <span dir="ltr">{j.offer.nameEn}</span>
+            ) : raw ? (
+              <bdi>{raw}</bdi>
+            ) : (
+              t.choosePack
+            )
+          }
           options={options}
           wide={280}
           onPick={(id) =>
@@ -604,7 +616,11 @@ export function SheetTab({
     [
       ['need', need.length, t.m.need2],
       ['ready', good.length, t.m.ready2],
-      ['same', same.length, t.m.same2],
+      [
+        'same',
+        same.length,
+        !inside ? t.m.same2 : inside === same.length ? t.m.inside2 : t.m.both2,
+      ],
       ['all', n, t.m.all],
     ] as const
   ).filter(([k, x]) => x || k === 'ready' || k === which);
