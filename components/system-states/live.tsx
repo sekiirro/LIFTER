@@ -285,6 +285,22 @@ export function NobodyAnswers() {
 /* ---- pressed without a net */
 
 /**
+ * Marks the place where the page stands, so that the page steps out of sight before anything is painted. One function for
+ * good: a new one on every render would take the mark away and put it back. The mark goes only after the view has left,
+ * or the page would push the view aside while its way out is still being measured.
+ */
+function alongside(view: HTMLElement | null) {
+  const place = view?.parentElement;
+  if (!place) return;
+  place.setAttribute('data-nonet', '');
+  return () =>
+    queueMicrotask(() => {
+      if (!place.querySelector(':scope > .sy-nonet'))
+        place.removeAttribute('data-nonet');
+    });
+}
+
+/**
  * A link pressed while there is no net would end in the browser's own error page and take what was typed along. The page
  * stays as it is, out of sight, and the press is repeated once there is a way again. Links only: nothing is ever sent.
  */
@@ -354,7 +370,9 @@ export function NoNet({ children }: { children: ReactNode }) {
           {view}
         </dialog>
       ) : (
-        <div className="sy-nonet">{view}</div>
+        <div className="sy-nonet" ref={alongside}>
+          {view}
+        </div>
       )}
     </>
   );
