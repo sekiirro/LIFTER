@@ -11,7 +11,7 @@ const OTHER_GYM = '7c19edce-0357-4f7b-939d-3cd591cb4c5a';
 const OWNER = '87ead29a-4e7a-40f1-8d5e-940d4d593c8d';
 const PLATFORM_OWNER = '926bf3d6-d98e-4531-ac27-325aa4c04534';
 const KARIM = '575f6dac-3a6c-432b-9b98-4090711a6f41';
-const SALMA = '25260f05-901b-4d34-8082-71faa7b00f9a';
+const OMAR = 'd5d79724-9a68-4c82-8efe-603f8694a811';
 const YASMIN = '2bc0d8c9-180e-44ca-bb2b-49bb8d5c0218';
 type Tx = TransactionSql;
 type Row = {
@@ -294,7 +294,7 @@ describe('the coach’s check-ins and own work', () => {
       for (const [coach, why] of [
         [KARIM, 'No call was made'],
         [YASMIN, 'No call was made'],
-        [SALMA, null],
+        [OMAR, null],
       ] as const) {
         await as(tx, coach);
         expect((await open(tx, at.before)).row.rejected, coach).toBe(why);
