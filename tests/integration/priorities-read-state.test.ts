@@ -434,9 +434,14 @@ it('T004 keeps read-state storage private and recipient-scoped', async () => {
   const [fn] = await db`
     select p.prosecdef as definer, p.proconfig as config,
       has_function_privilege('anon',p.oid,'EXECUTE') as anon_exec,
-      has_function_privilege('authenticated',p.oid,'EXECUTE') as auth_exec
+      has_function_privilege('authenticated',p.oid,'EXECUTE') as auth_exec,
+      p.prosrc like '%read_priorities(%' as pages,
+      p.prosrc like '%wo_priorities_feed(p_workspace_id,actor%' as feed
     from pg_proc p where p.oid='public.set_priority_read_state(uuid,text,boolean)'::regprocedure`;
   expect(fn).toEqual({
+    /* One look at the feed, however far down the item stands (20270330034100). */
+    pages: false,
+    feed: true,
     definer: true,
     config: ['search_path=""'],
     anon_exec: false,
