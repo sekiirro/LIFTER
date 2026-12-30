@@ -110,10 +110,11 @@ export function open(
   ];
   const strip =
     way === 'strip' ? copy.querySelector<SVGElement>(HOLE.strip) : null;
-  const gone = GONE[way];
+  /* While the page is still being fetched, going in takes that long too. */
+  const gone = stay ? 1 : GONE[way];
   const at = (t: number) => {
     /* First everything that was here leaves, then the page shows. The two are never seen together. */
-    floor.style.opacity = String((1 - part(t, gone, 1)) ** 2.4);
+    if (!stay) floor.style.opacity = String((1 - part(t, gone, 1)) ** 2.4);
     if (!hole) return void (copy.style.opacity = String(1 - part(t, 0, gone)));
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.44))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
@@ -127,9 +128,9 @@ export function open(
   let began = 0;
   const step = (now: number) => {
     began ||= now;
-    const t = Math.min(stay ? gone : 1, (now - began) / MS[way]);
+    const t = Math.min(1, (now - began) / MS[way]);
     at(t);
-    if (t < (stay ? gone : 1)) return void requestAnimationFrame(step);
+    if (t < 1) return void requestAnimationFrame(step);
     if (!stay) frame.remove();
   };
   requestAnimationFrame(() => requestAnimationFrame(step));
