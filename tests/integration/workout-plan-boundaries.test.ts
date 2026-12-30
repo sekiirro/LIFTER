@@ -297,7 +297,7 @@ describe('a workout plan on its way to another client', () => {
     const [row] = await db<
       { v: WorkoutDocumentV1 }[]
     >`select app_private.workout_for_other_client(${db.json(document as never)}, '{karim}', ${c.wsA.id}) as v`;
-    /* Without the ids: one in a hundred runs, a random id holds "0100", the start of the phone number. */
+    /* Without the ids: now and then, a random id holds "0100", the start of the phone number. */
     expect(
       JSON.stringify(row!.v).replace(
         /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,

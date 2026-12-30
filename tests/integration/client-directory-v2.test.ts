@@ -979,7 +979,7 @@ describe('S91 staff directory projection', () => {
       },
     );
     expect(conflicts.error).toBeNull();
-    expect(conflicts.data).toMatchObject({
+    expect(conflicts.data, JSON.stringify(conflicts.data)).toMatchObject({
       status: 'ok',
       rows: [
         { row_number: 4, errors: ['packageVersionId:unavailable'] },

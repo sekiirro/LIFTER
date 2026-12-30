@@ -148,17 +148,16 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
       if (!planned) {
         const [first] = await tx`
           insert into public.form_assignments (workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
-            occurrence_key, client_deadline_at, policy_id, configured_by)
-          select workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
-            'initial:' || client_id::text, client_deadline_at, policy_id, configured_by
+            occurrence_key)
+          select workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot, 'initial:' || client_id::text
           from public.form_assignments where id = ${sent}::uuid returning id`;
         await tx`insert into app_private.form_submissions (workspace_id, assignment_id, revision, submitted_at)
           values (${GYM}::uuid, ${first!.id}::uuid, 1, now() - interval '5 hours')`;
         await tx`insert into app_private.form_submission_slas (workspace_id, assignment_id, rule_id, start_date, day_five_date, deadline_at)
-          values (${GYM}::uuid, ${first!.id}::uuid, 'test', current_date, current_date + 5, now() + interval '5 days')`;
+          values (${GYM}::uuid, ${first!.id}::uuid, 'cairo-d03-v1', current_date, current_date + 5, now() + interval '5 days')`;
       }
       await tx`insert into public.food_replacement_requests (workspace_id, client_id, plan_id, plan_version_id, item_id, request_text, requested_by)
-        select ${GYM}::uuid, ${unsent}::uuid, gen_random_uuid(), gen_random_uuid(), 'test', 'test', ${unsent}::uuid
+        select ${GYM}::uuid, ${unsent}::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid()::text, 'test', ${unsent}::uuid
         where not exists (select 1 from public.food_replacement_requests where workspace_id = ${GYM}::uuid and status = 'open')`;
       await tx`insert into public.form_answer_revisions
         select (jsonb_populate_record(null::public.form_answer_revisions, to_jsonb(r) || jsonb_build_object(
