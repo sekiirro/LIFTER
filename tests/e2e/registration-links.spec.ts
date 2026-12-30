@@ -546,7 +546,7 @@ test.describe('required local authenticated registration acceptance', () => {
         );
         expect([200, 404]).toContain(denied?.status());
         await expect(
-          page.getByRole('heading', { name: 'Page not found' }),
+          page.getByRole('heading', { name: 'There’s no page at this link' }),
         ).toBeVisible();
         expect(await page.content()).not.toContain(f.wsA.name);
         if (name === 'trainerB') {
@@ -661,7 +661,7 @@ test.describe('required local authenticated registration acceptance', () => {
         if (name === 'noProfile') {
           expect([200, 404]).toContain(response?.status());
           await expect(
-            page.getByRole('heading', { name: 'Page not found' }),
+            page.getByRole('heading', { name: 'There’s no page at this link' }),
           ).toBeVisible();
         } else {
           await expect(page.getByText(expected, { exact: true })).toBeVisible();

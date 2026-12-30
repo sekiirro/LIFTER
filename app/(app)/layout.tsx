@@ -33,7 +33,8 @@ import '../design/legacy-aliases.css';
 import styles from './staff-brand-scope.module.css';
 import { ReleaseHost } from '../../components/releases/ReleaseHost';
 import { Here } from '../../components/auth/Here';
-import { SignOutForm } from '../../components/auth/SignOutForm';
+import { NoGym, NoNet } from '../../components/system-states/live';
+import { loadSupportContact } from '../../lib/support/contact';
 
 export default async function StaffLayout({
   children,
@@ -41,34 +42,31 @@ export default async function StaffLayout({
   children: ReactNode;
 }) {
   const actor = await requireCachedActor();
-  children = <Here person={actor.userId}>{children}</Here>;
+  children = (
+    <Here person={actor.userId}>
+      <NoNet>{children}</NoNet>
+    </Here>
+  );
   const preferences = await cookies();
   const locale = parseLocale(preferences.get(LOCALE_COOKIE)?.value);
   const messages = getMessages(locale);
   if (
     (actor.role === 'workspace_owner' || actor.role === 'trainer') &&
-    actor.activeWorkspaceIds.length === 0 &&
-    (actor.suspendedWorkspaceIds?.length ?? 0) > 0
+    actor.activeWorkspaceIds.length === 0
   ) {
+    // No gym of theirs opens: every one is stopped, or none is connected. Asks nothing about the gyms themselves.
+    const client = await createSessionClient();
+    const [account, contact] = await Promise.all([
+      // Which account this is, in the reader's own words: names are shared only between people of an open gym.
+      client?.auth.getUser().catch(() => null),
+      loadSupportContact().catch(() => null),
+    ]);
     return (
-      <main
-        className="mx-auto grid min-h-screen max-w-2xl content-center gap-4 px-6 py-12"
-        lang={locale}
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      >
-        <h1 className="m-0 text-title-1 font-bold text-label">
-          {messages['workspace.suspended.title']}
-        </h1>
-        <p className="m-0 text-body text-label-secondary">
-          {messages['workspace.suspended.body']}
-        </p>
-        <SignOutForm
-          label={messages['auth.signOut']}
-          failureLabel={messages['states.error.description']}
-          pendingLabel={messages['button.loading']}
-          variant="secondary"
-        />
-      </main>
+      <NoGym
+        kind={actor.suspendedWorkspaceIds?.length ? 'suspended' : 'none'}
+        who={account?.data.user?.email}
+        contact={contact}
+      />
     );
   }
   if (actor.role === 'platform_owner') {

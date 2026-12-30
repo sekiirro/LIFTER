@@ -418,8 +418,11 @@ export async function pendingHttpAccess(
         });
         return;
       }
-      if (fn.proname === 'actor_suspended_workspaces') {
-        // This client-callable auth helper may reveal only the caller's empty
+      if (
+        fn.proname === 'actor_suspended_workspaces' ||
+        fn.proname === 'my_stopped_gyms'
+      ) {
+        // These client-callable auth helpers may reveal only the caller's empty
         // staff suspension set; pending clients are not staff actors.
         const result = await client.rpc(fn.proname);
         assert.equal(result.error, null, fn.proname);

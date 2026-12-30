@@ -30,6 +30,7 @@ vi.mock('../../components/money/LiveMoney', () => ({ LiveMoney: mock.live }));
 
 import ReportsPage from '../../app/(app)/(gated)/(finance)/reports/page';
 import PaymentPage from '../../app/(app)/(gated)/(finance)/payments/[subscriptionId]/page';
+import { stateWords } from '../../components/system-states/words';
 import { OwnerMoney } from '../../components/money/OwnerMoney';
 
 const own = '11111111-1111-4111-8111-111111111111';
@@ -87,7 +88,7 @@ describe('who gets a gym’s Money', () => {
       const html = renderToStaticMarkup(
         await ReportsPage({ searchParams: Promise.resolve({}) }),
       );
-      expect(html).toContain('You cannot view reports.');
+      expect(html).toContain(stateWords.ar.closed.title);
       expect(mock.rpc).not.toHaveBeenCalled();
     },
   );

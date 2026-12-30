@@ -333,9 +333,6 @@ export const ar = {
   'auth.workspace_suspended':
     'مساحة العمل موقوفة. دخول العملاء متوقف لحد ما ترجع تشتغل.',
   'auth.unavailable': 'الخدمة غير متاحة الآن. يرجى المحاولة مرة أخرى.',
-  'workspace.suspended.title': 'مساحة العمل موقوفة',
-  'workspace.suspended.body':
-    'الدخول لمساحة العمل متوقف مؤقتًا. تواصل مع مالك المنصة علشان يرجّع الدخول.',
   'auth.continue': 'متابعة',
   'auth.newPassword': 'كلمة السر الجديدة',
   'auth.confirmPassword': 'تأكيد كلمة السر',
@@ -1542,7 +1539,6 @@ export const ar = {
   'workforce.salary.currencyHint': 'مصر: EGP. دولي: EGP أو USD أو SAR.',
   'workforce.salary.saved': 'اتحفظ المرتب الأساسي.',
   'workforce.payroll.input.reasonRequired': 'اكتب السبب الأول.',
-  'workforce.payroll.review.denied': 'مش مسموح لك تشوف المرتبات.',
   'workforce.compensation.own.title': 'مرتبي',
   'workforce.compensation.own.basicSalary': 'المرتب الأساسي',
   'workforce.compensation.own.adjustments': 'مرتبك اتغيّر ليه',

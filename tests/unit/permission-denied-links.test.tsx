@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../app/(app)/actions', () => ({ signOut: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ back: () => undefined }),
   usePathname: () => '/',
@@ -12,10 +13,10 @@ vi.mock('next/navigation', () => ({
 import { PermissionDenied } from '../../components/shell/wo/states';
 
 describe('PermissionDenied (P14W route-specific copy)', () => {
-  it('keeps the generic Back/Home pair by default', () => {
+  it('leads Home by default, and offers no way back that may not exist', () => {
     const html = renderToStaticMarkup(createElement(PermissionDenied, {}));
     expect(html).toContain('href="/"');
-    expect(html).toContain('<button');
+    expect(html).not.toContain('<button');
   });
 
   it('renders route-specific title, body and next-step links instead of the default pair', () => {

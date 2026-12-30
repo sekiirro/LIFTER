@@ -1,11 +1,13 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CheckinsPanel,
   type CheckinsCopy,
 } from '../../components/client-record/CheckinsPanel';
 import type { CheckinRow } from '../../lib/client-record/shape';
+
+vi.mock('../../app/(app)/actions', () => ({ signOut: vi.fn() }));
 
 /** Each date on the Check-ins panel has one source field and is shown in Africa/Cairo. */
 
