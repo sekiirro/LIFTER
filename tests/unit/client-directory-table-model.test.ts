@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { accessEnd } from '../../lib/client-record/shape';
+import { expiryCard } from '../../lib/client-directory/expiry-card';
 import type { ClientDirectoryRow } from '../../lib/client-directory/directory-v2';
 import {
   DEFAULT_SORT,
@@ -247,5 +249,54 @@ describe('names and copy helpers', () => {
     expect(ar.active.title).toBe('اشتراك نشط');
     expect(ar.expiringSoon.title).toBe('الاشتراك قرب ينتهي');
     expect(ar.awaiting.body).toContain('نظام التغذية والتمرين');
+  });
+});
+
+describe('the card behind a client’s expiry', () => {
+  // Access is over at midnight in Cairo, when 1 January begins.
+  const over = '2026-12-31T22:00:00.000Z';
+  const say = (
+    lifecycleState: string,
+    now: string,
+    locale: 'en' | 'ar' = 'en',
+  ) => {
+    const r = row({ lifecycleState, effectiveExpiry: over });
+    return expiryCard(
+      r,
+      expiryState(r),
+      clientsTableCopy(locale),
+      locale,
+      (value) =>
+        value
+          ? new Date(value).toLocaleDateString('en-CA', {
+              timeZone: 'Africa/Cairo',
+            })
+          : '—',
+      now,
+    ).body;
+  };
+  it('gives the last day and the days left that the client’s file gives', () => {
+    const now = '2026-12-20T10:00:00Z';
+    expect(accessEnd(over, now)!.left).toBe(12);
+    expect(say('active', now)).toBe(
+      "The client's subscription has 12 days left. The last day is 2026-12-31.",
+    );
+    expect(say('expiring', '2026-12-30T21:00:00Z')).toContain(
+      'has 2 days left. The last day is 2026-12-31.',
+    );
+    expect(say('expiring', '2026-12-29T10:00:00Z', 'ar')).toContain(
+      'فاضل 3 أيام في اشتراك العميل، وآخر يوم 2026-12-31.',
+    );
+  });
+  it('says today on the last day and on the day after, then counts the days', () => {
+    expect(say('expiring', '2026-12-31T08:00:00Z')).toContain(
+      'Today, 2026-12-31, is the last day',
+    );
+    expect(say('expired', '2027-01-01T08:00:00Z')).toBe(
+      "The client's subscription expired today. The last day was 2026-12-31.",
+    );
+    expect(say('expired', '2027-01-08T08:00:00Z')).toBe(
+      "The client's subscription expired 7 days ago. The last day was 2026-12-31.",
+    );
   });
 });
