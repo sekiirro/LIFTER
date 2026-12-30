@@ -256,9 +256,25 @@ html:has(.dk-shell) {
   color: inherit;
   text-align: start;
 }
+/* The ring lies on the card's face, not under it, in the colour of the card's own words. In the fan it goes around
+   the strip that shows; the rest of the card is behind the next one. */
 .dk-card .dk-card-hit:focus-visible {
-  outline: 2.5px solid var(--on-tint);
-  outline-offset: -5px;
+  outline: none;
+}
+.dk-card-hit:focus-visible::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 4px;
+  border: 2.5px solid currentcolor;
+  border-radius: calc(var(--card-r) - 4px);
+  pointer-events: none;
+}
+.dk-sel[data-fan]
+  .dk-card:not([data-active])
+  .dk-card-hit:focus-visible::after {
+  inset-block-end: auto;
+  block-size: 42px;
 }
 .dk-card-txt {
   position: absolute;
@@ -278,6 +294,10 @@ html:has(.dk-shell) {
 /* Only where something shares the name's line. */
 .dk-sel[data-fan] .dk-card:not([data-active]) .dk-card-name {
   max-inline-size: calc(100% - 34px);
+}
+/* A number takes its own width from the name, so a long name never runs under it. */
+.dk-sel:is([data-fan], [data-open]) .dk-card .dk-card-name[data-beside] {
+  max-inline-size: calc(100% - max(38px, 20px + var(--n) * 7.6px));
 }
 .dk-card-line,
 .dk-card-foot {
@@ -1229,9 +1249,17 @@ html:has(.dk-shell) {
     background: var(--accent);
     color: var(--on-tint);
   }
+  /* The number starts where the icon ends. A long one shares the middle with it, clear of the next tab. */
   .dk-ph-tab-icon .dk-badge {
+    z-index: 1;
     inset-block-start: -5px;
-    inset-inline-end: -2px;
+    inset-inline: 37px auto;
+  }
+  .dk-ph-tab-icon[data-long] {
+    padding-inline-end: 24px;
+  }
+  .dk-ph-tab-icon[data-long] .dk-badge {
+    inset-inline-start: 25px;
   }
   .dk-ph-menu .dk-nav {
     margin: 0;

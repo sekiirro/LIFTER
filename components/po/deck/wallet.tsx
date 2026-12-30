@@ -29,12 +29,13 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import { fill } from '../../../lib/platform-owner/copy';
 import { useCompactViewport } from '../../shell/wo/hooks';
 import { initialsOf } from '../../shell/wo/types';
-import { clientsText, workspacesText, type DeckCopy } from './copy';
+import { clientsText, figure, workspacesText, type DeckCopy } from './copy';
 import { fold, platformPlace, type DeckWorkspace, type Waiting } from './core';
 import { useFarWorkspaces, WsTile } from './shared';
 import { skin } from './skin';
@@ -203,6 +204,8 @@ function CardFace({
       >
         <bdi
           className="dk-card-name"
+          data-beside={(n > 0 && !active) || undefined}
+          style={{ '--n': figure(n).length } as CSSProperties}
           data-long={
             shell.plan.whole || w.label.length <= LONG
               ? undefined
@@ -229,7 +232,7 @@ function CardFace({
         ) : compact && !open && active && shell.several ? (
           <ChevronUp size={20} />
         ) : compact && !open ? null : n ? (
-          <b>{n}</b>
+          <b>{figure(n)}</b>
         ) : null}
       </motion.span>
       {compact && !open ? null : (
@@ -1200,7 +1203,6 @@ export function Wallet({ shell }: { shell: Deck }) {
       role={open ? 'dialog' : 'region'}
       aria-modal={open || undefined}
       aria-label={open ? title : c.secWs}
-      data-tour={inHead ? undefined : plan.tours.scope}
       data-open={open || undefined}
       data-fan={fan || undefined}
       data-rail={rail || undefined}
@@ -1293,7 +1295,7 @@ export function Wallet({ shell }: { shell: Deck }) {
         <span id={status} role="status" className="sr-only">
           {q
             ? matches[0]
-              ? `${fill(c.results, { n: matches.length })}. ${fill(c.enterOpens, { name: matches[0].label })}`
+              ? `${fill(c.results, { n: figure(matches.length) })}. ${fill(c.enterOpens, { name: matches[0].label })}`
               : missing
             : ''}
         </span>
@@ -1333,6 +1335,7 @@ export function Wallet({ shell }: { shell: Deck }) {
             }
             data-off={(!plan.whole && !!w.status) || undefined}
             data-deck-card={w.id}
+            data-tour={active && !inHead ? plan.tours.scope : undefined}
             data-lift={(!open && (compact || !active)) || undefined}
             data-tip={
               !open && (active || pair) && rail && !compact
@@ -1394,6 +1397,7 @@ export function Wallet({ shell }: { shell: Deck }) {
         type="button"
         className="dk-pocket"
         data-pocket
+        data-tour={ws ? undefined : plan.tours.scope}
         data-lift
         data-tip={rail && !compact && !fan ? c.chooseWs : undefined}
         data-tip-key="W"
@@ -1436,11 +1440,11 @@ export function Wallet({ shell }: { shell: Deck }) {
             <div className="dk-sel-dir-head">
               <h2>
                 {q ? (
-                  fill(c.results, { n: matches.length })
+                  fill(c.results, { n: figure(matches.length) })
                 ) : (
                   <>
                     {c.directory}{' '}
-                    <span>{waiting ? matches.length : total}</span>
+                    <span>{figure(waiting ? matches.length : total)}</span>
                   </>
                 )}
               </h2>
@@ -1451,7 +1455,7 @@ export function Wallet({ shell }: { shell: Deck }) {
                   aria-pressed={waiting}
                   onClick={() => setWaiting((o) => !o)}
                 >
-                  {c.onlyWaiting} <span>{waitingCount}</span>
+                  {c.onlyWaiting} <span>{figure(waitingCount)}</span>
                 </button>
               ) : null}
             </div>

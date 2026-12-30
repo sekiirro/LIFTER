@@ -6,7 +6,7 @@
         "v": "8fc6716d",
         "h": { "en": 1826, "ar": 1837 },
         "en": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [12, 56, 264, 100],
           "wo-nav-home": [12, 160, 264, 32],
           "wo-nav-priority": [12, 192, 264, 32],
           "wo-nav-clients": [12, 224, 264, 32],
@@ -34,7 +34,7 @@
           "wo-home-packages": [320, 1367, 524, 383]
         },
         "ar": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [1004, 56, 264, 100],
           "wo-nav-home": [1004, 160, 264, 32],
           "wo-nav-priority": [1004, 192, 264, 32],
           "wo-nav-clients": [1004, 224, 264, 32],
@@ -129,7 +129,7 @@
         "v": "224f2863",
         "h": { "en": 1371, "ar": 1596 },
         "en": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [12, 56, 264, 100],
           "wo-nav-home": [12, 160, 264, 32],
           "wo-nav-priority": [12, 192, 264, 32],
           "wo-nav-clients": [12, 224, 264, 32],
@@ -154,7 +154,7 @@
           "wo-clients-table": [320, 210, 928, 997]
         },
         "ar": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [1004, 56, 264, 100],
           "wo-nav-home": [1004, 160, 264, 32],
           "wo-nav-priority": [1004, 192, 264, 32],
           "wo-nav-clients": [1004, 224, 264, 32],
@@ -240,7 +240,7 @@
         "v": "aee203ec",
         "h": { "en": 1260, "ar": 1284 },
         "en": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [12, 56, 264, 100],
           "wo-nav-home": [12, 160, 264, 32],
           "wo-nav-priority": [12, 192, 264, 32],
           "wo-nav-clients": [12, 224, 264, 32],
@@ -265,7 +265,7 @@
           "wo-payments-filter": [320, 436, 928, 46]
         },
         "ar": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [989, 56, 264, 100],
           "wo-nav-home": [1004, 160, 264, 32],
           "wo-nav-priority": [1004, 192, 264, 32],
           "wo-nav-clients": [1004, 224, 264, 32],
@@ -351,7 +351,7 @@
         "v": "8bceabcf",
         "h": { "en": 1578, "ar": 1600 },
         "en": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [12, 56, 264, 100],
           "wo-nav-home": [12, 160, 264, 32],
           "wo-nav-priority": [12, 192, 264, 32],
           "wo-nav-clients": [12, 224, 264, 32],
@@ -376,7 +376,7 @@
           "wo-reports-table": [320, 1020, 928, 518]
         },
         "ar": {
-          "wo-workspace": [0, 0, 1280, 1000],
+          "wo-workspace": [989, 56, 264, 100],
           "wo-nav-home": [1004, 160, 264, 32],
           "wo-nav-priority": [1004, 192, 264, 32],
           "wo-nav-clients": [1004, 224, 264, 32],

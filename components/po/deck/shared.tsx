@@ -58,6 +58,7 @@ import {
   type Place,
   type Result,
 } from './core';
+import { figure } from './copy';
 import { skin } from './skin';
 import { changeTheme } from './ThemeToggle';
 import type { Deck } from './useDeck';
@@ -390,25 +391,15 @@ export function CommandPanel({
   const flat = sections.flatMap((s) => s.results);
   const current = Math.min(at, Math.max(0, flat.length - 1));
   useEffect(() => input.current?.focus(), []);
-  /* One highlight that moves, and one surface: it lands as a bar, unfolds to its suggestions, then keeps
-     fitting its answers. Sizes are read once the dialog is on screen, and again whenever the content changes. */
+  /* One highlight that moves, on a surface that is as tall as its answers from its first picture on. Rows are read
+     once the dialog is on screen, and again whenever the content changes. */
   const list = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const foot = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<'opening' | 'open' | 'typed'>('opening');
+  const [typedOnce, setTypedOnce] = useState(false);
   const [mark, setMark] = useState<{ y: number; h: number; still: boolean }>();
-  const [size, setSize] = useState({ tall: 0, less: false });
   const lastQ = useRef(q);
   const measure = useCallback(() => {
-    const need = inner.current?.offsetHeight;
-    if (!need || !body.current || !list.current) return;
-    const most = parseFloat(getComputedStyle(body.current).maxHeight);
-    const under = foot.current?.offsetHeight ?? 0;
-    const tall = Math.min(need + under, most || Infinity);
-    setSize((old) =>
-      old.tall === tall ? old : { tall, less: tall < old.tall },
-    );
+    if (!inner.current?.offsetHeight || !list.current) return;
     const row = document.getElementById(`${id}-${current}`);
     const typed = lastQ.current !== q;
     lastQ.current = q;
@@ -418,14 +409,14 @@ export function CommandPanel({
     setMark((old) =>
       old && old.y === y && old.h === h ? old : { y, h, still: !old || typed },
     );
-    /* Scrolled against the size it is heading for, so arrows work while it is still unfolding. */
-    const view = most ? tall - under : list.current.clientHeight;
+    const view = list.current.clientHeight;
     const at = list.current.scrollTop;
     if (typed || !current) list.current.scrollTop = 0;
     else if (y - 40 < at) list.current.scrollTop = y - 40;
     else if (y + h + 8 > at + view) list.current.scrollTop = y + h + 8 - view;
   }, [id, current, q]);
   useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read from the laid-out rows, before they are painted
     measure();
     const seen = new ResizeObserver(measure);
     if (inner.current) seen.observe(inner.current);
@@ -435,13 +426,6 @@ export function CommandPanel({
       window.removeEventListener('resize', measure);
     };
   }, [measure, sections]);
-  useEffect(() => {
-    const done = window.setTimeout(
-      () => setStage((s) => (s === 'opening' ? 'open' : s)),
-      640,
-    );
-    return () => window.clearTimeout(done);
-  }, []);
 
   const run = (r: Result | undefined) => {
     if (!r) return;
@@ -504,11 +488,7 @@ export function CommandPanel({
     do: c.secDo,
   };
   return (
-    <div
-      className="dk-cmd"
-      data-fresh={stage === 'opening' || undefined}
-      data-typed={stage === 'typed' || undefined}
-    >
+    <div className="dk-cmd" data-typed={typedOnce || undefined}>
       <div className="dk-cmd-field">
         <Search size={20} aria-hidden />
         <span className="dk-cmd-ghosted">
@@ -529,7 +509,7 @@ export function CommandPanel({
             onChange={(e) => {
               setQ(e.target.value);
               setAt(0);
-              setStage('typed');
+              setTypedOnce(true);
             }}
           />
           {ghost ? (
@@ -560,12 +540,7 @@ export function CommandPanel({
             ? `${fill(c.results, { n: flat.length })}${far.failed ? `. ${c.searchFailed}` : ''}`
             : ''}
       </span>
-      <div
-        ref={body}
-        className="dk-cmd-body"
-        data-less={size.less || undefined}
-        style={{ blockSize: size.tall }}
-      >
+      <div className="dk-cmd-body">
         <div
           ref={list}
           className="dk-cmd-list"
@@ -697,7 +672,7 @@ export function CommandPanel({
           </div>
         </div>
         {flat.length ? (
-          <div ref={foot} className="dk-cmd-foot" aria-hidden>
+          <div className="dk-cmd-foot" aria-hidden>
             <span>
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd> {c.move}
@@ -1145,7 +1120,9 @@ export function WorkspaceList({
                 <WsTile w={w} size={32} />
                 <bdi className="dk-wsrow-name">{w.label}</bdi>
                 {n ? (
-                  <span className="dk-wsrow-n">{fill(c.waiting, { n })}</span>
+                  <span className="dk-wsrow-n">
+                    {fill(c.waiting, { n: figure(n) })}
+                  </span>
                 ) : null}
                 {ws?.id === w.id ? <Check size={18} aria-hidden /> : null}
               </button>
@@ -1180,7 +1157,7 @@ export function WorkspaceList({
             <Layers size={18} />
           </span>
           {total
-            ? fill(c.seeAll, { n: total })
+            ? fill(c.seeAll, { n: figure(total) })
             : shell.unreadable
               ? c.wsFailed
               : c.noWsYet}
