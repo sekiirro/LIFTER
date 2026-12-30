@@ -70,7 +70,6 @@ export const Team = memo(function Team({
                 type="button"
                 className="hm-coach"
                 aria-pressed={lit}
-                aria-label={`${t.open(c.name)}. ${c.waiting ? `${t.things(c.waiting)}. ${t.oldestIs(d!)}` : t.clear}`}
                 onClick={() => onChoose(c.id)}
               >
                 {lit ? (
@@ -98,7 +97,14 @@ export const Team = memo(function Team({
                   <i />
                   <i data-lit={lit || undefined} />
                 </span>
-                <strong>{d === null ? '' : d ? t.days(d) : t.today}</strong>
+                <strong>
+                  {d === null ? null : (
+                    <>
+                      <span className="hm-sr">{t.longest}: </span>
+                      {d ? t.days(d) : t.today}
+                    </>
+                  )}
+                </strong>
               </button>
             </li>
           );

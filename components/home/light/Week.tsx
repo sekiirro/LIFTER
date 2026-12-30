@@ -71,7 +71,6 @@ export const Week = memo(function Week({
                 key={d.day}
                 type="button"
                 aria-pressed={d === on}
-                aria-label={`${say.long(d.day)}: ${t.subs(d.count)}${d.urgent ? `. ${t.hot}` : ''}`}
                 data-hot={d.urgent || undefined}
                 style={{ gridColumn: k + 1 }}
                 onClick={() => onChoose(d.day)}
@@ -84,7 +83,12 @@ export const Week = memo(function Week({
                   <i />
                   <i data-lit={d === on || undefined} />
                 </span>
-                <small dir="auto">{d.left ? say.short(d.day) : t.today}</small>
+                <small dir="auto">
+                  {d.left ? say.short(d.day) : t.today}
+                  <span className="hm-sr">
+                    {`. ${say.long(d.day)}: ${t.subs(d.count)}${d.urgent ? `. ${t.hot}` : ''}`}
+                  </span>
+                </small>
               </button>
             ))}
           </div>

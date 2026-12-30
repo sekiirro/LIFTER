@@ -12,7 +12,14 @@ import { WsTile } from '../../deck/shared';
 import { All } from '../All';
 import { Board, type Answer, type Place } from '../Board';
 import { copyOf, words } from '../copy';
-import { lookOf, waitingOf, type Kind, type Ledger, type Out } from '../model';
+import {
+  lookOf,
+  settledOf,
+  waitingOf,
+  type Kind,
+  type Ledger,
+  type Out,
+} from '../model';
 import { Failed, Loading } from '../Waiting';
 import {
   OUT,
@@ -156,6 +163,10 @@ export function SampleBoard({
             ),
           }));
           return taken ? 'taken' : 'done';
+        }}
+        look={async (id, v) => {
+          await wait(500);
+          return settledOf(book, id, v);
         }}
         prepare={() => prepare(ws.id)}
         next={(() => {

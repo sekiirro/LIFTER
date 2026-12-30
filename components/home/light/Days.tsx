@@ -44,7 +44,6 @@ function Near({
       type="button"
       data-day={keys || undefined}
       aria-pressed={iso === value}
-      aria-label={say.long(iso)}
       onClick={() => onPick(iso)}
     >
       <b>{k === 0 ? t.today : k === 1 ? t.yesterday : say.weekday(iso)}</b>
@@ -109,11 +108,7 @@ export function Days({
         label={label}
         className="hm-pop"
         trigger={
-          <button
-            type="button"
-            aria-pressed={!!far}
-            aria-label={far ? say.long(far) : t.other}
-          >
+          <button type="button" aria-pressed={!!far}>
             {far ? (
               <>
                 <b>{say.weekday(far)}</b>
@@ -166,10 +161,7 @@ export function DayKey({
         label={`${label} ${about}`}
         className="hm-pop"
         trigger={
-          <button
-            type="button"
-            aria-label={`${about}. ${value ? say.long(value) : t.pickDay}`}
-          >
+          <button type="button">
             <CalendarDays size={17} strokeWidth={2.2} aria-hidden />
             {value ? (
               <span key={value}>
@@ -183,6 +175,7 @@ export function DayKey({
             ) : (
               <span>{t.pickDay}</span>
             )}
+            <span className="hm-sr">. {about}</span>
           </button>
         }
       >

@@ -72,6 +72,11 @@ export const Head = memo(function Head({
   );
 });
 
+/** Where the figure leads, for whoever hears it. The words on it stay its name, so it can be called by them. */
+const Leads = ({ children }: { children: string }) => (
+  <span className="hm-sr">. {children}</span>
+);
+
 const Yours = memo(function Yours({
   you,
   missing,
@@ -103,11 +108,10 @@ const Yours = memo(function Yours({
       type="button"
       className="hm-fig"
       data-zero={!n || undefined}
-      aria-label={`${t.yours}: ${n ?? t.unknown}. ${say}. ${t.goYours}`}
       aria-disabled={!n || undefined}
       onClick={() => n && goTo('queue', '[data-stand]')}
     >
-      <strong>{n === null ? '…' : <Roll n={n} />}</strong>
+      <strong>{n === null ? <i aria-hidden>…</i> : <Roll n={n} />}</strong>
       <span>
         <b>{t.yours}</b>
         <small>
@@ -119,6 +123,7 @@ const Yours = memo(function Yours({
                 </span>
               ))
             : say}
+          <Leads>{t.goYours}</Leads>
         </small>
       </span>
     </button>
@@ -141,14 +146,16 @@ const Theirs = memo(function Theirs({ team }: Pick<Day, 'team'>) {
       type="button"
       className="hm-fig"
       data-zero={!n || undefined}
-      aria-label={`${t.team}: ${n ?? t.unknown}. ${say}. ${t.goTeam}`}
       aria-disabled={!n || undefined}
       onClick={() => n && goTo('team', '[aria-pressed=true]')}
     >
-      <strong>{n === null ? '…' : <Roll n={n} />}</strong>
+      <strong>{n === null ? <i aria-hidden>…</i> : <Roll n={n} />}</strong>
       <span>
         <b>{t.team}</b>
-        <small>{say}</small>
+        <small>
+          {say}
+          <Leads>{t.goTeam}</Leads>
+        </small>
       </span>
       {/* The face of the longest wait, because the words name them. */}
       {worst && n ? <Face key={worst.id} c={worst} /> : null}
