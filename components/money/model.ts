@@ -86,7 +86,7 @@ export type Plan = {
   packName: string;
   /** What this purchase or renewal was sold as, where that is another package. */
   termName?: string;
-  /** Another term than the present one: what they paid in the present one, less what went back. */
+  /** What they paid for the term that runs today, less what went back, whichever term is open here. */
   had?: Minor;
   cur?: string;
   from: string;

@@ -242,7 +242,8 @@ export function UpgradeView({
                 <dd dir="ltr">{whole(o.price)}</dd>
               </div>
               <div>
-                <dt>{t.upCredit}</dt>
+                {/* After a renewal only the first purchase counts: the server's rule, another sum than what they paid for this package. */}
+                <dt>{o.price - o.add === paid ? t.upCredit : t.upCounts}</dt>
                 <dd dir="ltr">−{whole(o.price - o.add)}</dd>
               </div>
               <div data-total>

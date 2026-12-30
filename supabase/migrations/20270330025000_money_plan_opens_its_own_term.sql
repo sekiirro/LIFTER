@@ -1,6 +1,7 @@
--- A client's plan on the Money pages, two repairs found in the review of wo-final-1:
+-- A client's plan on the Money pages, three repairs found in the review of wo-final-1:
 -- 1. An upgrade, or money returned from one, opened the client's last term instead of the one it was added to.
 -- 2. Every term carried the name of the package they are on today. `term` is what it was sold as.
+-- 3. The upgrade window counted the renewal that was paid ahead as what they paid for today's package. `had` is that sum.
 -- And the list of received payments says what came in another currency and has no rate yet (`paid_waiting`).
 -- Both functions keep their arguments, rights and every key they had; nothing stored changes.
 
@@ -23,7 +24,7 @@ create or replace function public.wo_money_plan(p_workspace uuid, p_id uuid)
 returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
 declare
   today date := (statement_timestamp() at time zone 'Africa/Cairo')::date;
-  sub uuid; ob uuid; up uuid; the_plan uuid; now_plan uuid; had bigint; s public.subscriptions%rowtype; c public.clients%rowtype; state jsonb; steps jsonb; ups jsonb;
+  sub uuid; ob uuid; up uuid; the_plan uuid; now_plan uuid; running uuid; had bigint; s public.subscriptions%rowtype; c public.clients%rowtype; state jsonb; steps jsonb; ups jsonb;
 begin
   if not app_private.wo_money_allowed(p_workspace) then raise exception 'not_permitted' using errcode = '42501'; end if;
   select i.subscription_id, i.id into sub, ob from public.subscription_installments i where i.workspace_id = p_workspace and i.id = p_id;
@@ -54,17 +55,20 @@ begin
     into ups from public.subscription_upgrades u join public.package_versions v on v.workspace_id = u.workspace_id and v.id = u.package_version_id
     where u.workspace_id = p_workspace and u.subscription_id = sub
       and u.id in (select t.id from app_private.wo_money_upgrade_terms(p_workspace, sub) t where t.plan is not distinct from the_plan);
-  -- Another term than the present one is open: what counts towards an upgrade is what was paid in the present one.
-  if the_plan is distinct from now_plan then
-    select coalesce((select sum(e.amount_minor + coalesce((select sum(a.amount_minor) from public.refund_allocation_events a
-          where a.workspace_id = p_workspace and a.source_collection_event_id = e.id), 0))
-        from app_private.po_plan_steps(array[sub]) x join public.payment_events e on e.workspace_id = p_workspace and e.id = x.tail_id
-        where x.plan = now_plan and x.paid), 0)
-      + coalesce((select sum(u.additional_payment_minor + coalesce((select sum(a.amount_minor) from public.refund_allocation_events a
-          where a.workspace_id = p_workspace and a.source_upgrade_id = u.id), 0))
-        from public.subscription_upgrades u join app_private.wo_money_upgrade_terms(p_workspace, sub) t on t.id = u.id
-        where u.workspace_id = p_workspace and t.plan = now_plan), 0) into had;
-  end if;
+  -- What they paid for the term that runs today, less what went back: a renewal paid ahead has not begun. The same rule as app_private.renewed_term_money.
+  -- It is what the client has, not what an upgrade credits: after a renewal that is the first purchase alone (013 FR-038), and the offers say it.
+  running := coalesce((select r.id from public.subscription_renewals r where r.workspace_id = p_workspace and r.subscription_id = sub
+      and coalesce((select d.service_start_date from public.subscription_renewal_date_revisions d where d.workspace_id = r.workspace_id
+        and d.subscription_id = r.subscription_id and d.renewal_id = r.id order by d.revision desc limit 1), r.service_start_date) <= today
+    order by r.expected_revision desc, r.recorded_at desc limit 1), sub);
+  select coalesce((select sum(e.amount_minor + coalesce((select sum(a.amount_minor) from public.refund_allocation_events a
+        where a.workspace_id = p_workspace and a.source_collection_event_id = e.id), 0))
+      from app_private.po_plan_steps(array[sub]) x join public.payment_events e on e.workspace_id = p_workspace and e.id = x.tail_id
+      where x.plan = running and x.paid), 0)
+    + coalesce((select sum(u.additional_payment_minor + coalesce((select sum(a.amount_minor) from public.refund_allocation_events a
+        where a.workspace_id = p_workspace and a.source_upgrade_id = u.id), 0))
+      from public.subscription_upgrades u join app_private.wo_money_upgrade_terms(p_workspace, sub) t on t.id = u.id
+      where u.workspace_id = p_workspace and t.plan = running), 0) into had;
   state := app_private.f13_project_entitlement(p_workspace, sub, today);
   return jsonb_strip_nulls(jsonb_build_object('status', 'ok', 'today', today, 'sub', sub, 'client_id', c.id,
     'client', coalesce(nullif(btrim(c.name), ''), c.client_code), 'username', c.username_normalized,

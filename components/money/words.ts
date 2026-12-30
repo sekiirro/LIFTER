@@ -173,6 +173,7 @@ const ar = {
   upFree: 'من غير فرق',
   upPrice: 'سعر الباقة',
   upCredit: 'اللي دفعه قبل كده',
+  upCounts: 'اللي بيتحسب له',
   upUntil: (d: string) => `والاشتراك يبقى لحد ${d}`,
   upOnceBegun: (n: number) =>
     `والاشتراك ${count(n, 'يوم واحد', 'يومين', 'أيام', 'يوم')} من أول ما يبدأ`,
@@ -389,6 +390,7 @@ const en: typeof ar = {
   upFree: 'Nothing to add',
   upPrice: 'Package price',
   upCredit: 'Already paid',
+  upCounts: 'Counted towards it',
   upUntil: (d) => `Subscription then runs until ${d}`,
   upOnceBegun: (n) => `Subscription then runs ${n} days from its start`,
   upPick: 'Choose a package first',
