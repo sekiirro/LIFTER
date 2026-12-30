@@ -21,7 +21,6 @@ export const s92RecordEn = {
   's92.rec.f.expiry': 'Expires',
   's92.rec.f.trainer': 'Trainer',
   's92.rec.f.goal': 'Goal type',
-  's92.rec.f.code': 'Client code',
   's92.rec.f.joined': 'Joined',
   's92.rec.none': 'Not set',
   's92.rec.daysLeft': '{n} days left',

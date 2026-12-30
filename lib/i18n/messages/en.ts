@@ -18,7 +18,6 @@ import { s93SettingsEn } from './s93-settings.en';
 import { s93P19wEn } from './s93-p19w.en';
 import { s93P20wEn } from './s93-p20w.en';
 import { s93RevEn } from './s93-rev.en';
-import { s100RevEn } from './s100-rev.en';
 import { s93FoodEn } from './s93-food.en';
 import { s93ExEn } from './s93-exercise.en';
 import { s93LbEn } from './s93-lb.en';
@@ -1769,7 +1768,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...s93P19wEn,
   ...s93P20wEn,
   ...s93RevEn,
-  ...s100RevEn,
   ...s93FoodEn,
   ...s93ExEn,
   ...s93LbEn,

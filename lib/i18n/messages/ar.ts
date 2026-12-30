@@ -18,7 +18,6 @@ import { s93SettingsAr } from './s93-settings.ar';
 import { s93P19wAr } from './s93-p19w.ar';
 import { s93P20wAr } from './s93-p20w.ar';
 import { s93RevAr } from './s93-rev.ar';
-import { s100RevAr } from './s100-rev.ar';
 import { s93FoodAr } from './s93-food.ar';
 import { s93ExAr } from './s93-exercise.ar';
 import { s93LbAr } from './s93-lb.ar';
@@ -1715,7 +1714,6 @@ export const ar = {
   ...s93P19wAr,
   ...s93P20wAr,
   ...s93RevAr,
-  ...s100RevAr,
   ...s93FoodAr,
   ...s93ExAr,
   ...s93LbAr,

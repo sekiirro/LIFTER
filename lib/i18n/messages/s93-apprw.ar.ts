@@ -10,25 +10,7 @@ export const s93ApprwAr = {
   's93.apw.kbd.enter': 'إدخال',
   's93.apw.row.open': 'افتح {name}',
   's93.apw.back': 'ارجع للموافقات',
-  's93.apw.decision.pending': 'وافق على التسجيل ده',
-  's93.apw.decision.pendingBody':
-    'أكّد إنك استلمت أول دفعة وإمتى وصلت. الموافقة بتعمل الاشتراك من الشروط اللي اتصدرت.',
-  's93.apw.decision.rejected': 'التسجيل ده اترفض',
-  's93.apw.decision.rejectedStaff':
-    'العميل مش هيدخل. تقدر تراجع القرار، وهيفضل مرفوض لحد ما توافق عليه.',
-  's93.apw.decision.reconsider': 'راجع القرار',
-  's93.apw.decision.keepRejected': 'سيبه مرفوض',
-  's93.apw.decision.approved': 'التسجيل ده اتوافق عليه',
-  's93.apw.decision.approvedBody':
-    'أول دفعة اتسجلت. الأقساط الجاية بتتسجل تحت بعد ما الخطط تتسلّم.',
-  's93.apw.decision.approvedSuccess': 'اتوافق على التسجيل وأول دفعة اتسجلت.',
-  's93.apw.paymentContext.unavailable':
-    'معرفناش نحمّل سجل الدفعات دلوقتي. حدّث الصفحة وجرّب تاني.',
-  's93.apw.paymentContext.retry': 'حدّث الصفحة',
-  's93.apw.firstPayment': 'أول دفعة، مطلوبة دلوقتي',
   's93.apw.details': 'التفاصيل',
-  's93.apw.schedule': 'جدول الدفعات',
-  's93.apw.schedule.body': 'مبالغ وتواريخ الأقساط ثابتة حسب شروط الباقة.',
   's93.apw.step.dueAtApproval': 'بتتحصّل لما توافق',
   's93.apw.step.dueAfter': 'بعد {n} يوم من التفعيل',
   's93.apw.step.dueAfterOne': 'بعد يوم من التفعيل',

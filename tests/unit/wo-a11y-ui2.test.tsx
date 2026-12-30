@@ -203,18 +203,6 @@ describe('structural contracts', () => {
 
 /* ---------- D02-005 / F01-003 / F02-*: token contrast ---------- */
 describe('text token contrast (WCAG 1.4.3)', () => {
-  it('app --text3 passes on revenue radio surfaces in both themes', () => {
-    const m = /--text3: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/i.exec(
-      read('app/globals.css'),
-    )!;
-    expect(
-      contrastRatio(m[1] as `#${string}`, '#f1f1f1'),
-    ).toBeGreaterThanOrEqual(4.5);
-    expect(
-      contrastRatio(m[2] as `#${string}`, '#2e2e32'),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-
   it('registration-links amber badge and neutral badge pass on their 9% tint', () => {
     const css = read('components/registration-links/links.module.css');
     const amber = /--amber: light-dark\((#[0-9a-f]{6})/i.exec(

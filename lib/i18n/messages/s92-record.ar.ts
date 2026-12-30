@@ -21,7 +21,6 @@ export const s92RecordAr = {
   's92.rec.f.expiry': 'بينتهي',
   's92.rec.f.trainer': 'المدرب',
   's92.rec.f.goal': 'نوع الهدف',
-  's92.rec.f.code': 'كود العميل',
   's92.rec.f.joined': 'تاريخ الانضمام',
   's92.rec.none': 'مش محدد',
   's92.rec.daysLeft': 'فاضل {n} يوم',
