@@ -114,7 +114,9 @@ export function open(
   const gone = stay ? 1 : GONE[way];
   const at = (t: number) => {
     /* First everything that was here leaves, then the page shows. The two are never seen together. */
-    if (!stay) floor.style.opacity = String((1 - part(t, gone, 1)) ** 2.4);
+    /* It begins well visible, so that no empty moment stands between the two. */
+    if (!stay && t >= gone)
+      floor.style.opacity = String(0.65 * (1 - part(t, gone, 1)) ** 2);
     if (!hole) return void (copy.style.opacity = String(1 - part(t, 0, gone)));
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.44))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
