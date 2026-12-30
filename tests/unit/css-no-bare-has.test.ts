@@ -24,9 +24,6 @@ function bareHas(css: string): string[] {
   return found;
 }
 
-/** Repaired by B-list in the same round (W04-18); take the line out then. */
-const WAITING = ['components/shell/page-content.css'];
-
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = `${dir}/${entry.name}`;
@@ -48,7 +45,6 @@ describe('no style asks :has() of every element', () => {
     expect(
       all.filter(
         (path) =>
-          !WAITING.includes(path) &&
           bareHas(readFileSync(join(process.cwd(), path), 'utf8')).length,
       ),
     ).toEqual([]);
