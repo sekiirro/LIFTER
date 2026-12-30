@@ -250,7 +250,7 @@ const en = {
     getSigns: 'Download the sign-ins',
     signsWhy:
       'Once you leave this page, the passwords aren’t shown again. Keep the file safe.',
-    gotSigns: 'Downloaded',
+    gotSigns: 'Sent to your downloads',
     refused: (n: number) =>
       n === 1
         ? '1 wasn’t accepted by the server'
@@ -511,7 +511,7 @@ const ar: Words = {
     getSigns: 'نزّل بيانات الدخول',
     signsWhy:
       'لو سبت الصفحة، كلمات السر مش هتظهر تاني. خلّي الملف في مكان أمان.',
-    gotSigns: 'اتنزّلت',
+    gotSigns: 'الملف في التنزيلات',
     refused: (n: number) =>
       n === 1 ? 'واحد ما اتقبلش من السيرفر' : `${n} ما اتقبلوش من السيرفر`,
     asking: 'بنتأكد مين اتحفظ',
