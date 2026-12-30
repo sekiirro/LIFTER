@@ -378,9 +378,8 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     const db = sql();
     const query = `?workspace=${encodeURIComponent(f.wsA.id)}`;
     try {
-      // The WO reads the full board through staff_workspace_leaderboard_read; revoke both reads.
-      await db`revoke execute on function public.workspace_leaderboard_read(uuid) from authenticated`;
-      await db`revoke execute on function public.staff_workspace_leaderboard_read(uuid) from authenticated`;
+      // The gym's owner reads one month at a time.
+      await db`revoke execute on function public.wo_leaderboard_month(uuid, text, integer, integer) from authenticated`;
       await forEachVariant(page, f.woA.client, async (variant) => {
         const words = stateWords[variant.locale].failed;
         await page.goto(`/workspace-leaderboard${query}`);
@@ -418,8 +417,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
         await capture(page, 'staff-leaderboard-error', variant);
       });
     } finally {
-      await db`grant execute on function public.workspace_leaderboard_read(uuid) to authenticated`;
-      await db`grant execute on function public.staff_workspace_leaderboard_read(uuid) to authenticated`;
+      await db`grant execute on function public.wo_leaderboard_month(uuid, text, integer, integer) to authenticated`;
       await db.end();
     }
   });

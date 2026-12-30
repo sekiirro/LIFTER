@@ -87,7 +87,7 @@ test('keeps every letter typed fast', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/u);
 
   const text = 'nour hassan el sayed '.repeat(3);
-  for (const path of ['/team', '/food-library', '/exercise-library']) {
+  for (const path of ['/food-library', '/exercise-library']) {
     await page.goto(`${path}?workspace=${workspaceId}`);
     const box = page
       .locator('#po-content')

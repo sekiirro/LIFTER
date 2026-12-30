@@ -182,7 +182,7 @@ test('a day under 800 kcal cannot be published', async ({
     'Stops publishing',
   );
   await expect(
-    dialog.getByText('The plan cannot be sent while a critical warning'),
+    dialog.getByText('The plan cannot be sent while a day is under 800 kcal'),
   ).toBeVisible();
   await expect(dialog.getByRole('checkbox')).toHaveCount(0);
   await expect(

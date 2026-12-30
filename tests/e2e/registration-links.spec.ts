@@ -374,7 +374,7 @@ test.describe('required local authenticated registration acceptance', () => {
     await expect(page.locator('[data-tour="sales-links-list"]')).toHaveCount(0);
   });
   for (const locale of ['ar', 'en'] as const)
-    for (const role of ['woA', 'salesA'] as const)
+    for (const role of ['salesA'] as const)
       test(`${locale} ${role}: exact terms, keyboard, schedule, copy-only, scope and themes`, async ({
         page,
         context,
@@ -744,7 +744,7 @@ test.describe('required local authenticated registration acceptance', () => {
     });
     const page = await context.newPage();
     try {
-      await signIn(context, f.woA);
+      await signIn(context, f.salesA);
       await context.addCookies([
         { name: LOCALE_COOKIE, value: 'en', url: origin },
         { name: THEME_COOKIE, value: 'dark', url: origin },
@@ -909,13 +909,18 @@ test.describe('required local authenticated registration acceptance', () => {
       page.getByLabel('Registration URL', { exact: true }),
     ).toHaveCount(0);
   });
-  for (const locale of ['ar', 'en'] as const)
-    test(`${locale} po: the platform owner's own page makes a link, shows it once and keeps to one workspace`, async ({
+  for (const [locale, who] of [
+    ['ar', 'po'],
+    ['en', 'po'],
+    ['ar', 'woA'],
+    ['en', 'woA'],
+  ] as const)
+    test(`${locale} ${who}: the owners' page makes a link, shows it once and keeps to one workspace`, async ({
       page,
       context,
     }) => {
       test.setTimeout(90_000);
-      await signIn(context, f.po);
+      await signIn(context, f[who]);
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       await context.addCookies([
         { name: LOCALE_COOKIE, value: locale, url: origin },
@@ -944,7 +949,9 @@ test.describe('required local authenticated registration acceptance', () => {
       expect(await violations(page)).toEqual([]);
 
       // Another workspace, and a fresh look at this one: the address is gone for good.
-      for (const workspace of [f.wsB.id, f.wsA.id]) {
+      for (const workspace of who === 'po'
+        ? [f.wsB.id, f.wsA.id]
+        : [f.wsA.id]) {
         await page.goto(`/registration-links?workspace=${workspace}`);
         await expect(
           page.getByRole('heading', { level: 1, name: t.title, exact: true }),
@@ -970,7 +977,7 @@ test.describe('required local authenticated registration acceptance', () => {
     page,
     context,
   }) => {
-    await signIn(context, f.woA);
+    await signIn(context, f.salesA);
     await context.addCookies([
       { name: LOCALE_COOKIE, value: 'en', url: origin },
     ]);
@@ -1030,7 +1037,7 @@ test.describe('required local authenticated registration acceptance', () => {
       page.getByText(getMessages('en')['s93.rl.noPackages']),
     ).toBeVisible();
     await page.keyboard.press('Escape');
-    await signIn(context, f.woA);
+    await signIn(context, f.salesA);
     await page.goto('/registration-links?workspace=' + f.wsA.id);
     await page
       .locator('main header')

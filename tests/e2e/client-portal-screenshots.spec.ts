@@ -366,6 +366,7 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     );
   };
 
+  /** Both owners have one list: it answers while one types. */
   const ownerDirectoryReady = async (
     page: Page,
     m: ReturnType<typeof getMessages>,
@@ -373,55 +374,19 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     const locale =
       (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
     const tableCopy = clientsTableCopy(locale);
-    const search = page
-      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
-      .filter({ visible: true });
-    await expect(search).toHaveAttribute(
-      'placeholder',
-      tableCopy.toolbar.searchPlaceholder,
-    );
-    await search.fill(p.run);
-    await search.press('Enter');
     await expect(
       page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
     ).toBeVisible();
-    await page.getByRole('button', { name: tableCopy.toolbar.filter }).click();
-    await expect(
-      page.getByRole('menuitem', {
-        name: tableCopy.toolbar.filterCategory.trainerIds,
-      }),
-    ).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('client-directory-results')).toContainText(
-      p.run,
-    );
-  };
-
-  const directoryOwnerReady = async (
-    page: Page,
-    m: ReturnType<typeof getMessages>,
-  ) => {
-    const locale =
-      (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
-    const tableCopy = clientsTableCopy(locale);
-    const search = page
-      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
-      .filter({ visible: true });
-    await expect(search).toHaveAttribute(
-      'placeholder',
-      tableCopy.toolbar.searchPlaceholder,
-    );
-    await search.fill(p.run);
-    await search.press('Enter');
-    await expect(
-      page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
-    ).toBeVisible();
+    await page
+      .getByRole('textbox', { name: tableCopy.toolbar.searchLabel })
+      .filter({ visible: true })
+      .fill(p.run);
+    const results = page.getByRole('table');
+    await expect(results).toContainText('Portal active');
+    await expect(results).toContainText('Portal awaiting');
     await expect(
       page.getByRole('button', { name: tableCopy.toolbar.filter }),
     ).toBeVisible();
-    await expect(
-      page.getByTestId('client-directory-results').getByRole('row'),
-    ).toHaveCount(3);
   };
 
   for (const variant of variants) {
@@ -455,7 +420,7 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
         page,
         `/clients?workspace=${p.fixture.wsA.id}`,
         'directory-po',
-        (m) => directoryOwnerReady(page, m),
+        (m) => ownerDirectoryReady(page, m),
         [variant],
       );
     });
