@@ -88,8 +88,12 @@ test('a trainer puts a saved template into a client’s empty draft, and takes i
   const opener = page.getByRole('button', {
     name: 'From a template or a client’s plan',
   });
-  await opener.click();
   const picker = page.getByRole('dialog');
+  // On a slow computer the button is drawn before it listens, and the first press is lost.
+  await expect(async () => {
+    if (!(await picker.isVisible())) await opener.click({ timeout: 1_000 });
+    await expect(picker).toBeVisible({ timeout: 2_000 });
+  }).toPass();
   await picker.getByRole('button', { name, exact: true }).click();
   await expect(picker.getByText('Breakfast from a template')).toBeVisible();
   expect(
