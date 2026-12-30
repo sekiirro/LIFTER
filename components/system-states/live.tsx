@@ -155,11 +155,10 @@ function OneStopped({ stopped, open: next }: { stopped: Gym; open: Gym }) {
         /* The shutter that was down goes up: that is the answer, so it is seen before the page is fetched. */
         setTimeout(() => location.reload(), through('[data-shut]'));
       }}
-      onAct={() => {
-        /* Here the way was open all along, and nobody waits for a drawing. */
-        through('[data-door]');
-        location.assign(`/?workspace=${encodeURIComponent(next.id)}`);
-      }}
+      /* Here the way was open all along, and nobody waits for a drawing. */
+      plain
+      actHref={`/?workspace=${encodeURIComponent(next.id)}`}
+      onAct={() => void through('[data-door]')}
     />
   );
 }
