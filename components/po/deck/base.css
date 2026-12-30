@@ -147,11 +147,27 @@
 .dk {
   background: var(--workspace-canvas);
 }
+/* One rule draws the ring. A part that is clipped at its edge says where its own goes with --ring-at: a rule of its own
+   with an outline-offset would lose to this one. */
 .dk :is(button, a):focus-visible,
 .dk-pop :is(button, a):focus-visible,
 .dk-dialog :is(button, a):focus-visible {
   outline: var(--focus-width) solid var(--ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: var(--ring-at, var(--focus-offset));
+}
+/* On the frame's own surfaces the ring has the strength of words: a pale colour's plain tint is too weak on the canvas. */
+.dk > .po-skip,
+.dk-side,
+.dk-bar,
+.dk-ph-top,
+.dk-ph-bottom,
+.dk-sel,
+.dk-pop,
+.dk-dialog {
+  --ring: var(--tint-text);
+}
+.dk > .po-skip {
+  --ring-at: -4px;
 }
 .dk > .po-skip:not(:focus) {
   clip-path: inset(50%);
@@ -388,6 +404,10 @@
     .dk-dialog.dk-help[open] {
       transform: translateY(100%);
     }
+  }
+  /* A row reached by keyboard stops below the grip, not under it. */
+  .dk-dialog.dk-sheet {
+    scroll-padding-block-start: 32px;
   }
   .dk-grab {
     display: grid;

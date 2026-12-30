@@ -44,8 +44,8 @@ html:has(.dk-shell) {
   font: 750 17px/22px var(--font-latin);
   letter-spacing: 0.4px;
 }
-.dk-side-logo:focus-visible {
-  outline-offset: -4px;
+.dk-side-logo {
+  --ring-at: -4px;
 }
 .dk-side-back {
   display: flex;
@@ -121,8 +121,9 @@ html:has(.dk-shell) {
     opacity: 0;
   }
 }
-.dk-nav-row:focus-visible {
-  outline-offset: -2px;
+.dk-nav-row,
+.dk-side-back {
+  --ring-at: -2px;
 }
 .dk-nav-icon {
   position: relative;
@@ -150,7 +151,10 @@ html:has(.dk-shell) {
 .dk-nav-asks {
   opacity: 0.8;
 }
+/* Its ring lies within the colour, in the colour of its words. */
 .dk-nav-row[aria-current] {
+  --ring: var(--on-tint);
+  --ring-at: -4px;
   background: var(--accent);
   color: var(--on-tint);
   font-weight: 650;
@@ -367,13 +371,14 @@ html:has(.dk-shell) {
   color: inherit;
 }
 .dk-card .dk-pin:focus-visible {
-  outline: 2px solid var(--on-tint);
+  outline: 2px solid currentcolor;
   outline-offset: -2px;
 }
 
 /* ------------------------------------------------------------- pocket
    The one glass surface: what the stack is tucked behind. Solid where transparency is unwanted. */
 .dk-pocket {
+  --ring-at: -4px;
   position: fixed;
   inset: 0 auto auto 0; /* placed by measured, physical x */
   z-index: 20;
@@ -697,6 +702,11 @@ html:has(.dk-shell) {
   display: inline-flex;
   margin-inline: 6px;
 }
+/* Drawn at 9/16 of its size, so its ring is asked for larger. */
+.dk .dk-bar-theme button:focus-visible {
+  outline-width: 4px;
+  outline-offset: 4px;
+}
 .dk-bar-search {
   display: flex;
   align-items: center;
@@ -907,7 +917,7 @@ html:has(.dk-shell) {
 }
 .dk-sel button:not(.dk-card-hit, .dk-card .dk-pin):focus-visible {
   outline: var(--focus-width) solid var(--ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: var(--ring-at, var(--focus-offset));
 }
 .dk-sel-slots {
   display: flex;
@@ -992,6 +1002,8 @@ html:has(.dk-shell) {
   position: relative;
 }
 .dk-sel-row {
+  /* Its group is cut at the sides (content-visibility). */
+  --ring-at: -2px;
   display: flex;
   align-items: center;
   gap: 12px;

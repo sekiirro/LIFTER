@@ -320,11 +320,10 @@
     border-radius: 14px;
     font: var(--t-nav);
   }
-  .dk-head-hit:focus-visible {
-    outline-offset: -3px;
-  }
-  .dk-head .dk-head-hit.dk-head-hit:focus-visible {
-    outline-color: var(--gym-ink);
+  .dk-head-hit {
+    --ring: var(--gym-ink);
+    --ring-at: -5px;
+    z-index: 1;
   }
   .dk-head-room:has(.dk-head-hit:active) .dk-plate:not([aria-hidden]) {
     filter: brightness(0.94);
