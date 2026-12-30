@@ -8,20 +8,35 @@
 import type { CSSProperties } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import {
-  slotOf,
   SLOTS,
   type BoardRow,
   type Slot,
 } from '../../../lib/workforce/checkin-board-model';
+import { dueOf, type Cell } from '../../../lib/trainer-portal/review-board';
 import { num, type Tip } from '../../team/bits';
 import { cn } from '../../../lib/utils';
 import { dayTime, deadlineState, type T } from './format';
 import s from './board.module.css';
 
-const MAX = 12; // 3 across, 4 high
+const MAX = 12; // 3 across, 4 high; the database sends no more than these of a column
+const timeOf = (c: Cell, now: number, t: T, locale: Locale) =>
+  deadlineState(
+    {
+      submittedAt: c.submittedAt,
+      dueAt: dueOf(c),
+      reviewedAt: null,
+      rejected: null,
+    } as BoardRow,
+    now,
+    t,
+    locale,
+  );
 
 export function DeadlineCells({
-  rows,
+  counts,
+  cells,
+  open: openText,
+  mine,
   now,
   locale,
   t,
@@ -31,7 +46,13 @@ export function DeadlineCells({
   onSelect,
   onSlot,
 }: {
-  rows: BoardRow[];
+  counts: Record<Slot, number>;
+  /** The first of every column, by deadline. */
+  cells: Cell[];
+  /** "{n} open", with whose they are. */
+  open: (n: string) => string;
+  /** The word on an own client, where the others are shown as well. */
+  mine: string | null;
   now: number;
   locale: Locale;
   t: T;
@@ -41,26 +62,25 @@ export function DeadlineCells({
   onSelect: (id: string) => void;
   onSlot: (slot: Slot) => void;
 }) {
-  const open = rows
-    .filter((row) => slotOf(row, now))
-    .sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!));
-  const next = open.find((row) => Date.parse(row.dueAt!) >= now);
-  const oldest = open.find((row) => Date.parse(row.dueAt!) < now);
+  const open = SLOTS.reduce((n, slot) => n + counts[slot], 0);
+  const next = cells.find((c) => Date.parse(dueOf(c)!) >= now);
+  const oldest = cells.find((c) => Date.parse(dueOf(c)!) < now);
 
   return (
     <section className={cn(s.card, s.chart)} aria-labelledby="ci-chart">
       <header className={s.cardHead}>
         <h2 id="ci-chart">{t('s95.ci.chart')}</h2>
-        <span>{t('s95.ci.open', { n: num(open.length, locale) })}</span>
+        <span>{openText(num(open, locale))}</span>
       </header>
-      {open.length === 0 ? (
+      {open === 0 ? (
         <p className={s.quiet}>{t('s95.ci.noOpen')}</p>
       ) : (
         <>
           <div className={s.slots}>
             {SLOTS.map((slot, column) => {
-              const list = open.filter((row) => slotOf(row, now) === slot);
-              const shown = list.length > MAX ? list.slice(0, MAX - 1) : list;
+              const list = cells.filter((c) => c.slot === slot);
+              const n = counts[slot];
+              const shown = n > MAX ? list.slice(0, MAX - 1) : list;
               const late = column < 3;
               return (
                 <div
@@ -74,41 +94,47 @@ export function DeadlineCells({
                 >
                   <div className={s.cells}>
                     {shown.map((row, index) => {
-                      const state = deadlineState(row, now, t, locale);
+                      const { text } = timeOf(row, now, t, locale);
+                      const name =
+                        mine && row.mine ? `${row.name} · ${mine}` : row.name;
                       return (
                         <button
-                          key={row.assignmentId}
+                          key={row.id}
                           type="button"
                           className={s.cell}
                           data-late={late || undefined}
-                          data-selected={
-                            row.assignmentId === selectedId || undefined
-                          }
-                          aria-pressed={row.assignmentId === selectedId}
-                          aria-label={`${row.name}, ${state.text}`}
+                          data-selected={row.id === selectedId || undefined}
+                          aria-pressed={row.id === selectedId}
+                          aria-label={`${name}, ${text}`}
                           style={
                             {
                               '--c': column,
                               '--r': Math.floor(index / 3),
                             } as CSSProperties
                           }
-                          onClick={() => onSelect(row.assignmentId)}
+                          onClick={() => onSelect(row.id)}
                           {...tip.bind({
-                            title: row.name,
-                            note: `${state.text} · ${t('s95.ci.deadlineAt')} ${dayTime(row.dueAt!, locale)}`,
+                            title: name,
+                            note: `${text} · ${t('s95.ci.deadlineAt')} ${dayTime(dueOf(row)!, locale)}`,
                           })}
                         />
                       );
                     })}
-                    {list.length > shown.length ? (
+                    {n > shown.length ? (
                       <button
                         type="button"
                         className={s.more}
+                        aria-label={t('s95.ci.more', {
+                          n: num(n - shown.length, locale),
+                        })}
                         onClick={() => onSlot(slot)}
                       >
-                        {t('s95.ci.more', {
-                          n: num(list.length - shown.length, locale),
-                        })}
+                        {/* Two cells wide: from a thousand on, only the sign; the total stands under the column. */}
+                        {n - shown.length < 1000
+                          ? t('s95.ci.more', {
+                              n: num(n - shown.length, locale),
+                            })
+                          : '+'}
                       </button>
                     ) : null}
                   </div>
@@ -116,10 +142,10 @@ export function DeadlineCells({
                     type="button"
                     className={s.slotLabel}
                     aria-pressed={activeSlot === slot}
-                    disabled={list.length === 0}
+                    disabled={n === 0}
                     onClick={() => onSlot(slot)}
                   >
-                    <b>{num(list.length, locale)}</b>
+                    <b>{num(n, locale)}</b>
                     <span>{t(`s95.ci.s.${slot}`)}</span>
                   </button>
                 </div>
@@ -131,19 +157,16 @@ export function DeadlineCells({
               [t('s95.ci.next'), next],
               [t('s95.ci.oldest'), oldest],
             ].map(([label, row]) => {
-              const item = row as BoardRow | undefined;
+              const item = row as Cell | undefined;
               if (!item) return null;
               return (
                 <div key={label as string}>
                   <dt>{label as string}</dt>
                   <dd>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(item.assignmentId)}
-                    >
+                    <button type="button" onClick={() => onSelect(item.id)}>
                       <bdi>{item.name}</bdi>
                     </button>
-                    <span>{deadlineState(item, now, t, locale).text}</span>
+                    <span>{timeOf(item, now, t, locale).text}</span>
                   </dd>
                 </div>
               );

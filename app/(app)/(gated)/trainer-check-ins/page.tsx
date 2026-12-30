@@ -10,6 +10,9 @@ type Search = {
   to?: string | string[];
   trainer?: string | string[];
   open?: string | string[];
+  /** The coach's page: `mine=1`, and one check-in. */
+  mine?: string | string[];
+  assignment?: string | string[];
 };
 
 /**
@@ -30,6 +33,10 @@ export default async function TrainerCheckinsRoute({
           actor={actor}
           requestedWorkspace={
             typeof query.workspace === 'string' ? query.workspace : undefined
+          }
+          mine={query.mine === '1'}
+          assignment={
+            typeof query.assignment === 'string' ? query.assignment : undefined
           }
         />
       </Suspense>

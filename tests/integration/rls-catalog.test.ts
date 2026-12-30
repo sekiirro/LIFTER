@@ -499,6 +499,9 @@ const ownerCoachesPrivate = [
   'give_client_avatar',
   // 20270330030000: the rows of the staff's check-in read.
   'staff_checkins',
+  // 20270330033000: the coach's Check-ins page and My work.
+  'coach_checkins',
+  'is_coach_of',
   'wo_team_allowed',
   'wo_team_waits',
 ];

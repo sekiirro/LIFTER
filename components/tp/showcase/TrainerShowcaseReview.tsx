@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useClock } from '../../../lib/trainer-portal/hooks';
-import type { ReviewRow } from '../../../lib/trainer-portal/review-load';
+import type { Sample } from '../../../lib/trainer-portal/review-board';
 import { TodaySkeleton } from '../today/TodayStates';
 import { ReviewView } from '../review/ReviewView';
 
@@ -40,19 +40,20 @@ const SNAPSHOT = {
   ],
 };
 
-function fixtures(now: number): ReviewRow[] {
+function fixtures(now: number): Sample[] {
   const at = (h: number) => new Date(now + h * H).toISOString();
   const row = (
-    p: Partial<ReviewRow> &
-      Pick<ReviewRow, 'assignmentId' | 'clientId' | 'clientName'>,
-  ): ReviewRow => ({
+    p: Partial<Sample> &
+      Pick<Sample, 'assignmentId' | 'clientId' | 'clientName'>,
+  ): Sample => ({
     telegram: 'coach_demo_client',
     scheduledAt: at(-30),
     submittedAt: null,
-    followupDueAt: null,
     followupAt: null,
     formStatus: 'Scheduled',
-    followupStatus: 'Pending',
+    tab: 'waiting',
+    mine: true,
+    rejected: null,
     answers: null,
     ...p,
   });
@@ -63,8 +64,8 @@ function fixtures(now: number): ReviewRow[] {
       clientName: 'Mariam Adel',
       scheduledAt: at(-20),
       submittedAt: at(-18),
-      followupDueAt: at(6),
       formStatus: 'Submitted',
+      tab: 'review',
       answers: {
         weight: '68.4',
         waist: '74',
@@ -79,10 +80,9 @@ function fixtures(now: number): ReviewRow[] {
       clientName: 'Mariam Adel',
       scheduledAt: at(-188),
       submittedAt: at(-186),
-      followupDueAt: at(-162),
       followupAt: at(-170),
       formStatus: 'Submitted',
-      followupStatus: 'Followed Up',
+      tab: 'done',
       answers: {
         weight: '69.1',
         waist: '75',
@@ -95,11 +95,11 @@ function fixtures(now: number): ReviewRow[] {
       assignmentId: 'a-2',
       clientId: 'c-2',
       clientName: 'Omar Khaled',
+      mine: false,
       scheduledAt: at(-40),
       submittedAt: at(-30),
-      followupDueAt: at(-6),
       formStatus: 'Submitted',
-      followupStatus: 'Late',
+      tab: 'review',
       telegram: null,
       answers: {
         weight: '91',
@@ -120,6 +120,7 @@ function fixtures(now: number): ReviewRow[] {
       assignmentId: 'a-4',
       clientId: 'c-4',
       clientName: 'Youssef Hany',
+      mine: false,
       scheduledAt: at(-50),
       formStatus: 'Client Overdue',
     }),
@@ -129,9 +130,8 @@ function fixtures(now: number): ReviewRow[] {
       clientName: 'Salma Fathy',
       scheduledAt: at(-120),
       submittedAt: at(-118),
-      followupDueAt: at(-94),
       formStatus: 'Submitted',
-      followupStatus: 'Disputed',
+      tab: 'disputed',
       answers: {
         weight: '57',
         waist: '66',
@@ -150,9 +150,15 @@ export function TrainerShowcaseReview() {
   return (
     <ReviewView
       workspaceId={WS}
-      rows={scenario === 'empty' ? [] : fixtures(now)}
+      board={null}
+      samples={
+        scenario === 'error'
+          ? undefined
+          : scenario === 'empty'
+            ? []
+            : fixtures(now)
+      }
       serverNow={now}
-      failed={scenario === 'error'}
       previewSnapshots={{ '*': SNAPSHOT }}
     />
   );

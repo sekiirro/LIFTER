@@ -4,9 +4,10 @@
  * Trainer Portal check-in review — rebuilt on the approved WO CheckinsBoard architecture.
  * Reuses PageHeader, board.module.css, StatusCard, DeadlineCells, AnimatedNavTabs, LoadingButton,
  * AlertDialog, ResponsiveDialog, MorphingPageDots, Select and the WO formatting/model helpers.
- * Strictly preserves Trainer assignment scope: no TrainerCard, no trainer filter, no other
- * trainers' identities or reviewer names. Keeps previous-submission comparison with numeric deltas,
- * Telegram outreach, read-only disputed state, preview mode, and explicit review confirmation.
+ * The whole gym by default, own clients marked with a word, "Mine" on request (owner, decision 20). No other trainers'
+ * identities or reviewer names. Totals, search, order and pages come from the database (useCheckins.ts), and the answers of
+ * a check-in only when it is opened. Keeps previous-submission comparison with numeric deltas, Telegram outreach,
+ * read-only disputed state, preview mode, and explicit review confirmation.
  */
 import {
   AlertTriangle,
@@ -17,10 +18,11 @@ import {
   RotateCw,
   Scale,
   Search,
+  UserCheck,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   useCallback,
   useEffect,
@@ -31,10 +33,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  readCheckinSnapshotsAction,
-  readPreviousCheckinAction,
-} from '../../../app/(app)/trainer-actions';
+import { readCheckinSnapshotsAction } from '../../../app/(app)/trainer-actions';
 import { confirmTrainerFollowupAction } from '../../../app/(app)/workforce/check-ins/actions';
 import {
   labelAnswers,
@@ -42,17 +41,27 @@ import {
 } from '../../../lib/trainer-portal/checkin-answers';
 import { useClock } from '../../../lib/trainer-portal/hooks';
 import { tpClientHref } from '../../../lib/trainer-portal/navigation';
-import type { ReviewRow } from '../../../lib/trainer-portal/review-load';
+import { tpCopy } from '../../../lib/trainer-portal/copy';
 import {
-  bucketOf,
-  matchesSearch,
-  slotOf,
-  sortRows,
-  type BoardRow,
-  type Bucket,
-  type Slot,
-  type Sort,
-  type Tab as WoTab,
+  FIRST,
+  followupOf,
+  isSlot,
+  isTab,
+  PAGE,
+  TABS,
+  toBoardRow,
+  type Board,
+  type Line,
+  type Opened,
+  type Query,
+  type Sample,
+  type View,
+  sampleBoard,
+} from '../../../lib/trainer-portal/review-board';
+import type {
+  Bucket,
+  Sort,
+  Tab as WoTab,
 } from '../../../lib/workforce/checkin-board-model';
 import { getMessages } from '../../../lib/i18n';
 import { cn } from '../../../lib/utils';
@@ -78,19 +87,35 @@ import {
 } from '../../workforce/checkins-board/format';
 import s from '../../workforce/checkins-board/board.module.css';
 import { useTpPreview } from '../shell/preview';
+import { useBoard, useOpened, type Look } from './useCheckins';
 import './review.css';
 
-type Tab = 'review' | 'waiting' | 'done' | 'disputed' | 'all';
+type Tab = (typeof TABS)[number] | 'all';
 
-const PAGE = 8;
 /** Container width from which the inspector sits beside the table (matches WO CheckinsBoard). */
 const SPLIT = 1100;
 
 const COPY = {
   en: {
     title: 'Check-ins',
-    subtitle:
-      'Weekly check-ins from your clients. Reply within 24 hours of each one.',
+    subtitle: {
+      gym: 'Every client’s weekly check-ins in this gym.',
+      mine: 'Weekly check-ins from your clients. Reply within 24 hours of each one.',
+    },
+    waitingNow: {
+      gym: '{n} to review in the whole gym',
+      mine: '{n} from your clients',
+    },
+    whose: {
+      gym: 'Whole gym · last 90 days',
+      mine: 'Your clients · last 90 days',
+    },
+    open: { gym: '{n} open in the gym', mine: '{n} open from your clients' },
+    scope: 'Whose check-ins',
+    opening: 'Opening the check-in…',
+    loading: 'Loading check-ins…',
+    openError: 'This check-in didn’t open.',
+    gone: 'This check-in isn’t here any more.',
     tabs: {
       review: 'To review',
       waiting: 'Waiting on client',
@@ -99,11 +124,20 @@ const COPY = {
       all: 'All',
     },
     empty: {
-      review: 'Nothing to review. You’re all caught up.',
-      waiting: 'No check-ins are waiting on clients.',
-      done: 'No reviewed check-ins in the last 90 days.',
-      disputed: 'No disputed follow-ups.',
-      all: 'No check-ins in this period.',
+      gym: {
+        review: 'Nothing waits for a review in this gym.',
+        waiting: 'No check-ins are waiting on clients.',
+        done: 'No reviewed check-ins in the last 90 days.',
+        disputed: 'No disputed follow-ups.',
+        all: 'No check-ins in the last 90 days.',
+      },
+      mine: {
+        review: 'Nothing from your clients waits for a review.',
+        waiting: 'None of your clients has a check-in to send.',
+        done: 'No reviewed check-ins from your clients in the last 90 days.',
+        disputed: 'No disputed follow-ups from your clients.',
+        all: 'No check-ins from your clients in the last 90 days.',
+      },
     },
     sent: 'Sent',
     expected: 'Expected',
@@ -124,7 +158,21 @@ const COPY = {
   },
   ar: {
     title: 'المتابعات',
-    subtitle: 'المتابعات الأسبوعية من عملاءك. ردّ خلال 24 ساعة من كل واحدة.',
+    subtitle: {
+      gym: 'المتابعات الأسبوعية لكل عملاء الجيم.',
+      mine: 'المتابعات الأسبوعية من عملاءك. ردّ خلال 24 ساعة من كل واحدة.',
+    },
+    waitingNow: {
+      gym: '{n} للمراجعة في الجيم كله',
+      mine: '{n} من عملاءك',
+    },
+    whose: { gym: 'كل الجيم · آخر 90 يوم', mine: 'عملاءك · آخر 90 يوم' },
+    open: { gym: '{n} مفتوحة في الجيم', mine: '{n} مفتوحة من عملاءك' },
+    scope: 'متابعات مين',
+    opening: 'بنفتح المتابعة…',
+    loading: 'بنحمّل المتابعات…',
+    openError: 'المتابعة دي ماتفتحتش.',
+    gone: 'المتابعة دي مابقتش موجودة.',
     tabs: {
       review: 'للمراجعة',
       waiting: 'مستنيين العميل',
@@ -133,11 +181,20 @@ const COPY = {
       all: 'الكل',
     },
     empty: {
-      review: 'مفيش حاجة تتراجع. إنت ماشي تمام.',
-      waiting: 'مفيش متابعات مستنية العملاء.',
-      done: 'مفيش متابعات اتراجعت في آخر 90 يوم.',
-      disputed: 'مفيش متابعات عليها اعتراض.',
-      all: 'مفيش متابعات في الفترة دي.',
+      gym: {
+        review: 'مفيش حاجة مستنية مراجعة في الجيم.',
+        waiting: 'مفيش متابعات مستنية العملاء.',
+        done: 'مفيش متابعات اتراجعت في آخر 90 يوم.',
+        disputed: 'مفيش متابعات عليها اعتراض.',
+        all: 'مفيش متابعات في آخر 90 يوم.',
+      },
+      mine: {
+        review: 'مفيش حاجة من عملاءك مستنية مراجعة.',
+        waiting: 'مفيش حد من عملاءك عليه متابعة يبعتها.',
+        done: 'مفيش متابعات من عملاءك اتراجعت في آخر 90 يوم.',
+        disputed: 'مفيش متابعات من عملاءك عليها اعتراض.',
+        all: 'مفيش متابعات من عملاءك في آخر 90 يوم.',
+      },
     },
     sent: 'اتبعتت',
     expected: 'كان المفروض',
@@ -157,57 +214,94 @@ const COPY = {
 } as const;
 type C = (typeof COPY)['en'] | (typeof COPY)['ar'];
 
-const tabOf = (r: ReviewRow): Exclude<Tab, 'all'> =>
-  r.followupStatus === 'Disputed'
-    ? 'disputed'
-    : r.followupStatus === 'Followed Up'
-      ? 'done'
-      : r.formStatus === 'Submitted'
-        ? 'review'
-        : 'waiting';
-
-const toBoardRow = (r: ReviewRow): BoardRow => ({
-  assignmentId: r.assignmentId,
-  clientId: r.clientId,
-  name: r.clientName,
-  username: null,
-  telegram: r.telegram,
-  phone: null,
-  trainerId: null,
-  trainerName: null,
-  scheduledAt: r.scheduledAt,
-  submittedAt: r.submittedAt,
-  dueAt: r.followupDueAt,
-  reviewedAt: r.followupAt,
-  reviewerName: null,
-  formStatus: r.formStatus,
-  rejected: r.rejected ?? null,
-});
-
-const toWoTab = (tab: Tab): WoTab =>
-  tab === 'done' ? 'reviewed' : tab === 'review' ? 'review' : 'all';
+/** The figure that is lit for what is shown; none when a colour, a column or a smaller part is chosen. */
+const FIGURE: Partial<Record<View, WoTab>> = {
+  review: 'review',
+  done: 'reviewed',
+  overdue: 'overdue',
+  all: 'all',
+};
+const fillIn = (words: string, n: string) => words.replace('{n}', n);
 
 export function ReviewView({
   workspaceId,
-  rows,
+  board: firstBoard,
+  query: firstQuery = FIRST,
+  opened: firstOpened = null,
   serverNow,
-  failed = false,
+  samples: given,
   previewSnapshots,
 }: {
   workspaceId: string;
-  rows: ReviewRow[];
+  /** The first page with its totals; null when it could not be read. */
+  board: Board | null;
+  query?: Query;
+  /** The check-in of the address. */
+  opened?: Opened | null;
   serverNow: number;
-  failed?: boolean;
+  /** Made-up rows of the preview. */
+  samples?: Sample[];
+  previewSnapshots?: Record<string, unknown>;
+}) {
+  const { dir, locale } = useShellCopy();
+  const router = useRouter();
+  const c = COPY[locale === 'ar' ? 'ar' : 'en'];
+  if (firstBoard || given)
+    return (
+      <Checkins
+        workspaceId={workspaceId}
+        first={{
+          query: firstQuery,
+          board: firstBoard ?? sampleBoard(given!, firstQuery, serverNow),
+        }}
+        firstOpened={firstOpened}
+        serverNow={serverNow}
+        given={given}
+        previewSnapshots={previewSnapshots}
+      />
+    );
+  return (
+    <main className={cn(s.page, teamStyles.colors)} dir={dir}>
+      <PageHeader icon={<CalendarCheck />} title={c.title} />
+      <section className={cn(s.card, 'tp-rev-empty-page')} role="alert">
+        <AlertTriangle size={24} aria-hidden="true" />
+        <p>{c.error}</p>
+        <button
+          type="button"
+          className="tp-rev-retry"
+          onClick={() => router.refresh()}
+        >
+          <RotateCw size={14} aria-hidden="true" />
+          {c.retry}
+        </button>
+      </section>
+    </main>
+  );
+}
+
+function Checkins({
+  workspaceId,
+  first,
+  firstOpened,
+  serverNow,
+  given,
+  previewSnapshots,
+}: {
+  workspaceId: string;
+  first: { query: Query; board: Board };
+  firstOpened: Opened | null;
+  serverNow: number;
+  given?: Sample[];
   previewSnapshots?: Record<string, unknown>;
 }) {
   const { locale, dir, m } = useShellCopy();
   const msg = m as Record<string, string>;
   const c = COPY[locale === 'ar' ? 'ar' : 'en'];
+  const words = tpCopy(locale);
   const t = useMemo(() => translator(getMessages(locale)), [locale]);
   const preview = useTpPreview();
   const router = useRouter();
   const pathname = usePathname() ?? '/trainer-check-ins';
-  const params = useSearchParams();
   const reduce = useReducedMotion();
   const tip = useTip();
   const [refreshing, startRefresh] = useTransition();
@@ -246,39 +340,34 @@ export function ReviewView({
     return () => window.removeEventListener('keydown', onSlash);
   }, []);
 
+  /* In the preview a review is kept here; on the real page the database says it. */
   const [local, setLocal] = useState<Record<string, string>>({});
-  const all = useMemo(
+  const samples = useMemo(
     () =>
-      rows.map((r) =>
+      given?.map((r) =>
         local[r.assignmentId]
-          ? {
-              ...r,
-              followupStatus: 'Followed Up' as const,
-              followupAt: local[r.assignmentId]!,
-            }
+          ? { ...r, tab: 'done' as const, followupAt: local[r.assignmentId]! }
           : r,
       ),
-    [rows, local],
+    [given, local],
   );
-  const reviewById = useMemo(
-    () => new Map(all.map((r) => [r.assignmentId, r])),
-    [all],
+  const refused = useCallback(() => router.refresh(), [router]);
+  const { q, turn, shown, state, ask, again } = useBoard(
+    workspaceId,
+    first,
+    samples,
+    now,
+    refused,
   );
-  const boardRows = useMemo(() => all.map(toBoardRow), [all]);
-
-  const initialSelected = params.get('assignment');
-  const initialRow = initialSelected ? reviewById.get(initialSelected) : null;
-  const [tab, setTab] = useState<Tab>(
-    initialRow ? tabOf(initialRow) : 'review',
+  const { board } = shown;
+  /* The words beside a number belong to what the number counts, also while another answer is on its way. */
+  const whose = shown.q.mine ? 'mine' : 'gym';
+  const [picked, setPicked] = useState<string | null>(
+    firstOpened?.row.assignmentId ?? null,
   );
-  const [bucket, setBucket] = useState<Bucket | null>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<Sort>('urgent');
-  const [page, setPage] = useState(1);
-  const [picked, setPicked] = useState<string | null>(initialSelected);
-  const [sheet, setSheet] = useState(false);
-  const [confirming, setConfirming] = useState<BoardRow | null>(null);
+  const [sheet, setSheet] = useState(firstOpened !== null);
+  const [query, setQuery] = useState(first.query.search);
+  const [confirming, setConfirming] = useState<Line | null>(null);
   const [saving, setSaving] = useState<{
     id: string;
     status: AsyncActionStatus;
@@ -288,130 +377,56 @@ export function ReviewView({
     error: boolean;
   } | null>(null);
 
-  const syncUrl = (id: string | null) => {
+  const syncUrl = (change: { assignment?: string | null; mine?: boolean }) => {
     if (typeof window === 'undefined') return;
-    const next = new URLSearchParams(params.toString());
-    if (id) next.set('assignment', id);
-    else next.delete('assignment');
+    const next = new URLSearchParams(window.location.search);
+    if (change.assignment) next.set('assignment', change.assignment);
+    else if (change.assignment === null) next.delete('assignment');
+    if (change.mine) next.set('mine', '1');
+    else if (change.mine === false) next.delete('mine');
     const qs = next.toString();
     window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
   };
 
-  const matching = useMemo(
-    () => boardRows.filter((row) => matchesSearch(row, query)),
-    [boardRows, query],
-  );
+  const rows = board.rows;
+  const chosenId =
+    picked ?? (wide && state !== 'lost' ? rows[0]?.assignmentId : null) ?? null;
+  const look = useOpened(workspaceId, chosenId, q, turn, samples, firstOpened);
+  const opened = look?.state === 'here' ? look.opened : null;
+  const next = opened?.next ?? null;
 
-  const counts = useMemo(() => {
-    const out: Record<Tab, number> = {
-      review: 0,
-      waiting: 0,
-      done: 0,
-      disputed: 0,
-      all: matching.length,
-    };
-    for (const row of matching) {
-      const r = reviewById.get(row.assignmentId);
-      if (r) out[tabOf(r)] += 1;
-    }
-    return out;
-  }, [matching, reviewById]);
-
-  const inTab = useCallback(
-    (row: BoardRow, key: Tab) => {
-      if (key === 'all') return true;
-      const r = reviewById.get(row.assignmentId);
-      return r ? tabOf(r) === key : false;
-    },
-    [reviewById],
-  );
-
-  const filtered = useMemo(
-    () =>
-      sortRows(
-        matching.filter((row) =>
-          slot
-            ? slotOf(row, now) === slot
-            : bucket
-              ? bucketOf(row, now) === bucket
-              : inTab(row, tab),
-        ),
-        sort,
-        now,
-      ),
-    [matching, slot, bucket, tab, sort, now, inTab],
-  );
-
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
-  const current = Math.min(page, pages);
-  const visible = filtered.slice((current - 1) * PAGE, current * PAGE);
-
-  const queue = useMemo(
-    () =>
-      sortRows(
-        matching.filter((row) => inTab(row, 'review')),
-        'urgent',
-        now,
-      ),
-    [matching, now, inTab],
-  );
-
-  const selected =
-    boardRows.find((row) => row.assignmentId === picked) ??
-    (wide ? filtered[0] : undefined);
-  const selectedReview = selected
-    ? reviewById.get(selected.assignmentId)
-    : undefined;
-
-  const queueIndex = queue.findIndex(
-    (row) => row.assignmentId === selected?.assignmentId,
-  );
-  const nextInQueue =
-    queueIndex >= 0 ? queue[(queueIndex + 1) % queue.length] : queue[0];
-  const next =
-    nextInQueue?.assignmentId === selected?.assignmentId
-      ? undefined
-      : nextInQueue;
-
-  const reset = () => {
-    setPage(1);
+  /** Another question: the list begins at its first page, and nothing of the last one stays open. */
+  const show = (change: Partial<Query>) => {
     setPicked(null);
+    syncUrl({ assignment: null, mine: change.mine });
+    ask(change);
   };
-  const chooseTab = (value: Tab) => {
-    setTab(value);
-    setBucket(null);
-    setSlot(null);
-    reset();
-  };
-  const chooseWoTab = (value: WoTab) => {
-    if (value === 'reviewed') chooseTab('done');
-    else if (value === 'review') chooseTab('review');
-    else if (value === 'overdue') {
-      setTab('all');
-      setSlot(null);
-      setBucket('overdue');
-      reset();
-    } else chooseTab('all');
-  };
+  const chooseView = (view: View) => show({ view });
+  /* The search waits for a pause in the typing. */
+  const typed = query.trim();
+  useEffect(() => {
+    if (typed === q.search) return;
+    const wait = setTimeout(() => {
+      setPicked(null);
+      ask({ search: typed });
+    }, 250);
+    return () => clearTimeout(wait);
+  });
   const select = (id: string) => {
     setPicked(id);
-    syncUrl(id);
+    syncUrl({ assignment: id });
     if (!wide) setSheet(true);
-    const index = filtered.findIndex((row) => row.assignmentId === id);
-    if (index >= 0) setPage(Math.floor(index / PAGE) + 1);
   };
   const clear = () => {
-    setBucket(null);
-    setSlot(null);
     setQuery('');
-    reset();
+    show({ search: '', view: isTab(q.view) ? q.view : 'review' });
   };
+  const pages = Math.max(1, Math.ceil(board.total / PAGE));
+  const current = Math.min(shown.q.page, pages);
 
-  const review = async (row: BoardRow) => {
+  const review = async (row: Line) => {
     if (saving?.status === 'pending') return;
-    const raw = reviewById.get(row.assignmentId);
-    if (!raw) return;
-    const after = next?.assignmentId;
+    const after = next?.id;
     setSaving({ id: row.assignmentId, status: 'pending' });
     setMessage(null);
     if (preview) {
@@ -427,22 +442,19 @@ export function ReviewView({
     const result = await confirmTrainerFollowupAction({
       workspaceId,
       assignmentId: row.assignmentId,
-      currentFollowupStatus: raw.followupStatus,
+      currentFollowupStatus: followupOf(row, now),
     }).catch(() => ({ status: 'error' as const }));
     if (result.status === 'ok' || result.status === 'already_recorded') {
-      setLocal((prev) => ({
-        ...prev,
-        [row.assignmentId]: new Date(now).toISOString(),
-      }));
       setSaving({ id: row.assignmentId, status: 'success' });
       setMessage({
         text:
           result.status === 'ok'
-            ? t('s95.ci.saved', { client: row.name })
+            ? t('s95.ci.saved', { client: row.clientName })
             : t('s95.ci.already'),
         error: false,
       });
       setPicked(after ?? row.assignmentId);
+      again();
       startRefresh(() => router.refresh());
       return;
     }
@@ -468,77 +480,92 @@ export function ReviewView({
     const button = sibling?.querySelector<HTMLButtonElement>('[data-open]');
     if (!sibling || !button) return;
     button.focus();
-    if (wide) setPicked(sibling.dataset.row!);
+    if (wide) select(sibling.dataset.row!);
   };
 
   const chips = [
-    slot && {
-      key: 'slot',
-      label: t(`s95.ci.s.${slot}`),
-      off: () => setSlot(null),
+    !isTab(q.view) && {
+      key: 'view',
+      label: t(isSlot(q.view) ? `s95.ci.s.${q.view}` : `s95.ci.b.${q.view}`),
+      off: () => chooseView('review'),
     },
-    bucket && {
-      key: 'bucket',
-      label: t(`s95.ci.b.${bucket}`),
-      off: () => setBucket(null),
+    q.search && {
+      key: 'query',
+      label: q.search,
+      off: () => {
+        setQuery('');
+        show({ search: '' });
+      },
     },
-    query && { key: 'query', label: query, off: () => setQuery('') },
   ].filter(Boolean) as { key: string; label: string; off: () => void }[];
 
+  const { tabs } = board;
+  const counts: Record<Tab, number> = {
+    ...tabs,
+    all: TABS.reduce((n, key) => n + tabs[key], 0),
+  };
   const tabItems: Tab[] = [
     'review',
     'waiting',
     'done',
-    ...(counts.disputed ? (['disputed'] as const) : []),
+    ...(tabs.disputed || q.view === 'disputed' ? (['disputed'] as const) : []),
     'all',
   ];
 
-  const panel = (row: BoardRow, raw: ReviewRow, onClose?: () => void) => (
-    <TrainerCheckinPanel
-      key={row.assignmentId}
-      row={row}
-      raw={raw}
-      all={all}
-      workspaceId={workspaceId}
-      now={now}
-      locale={locale === 'ar' ? 'ar' : 'en'}
-      c={c}
-      t={t}
-      msg={msg}
-      preview={preview}
-      previewSnapshots={previewSnapshots}
-      status={saving?.id === row.assignmentId ? saving.status : undefined}
-      canReview={!refreshing}
-      next={next}
-      onReview={() => setConfirming(row)}
-      onNext={() => next && select(next.assignmentId)}
-      onClose={onClose}
-    />
-  );
-
-  if (failed) {
-    return (
-      <main className={cn(s.page, teamStyles.colors)} dir={dir}>
-        <PageHeader
-          icon={<CalendarCheck />}
-          title={c.title}
-          subtitle={c.subtitle}
-        />
-        <section className={cn(s.card, 'tp-rev-empty-page')} role="alert">
-          <AlertTriangle size={24} aria-hidden="true" />
-          <p>{c.error}</p>
-          <button
-            type="button"
-            className="tp-rev-retry"
-            onClick={() => router.refresh()}
-          >
-            <RotateCw size={14} aria-hidden="true" />
-            {c.retry}
-          </button>
-        </section>
-      </main>
+  const panel = (seen: Look, onClose?: () => void) =>
+    seen.state === 'here' ? (
+      <TrainerCheckinPanel
+        key={seen.opened.row.assignmentId}
+        opened={seen.opened}
+        workspaceId={workspaceId}
+        now={now}
+        locale={locale === 'ar' ? 'ar' : 'en'}
+        c={c}
+        mine={words.mine}
+        t={t}
+        msg={msg}
+        preview={preview}
+        previewSnapshots={previewSnapshots}
+        status={
+          saving?.id === seen.opened.row.assignmentId
+            ? saving.status
+            : undefined
+        }
+        canReview={!refreshing}
+        onReview={() => setConfirming(seen.opened.row)}
+        onNext={() => next && select(next.id)}
+        onClose={onClose}
+      />
+    ) : (
+      <div className={s.panelFrame} data-testid="checkin-panel">
+        <div className={s.panelBody} aria-busy={seen.state === 'busy'}>
+          {seen.state === 'busy' ? (
+            <div className={s.skeleton}>
+              <p role="status" className="sr-only">
+                {c.opening}
+              </p>
+              <span />
+              <span />
+              <span />
+            </div>
+          ) : (
+            <div className="tp-rev-empty-page" role="alert">
+              <p>{seen.state === 'gone' ? c.gone : c.openError}</p>
+              {seen.state === 'lost' ? (
+                <button
+                  type="button"
+                  className="tp-rev-retry"
+                  onClick={seen.again}
+                >
+                  <RotateCw size={14} aria-hidden="true" />
+                  {c.retry}
+                </button>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </div>
     );
-  }
 
   return (
     <main
@@ -552,56 +579,92 @@ export function ReviewView({
         icon={<CalendarCheck />}
         title={c.title}
         titleTestId="tp-checkins-title"
-        subtitle={c.subtitle}
+        subtitle={
+          <>
+            {c.subtitle[q.mine ? 'mine' : 'gym']}
+            <span className="tp-rev-now" data-testid="checkins-waiting">
+              <b>{fillIn(c.waitingNow.gym, num(board.open.gym, locale))}</b>
+              <span>
+                {fillIn(c.waitingNow.mine, num(board.open.mine, locale))}
+              </span>
+            </span>
+          </>
+        }
+        actions={
+          <div className="tp-rev-scope" role="group" aria-label={c.scope}>
+            {([false, true] as const).map((mine) => (
+              <button
+                key={String(mine)}
+                type="button"
+                aria-pressed={q.mine === mine}
+                onClick={() => q.mine !== mine && show({ mine })}
+              >
+                {mine ? words.scopeMine : words.scopeAll}
+              </button>
+            ))}
+          </div>
+        }
       />
 
-      <div className={cn(s.overview, 'tp-rev-overview')}>
-        <StatusCard
-          rows={boardRows}
-          now={now}
-          locale={locale}
-          t={t}
-          tip={tip}
-          tab={toWoTab(tab)}
-          bucket={bucket}
-          onTab={chooseWoTab}
-          onBucket={(key) => {
-            setSlot(null);
-            setBucket(bucket === key ? null : key);
-            reset();
-          }}
-        />
-        <DeadlineCells
-          rows={boardRows}
-          now={now}
-          locale={locale}
-          t={t}
-          tip={tip}
-          selectedId={selected?.assignmentId ?? null}
-          activeSlot={slot}
-          onSelect={select}
-          onSlot={(key) => {
-            setBucket(null);
-            setSlot(slot === key ? null : key);
-            reset();
-          }}
-        />
-      </div>
+      {/* Numbers of one list never stand under the name of another: without an answer there are none. */}
+      {state === 'lost' && q.mine !== shown.q.mine ? null : (
+        <div
+          className={cn(s.overview, 'tp-rev-overview')}
+          aria-busy={state === 'busy' || undefined}
+        >
+          <StatusCard
+            counts={board.buckets}
+            whose={c.whose[whose]}
+            disputed={{
+              label: c.tabs.disputed,
+              n: board.buckets.disputed,
+              on: q.view === 'disputed',
+              press: () => chooseView('disputed'),
+            }}
+            locale={locale}
+            t={t}
+            tip={tip}
+            tab={FIGURE[q.view] ?? null}
+            bucket={isTab(q.view) || isSlot(q.view) ? null : q.view}
+            onTab={(tab) =>
+              chooseView(tab === 'reviewed' ? 'done' : (tab as View))
+            }
+            onBucket={(key: Bucket) =>
+              chooseView(q.view === key ? 'review' : key)
+            }
+          />
+          <DeadlineCells
+            counts={board.slots}
+            cells={board.cells}
+            open={(n) => fillIn(c.open[whose], n)}
+            mine={shown.q.mine ? null : words.mine}
+            now={now}
+            locale={locale}
+            t={t}
+            tip={tip}
+            selectedId={chosenId}
+            activeSlot={isSlot(q.view) ? q.view : null}
+            onSelect={select}
+            onSlot={(key) => chooseView(q.view === key ? 'review' : key)}
+          />
+        </div>
+      )}
 
-      <div
-        className={cn(s.work, wide && selected && selectedReview && s.split)}
-      >
+      <div className={cn(s.work, wide && look && s.split)}>
         <section className={cn(s.card, s.tableCard)} aria-label={c.title}>
           <div className={s.toolbar} data-tour="tp-checkins-filter">
             <AnimatedNavTabs
               mode="radiogroup"
               dir={dir}
               label={c.title}
-              value={tab}
-              onValueChange={(value) => chooseTab(value as Tab)}
+              value={isTab(q.view) ? q.view : ''}
+              onValueChange={(value) => chooseView(value as Tab)}
               items={tabItems.map((key) => ({
                 id: key,
-                label: `${c.tabs[key]} ${num(counts[key], locale)}`,
+                label:
+                  state === 'lost'
+                    ? c.tabs[key]
+                    : `${c.tabs[key]} ${num(counts[key], locale)}`,
               }))}
               className={s.tabs}
             />
@@ -614,10 +677,7 @@ export function ReviewView({
                 placeholder={t('s95.ci.search')}
                 aria-label={t('s95.ci.search')}
                 aria-keyshortcuts="/"
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  reset();
-                }}
+                onChange={(event) => setQuery(event.target.value)}
               />
             </label>
             <div className={s.pick}>
@@ -625,11 +685,8 @@ export function ReviewView({
                 label={t('s95.ci.sort')}
                 closeLabel={t('s95.ci.close')}
                 dir={dir}
-                value={sort}
-                onChange={(value) => {
-                  setSort(value as Sort);
-                  setPage(1);
-                }}
+                value={q.sort}
+                onChange={(value) => show({ sort: value as Sort })}
                 data={(['urgent', 'newest', 'oldest', 'name'] as Sort[]).map(
                   (key) => ({
                     value: key,
@@ -653,10 +710,7 @@ export function ReviewView({
                     initial={reduce ? false : { opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    onClick={() => {
-                      chip.off();
-                      reset();
-                    }}
+                    onClick={chip.off}
                   >
                     <bdi>{chip.label}</bdi>
                     <X size={12} aria-hidden="true" />
@@ -677,9 +731,26 @@ export function ReviewView({
             {message?.text}
           </p>
 
-          {filtered.length === 0 ? (
-            <div className={s.empty}>
-              <p>{chips.length ? t('s95.ci.noMatch') : c.empty[tab]}</p>
+          {state === 'busy' ? (
+            <p role="status" className="sr-only">
+              {c.loading}
+            </p>
+          ) : null}
+          {state === 'lost' ? (
+            <div className="tp-rev-empty-page" role="alert">
+              <p>{c.error}</p>
+              <button type="button" className="tp-rev-retry" onClick={again}>
+                <RotateCw size={14} aria-hidden="true" />
+                {c.retry}
+              </button>
+            </div>
+          ) : rows.length === 0 ? (
+            <div className={s.empty} data-testid="checkins-empty">
+              <p>
+                {chips.length || !isTab(shown.q.view)
+                  ? t('s95.ci.noMatch')
+                  : c.empty[whose][shown.q.view]}
+              </p>
               {chips.length ? (
                 <button type="button" className={s.secondary} onClick={clear}>
                   {t('s95.ci.clear')}
@@ -687,7 +758,10 @@ export function ReviewView({
               ) : null}
             </div>
           ) : (
-            <table className={s.table}>
+            <table
+              className={s.table}
+              aria-busy={state === 'busy' || undefined}
+            >
               <thead>
                 <tr>
                   <th scope="col">{t('s95.ci.c.client')}</th>
@@ -705,20 +779,18 @@ export function ReviewView({
               </thead>
               <tbody>
                 <AnimatePresence initial={false} mode="popLayout">
-                  {visible.map((row) => {
-                    const raw = reviewById.get(row.assignmentId);
+                  {rows.map((line) => {
+                    const row = toBoardRow(line);
                     const state = deadlineState(row, now, t, locale);
-                    const disputed = raw?.followupStatus === 'Disputed';
-                    const reviewable =
-                      Boolean(row.submittedAt) && !row.reviewedAt && !disputed;
+                    const disputed = line.tab === 'disputed';
+                    const reviewable = line.tab === 'review';
                     return (
                       <motion.tr
                         key={row.assignmentId}
                         data-row={row.assignmentId}
                         data-testid={`checkin-row-${row.assignmentId}`}
                         data-selected={
-                          row.assignmentId === selected?.assignmentId ||
-                          undefined
+                          row.assignmentId === chosenId || undefined
                         }
                         layout={reduce ? false : 'position'}
                         initial={false}
@@ -739,8 +811,7 @@ export function ReviewView({
                             data-open
                             className={s.client}
                             aria-current={
-                              row.assignmentId === selected?.assignmentId ||
-                              undefined
+                              row.assignmentId === chosenId || undefined
                             }
                           >
                             <i className={s.avatar} aria-hidden="true">
@@ -748,6 +819,12 @@ export function ReviewView({
                             </i>
                             <span>
                               <bdi>{row.name}</bdi>
+                              {line.mine && !shown.q.mine ? (
+                                <em className="tp-rev-mine">
+                                  <UserCheck size={12} aria-hidden="true" />
+                                  {words.mine}
+                                </em>
+                              ) : null}
                               {row.telegram ? (
                                 <small dir="ltr">
                                   @{row.telegram.replace(/^@/, '')}
@@ -828,7 +905,7 @@ export function ReviewView({
                                 pendingLabel={t('s95.ci.saving')}
                                 successLabel={t('s95.ci.done')}
                                 errorLabel={t('s95.ci.mark')}
-                                onAction={() => setConfirming(row)}
+                                onAction={() => setConfirming(line)}
                               >
                                 {t('s95.ci.mark')}
                               </LoadingButton>
@@ -843,24 +920,21 @@ export function ReviewView({
             </table>
           )}
 
-          {filtered.length ? (
+          {rows.length && state !== 'lost' ? (
             <footer className={s.foot}>
               <span role="status">
                 {t('s95.ci.showing', {
                   a: num((current - 1) * PAGE + 1, locale),
-                  b: num(Math.min(current * PAGE, filtered.length), locale),
-                  n: num(filtered.length, locale),
+                  b: num((current - 1) * PAGE + rows.length, locale),
+                  n: num(board.total, locale),
                 })}
               </span>
               {pages > 1 ? (
                 <MorphingPageDots
                   total={pages}
-                  page={current}
+                  page={current - 1}
                   dir={dir}
-                  onPageChange={(value) => {
-                    setPage(value);
-                    setPicked(null);
-                  }}
+                  onPageChange={(value) => show({ page: value + 1 })}
                   label={t('s95.ci.pages')}
                   previousLabel={t('s95.ci.prev')}
                   nextLabel={t('s95.ci.nextPage')}
@@ -876,25 +950,23 @@ export function ReviewView({
           ) : null}
         </section>
 
-        {wide && selected && selectedReview ? (
-          <aside className={cn(s.card, s.panel)}>
-            {panel(selected, selectedReview)}
-          </aside>
+        {wide && look ? (
+          <aside className={cn(s.card, s.panel)}>{panel(look)}</aside>
         ) : null}
       </div>
 
       {!wide ? (
         <ResponsiveDialog
-          open={sheet && Boolean(selected && selectedReview)}
+          open={sheet && look !== null}
           onOpenChange={setSheet}
           title={t('s95.ci.panel')}
           closeLabel={t('s95.ci.close')}
           mobileBottom
           bodyClassName={s.sheetBody}
         >
-          {selected && selectedReview ? (
+          {look ? (
             <div className={cn(s.sheet, teamStyles.colors)}>
-              {panel(selected, selectedReview, () => setSheet(false))}
+              {panel(look, () => setSheet(false))}
             </div>
           ) : null}
         </ResponsiveDialog>
@@ -907,7 +979,7 @@ export function ReviewView({
         }}
         title={t('workforce.checkin.followUp.confirmTitle' as never)}
         description={t('s93.checkins.confirmFor' as never, {
-          client: confirming?.name ?? '',
+          client: confirming?.clientName ?? '',
         })}
         confirmLabel={t('dialog.confirm' as never)}
         cancelLabel={t('dialog.cancel' as never)}
@@ -924,106 +996,59 @@ export function ReviewView({
 }
 
 function TrainerCheckinPanel({
-  row,
-  raw,
-  all,
+  opened,
   workspaceId,
   now,
   locale,
   c,
+  mine,
   t,
   msg,
   preview,
   previewSnapshots,
   status,
   canReview,
-  next,
   onReview,
   onNext,
   onClose,
 }: {
-  row: BoardRow;
-  raw: ReviewRow;
-  all: ReviewRow[];
+  opened: Opened;
   workspaceId: string;
   now: number;
   locale: 'en' | 'ar';
   c: C;
+  /** The word on an own client. */
+  mine: string;
   t: T;
   msg: Record<string, string>;
   preview: boolean;
   previewSnapshots?: Record<string, unknown>;
   status: AsyncActionStatus | undefined;
   canReview: boolean;
-  next: BoardRow | undefined;
   onReview: () => void;
   onNext: () => void;
   onClose?: () => void;
 }) {
   const [snapAttempt, setSnapAttempt] = useState(0);
-  const ownPrev = useMemo(
-    () =>
-      all
-        .filter(
-          (item) =>
-            item.clientId === raw.clientId &&
-            item.submittedAt &&
-            item.assignmentId !== raw.assignmentId &&
-            Date.parse(item.scheduledAt) < Date.parse(raw.scheduledAt),
-        )
-        .sort(
-          (a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt),
-        )[0] ?? null,
-    [all, raw],
-  );
-  const [historyPrev, setHistoryPrev] = useState<{
-    key: string;
-    prev: { assignmentId: string; answers: Record<string, unknown> } | null;
-  } | null>(null);
-  useEffect(() => {
-    if (preview || ownPrev || !raw.answers) return;
-    let live = true;
-    const beforeDate = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Africa/Cairo',
-    }).format(Date.parse(raw.scheduledAt));
-    readPreviousCheckinAction({
-      workspaceId,
-      clientId: raw.clientId,
-      excludeAssignmentId: raw.assignmentId,
-      beforeDate,
-    })
-      .then((res) => {
-        if (live && res.status === 'ok')
-          setHistoryPrev({ key: raw.assignmentId, prev: res.previous });
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [preview, ownPrev, raw, workspaceId]);
-
-  const prev =
-    ownPrev ??
-    (historyPrev && historyPrev.key === raw.assignmentId
-      ? historyPrev.prev
-      : null);
-
+  const { row: raw, answers, previous: prev, next } = opened;
+  const row = toBoardRow(raw);
+  const before = prev?.assignmentId;
   const [snaps, setSnaps] = useState<
     | { status: 'loading' }
     | { status: 'error' }
     | { status: 'ok'; snapshots: Record<string, unknown> }
   >(() =>
-    preview || !raw.answers
+    preview || !answers
       ? { status: 'ok', snapshots: previewSnapshots ?? {} }
       : { status: 'loading' },
   );
   useEffect(() => {
-    if (preview || !raw.answers) return;
+    if (preview || !answers) return;
     let live = true;
     readCheckinSnapshotsAction({
       workspaceId,
       clientId: raw.clientId,
-      assignmentIds: [raw.assignmentId, ...(prev ? [prev.assignmentId] : [])],
+      assignmentIds: [raw.assignmentId, ...(before ? [before] : [])],
     })
       .then((res) => {
         if (!live) return;
@@ -1037,12 +1062,20 @@ function TrainerCheckinPanel({
     return () => {
       live = false;
     };
-  }, [preview, raw, prev, workspaceId, snapAttempt]);
+  }, [
+    preview,
+    answers,
+    raw.clientId,
+    raw.assignmentId,
+    before,
+    workspaceId,
+    snapAttempt,
+  ]);
 
   const lines: AnswerLine[] =
-    snaps.status === 'ok' && raw.answers
+    snaps.status === 'ok' && answers
       ? labelAnswers(
-          raw.answers,
+          answers,
           snaps.snapshots[raw.assignmentId] ??
             (preview ? snaps.snapshots['*'] : undefined),
           prev?.answers ?? null,
@@ -1050,25 +1083,11 @@ function TrainerCheckinPanel({
         )
       : [];
 
-  const clientHistory = useMemo(
-    () =>
-      all
-        .filter(
-          (item) =>
-            item.clientId === raw.clientId &&
-            item.assignmentId !== raw.assignmentId,
-        )
-        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt))
-        .slice(0, 6)
-        .map(toBoardRow),
-    [all, raw.clientId, raw.assignmentId],
-  );
+  const clientHistory = opened.history.map(toBoardRow);
 
   const state = deadlineState(row, now, t, locale);
-  const disputed = raw.followupStatus === 'Disputed';
-  const reviewable =
-    raw.formStatus === 'Submitted' &&
-    (raw.followupStatus === 'Pending' || raw.followupStatus === 'Late');
+  const disputed = raw.tab === 'disputed';
+  const reviewable = raw.tab === 'review';
   const end = row.reviewedAt ? Date.parse(row.reviewedAt) : now;
   const gap = row.dueAt ? Date.parse(row.dueAt) - end : 0;
   const tg = raw.telegram?.replace(/^@/, '') ?? null;
@@ -1112,6 +1131,12 @@ function TrainerCheckinPanel({
               >
                 <bdi>{row.name}</bdi>
               </Link>
+              {raw.mine ? (
+                <em className="tp-rev-mine">
+                  <UserCheck size={12} aria-hidden="true" />
+                  {mine}
+                </em>
+              ) : null}
             </h2>
             <p>
               {disputed ? (
@@ -1208,7 +1233,7 @@ function TrainerCheckinPanel({
                 {msg['s93.checkins.rejectedReason']} <bdi>{row.rejected}</bdi>
               </span>
             </p>
-          ) : raw.followupStatus === 'Late' ? (
+          ) : followupOf(raw, now) === 'Late' ? (
             <p className="tp-rev-notice" data-tone="warn">
               <AlertTriangle size={15} aria-hidden="true" />
               <span>{msg['workforce.checkin.lateWarning']}</span>
@@ -1231,7 +1256,7 @@ function TrainerCheckinPanel({
           <h3>{t('s95.ci.answers')}</h3>
           {!raw.submittedAt ? (
             <p className={s.hint}>{t('s95.ci.noAnswers')}</p>
-          ) : !raw.answers ? (
+          ) : !answers ? (
             <p className={s.hint}>{c.noAnswers}</p>
           ) : snaps.status === 'loading' ? (
             <div className={s.skeleton} aria-busy="true">

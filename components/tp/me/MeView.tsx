@@ -42,7 +42,6 @@ import {
   YAxis,
 } from 'recharts';
 import { tpCopy } from '../../../lib/trainer-portal/copy';
-import { bucketOf } from '../../../lib/trainer-portal/model';
 import type { MeData, PayMonth } from '../../../lib/trainer-portal/me-load';
 import { adjustmentAmount } from '../../../lib/workforce/my-adjustments';
 import { tpHref } from '../../../lib/trainer-portal/navigation';
@@ -75,7 +74,9 @@ const COPY = {
     done: 'Followed up',
     onTime: 'On time',
     lateOther: 'After 24h',
-    stillOpen: 'Still open',
+    openNow: 'waiting for you now',
+    openNowTitle: 'Waiting now',
+    openUnavailable: 'Open work unavailable.',
     followUnavailable: 'Follow-ups didn’t load for this month.',
     noFollowups: 'No check-ins were sent this month yet.',
     week: 'W{n}',
@@ -149,7 +150,9 @@ const COPY = {
     done: 'اتراجعت',
     onTime: 'في ميعادها',
     lateOther: 'بعد 24 س',
-    stillOpen: 'مفتوحة',
+    openNow: 'مستنياك دلوقتي',
+    openNowTitle: 'مستنياك دلوقتي',
+    openUnavailable: 'المهام المفتوحة مش متاحة.',
     followUnavailable: 'المتابعات ماتحمّلتش للشهر ده.',
     noFollowups: 'مفيش متابعات اتبعتت الشهر ده لسه.',
     week: 'أ{n}',
@@ -289,14 +292,8 @@ export function MeView({
     router.push(`${pathname}${q.size ? `?${q}` : ''}`, { scroll: false });
   };
 
-  const mineItems = (data.today?.items ?? []).filter(
-    (i) => i.mine && i.kind !== 'awaiting',
-  );
-  const overdue = mineItems.filter(
-    (i) => bucketOf(i, data.now) === 'overdue',
-  ).length;
-  const byKind = (k: string) => mineItems.filter((i) => i.kind === k).length;
-  const load = data.today?.load ?? null;
+  const load = data.mine?.clients ?? null;
+  const open = data.mine?.open ?? null;
   const pay = data.pay[0];
   const hasApprovedTotal = Boolean(pay?.approved && pay?.approvedTotal);
   const heroPayLabel = hasApprovedTotal ? c.approvedTotal : c.basic;
@@ -425,31 +422,39 @@ export function MeView({
               <ListTodo size={15} aria-hidden="true" />
               {c.open}
             </span>
-            {overdue > 0 ? (
+            {open && open.overdue > 0 ? (
               <span className="tp-mw-pill" data-tone="bad">
-                {num(overdue, locale)} {c.overdue}
+                {num(open.overdue, locale)} {c.overdue}
               </span>
             ) : null}
           </div>
-          <div className="tp-mw-kpi-val-row">
-            <span className="tp-mw-kpi-val">
-              {reduce ? (
-                num(mineItems.length, locale)
-              ) : (
-                <NumberFlow value={mineItems.length} />
-              )}
-            </span>
-          </div>
+          {open ? (
+            <div className="tp-mw-kpi-val-row">
+              <span className="tp-mw-kpi-val">
+                {reduce ? (
+                  num(open.plan + open.followup + open.food, locale)
+                ) : (
+                  <NumberFlow value={open.plan + open.followup + open.food} />
+                )}
+              </span>
+            </div>
+          ) : (
+            <p className="tp-mw-card-sub">{c.openUnavailable}</p>
+          )}
           <div className="tp-mw-kpi-meta">
-            <span>
-              <b>{num(byKind('plan'), locale)}</b> {c.plansShort}
-            </span>
-            <span>
-              <b>{num(byKind('followup'), locale)}</b> {c.checkinsShort}
-            </span>
-            <span>
-              <b>{num(byKind('food'), locale)}</b> {c.foodShort}
-            </span>
+            {open ? (
+              <>
+                <span>
+                  <b>{num(open.plan, locale)}</b> {c.plansShort}
+                </span>
+                <span>
+                  <b>{num(open.followup, locale)}</b> {c.checkinsShort}
+                </span>
+                <span>
+                  <b>{num(open.food, locale)}</b> {c.foodShort}
+                </span>
+              </>
+            ) : null}
             <Link
               className="tp-mw-link"
               href={tpHref('priorities', workspaceId, preview)}
@@ -488,10 +493,15 @@ export function MeView({
                 <span>
                   <b>{num(data.followups.onTime, locale)}</b> {c.onTime}
                 </span>
-                <span>
-                  <b>{num(data.followups.open, locale)}</b> {c.stillOpen}
-                </span>
               </div>
+              {/* A fact of its own: by whose coach I am now, not by who was when it was sent, so it is no part of the sum above. */}
+              {open ? (
+                <div className="tp-mw-kpi-meta tp-mw-kpi-apart">
+                  <span>
+                    <b>{num(open.followup, locale)}</b> {c.openNow}
+                  </span>
+                </div>
+              ) : null}
             </>
           )}
         </article>
@@ -706,6 +716,7 @@ export function MeView({
             <FollowupAnalytics
               c={c}
               f={data.followups}
+              open={open?.followup ?? null}
               locale={locale}
               reduce={reduce}
             />
@@ -977,11 +988,14 @@ function PayHistoryChart({
 function FollowupAnalytics({
   c,
   f,
+  open,
   locale,
   reduce,
 }: {
   c: C;
   f: Extract<MeData['followups'], { status: 'ok' }>;
+  /** Waiting with my clients now, whatever month is shown. */
+  open: number | null;
   locale: 'en' | 'ar';
   reduce: boolean;
 }) {
@@ -1015,10 +1029,12 @@ function FollowupAnalytics({
           <dt>{c.onTime}</dt>
           <dd>{num(f.onTime, locale)}</dd>
         </div>
-        <div className="tp-mw-stat-cell">
-          <dt>{c.stillOpen}</dt>
-          <dd>{num(f.open, locale)}</dd>
-        </div>
+        {open === null ? null : (
+          <div className="tp-mw-stat-cell">
+            <dt>{c.openNowTitle}</dt>
+            <dd>{num(open, locale)}</dd>
+          </div>
+        )}
       </dl>
 
       <div className="tp-mw-chart-head">

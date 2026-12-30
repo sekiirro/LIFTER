@@ -54,6 +54,9 @@ import './today.css';
 export const extra = {
   en: {
     summaryClear: 'Nothing is due right now. Good time to get ahead on plans.',
+    noneMine: 'You have no clients in this gym yet.',
+    inGym: 'In the whole gym:',
+    gymQueue: 'The gym’s queue',
     summary: (o: number, t: number, s: number, r = 0) =>
       [
         o ? `${o} overdue` : null,
@@ -83,6 +86,9 @@ export const extra = {
   },
   ar: {
     summaryClear: 'مفيش حاجة مستحقة دلوقتي. وقت حلو تسبق في الخطط.',
+    noneMine: 'لسه مفيش عملاء ليك في الجيم ده.',
+    inGym: 'في الجيم كله:',
+    gymQueue: 'شغل الجيم كله',
     summary: (o: number, t: number, s: number, r = 0) =>
       [
         o ? `${o} متأخر` : null,
@@ -208,10 +214,25 @@ export function TodayView({
         ? t.greetingAfternoon
         : t.greetingEvening;
   const firstName = data.trainerName.split(/\s+/)[0] ?? data.trainerName;
+  const numbers = x.summary(
+    counts.overdue,
+    counts.today,
+    counts.soon,
+    counts.reply,
+  );
+  /* The whole gym's numbers say so: they are never read as the coach's own. Without clients of their own there is only the gym. */
   const summary =
-    x.summary(counts.overdue, counts.today, counts.soon, counts.reply) ||
-    /* Something did not load: nobody knows that nothing is due. The notice below says so. */
-    (data.partial ? '' : x.summaryClear);
+    scope === 'mine'
+      ? /* Something did not load: nobody knows that nothing is due. The notice below says so. */
+        numbers || (data.partial ? '' : x.summaryClear)
+      : [
+          !data.hasAssignments && data.load && x.noneMine,
+          numbers
+            ? `${x.inGym} ${numbers}`
+            : data.hasAssignments && !data.partial && x.summaryClear,
+        ]
+          .filter(Boolean)
+          .join(' ');
 
   return (
     <main className="tp-today" dir={dir} data-tour="tp-title">
@@ -225,7 +246,7 @@ export function TodayView({
             {firstName ? `${locale === 'ar' ? '، ' : ', '}${firstName}` : ''}
           </h1>
           <p className="tp-today-summary" aria-live="polite">
-            {counts.overdue ? (
+            {counts.overdue && scope === 'mine' ? (
               <AlertCircle size={17} aria-hidden className="text-red-text" />
             ) : null}
             {summary}
@@ -271,7 +292,7 @@ export function TodayView({
           className="grid min-w-0 content-start gap-5"
         >
           <h2 id="tp-queue-title" className="tp-section-title">
-            {t.queueTitle}
+            {data.hasAssignments ? t.queueTitle : x.gymQueue}
           </h2>
           {items.length === 0 ? (
             <div className="tp-empty">

@@ -159,6 +159,17 @@
   text-align: center;
 }
 
+/* Whose numbers these are. */
+.whose {
+  color: var(--label-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.page [aria-busy='true']:is(.overview, .table) {
+  opacity: 0.55;
+  transition: opacity 0.18s var(--ease) 0.12s;
+}
+
 /* ---------- Metrics ---------- */
 .metrics {
   display: grid;

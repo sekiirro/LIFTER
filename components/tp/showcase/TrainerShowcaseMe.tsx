@@ -2,10 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { showcaseToday } from '../../../lib/trainer-portal/fixtures';
 import { useClock } from '../../../lib/trainer-portal/hooks';
 import type { MeData } from '../../../lib/trainer-portal/me-load';
-import { useShellCopy } from '../../shell/wo/hooks';
 import { TodaySkeleton } from '../today/TodayStates';
 import { MeView } from '../me/MeView';
 
@@ -14,7 +12,6 @@ const WS = '00000000-0000-4000-8000-0000000000a1';
 /** Synthetic My work: scenario=busy (approved history) | new (nothing yet). */
 export function TrainerShowcaseMe() {
   const scenario = useSearchParams().get('scenario') ?? 'busy';
-  const { locale } = useShellCopy();
   const now = useClock(0);
   const data = useMemo<MeData | null>(() => {
     if (!now) return null;
@@ -36,15 +33,36 @@ export function TrainerShowcaseMe() {
       now,
       month,
       currentMonth: month,
-      today: showcaseToday(fresh ? 'new' : 'busy', locale, now),
+      mine: fresh
+        ? {
+            clients: {
+              active: 0,
+              frozen: 0,
+              expiring: 0,
+              waiting: 0,
+              expired: 0,
+              total: 0,
+            },
+            open: { plan: 0, followup: 0, food: 0, overdue: 0 },
+          }
+        : {
+            clients: {
+              active: 21,
+              frozen: 2,
+              expiring: 3,
+              waiting: 1,
+              expired: 2,
+              total: 29,
+            },
+            open: { plan: 2, followup: 5, food: 1, overdue: 2 },
+          },
       followups: fresh
-        ? { status: 'ok', submitted: 0, done: 0, onTime: 0, open: 0, weeks: [] }
+        ? { status: 'ok', submitted: 0, done: 0, onTime: 0, weeks: [] }
         : {
             status: 'ok',
             submitted: 31,
             done: 26,
             onTime: 23,
-            open: 5,
             weeks: [9, 8, 7, 2, 0].map((done, i) => ({
               start: new Date(
                 Date.parse(`${month}T00:00:00Z`) + i * 7 * 86_400_000,
@@ -101,7 +119,7 @@ export function TrainerShowcaseMe() {
             },
           ],
     };
-  }, [now, scenario, locale]);
+  }, [now, scenario]);
   if (!data) return <TodaySkeleton />;
   return <MeView data={data} workspaceId={WS} />;
 }

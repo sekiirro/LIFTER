@@ -195,3 +195,71 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The whole gym or my own clients: the switch of Today. */
+.tp-rev-scope {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill-3);
+}
+.tp-rev-scope button {
+  min-block-size: 30px;
+  padding: 0 14px;
+  border-radius: 7px;
+  color: var(--label);
+  font-size: var(--type-subheadline-size);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.tp-rev-scope button[aria-pressed='true'] {
+  background: var(--bg-grouped-secondary);
+  box-shadow: var(--segment-thumb-shadow);
+  font-weight: 600;
+}
+.tp-rev-scope button:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 1px;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .tp-rev-scope button {
+    min-block-size: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-rev-scope button {
+    transition: none;
+  }
+}
+/* What waits now: the gym's first, one's own beside it, each with its words. */
+.tp-rev-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-block-start: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.tp-rev-now b {
+  color: var(--label);
+  font-weight: 600;
+}
+/* A client of one's own, said with a word and a sign. */
+.tp-rev-mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  inline-size: fit-content;
+  color: var(--label-2);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tp-rev-mine svg {
+  flex: none;
+}
+h2 > .tp-rev-mine {
+  margin-inline-start: 8px;
+  vertical-align: 1px;
+}
