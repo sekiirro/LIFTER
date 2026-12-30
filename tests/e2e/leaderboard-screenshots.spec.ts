@@ -5,10 +5,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { copyOf } from '../../components/po/leaderboard/copy';
+import { stateWords } from '../../components/system-states/words';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
-import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
-import { s91ShellEn } from '../../lib/i18n/messages/s91-shell.en';
 import { settleAnimations } from './settle-animations';
 import {
   formatQualifyingCount,
@@ -383,7 +382,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
       await db`revoke execute on function public.workspace_leaderboard_read(uuid) from authenticated`;
       await db`revoke execute on function public.staff_workspace_leaderboard_read(uuid) from authenticated`;
       await forEachVariant(page, f.woA.client, async (variant) => {
-        const shellCopy = variant.locale === 'ar' ? s91ShellAr : s91ShellEn;
+        const words = stateWords[variant.locale].failed;
         await page.goto(`/workspace-leaderboard${query}`);
 
         // The redesigned route uses the shared accessible FetchError boundary.
@@ -393,16 +392,16 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
         await expect(
           alert.getByRole('heading', {
             level: 1,
-            name: shellCopy.errorTitle,
+            name: words.title,
           }),
         ).toBeVisible();
         await expect(
-          alert.getByText(shellCopy.errorBody, { exact: true }),
+          alert.getByText(words.body, { exact: true }),
         ).toBeVisible();
 
         // Focus and keyboard reachability of retry control
         const retryBtn = alert.getByRole('button', {
-          name: shellCopy.errorRetry,
+          name: words.act,
         });
         await expect(retryBtn).toBeVisible();
         await retryBtn.focus();

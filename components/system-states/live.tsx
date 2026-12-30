@@ -229,22 +229,20 @@ export function FailedPage({
   }, []);
   const home = path === '/';
   return (
-    <div role="alert" style={{ display: 'contents' }}>
-      <StateView
-        kind="failed"
-        alone={alone}
-        said={{ title, ...(home ? { other: null } : {}) }}
-        otherHref="/"
-        tried={tried}
-        /* Without a way to LIFTER, asking for the page would end in the browser's own error page. */
-        ask={reach}
-        /* Reads the page again. Whatever was being sent before is never sent a second time. */
-        renew={(now) => {
-          last = { ...now, path, at: Date.now() };
-          retry();
-        }}
-      />
-    </div>
+    <StateView
+      kind="failed"
+      alone={alone}
+      said={{ title, ...(home ? { other: null } : {}) }}
+      otherHref="/"
+      tried={tried}
+      /* Without a way to LIFTER, asking for the page would end in the browser's own error page. */
+      ask={reach}
+      /* Reads the page again. Whatever was being sent before is never sent a second time. */
+      renew={(now) => {
+        last = { ...now, path, at: Date.now() };
+        retry();
+      }}
+    />
   );
 }
 

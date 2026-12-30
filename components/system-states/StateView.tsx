@@ -360,7 +360,7 @@ export function StateView({
           ) : null}
         </header>
       ) : null}
-      <div className="sy-stack">
+      <div className="sy-stack" role={kind === 'failed' ? 'alert' : undefined}>
         <div className="sy-art" ref={art}>
           {picture}
         </div>
