@@ -746,6 +746,7 @@ html:has(.dk-shell) {
   padding: 4px 12px 4px 8px;
 }
 .dk-tip[data-rail] > span {
+  max-inline-size: calc(100vw - 104px);
   translate: 0 -50%;
 }
 .dk-tip[data-rail] > span:dir(rtl) {
