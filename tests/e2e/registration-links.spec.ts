@@ -1016,8 +1016,8 @@ test.describe('required local authenticated registration acceptance', () => {
     await page.keyboard.press('Escape');
     await settleAnimations(page);
     await expect(page.getByRole('dialog')).toBeVisible();
-    // The owner of the other workspace signs in on the same browser.
-    await signIn(context, f.actors.woB);
+    // Sales of the other workspace signs in on the same browser.
+    await signIn(context, f.actors.salesB);
     const switchWorkspace = page.goto(
       '/registration-links?workspace=' + f.wsB.id,
     );
