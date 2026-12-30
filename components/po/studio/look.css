@@ -718,7 +718,7 @@
   border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 12%, transparent);
-  color: white;
+  color: var(--on-c, white);
   transition:
     scale 180ms var(--in),
     box-shadow 180ms var(--in);
@@ -734,15 +734,15 @@
   opacity: 1;
   scale: 1;
 }
-.st-swatches button:is([aria-pressed='true'], [data-on]) {
+.st-swatches button[aria-pressed='true'] {
   box-shadow:
     0 0 0 3px var(--workspace-canvas),
-    0 0 0 5px var(--c);
+    0 0 0 5px var(--ring-c, var(--c));
 }
 .st-swatches button:active {
   scale: 0.94;
 }
-.st-swatch-own:not([data-on]) {
+.st-swatch-own[aria-pressed='false'] {
   background: conic-gradient(
     from 200deg,
     var(--sys-blue),
@@ -754,10 +754,13 @@
   ) !important;
 }
 .st-swatch-own svg {
-  filter: drop-shadow(0 0 2px rgb(0 0 0 / 45%));
   transition: rotate 220ms var(--in);
 }
-.st-swatch-own[aria-expanded='true']:not([data-on]) svg {
+/* White over every colour at once; the tick stands on one. */
+.st-swatch-own[aria-pressed='false'] svg {
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 45%));
+}
+.st-swatch-own[aria-expanded='true'][aria-pressed='false'] svg {
   rotate: 45deg;
 }
 @media (hover: hover) and (pointer: fine) {

@@ -46,7 +46,7 @@ import {
 import { useCompactViewport } from '../../shell/wo/hooks';
 import { more } from './more';
 import { handover, makeWay } from './move';
-import { PALETTE } from './palette';
+import { PALETTE, swatchVars } from './palette';
 import { Picker } from './Picker';
 import { Frame, Pic, Tiles } from './Frame';
 import {
@@ -811,7 +811,7 @@ export function LookEditor() {
                     aria-pressed={ink === p.color}
                     aria-label={p.name[locale]}
                     data-tip={compact ? undefined : p.name[locale]}
-                    style={css({ '--c': p.color })}
+                    style={css(swatchVars(p.color))}
                     onClick={() => {
                       setCustom(false);
                       paint(p.color);
@@ -823,11 +823,11 @@ export function LookEditor() {
                 <button
                   type="button"
                   className="st-swatch-own"
+                  aria-pressed={own}
                   aria-expanded={custom}
                   aria-label={w.look.custom}
                   data-tip={w.look.custom}
-                  style={own ? css({ '--c': ink }) : undefined}
-                  data-on={own || undefined}
+                  style={own ? css(swatchVars(ink)) : undefined}
                   onClick={() => setCustom((v) => !v)}
                 >
                   {own ? (
