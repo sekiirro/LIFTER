@@ -122,6 +122,77 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
     });
   });
 
+  it('and the bell the same: one number, one list, one mark (20270330032000)', async () => {
+    await inRollback(async (tx) => {
+      /* One client with a plan and a check-in waiting, one with this week's check-in not sent yet, and an open swap of which this
+         owner was never told. */
+      await tx`set local session_replication_role = replica`;
+      const free = await tx`
+        select c.id, exists (select 1 from app_private.wo_priorities_work(${GYM}::uuid) w where w.client_id = c.id and w.kind = 'plan') as plan
+        from public.clients c where c.workspace_id = ${GYM}::uuid and c.approval_state = 'approved' and c.deletion_state = 'active' order by c.id`;
+      const both = free.find((c) => c.plan)!.id as string,
+        unsent = free.find((c) => !c.plan)!.id as string;
+      await tx`delete from public.form_assignments a using app_private.form_assignment_policies p
+        where p.id = a.policy_id and p.trigger_kind = 'weekly_checkin' and a.workspace_id = ${GYM}::uuid`;
+      const weeks = await tx`
+        insert into public.form_assignments (workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
+          occurrence_key, client_deadline_at, policy_id, configured_by)
+        select p.workspace_id, c.id, p.form_id, p.version_number, 'test', '{}'::jsonb,
+          'weekly_checkin:' || to_char(now(), 'YYYY-MM-DD'), now() + interval '1 day', p.id, p.configured_by
+        from app_private.form_assignment_policies p cross join unnest(${[both, unsent]}::uuid[]) c(id)
+        where p.workspace_id = ${GYM}::uuid and p.trigger_kind = 'weekly_checkin'
+        returning id, client_id`;
+      const sent = weeks.find((w) => w.client_id === both)!.id as string;
+      await tx`insert into public.form_answer_revisions
+        select (jsonb_populate_record(null::public.form_answer_revisions, to_jsonb(r) || jsonb_build_object(
+          'id', gen_random_uuid(), 'workspace_id', ${GYM}::text, 'assignment_id', ${sent}::text, 'revision', 1))).*
+        from (select * from public.form_answer_revisions limit 1) r`;
+      await tx`insert into app_private.form_submissions (workspace_id, assignment_id, revision, submitted_at)
+        values (${GYM}::uuid, ${sent}::uuid, 1, now() - interval '3 hours')`;
+      await tx`delete from app_private.staff_inbox_notices
+        where workspace_id = ${GYM}::uuid and recipient_user_id = ${OWNER}::uuid and notice_kind = 'food_replacement_open'`;
+      await tx`set local session_replication_role = origin`;
+      await as(tx, OWNER);
+
+      const look = async () => {
+        const b = await board(tx);
+        const [r] =
+          await tx`select public.read_priorities_summary(${GYM}::uuid) as s, public.read_priorities(${GYM}::uuid, null, 100) as l`;
+        const page: string[] = [];
+        for (const row of b.rows)
+          page.push(
+            ...(await people(tx, row.key, 'all', 0)).people.map((p) => p.event),
+          );
+        return {
+          unread: [b.unread, r!.s.unread_count, r!.l.unread_count],
+          total: r!.s.total_count as number,
+          page: page.sort(),
+          bell: (r!.l.items as { event_key: string }[])
+            .map((i) => i.event_key)
+            .sort(),
+        };
+      };
+      const one = await look();
+      expect(new Set(one.unread).size, one.unread.join()).toBe(1);
+      expect(one.bell).toEqual(one.page);
+      expect(one.total).toBe(one.page.length);
+      expect(one.page.some((k) => k.startsWith(`review:${sent}:`))).toBe(true);
+      expect(one.page.some((k) => k.startsWith('replacement:'))).toBe(true);
+
+      /* Marked in the bell, the swap without a notice too: the page knows. */
+      const swap = one.page.find((k) => k.startsWith('replacement:'))!;
+      const [m] =
+        await tx`select public.set_priority_read_state(${GYM}::uuid, ${swap}, true) as v`;
+      expect(m!.v).toEqual({ status: 'ok' });
+      expect((await look()).unread).toEqual(one.unread.map((n) => n - 1));
+      await tx`select public.set_priority_read_state(${GYM}::uuid, ${swap}, false)`;
+      const [all] =
+        await tx`select public.mark_all_priorities_read(${GYM}::uuid) as v`;
+      expect(all!.v).toEqual({ status: 'ok', affected_count: one.unread[0] });
+      expect((await look()).unread).toEqual([0, 0, 0]);
+    });
+  });
+
   it('answers only the owner of the gym', async () => {
     for (const [who, gym] of [
       [OWNER, OTHER_GYM],

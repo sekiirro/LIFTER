@@ -242,7 +242,7 @@ describe('a week nobody sent, after its deadline (20270330014000)', () => {
     });
   });
 
-  it('and before it everything is as it was', async () => {
+  it('and before it the lists say it is still to come', async () => {
     await inRollback(async (tx) => {
       const open = (await build(tx, 'open')).filter((c) => c.open);
       expect(open.length).toBeGreaterThanOrEqual(7);
@@ -251,9 +251,9 @@ describe('a week nobody sent, after its deadline (20270330014000)', () => {
       const wrong: string[] = [];
       for (const c of open) {
         const name = `${c.status}, ${c.missed} missed, coach ${c.coach}`;
-        const f = feed.find((x) => x.client_id === c.client);
-        if (f?.vkind !== 'plan' && f?.event_key !== `review:${c.open}:none`)
-          wrong.push(`Priorities: ${name}: ${f?.event_key}`);
+        /* Nobody owes a review of it yet, so neither the page nor the bell speaks of it (20270330032000). */
+        if (feed.some((x) => x.client_id === c.client && x.vkind === 'review'))
+          wrong.push(`Priorities: ${name}`);
         for (const [list, rows] of lists) {
           const l = rows.get(c.client);
           /* Both owners' Clients say it for a running subscription only (20270327000000). */
