@@ -700,6 +700,8 @@ export function Manual({
       >
         {(say) => (
           <SecretInput
+            /* Another one, or another tab: covered again. */
+            cover={`${active}${who.made}`}
             home={home}
             l={l}
             id="ad-password"

@@ -89,6 +89,12 @@ export function carry(from: Spot, to: HTMLElement | null, ms = 460) {
     end();
   };
 }
+/** Not scrolled out of sight: what nobody saw doesn't fly. */
+const seenNow = (el: HTMLElement) => {
+  const box = el.closest('.ad-scroll')?.getBoundingClientRect(),
+    r = el.getBoundingClientRect();
+  return !box || (r.top >= box.top - 4 && r.bottom <= box.bottom + 4);
+};
 const carried = (home: HTMLElement) =>
   new Map(
     [...home.querySelectorAll<HTMLElement>('[data-carry]')]
@@ -115,7 +121,9 @@ export function turn(
   const pane = () => home.querySelector<HTMLElement>('.ad-now');
   const old = pane();
   const from = new Map(
-    [...carried(home)].map(([key, el]) => [key, spotOf(el)] as const),
+    [...carried(home)]
+      .filter(([, el]) => seenNow(el))
+      .map(([key, el]) => [key, spotOf(el)] as const),
   );
   stop(home, old);
   const h0 = home.offsetHeight,

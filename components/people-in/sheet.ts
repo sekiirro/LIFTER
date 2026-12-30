@@ -45,6 +45,8 @@ export type Sheet = {
   means: Record<string, string>;
   /** What was corrected for one person only. */
   edits: Record<number, Partial<Record<Col, string>>>;
+  /** Rows whose payments were set aside by somebody: all of it when they are approved. */
+  whole: Record<number, true>;
 };
 export type Refused = 'big' | 'many' | 'empty' | 'kind';
 
@@ -76,6 +78,7 @@ export function open(file: string, text: string): Sheet | Refused {
         : orderOf(rows.map((r) => r[map.birth!] ?? '')),
     means: {},
     edits: {},
+    whole: {},
   };
 }
 export const cell = (s: Sheet, i: number, c: Col) =>
@@ -185,8 +188,8 @@ export function judge(
           issue: col === 'birth' && f === 'missing' && birth ? 'format' : f,
         });
     }
-    /* A package chosen here is paid at once: the payments in the sheet were for what stood there before. */
-    const plan = s.edits[i]?.package === undefined ? also('parts') : '';
+    /* The payments of the sheet hold whichever package is chosen. They go only when somebody says so. */
+    const plan = s.whole[i] ? '' : also('parts');
     let parts: Judged['parts'] = null;
     if (plan && offer) {
       try {

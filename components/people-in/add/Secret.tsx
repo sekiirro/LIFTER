@@ -14,8 +14,13 @@ import {
 import type { Locale } from '../../../lib/design/preferences';
 import { wordsFor } from '../words';
 
-function useVeil(home: RefObject<HTMLElement | null>) {
+function useVeil(home: RefObject<HTMLElement | null>, cover = '') {
   const [seen, setSeen] = useState(false);
+  const [was, setWas] = useState(cover);
+  if (was !== cover) {
+    setWas(cover);
+    setSeen(false);
+  }
   useEffect(() => {
     const el = home.current;
     if (!seen || !el) return;
@@ -61,14 +66,17 @@ export function SecretInput({
   home,
   l,
   tools,
+  cover,
   ...input
 }: InputHTMLAttributes<HTMLInputElement> & {
   home: RefObject<HTMLElement | null>;
   l: Locale;
+  /** Covered again whenever this changes. */
+  cover: string;
   /** What else can be done with it, after the eye. */
   tools?: ReactNode;
 }) {
-  const [seen, flip] = useVeil(home);
+  const [seen, flip] = useVeil(home, cover);
   const ref = useRef<HTMLInputElement>(null);
   return (
     <span className="ad-in" data-secret={seen ? 'seen' : 'covered'}>

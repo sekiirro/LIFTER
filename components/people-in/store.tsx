@@ -157,7 +157,11 @@ export function useNewcomer({
 
   /* A password is ready from the start and shown as soon as there is somebody to give it to. */
   const [made, setMade] = useState(newPassword);
-  const again = useCallback(() => setMade(newPassword()), []);
+  const [times, setTimes] = useState(0);
+  const again = useCallback(() => {
+    setMade(newPassword());
+    setTimes((n) => n + 1);
+  }, []);
   const password = made;
   /** The very sign-in that was taken along, and how: the clipboard has it, or somebody says they have written it down. */
   const [took, setTook] = useState<{
@@ -309,6 +313,8 @@ export function useNewcomer({
     password,
     setPassword: setMade,
     again,
+    /** How many were made. */
+    made: times,
     /** null while the sign-in has not been taken along. */
     taking,
     signIn,

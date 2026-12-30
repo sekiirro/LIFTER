@@ -980,7 +980,28 @@ export function SheetTab({
                       >
                         {box(j, c)}
                         {bad ? (
-                          <small id={`ad-why-${j.i}-${c}`}>{wrong(bad)}</small>
+                          <>
+                            <small id={`ad-why-${j.i}-${c}`}>
+                              {wrong(bad)}
+                            </small>
+                            {bad.issue === 'parts' ? (
+                              <button
+                                type="button"
+                                className="ad-text ad-whole"
+                                aria-describedby={`ad-why-${j.i}-${c}`}
+                                onClick={() =>
+                                  settle(() =>
+                                    setSheet({
+                                      ...sheet,
+                                      whole: { ...sheet.whole, [j.i]: true },
+                                    }),
+                                  )
+                                }
+                              >
+                                {t.m.payWhole}
+                              </button>
+                            ) : null}
+                          </>
                         ) : c === 'name' &&
                           (j.already || j.repeatOf !== null) ? (
                           <small>
@@ -1048,11 +1069,20 @@ export function SheetTab({
         type="button"
         className="ad-go"
         aria-busy={busy || undefined}
-        aria-disabled={!good.length || undefined}
+        aria-disabled={(!good.length && !need.length) || undefined}
         onKeyDown={(e) => e.repeat && e.preventDefault()}
         onClick={() => {
           if (busy || pressed.current) return;
-          if (run.name !== 'cut' && !good.length) return setWhich('need');
+          if (run.name !== 'cut' && !good.length) {
+            if (!need.length) return;
+            settle(() => setWhich('need'));
+            const first = home.current?.querySelector<HTMLElement>(
+              '.ad-row :is(input, .ad-cell-in)',
+            );
+            first?.focus({ preventScroll: true });
+            first?.scrollIntoView({ block: 'nearest' });
+            return;
+          }
           /* Two presses in one moment are one. */
           pressed.current = true;
           if (run.name === 'cut') return void again();
@@ -1066,7 +1096,11 @@ export function SheetTab({
             ? t.addingMany(num(ins.size), num(good.length))
             : run.name === 'cut'
               ? t.askAgain
-              : t.addMany(num(good.length))}
+              : good.length
+                ? t.addMany(num(good.length))
+                : need.length
+                  ? t.m.reviewRows(need.length)
+                  : t.m.nobody}
         </span>
         {busy ? (
           <LoaderCircle className="ad-spin" size={18} aria-hidden />

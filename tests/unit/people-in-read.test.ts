@@ -233,14 +233,14 @@ describe('a sheet', async () => {
     expect(a!.parts).toHaveLength(2);
     expect(b!.odd).toBe(true);
     expect(b!.issues).toEqual([{ col: 'package', issue: 'parts' }]);
-    const again = judge(
-      {
-        ...s,
-        means: { [`#${o.versionId}`.toLowerCase()]: o.versionId },
-        edits: { 1: { package: `#${o.versionId}` } },
-      },
-      OFFERS,
-    )[1]!;
+    /* Choosing the package again never drops payments in silence: only somebody's word does. */
+    const chosen = {
+      ...s,
+      means: { [`#${o.versionId}`.toLowerCase()]: o.versionId },
+      edits: { 1: { package: `#${o.versionId}` } },
+    };
+    expect(judge(chosen, OFFERS)[1]!.issues).toEqual(b!.issues);
+    const again = judge({ ...chosen, whole: { 1: true } }, OFFERS)[1]!;
     expect([again.issues, again.parts]).toEqual([[], null]);
   });
 

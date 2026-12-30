@@ -47,6 +47,8 @@ dialog.ad {
     )
   );
   --on-lit: var(--gym-ink, var(--on-tint));
+  --away: oklch(from var(--on-tint) clamp(0.25, 1 - l, 1) 0 0);
+  --away-lit: oklch(from var(--on-lit) calc(1 - l) 0 0);
   --wash: var(
     --gym-wash,
     color-mix(in srgb, var(--tint-fill) 10%, var(--card))
@@ -1244,7 +1246,14 @@ html:has(dialog.ad[open]) {
   flex-direction: column;
   padding: 16px 20px 20px;
   border-radius: 20px;
-  background: var(--lit);
+  /* The bright end lies under the small words: a little depth there keeps them clear. */
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--away-lit) 17%, transparent),
+      transparent 78%
+    ),
+    var(--lit);
   color: var(--on-lit);
 }
 .ad-lit header button {
@@ -1278,6 +1287,20 @@ html:has(dialog.ad[open]) {
 .ad-fly small {
   font-size: 0.55em;
   font-weight: 600;
+}
+.ad-review:not([data-saved]) .ad-lit ol {
+  animation: ad-later 520ms ease-out backwards;
+}
+/* The sum comes to its place first; what it is made of is told after it. */
+@keyframes ad-later {
+  0%,
+  60% {
+    opacity: 0;
+  }
+}
+.ad-whole {
+  margin-block-start: 2px;
+  font: var(--t-help);
 }
 .ad-lit ol {
   display: grid;
@@ -1986,7 +2009,8 @@ input.ad-cell-in {
     color: var(--label);
   }
   .ad .ad-go:hover:not([aria-disabled], [aria-busy]) {
-    background: color-mix(in oklab, var(--tint-fill) 92%, var(--label));
+    /* Away from its own words, so they only get clearer. */
+    background: color-mix(in oklab, var(--tint-fill) 90%, var(--away));
   }
   .ad-soft:hover {
     background: color-mix(in srgb, var(--label) 14%, var(--card));
