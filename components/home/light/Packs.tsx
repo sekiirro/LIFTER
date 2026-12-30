@@ -68,7 +68,6 @@ export const Packs = memo(function Packs({
                 <button
                   type="button"
                   aria-pressed={p === on}
-                  aria-label={`${p.name}. ${t.clients(p.clients)}. ${t.share(pct(p.clients))}`}
                   onClick={() => onChoose(p.id)}
                 >
                   {p === on ? (
@@ -87,6 +86,7 @@ export const Packs = memo(function Packs({
                   </span>
                   <b>{new Intl.NumberFormat('en').format(p.clients)}</b>
                   <small dir="ltr">{pct(p.clients)}%</small>
+                  <span className="hm-sr">. {t.share(pct(p.clients))}</span>
                 </button>
               </li>
             ))}

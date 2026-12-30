@@ -42,7 +42,7 @@ describe('a decision', () => {
       ['not_found', 'failed'],
       ['invalid_input', 'failed'],
       ['not_permitted', 'failed'],
-      ['unavailable', 'failed'],
+      ['unavailable', 'lost'],
     ] as const) {
       service.decideLeaderboardCandidate.mockResolvedValue(status);
       expect(
@@ -93,7 +93,7 @@ describe('preparing a month', () => {
       ['ineligible_client', 'failed'],
       ['invalid_input', 'failed'],
       ['not_permitted', 'failed'],
-      ['unavailable', 'failed'],
+      ['unavailable', 'lost'],
     ] as const) {
       service.generateLeaderboardCandidateFromSpec023.mockResolvedValue(status);
       expect(await prepareMonthAction(WS), status).toEqual({

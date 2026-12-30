@@ -380,10 +380,27 @@
   color: var(--soft);
   font: var(--t-small);
 }
+.hm-name {
+  flex: none;
+}
 .hm-figs {
   display: flex;
   gap: 12px;
+  min-inline-size: 0;
   margin-inline-start: auto;
+}
+/* Where the page is one column the two figures have a line of their own, and the day stays in one piece. */
+@container hm (max-width: 899px) {
+  .hm-head {
+    flex-wrap: wrap;
+  }
+  .hm-figs {
+    flex: 1 0 100%;
+  }
+  .hm-head .hm-fig {
+    flex: 1;
+    min-inline-size: 0;
+  }
 }
 .hm-fig {
   position: relative;
@@ -740,6 +757,7 @@
   transition: background-color var(--gym-quick) var(--gym-ease);
 }
 .hm-key > button:first-child {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;

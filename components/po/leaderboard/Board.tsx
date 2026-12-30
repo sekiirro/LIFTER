@@ -30,6 +30,7 @@ import {
   type Entry,
   type Ledger,
   type Out,
+  type Result,
 } from './model';
 import { Mark } from './Mark';
 import { Months } from './Months';
@@ -41,7 +42,15 @@ import { useCalm, useRoom } from './use';
  * the ones that were shown. `off`: the leaderboard was switched off meanwhile.
  */
 export type Answer =
-  'done' | 'taken' | 'conflict' | 'changed' | 'off' | 'nobody' | 'failed';
+  | 'done'
+  | 'taken'
+  | 'conflict'
+  | 'changed'
+  | 'off'
+  | 'nobody'
+  | 'failed'
+  | 'lost'
+  | 'unsaved';
 export type Place = {
   month?: string;
   client?: string;
@@ -54,6 +63,7 @@ export function Board({
   place,
   go,
   decide,
+  look,
   prepare,
   hrefs,
   next,
@@ -67,6 +77,8 @@ export function Board({
   go: (to: Place, how?: 'replace') => void;
   /** `shown`: the public names on screen, in order. */
   decide: (result: string, v: Verdict, shown: string[]) => Promise<Answer>;
+  /** What became of a decision nobody answered. */
+  look: (result: string, v: Verdict) => Promise<Answer>;
   prepare: () => Promise<{ answer: Answer; out?: Out[] }>;
   hrefs: { features: string; client: (id: string) => string };
   /** Another workspace whose month waits, offered once this one is decided. */
@@ -107,6 +119,8 @@ export function Board({
     [failed, setFailed] = useState<{
       at: 'ask' | 'prepare';
       why: Answer;
+      /** It was asked about, and that was not answered either. */
+      still?: boolean;
     } | null>(null),
     [changed, setChanged] = useState<{
       gone: string[];
@@ -206,7 +220,17 @@ export function Board({
   });
 
   /* Once the new names are here, they are held against the ones that were on screen. */
-  const asked = useRef<string[] | null>(null);
+  const asked = useRef<string[] | null>(null),
+    /** Sent and never answered: which decision, and what clients saw before it. */
+    sent = useRef<{ id: string; v: Verdict; was?: Result } | null>(null),
+    lost = failed?.at === 'ask' && failed.why === 'lost';
+  const question = (v: Verdict) => {
+    /* That one is settled first, whichever button is pressed. */
+    if (lost && sent.current?.id === result?.id) return setAsk(sent.current!.v);
+    setFailed(null);
+    setChanged(null);
+    setAsk(v);
+  };
   useEffect(() => {
     if (failed?.why !== 'changed' || !asked.current || !result) return;
     const was = asked.current,
@@ -220,18 +244,30 @@ export function Board({
   }, [failed, result]);
   const rule = async () => {
     if (!ask || !result) return;
-    const v = ask;
+    const v = ask,
+      asking = lost && sent.current?.id === result.id,
+      before = asking ? sent.current!.was : visible;
+    sent.current = { id: result.id, v, was: before };
     setBusy(v);
-    setFailed(null);
+    if (!asking) setFailed(null);
     const shown = publicOf(result).map((e) => e.name!);
     /* The month on screen stays, whatever the answer makes of the others. */
     if (!place.month) go({ ...place, month }, 'replace');
-    const a = await decide(result.id, v, shown);
+    const a = asking
+      ? await look(result.id, v)
+      : await decide(result.id, v, shown);
     setBusy(null);
     /* The dialog stays and says what happened; its names are already the new ones. */
     if (a === 'changed') asked.current = shown;
-    if (a === 'failed' || a === 'changed' || a === 'off')
-      return setFailed({ at: 'ask', why: a });
+    if (
+      a === 'failed' ||
+      a === 'changed' ||
+      a === 'off' ||
+      a === 'lost' ||
+      a === 'unsaved'
+    )
+      return setFailed({ at: 'ask', why: a, still: asking && a === 'lost' });
+    setFailed(null);
     setAsk(null);
     const text =
       a === 'conflict'
@@ -239,15 +275,15 @@ export function Board({
         : a === 'taken'
           ? c.doneTaken
           : v === 'approve'
-            ? visible
-              ? put(visible.month === month ? c.doneYesSame : c.doneYes, {
-                  old: word(visible.month),
+            ? before
+              ? put(before.month === month ? c.doneYesSame : c.doneYes, {
+                  old: word(before.month),
                 })
               : c.doneYes0
             : !ledger.on
               ? c.doneNoOff
-              : visible
-                ? put(c.doneNo, { month: word(visible.month) })
+              : before
+                ? put(c.doneNo, { month: word(before.month) })
                 : c.doneNo0;
     setSaid({ month, text, yes: v === 'approve' && a !== 'conflict' });
     go({ month }, 'replace');
@@ -316,6 +352,15 @@ export function Board({
       </a>
     </p>
   );
+  const nobody = (
+    <p className="lb-none" role="status">
+      {none ? (
+        <>
+          <b>{c.nobody}</b> {c.nobodyB}
+        </>
+      ) : null}
+    </p>
+  );
   const preparing = (again: boolean) =>
     ledger.on ? (
       <>
@@ -333,7 +378,9 @@ export function Board({
           {failed?.at === 'prepare'
             ? failed.why === 'off'
               ? c.isOff
-              : put(c.prepFail, { month: word(here) })
+              : put(failed.why === 'lost' ? c.prepLost : c.prepFail, {
+                  month: word(here),
+                })
             : ''}
         </p>
       </>
@@ -455,6 +502,7 @@ export function Board({
               {put(c.again, { month: word(here), day: w.day(lastDay(here)) })}
             </p>
             {preparing(true)}
+            {nobody}
           </div>
         ) : null}
       </>
@@ -486,13 +534,7 @@ export function Board({
               </span>
             </p>
             <div>{preparing(false)}</div>
-            <p className="lb-none" role="status">
-              {none ? (
-                <>
-                  <b>{c.nobody}</b> {c.nobodyB}
-                </>
-              ) : null}
-            </p>
+            {nobody}
           </>
         ) : null}
       </>
@@ -507,10 +549,7 @@ export function Board({
           aria-disabled={!ledger.on}
           aria-describedby={ledger.on ? undefined : 'lb-off'}
           onClick={() => {
-            if (!ledger.on) return;
-            setFailed(null);
-            setChanged(null);
-            setAsk('approve');
+            if (ledger.on) question('approve');
           }}
         >
           {put(c.approve, { month: word(month) })}
@@ -518,11 +557,7 @@ export function Board({
         <button
           type="button"
           className="lb-btn"
-          onClick={() => {
-            setFailed(null);
-            setChanged(null);
-            setAsk('reject');
-          }}
+          onClick={() => question('reject')}
         >
           {c.reject}
         </button>
@@ -851,6 +886,7 @@ export function Board({
           ws={ws.label}
           busy={busy === 'approve' || busy === 'reject'}
           failed={failed?.at === 'ask' ? failed.why : null}
+          still={failed?.still}
           onDo={() => void rule()}
           onClose={() => setAsk(null)}
           c={c}

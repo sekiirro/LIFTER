@@ -183,7 +183,6 @@ const AR = {
     ar(n, 'حاجة واحدة مستنية', 'حاجتين مستنيين', 'حاجات مستنية', 'حاجة مستنية'),
   oldestIs: (d: number) => (d ? `أقدمها من ${days(d)}` : 'كلها من النهارده'),
   allOf: (who: string) => `كل عملاء ${iso(who)}`,
-  open: (name: string) => `اعرض شغل ${iso(name)}`,
   workOf: (name: string) => `أقدم شغل عند ${iso(name)}`,
   restTeam: (n: number) => `و${ar(n, 'مدرب', 'مدربين', 'مدربين', 'مدرب')} كمان`,
   unled: (n: number) =>
@@ -393,7 +392,6 @@ const EN: LightWords = {
   things: (n) => en(n, 'task waiting', 'tasks waiting'),
   oldestIs: (d) => (d ? `Oldest ${enDays(d)}` : 'All from today'),
   allOf: (who) => `All of ${iso(who)}’s clients`,
-  open: (name) => `Show ${iso(name)}’s work`,
   workOf: (name) => `${iso(name)}’s oldest work`,
   restTeam: (n) => en(n, 'more coach', 'more coaches'),
   unled: (n) => `${en(n, 'client', 'clients')} without a coach`,

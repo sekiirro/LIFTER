@@ -39,13 +39,14 @@ export const Roll = memo(function Roll({ n }: { n: number }) {
       <NumberFlow
         value={n}
         locales="en"
-        aria-hidden
+        /* In words: a bare one reaches this element empty, and then its digits are read out as well. */
+        aria-hidden="true"
         transformTiming={{
           duration: 520,
           easing: 'cubic-bezier(0.32,0.72,0,1)',
         }}
       />
-      <span className="hm-sr">{n}</span>
+      <span className="hm-sr">{n.toLocaleString('en-US')}</span>
     </span>
   );
 });

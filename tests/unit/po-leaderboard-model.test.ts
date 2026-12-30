@@ -6,12 +6,13 @@ import {
   movesOf,
   pathOf,
   publicOf,
+  settledOf,
   stateOf,
   type Ledger,
   type Result,
 } from '../../components/po/leaderboard/model';
 import { passes } from '../../components/po/leaderboard/shape';
-import { words } from '../../components/po/leaderboard/copy';
+import { copyOf, words } from '../../components/po/leaderboard/copy';
 import { ledgerFrom, overviewFrom } from '../../lib/platform-owner/leaderboard';
 
 const month = (
@@ -66,6 +67,33 @@ describe('the public names', () => {
       lost: [0],
       had: 2,
     });
+  });
+});
+
+describe('a decision nobody answered', () => {
+  it('is told by the state the database is in now', () => {
+    const at = (state: Result['state']) =>
+      book(month('2026-11', ['a']), month('2026-12', ['a', 'b'], { state }));
+    for (const [state, v, answer] of [
+      ['approved', 'approve', 'done'],
+      ['rejected', 'reject', 'done'],
+      ['waiting', 'approve', 'unsaved'],
+      ['waiting', 'reject', 'unsaved'],
+      ['rejected', 'approve', 'conflict'],
+      ['approved', 'reject', 'conflict'],
+    ] as const)
+      expect(settledOf(at(state), '2026-12', v), `${state} ${v}`).toBe(answer);
+    expect(settledOf(at('approved'), 'gone', 'approve')).toBe('failed');
+  });
+
+  it('has its own words in both languages, and never says that nothing changed', () => {
+    for (const ar of [false, true]) {
+      const c = copyOf(ar ? 'ar' : 'en');
+      for (const k of ['lost', 'lostStill', 'check', 'checking'] as const)
+        expect(c[k], k).toBeTruthy();
+      expect(c.lost).not.toBe(c.failed);
+      expect(c.lost).not.toMatch(/nothing changed|مفيش حاجة اتغيرت/i);
+    }
   });
 });
 
