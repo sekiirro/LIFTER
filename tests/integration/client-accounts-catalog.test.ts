@@ -267,6 +267,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      if (fn.proname === 'my_stopped_gyms') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          expect(
+            [...(await inner`select * from public.my_stopped_gyms()`)],
+            fn.proname,
+          ).toEqual([]);
+          await inner`reset role`;
+        });
+        continue;
+      }
       if (fn.proname === 'po_login_entry_read') {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;
