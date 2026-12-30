@@ -31,10 +31,19 @@ import {
   type Kind,
 } from '../../../../lib/team/work';
 import { Peep } from '../../../po/people/Peep';
-import { dayText, Empty, Face, faceOf, Head, smooth, useSettle } from '../kit';
+import {
+  dayText,
+  Empty,
+  Face,
+  faceOf,
+  Head,
+  smooth,
+  useEdges,
+  useSettle,
+} from '../kit';
 import { joined, useDesk, useMore } from '../store';
 import { TEAM_MARK } from '../marks';
-import { firstOf } from '../words';
+import { firstOf, num } from '../words';
 import { placeOf, quietOf, useSeats, type Pick } from './pick';
 import './team.css';
 
@@ -57,7 +66,8 @@ export function LineUp() {
     seen = true;
   }, []);
   /* Many coaches stand in a line one can push: whoever is chosen is always in sight. */
-  const people = useRef<HTMLDivElement>(null);
+  /* More coaches than fit: the side they go on to fades out. */
+  const [people, beyond, edges] = useEdges<HTMLDivElement>(seats.length);
   const chosen = on?.id;
   const came = useRef(false);
   useLayoutEffect(() => {
@@ -70,7 +80,7 @@ export function LineUp() {
         behavior: came.current ? smooth() : 'auto',
       });
     came.current = true;
-  }, [chosen]);
+  }, [chosen, people]);
   const loose = countOf(
     d.work.groups.find((g) => g.id === NONE),
     'all',
@@ -126,6 +136,9 @@ export function LineUp() {
         <div
           ref={people}
           className="gtl-people"
+          data-before={beyond[0] || undefined}
+          data-after={beyond[1] || undefined}
+          onScroll={edges}
           role="group"
           aria-label={t.team}
         >
@@ -138,7 +151,6 @@ export function LineUp() {
                 aria-pressed={s === on}
                 onClick={() => choose(s.id)}
                 style={{ '--n': Math.min(n, 8) } as CSSProperties}
-                aria-label={`${s.name}. ${t.clients(s.clients)}. ${has.count ? t.carry(has.count, d.hours({ at: has.oldest } as Item)) : t.free}`}
               >
                 <span className="gtl-body" data-paint="mono">
                   <i />
@@ -149,10 +161,17 @@ export function LineUp() {
                     <bdi className="gtl-full">
                       {s.name!.replaceAll('-', '\u2011')}
                     </bdi>
-                    <bdi className="gtl-first">{firstOf(s.name!)}</bdi>
+                    <bdi className="gtl-first" aria-hidden>
+                      {firstOf(s.name!)}
+                    </bdi>
                   </b>
                   <strong className="gec-num">{t.count(has.count)}</strong>
                   <small className="gec-num">{t.clients(s.clients)}</small>
+                  {has.count ? (
+                    <span className="gec-sr">
+                      {t.since1(d.hours({ at: has.oldest } as Item))}
+                    </span>
+                  ) : null}
                 </span>
               </button>
             );
@@ -304,7 +323,7 @@ function Oldest({
                     : t.count(0)}
                 </small>
               </span>
-              <b className="gec-num">{mine.count}</b>
+              <b className="gec-num">{num(mine.count)}</b>
             </button>
           );
         })}

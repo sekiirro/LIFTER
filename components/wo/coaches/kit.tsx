@@ -3,7 +3,14 @@
 /** What the three pages share: the head of a page, a coach's face, letters, and one way to say that something did not arrive. */
 import { RotateCw } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import type { Look } from '../../../lib/platform-owner/look';
 import { pageKeyAllowed, tellPageKeys } from '../../po/deck/pageKeys';
@@ -189,4 +196,30 @@ export function useKeys(
       removeEventListener('keydown', on);
     };
   }, [title, names]);
+}
+
+/** A row that is moved sideways: its box, whether it goes on before and after what is in sight, and what to ask on a scroll. */
+export function useEdges<T extends HTMLElement>(count: number) {
+  const box = useRef<T>(null);
+  const [beyond, setBeyond] = useState<[before: boolean, after: boolean]>([
+    false,
+    false,
+  ]);
+  const read = useCallback(() => {
+    const el = box.current;
+    if (!el) return;
+    const past = Math.abs(el.scrollLeft);
+    const before = past > 4;
+    const after = past + el.clientWidth < el.scrollWidth - 4;
+    setBeyond((b) => (b[0] === before && b[1] === after ? b : [before, after]));
+  }, []);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    read();
+    const o = new ResizeObserver(read);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [read, count]);
+  return [box, beyond, read] as const;
 }

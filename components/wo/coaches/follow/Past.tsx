@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Group, Reviewed } from '../../../../lib/team/work';
 import { Again, momentText, useSettle } from '../kit';
 import { useDesk } from '../store';
-import { whoDid } from '../words';
+import { num, whoDid } from '../words';
 
 const FOLD = { gridTemplateRows: '0fr', opacity: 0 };
 const OPEN = { gridTemplateRows: '1fr', opacity: 1 };
@@ -51,7 +51,7 @@ export function Past({ g }: { g: Group }) {
         onClick={() => setOpen((x) => !x)}
       >
         <span>
-          {t.pastT} <b className="gec-num">{reviewed}</b>
+          {t.pastT} <b className="gec-num">{num(reviewed)}</b>
         </span>
         {rejected ? (
           <em className="gec-num">

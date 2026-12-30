@@ -119,7 +119,11 @@ export function Arena(p: {
     const el = left.current!;
     if (key) {
       /* On a phone the stage can be far above the row that was pressed: go and see it, and remember the place. */
-      if (el.getBoundingClientRect().top >= 0) return;
+      if (
+        el.getBoundingClientRect().top >=
+        parseFloat(getComputedStyle(el).scrollMarginBlockStart)
+      )
+        return;
       from.current ??= scrollY;
       el.scrollIntoView({ block: 'start', behavior: smooth() });
       return;
@@ -249,7 +253,7 @@ export function Arena(p: {
       </div>
       <Out m={on} />
       <p className="gec-sr" aria-live="polite">
-        {me?.n ? `${t.place(me.n)}، ${me.name}` : ''}
+        {me?.n ? `${t.place(me.n)}${t.comma}${me.name}` : ''}
       </p>
     </>
   );
@@ -486,9 +490,6 @@ function Floor({
                 <button
                   type="button"
                   data-who={row.key}
-                  aria-label={
-                    row.name ? `${t.place(row.n!)}، ${row.name}` : t.hiddenRow
-                  }
                   aria-pressed={part === 'me'}
                   onClick={() => (part === 'me' ? again() : pick(row))}
                   onPointerEnter={() => setGlad(row.key)}
@@ -523,7 +524,12 @@ function Floor({
                     />
                   </motion.span>
                   <span className="gar-block">
-                    <strong className="gec-num">{row.n}</strong>
+                    <strong className="gec-num">
+                      {row.n ? (
+                        <span className="gec-sr">{t.placeWord} </span>
+                      ) : null}
+                      {row.n}
+                    </strong>
                     {row.name ? (
                       <Handle name={row.name} />
                     ) : (
@@ -533,9 +539,7 @@ function Floor({
                       <span className="gar-same">{t.same}</span>
                     ) : null}
                     {part === 'podium' ? (
-                      <span className="gar-ask" aria-hidden>
-                        {t.ask}
-                      </span>
+                      <span className="gar-ask">{t.ask}</span>
                     ) : null}
                   </span>
                 </button>

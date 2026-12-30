@@ -128,6 +128,21 @@ describe('what waits with the coaches', () => {
       expect(t.clear + t.free).not.toMatch(/مخلّص|اتراجع|has been|finished/);
     }
   });
+  it('writes thousands the same way in both languages, and each language its own comma', () => {
+    const ar = wordsFor('ar');
+    const en = wordsFor('en');
+    expect([en.things(3883), en.clients(1), en.count(1200)]).toEqual([
+      '3,883 tasks waiting',
+      '1 client',
+      '1,200 tasks',
+    ]);
+    expect(ar.things(3883)).toContain('3,883 ');
+    /* A place in the order is a name, not an amount. */
+    expect(en.place(1234)).toBe('Place 1234');
+    expect([en.comma, ar.comma]).toEqual([', ', '، ']);
+    const said = Object.values(en).filter((x) => typeof x === 'string');
+    expect(said.join('')).not.toMatch(/[،؛؟]/);
+  });
   it('says LIFTER only for the platform, never for an account that is gone', () => {
     const t = wordsFor('en');
     const x = { you: false, by: null, lifter: false };
