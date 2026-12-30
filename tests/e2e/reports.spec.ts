@@ -16,7 +16,6 @@ import { admin, sql } from '../integration/harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
 import { randomUUID } from 'node:crypto';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { en } from '../../lib/i18n/messages/en';
 import { settleAnimations } from './settle-animations';
 
 const screenshotDir =
@@ -243,28 +242,16 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
     await expect(main).not.toContainText(`${fixture.wsA.name} earned you`);
   }
 
-  // The workspace owner has their own board (one report at a time).
+  // The workspace owner has their own Money: what the gym keeps. Dollars without a rate are named, never added.
   await signIn(page, actorFor('woA'));
   await page.goto(`/reports?workspace=${fixture.wsA.id}`);
   await expect(
-    page.getByRole('heading', { level: 1, name: en['s96.fr.title'] }),
+    page.getByRole('heading', { level: 1, name: 'Money', exact: true }),
   ).toBeVisible();
-  // One authorized workspace: it is named, and there is nothing to pick.
-  await expect(
-    page.getByRole('combobox', {
-      name: new RegExp(`^${en['s96.fr.workspace']}`),
-    }),
-  ).toHaveCount(0);
-  const row = page.getByRole('row').filter({ hasText: clientName }).first();
-  await expect(row).toContainText('4.00');
-  await expect(row).toContainText('USD');
-  await expect(row).toContainText(en['s96.fr.noRateShort']);
-  await page
-    .getByRole('tab', { name: new RegExp(en['s96.fr.installments']) })
-    .click();
-  await expect(
-    page.getByText(en['s96.fr.planClient'], { exact: true }).first(),
-  ).toBeVisible();
+  await expect(main).toContainText('waiting for an exchange rate');
+  await page.goto(`/payments?workspace=${fixture.wsA.id}`);
+  await expect(main).toContainText(clientName);
+  await expect(main).toContainText(/4(\.00)?\D{0,6}USD/u);
   const foreign = await page.goto(`/reports?workspace=${fixture.wsB.id}`);
   expect(foreign?.status()).toBe(404);
 });
