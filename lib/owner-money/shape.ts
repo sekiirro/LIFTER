@@ -182,6 +182,7 @@ export const openPageFrom = safely((x, today: string): OpenPage => ({
 export const linesFrom = safely((x): PayPage => ({
   count: int(x.paid_count),
   minor: minor(x.paid_minor),
+  others: sums(x.paid_waiting).others,
   lines: int(x.count),
   rows: rows(x.rows).map((r): Pay => ({
     id: text(r.id),
@@ -212,6 +213,8 @@ export const planFrom = safely((x, id: string): Plan => {
     client: text(x.client),
     username: maybe(x.username),
     packName: x.pack ? pack(x.pack) : '',
+    ...(x.term ? { termName: pack(x.term) } : {}),
+    ...(maybe(x.had) ? { had: minor(x.had) } : {}),
     ...(cur ? other(cur) : {}),
     from: text(x.began),
     until: maybe(x.until) ?? null,

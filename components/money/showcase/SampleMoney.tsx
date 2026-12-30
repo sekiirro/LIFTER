@@ -231,8 +231,10 @@ function Place({
       : null;
   if (!page) return <Elsewhere path={path} />;
   if (broken)
-    return <Blank w={w} kind="failed" again={() => setBroken(false)} />;
-  if (kind === 'empty') return <Blank w={w} kind="empty" />;
+    return (
+      <Blank w={w} page={page} kind="failed" again={() => setBroken(false)} />
+    );
+  if (kind === 'empty') return <Blank w={w} page={page} kind="empty" />;
   return (
     <BookProvider key={gym} money={money} port={port}>
       <DeskProvider>{page === 'money' ? <Length /> : <Ledger />}</DeskProvider>

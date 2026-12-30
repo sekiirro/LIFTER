@@ -8,6 +8,7 @@ import {
   openFrom,
   openPageFrom,
   planFrom,
+  unbroken,
   upgradeFrom,
 } from '../../lib/owner-money/shape';
 import { sumsOf } from '../../components/money/model';
@@ -375,6 +376,65 @@ describe('one client', () => {
       expect(lines.lines).toBe(0);
     });
   });
+  it('opens an upgrade with the term it was added to, under the name that term was sold as', async () => {
+    const { g, p } = await real();
+    await probe(async (tx) => {
+      await activate(tx, g, p);
+      const [sold] =
+        await tx`select offer_id, app_private.wo_pack_label(name_en, duration_days) as name from public.package_versions where id = ${g.p.versionId}`;
+      const bigger = randomUUID();
+      const add = async (
+        kind: 'renewal' | 'upgrade',
+        n: number,
+        at: string,
+      ) => {
+        const id = randomUUID();
+        if (kind === 'renewal') {
+          await tx`insert into public.subscription_renewals(id,workspace_id,client_id,predecessor_subscription_id,subscription_id,package_offer_id,package_version_id,expected_revision,recording_date,service_start_date,service_end_exclusive,recorded_by,recorded_at)
+            values(${id},${g.wsA.id},${p.t.id},${p.sid},${p.sid},${sold!.offer_id as string},${g.p.versionId},${n},${today}::date,${today}::date,${today}::date + 61,${g.po.userId},${today}::date + ${at}::time)`;
+          await tx`insert into public.subscription_installments(workspace_id,subscription_id,renewal_id,renewal_commission_rate_bp,seq,amount_minor,currency,issued_day_offset,due_on,source_kind)
+            values(${g.wsA.id},${p.sid},${id},1000,4,500,'USD',0,${today}::date,'renewal_schedule')`;
+        } else
+          await tx`insert into public.subscription_upgrades(id,workspace_id,client_id,subscription_id,operation_id,package_offer_id,package_version_id,tier_rank,package_price_minor,currency,commission_rate_bp,duration_days,credit_minor,additional_payment_minor,commission_minor,expected_revision,recorded_by,recorded_at)
+            values(${id},${g.wsA.id},${p.t.id},${p.sid},${randomUUID()},${sold!.offer_id as string},${bigger},2,2000,'USD',1000,90,1200,800,80,${n},${g.po.userId},${today}::date + ${at}::time)`;
+        return id;
+      };
+      const open = async (id: string) =>
+        planFrom(
+          await ask(tx, g.woA.userId, 'wo_money_plan', {
+            p_workspace: g.wsA.id,
+            p_id: id,
+          }),
+          id,
+        )!;
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into public.package_versions select (jsonb_populate_record(v, jsonb_build_object('id', ${bigger}::uuid, 'version', 990, 'name_en', 'Bigger', 'duration_days', 90))).* from public.package_versions v where v.id = ${g.p.versionId}`;
+      const early = await add('upgrade', 0, '01:00');
+      const renewal = await add('renewal', 1, '02:00');
+      const late = await add('upgrade', 2, '03:00');
+      const refund = randomUUID();
+      await tx`insert into public.refund_allocation_events(id,workspace_id,subscription_id,refund_operation_id,source_upgrade_id,amount_minor,commission_minor,currency,effective_on,recorded_by)
+        values(${refund},${g.wsA.id},${p.sid},${randomUUID()},${early},-100,-10,'USD',${today}::date,${g.po.userId})`;
+      await tx`set local session_replication_role = origin`;
+      const [part] =
+        await tx`select id from public.subscription_installments where renewal_id = ${renewal}`;
+      // Added before the renewal: the first purchase, with its three parts and only its own upgrade.
+      for (const id of [early, refund, p.rows[0]!.id as string]) {
+        const x = await open(id);
+        expect(x.steps.map((q) => q.of)).toEqual([3, 3, 3]);
+        expect(x.ups.map((q) => q.id)).toEqual([early]);
+        expect(x.termName).toBe(unbroken(sold!.name as string));
+        expect(x.packName).toContain('Bigger');
+      }
+      // Added while the renewed term runs: that term.
+      for (const id of [late, part!.id as string]) {
+        const x = await open(id);
+        expect(x.steps.map((q) => q.of)).toEqual([1]);
+        expect(x.ups.map((q) => q.id)).toEqual([late]);
+        expect(x.termName).toBe(unbroken(sold!.name as string));
+      }
+    });
+  });
   it('counts a renewal from one, and still names its instalments by their own number', async () => {
     const { g, p } = await real();
     await probe(async (tx) => {
@@ -540,6 +600,103 @@ describe('moving to a bigger package', () => {
       });
     },
   );
+  /**
+   * `had` is what they paid for the package they are on; `credit` is what an upgrade takes off. Until a renewal begins they are one number.
+   * Then they part on purpose: a renewal, and every upgrade before it, is no credit (013 FR-038 and its addendum of 2026-12-27).
+   */
+  const both = async (tx: TransactionSql) => {
+    const x = planFrom(
+      await ask(tx, g.woA.userId, 'wo_money_plan', {
+        p_workspace: g.wsA.id,
+        p_id: p.sid,
+      }),
+      'x',
+    )!;
+    const [c] =
+      await tx`select app_private.subscription_upgrade_credit(${g.wsA.id}, ${p.sid})::int as credit`;
+    const offer = (
+      (await options(tx, g.woA.userId)).offers as { credit: string }[]
+    )[0];
+    // What the offers say is that same rule.
+    if (offer) expect(Number(offer.credit)).toBe(c!.credit);
+    return { had: x.had, credit: c!.credit as number, offered: !!offer };
+  };
+  const back = (
+    tx: TransactionSql,
+    event: string,
+    obligation: string,
+    n: number,
+  ) =>
+    tx`insert into public.refund_allocation_events(workspace_id,subscription_id,refund_operation_id,source_collection_event_id,obligation_id,amount_minor,commission_minor,currency,effective_on,recorded_by)
+      values(${g.wsA.id},${p.sid},${randomUUID()},${event},${obligation},${-n},0,'USD',${today}::date,${g.po.userId})`;
+  /** A renewal of 500, paid, that begins so many days from today. */
+  const renew = async (tx: TransactionSql, days: number, revision: number) => {
+    const [id, part, event] = [randomUUID(), randomUUID(), randomUUID()];
+    const [v] =
+      await tx`select offer_id from public.package_versions where id = ${g.p.versionId}`;
+    await tx`insert into public.subscription_renewals(id,workspace_id,client_id,predecessor_subscription_id,subscription_id,package_offer_id,package_version_id,expected_revision,recording_date,service_start_date,service_end_exclusive,recorded_by)
+      values(${id},${g.wsA.id},${p.t.id},${p.sid},${p.sid},${v!.offer_id as string},${g.p.versionId},${revision},${today}::date,${today}::date + ${days}::int,${today}::date + ${days + 61}::int,${g.po.userId})`;
+    await tx`insert into public.subscription_installments(id,workspace_id,subscription_id,renewal_id,renewal_commission_rate_bp,seq,amount_minor,currency,issued_day_offset,due_on,source_kind)
+      values(${part},${g.wsA.id},${p.sid},${id},1000,4,500,'USD',0,${today}::date,'renewal_schedule')`;
+    await tx`insert into public.payment_events(id,workspace_id,subscription_id,obligation_id,installment_seq,revision,kind,amount_minor,currency,commission_minor,collected_on,effective_on,recorded_by,operation_id)
+      values(${event},${g.wsA.id},${p.sid},${part},4,1,'collection',500,'USD',50,${today}::date,${today}::date,${g.po.userId},${randomUUID()})`;
+    return { id, part, event };
+  };
+  const quietly = async <T>(tx: TransactionSql, job: () => Promise<T>) => {
+    await tx`set local session_replication_role = replica`;
+    const x = await job();
+    await tx`set local session_replication_role = origin`;
+    return x;
+  };
+  it('says what they paid for the package they are on, less what went back', async () => {
+    await probe(async (tx) => {
+      await paid(tx);
+      expect(await both(tx)).toEqual({
+        had: 1200,
+        credit: 1200,
+        offered: true,
+      });
+      await quietly(tx, () =>
+        back(
+          tx,
+          p.approved.receipt!.event_id as string,
+          p.rows[0]!.id as string,
+          100,
+        ),
+      );
+      expect(await both(tx)).toEqual({
+        had: 1100,
+        credit: 1100,
+        offered: true,
+      });
+      // Paid ahead: it has not begun, so nothing changes.
+      const r = await quietly(tx, () => renew(tx, 1, 0));
+      expect(await both(tx)).toEqual({
+        had: 1100,
+        credit: 1100,
+        offered: true,
+      });
+      // It begins: they paid 500 for it, and an upgrade still credits the first purchase alone.
+      await quietly(
+        tx,
+        () =>
+          tx`update public.subscription_renewals set service_start_date = ${today}::date where id = ${r.id}`,
+      );
+      expect(await both(tx)).toEqual({ had: 500, credit: 1100, offered: true });
+      // Something of it went back: no more than what is left of it.
+      await quietly(tx, () => back(tx, r.event, r.part, 50));
+      expect(await both(tx)).toEqual({ had: 450, credit: 450, offered: true });
+    });
+  });
+  it('counts an earlier upgrade as paid beside a renewal paid ahead, though it is no credit any more', async () => {
+    await probe(async (tx) => {
+      await paid(tx);
+      expect(await move(tx, g.woA.userId)).toMatchObject({ status: 'ok' });
+      expect(await both(tx)).toMatchObject({ had: 1600, credit: 1600 });
+      await quietly(tx, () => renew(tx, 1, 1));
+      expect(await both(tx)).toMatchObject({ had: 1600, credit: 1200 });
+    });
+  });
   it('leaves refunds, corrections and smaller packages with LIFTER', async () => {
     await probe(async (tx) => {
       await paid(tx);

@@ -49,10 +49,12 @@ export function UpgradeView({
     if (moved && got) said.current?.scrollIntoView({ block: 'center' });
   }, [moved, got]);
   const cur = plan.cur ?? 'EGP';
-  const paid = [...plan.steps.filter((s) => s.paid), ...plan.ups].reduce(
-    (a, s) => a + s.minor - (s.back ?? 0),
-    0,
-  );
+  const paid =
+    plan.had ??
+    [...plan.steps.filter((s) => s.paid), ...plan.ups].reduce(
+      (a, s) => a + s.minor - (s.back ?? 0),
+      0,
+    );
   const o = got?.offers.find((x) => x.id === pick) ?? null;
   const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
   const send = async () => {
@@ -240,7 +242,8 @@ export function UpgradeView({
                 <dd dir="ltr">{whole(o.price)}</dd>
               </div>
               <div>
-                <dt>{t.upCredit}</dt>
+                {/* After a renewal only the first purchase counts: the server's rule, another sum than what they paid for this package. */}
+                <dt>{o.price - o.add === paid ? t.upCredit : t.upCounts}</dt>
                 <dd dir="ltr">−{whole(o.price - o.add)}</dd>
               </div>
               <div data-total>

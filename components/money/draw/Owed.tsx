@@ -38,6 +38,12 @@ export const sumsText = (minor: number, others: Others) =>
   minor || !others.length
     ? whole(minor)
     : others.map((x) => sum(x.minor, x.cur)).join(' + ');
+/** The same in a sentence of its own, where nothing beside it names the pound: every currency by its name. */
+export const sumsNamed = (minor: number, others: Others) =>
+  [
+    ...(minor || !others.length ? [sum(minor, 'EGP')] : []),
+    ...others.map((x) => sum(x.minor, x.cur)),
+  ].join(' + ');
 /** The one large figure of what is open. */
 export function Owing({ o }: { o: Open }) {
   const all = openTotal(o);

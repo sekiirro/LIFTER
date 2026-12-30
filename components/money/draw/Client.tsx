@@ -80,16 +80,16 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
         <span className="cl-wait" data-k="row" />
       </div>
     );
-  const pack = seen.packName;
   if (up)
     return (
       <UpgradeView
         w={w}
         plan={seen}
-        pack={pack}
+        pack={seen.packName}
         back={() => put({ up: null }, 'replace')}
       />
     );
+  const pack = seen.termName ?? seen.packName;
   return (
     <div className="cl">
       <header className="cl-head">

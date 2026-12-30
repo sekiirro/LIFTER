@@ -633,6 +633,7 @@ export function lines(
     rows: one && !rows.includes(one) ? [...rows, one] : rows,
     count: paid.length,
     lines: list.length,
+    others: [],
     minor: paid.reduce((a, x) => a + x.minor, 0),
   };
 }

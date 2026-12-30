@@ -12,7 +12,7 @@ import {
   type Owed,
 } from '../model';
 import { useWords, whole, type Words } from '../words';
-import { Besides, Entry, KINDS, Owing, Parts, sumsText } from './Owed';
+import { Besides, Entry, KINDS, Owing, Parts, sumsNamed } from './Owed';
 import { Row } from './Pays';
 import { useDesk } from './desk-context';
 import { Mark, Marker, useAddress, useRoom } from './bits';
@@ -264,11 +264,7 @@ export function Ledger() {
           {page ? (
             <p aria-live="polite">
               {t.payN(page.count)}
-              <b dir="ltr">
-                {'others' in page
-                  ? sumsText(page.minor, page.others)
-                  : whole(page.minor)}
-              </b>
+              <b dir="ltr">{sumsNamed(page.minor, page.others)}</b>
             </p>
           ) : null}
         </div>

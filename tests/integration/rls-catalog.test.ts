@@ -114,6 +114,7 @@ const ownerMoneyPrivate = [
   'wo_money_open_rows',
   'wo_money_open_shown',
   'wo_money_rows',
+  'wo_money_upgrade_terms',
   'wo_pack_label',
 ];
 // The Platform Owner's Packages page.

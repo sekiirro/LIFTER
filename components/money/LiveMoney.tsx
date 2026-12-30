@@ -247,8 +247,12 @@ export function LiveMoney({
     [port, who, ws, refresh],
   );
 
-  if (!money) return <Blank w={w} kind="failed" again={() => void refresh()} />;
-  if (nothing(money.month, money.open)) return <Blank w={w} kind="empty" />;
+  if (!money)
+    return (
+      <Blank w={w} page={page} kind="failed" again={() => void refresh()} />
+    );
+  if (nothing(money.month, money.open))
+    return <Blank w={w} page={page} kind="empty" />;
   return (
     <BookProvider
       money={money}
