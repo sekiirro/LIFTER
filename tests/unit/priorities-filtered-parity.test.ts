@@ -41,7 +41,8 @@ describe('20270329001000_priorities_filtered_parity.sql contract', () => {
     // Notice event_key uses notice:<id> so set_priority_read_state works on searched rows
     expect(sql).toContain("('notice:' || n.id::text)::text");
     // Both read_priorities and read_priorities_filtered use created_at DESC, event_key ASC
-    const ascOrders = sql.match(/order by f\.created_at desc, f\.event_key asc/gi) ?? [];
+    const ascOrders =
+      sql.match(/order by f\.created_at desc, f\.event_key asc/gi) ?? [];
     expect(ascOrders.length).toBeGreaterThanOrEqual(4);
   });
 });

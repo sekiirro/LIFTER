@@ -50,7 +50,9 @@ export default async function Page({
   return (
     <SampleList
       {...readList(reader, scene, query, done)}
-      countries={phoneCountryOptions(parseLocale(jar.get(LOCALE_COOKIE)?.value))}
+      countries={phoneCountryOptions(
+        parseLocale(jar.get(LOCALE_COOKIE)?.value),
+      )}
     />
   );
 }

@@ -4,13 +4,7 @@
  */
 import { isolatedDateFormat } from '../../lib/i18n/isolated-date';
 import Link from 'next/link';
-import {
-  Circle,
-  CreditCard,
-  Dumbbell,
-  Leaf,
-  UserRound,
-} from 'lucide-react';
+import { Circle, CreditCard, Dumbbell, Leaf, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ClientPlanSummary } from '../../lib/client-record/load';
 import {

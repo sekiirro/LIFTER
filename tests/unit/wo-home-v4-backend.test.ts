@@ -30,7 +30,9 @@ describe('Home v4 SQL contracts (20270330000000 & 20270330001000)', () => {
     expect(homeV4Sql).toContain('bool_and(coalesce(lp.kind');
     expect(homeV4Sql).toContain('prev_all_collected');
     // Unsubmitted check-ins excluded with documented rationale
-    expect(homeV4Sql).toContain('Unsubmitted client check-ins wait for the client');
+    expect(homeV4Sql).toContain(
+      'Unsubmitted client check-ins wait for the client',
+    );
     // Active-only ending people (frozen excluded)
     expect(homeV4Sql).toContain("where ap.sub_status = 'active'");
     // Rounded running-total differences for zero piastre drift

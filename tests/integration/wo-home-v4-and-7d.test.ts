@@ -23,10 +23,7 @@ async function inRollback(
   ).rejects.toBe(rollback);
 }
 
-async function asRole(
-  tx: ReturnType<typeof sql>,
-  userId: string | null,
-) {
+async function asRole(tx: ReturnType<typeof sql>, userId: string | null) {
   await tx`select set_config('request.jwt.claims', ${
     userId ? JSON.stringify({ sub: userId, role: 'authenticated' }) : '{}'
   }, true)`;
@@ -69,8 +66,10 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
 
       // Own gym WO
       await asRole(tx, WO_UID);
-      const [turnsRow] = await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
-      const [prioRow] = await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
+      const [turnsRow] =
+        await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
+      const [prioRow] =
+        await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
       const turns = turnsRow!.v as {
         status: string;
         you: {
@@ -101,19 +100,22 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
       expect(listedIds).not.toContain(inst2);
 
       // Other gym refused
-      const [otherGym] = await tx`select public.wo_home_turns(${WS_ALEX}::uuid) as v`;
+      const [otherGym] =
+        await tx`select public.wo_home_turns(${WS_ALEX}::uuid) as v`;
       expect((otherGym!.v as { status: string }).status).toBe('not_permitted');
 
       // Trainer refused
       await tx.unsafe('reset role');
       await asRole(tx, TR_UID);
-      const [trRes] = await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
+      const [trRes] =
+        await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
       expect((trRes!.v as { status: string }).status).toBe('not_permitted');
 
       // Signed-out refused
       await tx.unsafe('reset role');
       await asRole(tx, null);
-      const [anonRes] = await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
+      const [anonRes] =
+        await tx`select public.wo_home_turns(${WS_CAIRO}::uuid) as v`;
       expect((anonRes!.v as { status: string }).status).toBe('not_permitted');
     });
   });
@@ -162,35 +164,52 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
       await tx`set local session_replication_role = origin`;
 
       await asRole(tx, WO_UID);
-      const [mRow] = await tx`select public.wo_home_month(${WS_CAIRO}::uuid) as v`;
-      const m = (mRow!.v as {
-        status: string;
-        month: {
-          paid_minor: string;
-          share_minor: string;
-          stays_minor: string;
-          back_minor: string;
-          previous_minor: string | null;
-          unrated: Array<{ currency: string; amount_minor: string; count: number }>;
-          days: string[];
-          before: string[];
-        };
-      }).month;
+      const [mRow] =
+        await tx`select public.wo_home_month(${WS_CAIRO}::uuid) as v`;
+      const m = (
+        mRow!.v as {
+          status: string;
+          month: {
+            paid_minor: string;
+            share_minor: string;
+            stays_minor: string;
+            back_minor: string;
+            previous_minor: string | null;
+            unrated: Array<{
+              currency: string;
+              amount_minor: string;
+              count: number;
+            }>;
+            days: string[];
+            before: string[];
+          };
+        }
+      ).month;
 
       const sumDays = m.days.reduce((acc, x) => acc + BigInt(x), 0n);
       expect(sumDays.toString()).toBe(m.paid_minor);
-      expect(BigInt(m.stays_minor)).toBe(BigInt(m.paid_minor) - BigInt(m.share_minor));
+      expect(BigInt(m.stays_minor)).toBe(
+        BigInt(m.paid_minor) - BigInt(m.share_minor),
+      );
       expect(BigInt(m.back_minor)).toBeGreaterThanOrEqual(10000n);
-      expect(m.unrated.find((u) => u.currency === 'EUR')?.amount_minor).toBe('25000');
+      expect(m.unrated.find((u) => u.currency === 'EUR')?.amount_minor).toBe(
+        '25000',
+      );
 
       // Exact PO Finance parity for same gym & month
       await tx.unsafe('reset role');
       await asRole(tx, PO_UID);
       const [poRow] = await tx`
         select public.po_finance_month_summary(${mstart}::date, ${WS_CAIRO}::uuid) as v`;
-      const poTotals = (poRow!.v as { totals: { net_egp: string; commission_egp: string } }).totals;
-      expect(Math.round(Number(poTotals.net_egp)).toString()).toBe(m.paid_minor);
-      expect(Math.round(Number(poTotals.commission_egp)).toString()).toBe(m.share_minor);
+      const poTotals = (
+        poRow!.v as { totals: { net_egp: string; commission_egp: string } }
+      ).totals;
+      expect(Math.round(Number(poTotals.net_egp)).toString()).toBe(
+        m.paid_minor,
+      );
+      expect(Math.round(Number(poTotals.commission_egp)).toString()).toBe(
+        m.share_minor,
+      );
     });
   });
 
@@ -240,16 +259,26 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
       await tx`set local session_replication_role = origin`;
 
       await asRole(tx, WO_UID);
-      const [resRow] = await tx`select public.wo_home_clients(${WS_CAIRO}::uuid) as v`;
-      const ends = (resRow!.v as {
-        ends: {
-          count: number;
-          urgent_count: number;
-          by_day: Array<{ day: string; urgent: boolean; count: number; people: Array<{ client_id: string }> }>;
-        };
-      }).ends;
+      const [resRow] =
+        await tx`select public.wo_home_clients(${WS_CAIRO}::uuid) as v`;
+      const ends = (
+        resRow!.v as {
+          ends: {
+            count: number;
+            urgent_count: number;
+            by_day: Array<{
+              day: string;
+              urgent: boolean;
+              count: number;
+              people: Array<{ client_id: string }>;
+            }>;
+          };
+        }
+      ).ends;
       expect(ends.by_day).toHaveLength(7);
-      const allIds = ends.by_day.flatMap((d) => d.people.map((p) => p.client_id));
+      const allIds = ends.by_day.flatMap((d) =>
+        d.people.map((p) => p.client_id),
+      );
       expect(allIds).toContain(cUrgent);
       expect(allIds).toContain(cDay6);
       expect(allIds).not.toContain(cDay8);
@@ -261,33 +290,69 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
   it('Priorities parity: read_priorities, read_priorities_summary, and read_priorities_filtered match across all kinds and mark-read', async () => {
     await inRollback(async (tx) => {
       await asRole(tx, WO_UID);
-      const [fullRow] = await tx`select public.read_priorities(${WS_CAIRO}::uuid, null, 100) as v`;
-      const [sumRow] = await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
-      const [fltRow] = await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 100, false, null, null) as v`;
+      const [fullRow] =
+        await tx`select public.read_priorities(${WS_CAIRO}::uuid, null, 100) as v`;
+      const [sumRow] =
+        await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
+      const [fltRow] =
+        await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 100, false, null, null) as v`;
 
-      const full = fullRow!.v as { total_count: number; unread_count: number; items: unknown[] };
-      const sum = sumRow!.v as { total_count: number; unread_count: number; kind_counts: Record<string, number> };
-      const flt = fltRow!.v as { total_count: number; unread_count: number; matched_count: number; items: unknown[] };
+      const full = fullRow!.v as {
+        total_count: number;
+        unread_count: number;
+        items: unknown[];
+      };
+      const sum = sumRow!.v as {
+        total_count: number;
+        unread_count: number;
+        kind_counts: Record<string, number>;
+      };
+      const flt = fltRow!.v as {
+        total_count: number;
+        unread_count: number;
+        matched_count: number;
+        items: unknown[];
+      };
 
       expect(full.total_count).toBe(sum.total_count);
       expect(flt.total_count).toBe(sum.total_count);
       expect(flt.matched_count).toBe(sum.total_count);
       expect(flt.items).toEqual(full.items);
 
-      for (const kind of ['approval', 'payment', 'plan', 'review', 'replacement', 'exp_soon', 'expired']) {
-        const [kf] = await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 100, false, ${kind}, null) as v`;
-        expect((kf!.v as { matched_count: number }).matched_count).toBe(sum.kind_counts[kind]);
+      for (const kind of [
+        'approval',
+        'payment',
+        'plan',
+        'review',
+        'replacement',
+        'exp_soon',
+        'expired',
+      ]) {
+        const [kf] =
+          await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 100, false, ${kind}, null) as v`;
+        expect((kf!.v as { matched_count: number }).matched_count).toBe(
+          sum.kind_counts[kind],
+        );
       }
 
       // Search Salma (replacement with NULL n.client_id) & mark read
-      const [salmaRow] = await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 50, false, null, 'سلمى محمد') as v`;
-      const salmaItems = (salmaRow!.v as { items: Array<{ event_key: string; read_at: string | null }> }).items;
+      const [salmaRow] =
+        await tx`select public.read_priorities_filtered(${WS_CAIRO}::uuid, null, 50, false, null, 'سلمى محمد') as v`;
+      const salmaItems = (
+        salmaRow!.v as {
+          items: Array<{ event_key: string; read_at: string | null }>;
+        }
+      ).items;
       expect(salmaItems.length).toBeGreaterThanOrEqual(1);
       const key = salmaItems[0]!.event_key;
-      const [markRow] = await tx`select public.set_priority_read_state(${WS_CAIRO}::uuid, ${key}, true) as v`;
+      const [markRow] =
+        await tx`select public.set_priority_read_state(${WS_CAIRO}::uuid, ${key}, true) as v`;
       expect((markRow!.v as { status: string }).status).toBe('ok');
-      const [afterSum] = await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
-      expect((afterSum!.v as { unread_count: number }).unread_count).toBe(sum.unread_count - 1);
+      const [afterSum] =
+        await tx`select public.read_priorities_summary(${WS_CAIRO}::uuid) as v`;
+      expect((afterSum!.v as { unread_count: number }).unread_count).toBe(
+        sum.unread_count - 1,
+      );
     });
   });
 });

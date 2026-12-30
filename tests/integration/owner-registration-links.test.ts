@@ -152,7 +152,7 @@ describe('the owner of the gym', () => {
       'en',
       'gets_ar',
       'gets_en',
-        'group',
+      'group',
       'id',
       'last',
       'market',
