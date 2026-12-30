@@ -10,7 +10,6 @@ import { loadClientDirectoryV2 } from '../../lib/client-directory/service';
 import { loadClientTrainerFacets } from '../../lib/client-directory/trainer-facets';
 import { parseClientTablePreferenceInput } from '../../lib/client-directory/preferences';
 import { parseClientBulkExportRequest } from '../../lib/client-directory/bulk-export';
-import { parseClientCsv } from '../../lib/client-directory/csv-import';
 import type { Actor } from '../../lib/auth/authorize';
 import { calculateCairoD03Deadline } from '../../lib/forms/cairo-deadline';
 import { DIRECTORY_PAGE_SIZE } from '../../lib/client-directory/query';
@@ -461,29 +460,5 @@ describe('S91 bulk export request', () => {
     expect(
       parseClientBulkExportRequest({ ...valid, format: 'csv' }),
     ).toBeNull();
-  });
-});
-
-describe('S91 client CSV parsing', () => {
-  const header =
-    'packageVersionId,name,dateOfBirth,username,telegramUsername,email,phone,password';
-  const phone = JSON.stringify({ country: 'US', nationalNumber: '2025550123' });
-  const good = `dddddddd-dddd-4ddd-8ddd-dddddddddddd,"May Tester, One",2000-01-01,may.tester,,may@example.test,"${phone.replaceAll('"', '""')}",Password123!`;
-
-  it('parses RFC4180 quotes, validates manual-create fields, and preserves the raw phone input for commit', () => {
-    const result = parseClientCsv(`${header}\r\n${good}`);
-    expect(result?.rows).toHaveLength(1);
-    expect(result?.rows[0]?.errors).toEqual([]);
-    expect(result?.rows[0]?.fields.name).toBe('May Tester, One');
-    expect(result?.rows[0]?.fields.phone).toBe('+12025550123');
-    expect(result?.rows[0]?.phoneInput).toBe(phone);
-  });
-
-  it('rejects formula-leading cells and malformed headers', () => {
-    const result = parseClientCsv(
-      `${header}\n${good.replace('May Tester, One', '=1+1')}`,
-    );
-    expect(result?.rows[0]?.errors).toContain('name:formula_not_allowed');
-    expect(parseClientCsv('name,email\na,b')).toBeNull();
   });
 });

@@ -1500,11 +1500,6 @@ export const en: Record<keyof typeof ar, string> = {
     'Your subscription ended on {expiryDate}.',
   'staff.clientDirectory.title': 'Clients',
   'staff.clientDirectory.add': 'Add client',
-  'staff.clientDirectory.manual': 'Add manually',
-  'staff.clientDirectory.manualHint':
-    'Create a registration for review. Confirm the first payment before approving it.',
-  'staff.clientDirectory.linkHint':
-    'Send a registration link so the client can fill in their own details.',
   'staff.clientDirectory.empty': 'No clients yet',
   'staff.clientDetails.title': 'Client details',
   'staff.clientDetails.nutrition': 'Nutrition Lab',

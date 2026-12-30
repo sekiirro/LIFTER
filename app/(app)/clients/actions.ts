@@ -1,7 +1,5 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { createManualClient } from '../../../lib/client-accounts/manual-create';
-import type { ManualClientResult } from '../../../lib/client-accounts/manual-create';
 import {
   loadClientDirectoryV2,
   loadPlatformClientDirectoryV2,
@@ -23,18 +21,6 @@ import {
   readListPlace,
 } from '../../../lib/client-directory/owner-list.server';
 import { exportSelectedClients } from '../../../lib/client-directory/bulk-export';
-import {
-  commitClientCsv,
-  previewClientCsv,
-} from '../../../lib/client-directory/csv-import-service';
-
-export async function createManualClientAction(
-  input: unknown,
-): Promise<ManualClientResult> {
-  const result = await createManualClient(input);
-  if (result.status === 'ok') revalidatePath('/clients');
-  return result;
-}
 
 export async function loadClientsDirectoryAction(input: unknown) {
   const actor = await getActor();
@@ -185,18 +171,4 @@ export async function exportSelectedClientsAction(input: unknown) {
   const client = await createSessionClient();
   if (!client) return { status: 'unavailable' as const };
   return exportSelectedClients(client, actor, input);
-}
-
-export async function previewClientCsvAction(input: unknown) {
-  return previewClientCsv(input);
-}
-
-export async function commitClientCsvAction(input: unknown) {
-  const result = await commitClientCsv(input);
-  if (
-    result.status === 'ok' &&
-    result.rows.some((row) => row.status === 'created')
-  )
-    revalidatePath('/clients');
-  return result;
 }

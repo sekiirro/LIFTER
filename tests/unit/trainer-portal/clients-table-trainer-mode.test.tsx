@@ -27,8 +27,6 @@ vi.mock('../../../app/(app)/clients/actions', () => ({
   openClientsAction: vi.fn(),
   clientRowsAction: vi.fn(),
   exportSelectedClientsAction: vi.fn(),
-  previewClientCsvAction: vi.fn(),
-  commitClientCsvAction: vi.fn(),
   loadClientsDirectoryAction: actions.load,
   loadClientFilterOptionsAction: vi.fn(async () => ({ status: 'unavailable' })),
   loadClientTrainerFacetsAction: actions.facets,

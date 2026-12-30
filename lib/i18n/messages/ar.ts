@@ -1455,11 +1455,6 @@ export const ar = {
   'client.portal.inbox.notice.expired.body': 'اشتراكك انتهى يوم {expiryDate}.',
   'staff.clientDirectory.title': 'العملاء',
   'staff.clientDirectory.add': 'ضيف عميل',
-  'staff.clientDirectory.manual': 'ضيف يدوي',
-  'staff.clientDirectory.manualHint':
-    'سجّل العميل للمراجعة. أكّد أول دفعة قبل الموافقة.',
-  'staff.clientDirectory.linkHint':
-    'ابعت لينك تسجيل عشان العميل يكتب بياناته بنفسه.',
   'staff.clientDirectory.empty': 'لسه مفيش عملاء',
   'staff.clientDetails.title': 'بيانات العميل',
   'staff.clientDetails.nutrition': 'معمل التغذية',

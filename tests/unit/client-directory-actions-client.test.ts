@@ -10,15 +10,8 @@ import {
   mergeExportResult,
   rowActionHref,
 } from '../../lib/client-directory/export-client';
-import {
-  CSV_MAX_BYTES,
-  CSV_MAX_ROWS,
-  precheckCsv,
-  summarizeCommit,
-} from '../../lib/client-directory/csv-import-client';
 import { clientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
 
-const header = 'packageVersionId,name,dateOfBirth\n';
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -85,54 +78,6 @@ describe('P04c export helpers', () => {
     expect(rowActionHref(id(1), 'checkins')).toBe(
       `/clients/${id(1)}?tab=checkins`,
     );
-  });
-});
-
-describe('P04c CSV import guards', () => {
-  it('accepts a normal file and counts data rows', () => {
-    expect(precheckCsv('c.csv', 100, `${header}a,b,c\nd,e,f\n`)).toEqual({
-      ok: true,
-      rows: 2,
-    });
-  });
-
-  it('rejects over-limit files before upload (500 rows / 1 MB)', () => {
-    const rows = Array.from({ length: CSV_MAX_ROWS + 1 }, () => 'a,b,c').join(
-      '\n',
-    );
-    expect(precheckCsv('c.csv', 9_000, `${header}${rows}`)).toEqual({
-      ok: false,
-      reason: 'too_many_rows',
-    });
-    const atLimit = Array.from({ length: CSV_MAX_ROWS }, () => 'a,b,c').join(
-      '\n',
-    );
-    expect(precheckCsv('c.csv', 9_000, `${header}${atLimit}`).ok).toBe(true);
-    expect(precheckCsv('c.csv', CSV_MAX_BYTES + 1, '')).toEqual({
-      ok: false,
-      reason: 'too_big',
-    });
-  });
-
-  it('rejects empty and non-csv content', () => {
-    expect(precheckCsv('c.csv', 10, header)).toEqual({
-      ok: false,
-      reason: 'empty',
-    });
-    expect(precheckCsv('photo.png', 10, 'not a table')).toEqual({
-      ok: false,
-      reason: 'not_csv',
-    });
-  });
-
-  it('summarises per-row commit results', () => {
-    const summary = summarizeCommit([
-      { rowNumber: 2, status: 'created', clientId: id(1) },
-      { rowNumber: 3, status: 'invalid', errors: ['email:duplicate'] },
-      { rowNumber: 4, status: 'unavailable' },
-    ]);
-    expect(summary.created).toBe(1);
-    expect(summary.rejected.map((r) => r.rowNumber)).toEqual([3, 4]);
   });
 });
 
