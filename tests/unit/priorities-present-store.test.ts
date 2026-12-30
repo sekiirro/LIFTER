@@ -25,6 +25,7 @@ import {
   setPriorityRead,
 } from '../../lib/priorities/store';
 import type { PriorityItem } from '../../lib/priorities/contract';
+import { subscribeReadMarks } from '../../lib/priorities/invalidate';
 
 const WS = '11111111-1111-4111-8111-111111111111';
 const item = (key: string, over: Partial<PriorityItem> = {}): PriorityItem => ({
@@ -210,6 +211,29 @@ describe('Priorities shared store (spec 033 T010-T012)', () => {
     expect(peekPriorities(WS).unreadCount).toBe(0);
     expect(peekPriorities(WS).totalCount).toBe(8);
     expect(peekPriorities(WS).announcement.kind).toBe('all');
+  });
+
+  it('tells the page behind the bell that marks changed, also when the answer was lost', async () => {
+    const W = '99999999-9999-4999-8999-999999999999';
+    const told = vi.fn();
+    const off = subscribeReadMarks(told);
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await loadPriorities(W);
+    expect(told).not.toHaveBeenCalled();
+    setRead.mockResolvedValueOnce({ status: 'ok' });
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await setPriorityRead(W, 'approval:1', true);
+    expect(told.mock.calls).toEqual([[W]]);
+    await vi.waitFor(() => expect(peekPriorities(W).unreadCount).toBe(1));
+    markAll.mockResolvedValueOnce({ status: 'unavailable' });
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await markAllPrioritiesRead(W);
+    expect(told).toHaveBeenCalledTimes(2);
+    markAll.mockResolvedValueOnce({ status: 'ok', affectedCount: 1 });
+    read.mockResolvedValueOnce(page([item('approval:1')], 0));
+    await markAllPrioritiesRead(W);
+    expect(told).toHaveBeenCalledTimes(3);
+    off();
   });
 
   it('keeps a failed bulk mutation honest and does not announce all-done (P08W-01)', async () => {

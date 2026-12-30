@@ -206,6 +206,9 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
         await tx`select public.mark_all_priorities_read(${GYM}::uuid) as v`;
       expect(all!.v).toEqual({ status: 'ok', affected_count: one.unread[0] });
       expect((await look()).unread).toEqual([0, 0, 0]);
+      const [twice] =
+        await tx`select public.mark_all_priorities_read(${GYM}::uuid) as v`;
+      expect(twice!.v).toEqual({ status: 'ok', affected_count: 0 });
     });
   });
 

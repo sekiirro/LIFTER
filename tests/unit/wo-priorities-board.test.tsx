@@ -27,6 +27,7 @@ import {
   type BoardPort,
 } from '../../components/po/priorities/owner/store';
 import type { Item } from '../../components/po/priorities/model';
+import { readMarksChanged } from '../../lib/priorities/invalidate';
 
 const WS = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
 const COACH = '575f6dac-3a6c-432b-9b98-4090711a6f41';
@@ -270,6 +271,19 @@ describe('the board of a gym’s owner', () => {
     await show(board(['Mariam']));
     expect(names()).toEqual(['Mariam']);
     expect(port.board).not.toHaveBeenCalled();
+  });
+
+  it('asks again when something was marked in the bell of the same gym', async () => {
+    await show({ ...board(['Mariam']), fresh: 24 });
+    expect(seen.page.news!.n).toBe(24);
+    port.board.mockResolvedValue({ ...board(['Mariam']), fresh: 0 });
+    await act(async () => readMarksChanged('another-gym'));
+    await calm();
+    expect(port.board).not.toHaveBeenCalled();
+    await act(async () => readMarksChanged(WS));
+    await calm();
+    expect(port.board).toHaveBeenCalledTimes(1);
+    expect(seen.page.news!.n).toBe(0);
   });
 
   it('drops the late answer of an older search', async () => {
