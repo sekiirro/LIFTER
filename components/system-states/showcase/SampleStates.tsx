@@ -1,4 +1,4 @@
-export const LOOKS = ['was', 'v2'] as const;
+export const LOOKS = ['v2'] as const;
 export type Look = (typeof LOOKS)[number];
 export const SCENES = [
   'lost',

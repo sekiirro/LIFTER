@@ -344,9 +344,6 @@ export const en: Record<keyof typeof ar, string> = {
   'auth.workspace_suspended':
     'This workspace is suspended. Client sign-in is paused until it is reactivated.',
   'auth.unavailable': 'The service is unavailable. Please try again.',
-  'workspace.suspended.title': 'Workspace suspended',
-  'workspace.suspended.body':
-    'Access to your workspace is paused. Contact your platform owner to restore access.',
   'auth.continue': 'Continue',
   'auth.newPassword': 'New password',
   'auth.confirmPassword': 'Confirm password',
@@ -1594,7 +1591,6 @@ export const en: Record<keyof typeof ar, string> = {
     'Egypt: EGP. International: EGP, USD or SAR.',
   'workforce.salary.saved': 'Basic salary saved.',
   'workforce.payroll.input.reasonRequired': 'Write a reason first.',
-  'workforce.payroll.review.denied': 'You cannot view payroll.',
   'workforce.compensation.own.title': 'My compensation',
   'workforce.compensation.own.basicSalary': 'Basic salary',
   'workforce.compensation.own.adjustments': 'Why your salary changed',
