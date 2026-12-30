@@ -26,7 +26,11 @@ export const lengthOf = (o: LinkOffer, l: Locale) => {
 /** Where in the shop somebody is standing: kept beside the draft, so leaving a step or a tab loses nothing. */
 export function useShelf(offers: readonly LinkOffer[], draft: Draft) {
   const markets = useMemo(
-    () => [...new Set(offers.map((o) => o.market ?? ''))],
+    /* The gym's own country first, whatever the packages are called. */
+    () =>
+      [...new Set(offers.map((o) => o.market ?? ''))].sort(
+        (a, b) => +(b === 'Egypt') - +(a === 'Egypt'),
+      ),
     [offers],
   );
   const [wanted, setMarket] = useState<string | null>(null);

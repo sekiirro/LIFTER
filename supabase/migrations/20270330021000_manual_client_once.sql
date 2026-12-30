@@ -35,6 +35,9 @@ declare
   answer jsonb;
   spare text;
 begin
+  if actor is null or coalesce(app_private.current_staff_role()::text, '') not in ('platform_owner', 'workspace_owner') then
+    return '{"status":"not_permitted"}'::jsonb;
+  end if;
   if p_request_key is null or jsonb_typeof(request) is distinct from 'object'
     or jsonb_typeof(request->'fields') is distinct from 'object'
     or cardinality(coalesce(p_spare, '{}')) > 5 then
@@ -45,8 +48,7 @@ begin
   exception when invalid_text_representation then
     return '{"status":"invalid_input"}'::jsonb;
   end;
-  if actor is null or ws is null
-    or coalesce(app_private.current_staff_role()::text, '') not in ('platform_owner', 'workspace_owner')
+  if ws is null
     or not app_private.f12_actor_allowed(ws, 'approve_registration', false)
     or not app_private.has_workspace_access(ws, 'approve_registration') then
     return '{"status":"not_permitted"}'::jsonb;

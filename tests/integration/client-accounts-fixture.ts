@@ -500,6 +500,16 @@ export async function pendingHttpAccess(
         assert.deepEqual(denied.data, { status: 'not_permitted' }, fn.proname);
         return;
       }
+      if (fn.proname === 'manual_client_create_once') {
+        // 20270330021000: strangers are refused before what they sent is looked at.
+        const denied = await client.rpc('manual_client_create_once', {
+          p_request_key: '00000000-0000-4000-8000-000000000021',
+          request: {},
+        });
+        assert.equal(denied.error, null, fn.proname);
+        assert.deepEqual(denied.data, { status: 'not_permitted' }, fn.proname);
+        return;
+      }
       const args: Record<string, unknown> = {};
       fn.types.forEach((type: string, i: number) => {
         const values: Record<string, unknown> = {

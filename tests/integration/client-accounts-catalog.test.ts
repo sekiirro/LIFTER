@@ -427,6 +427,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      if (fn.proname === 'manual_client_create_once') {
+        // 20270330021000: strangers are refused before what they sent is looked at.
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.manual_client_create_once(gen_random_uuid(), '{}'::jsonb) as result`;
+          expect(row!.result, fn.proname).toEqual({ status: 'not_permitted' });
+          await inner`reset role`;
+        });
+        continue;
+      }
       if (fn.proname === 'manual_client_create') {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;

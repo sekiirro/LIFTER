@@ -153,16 +153,12 @@ export function AddHere({
     ];
   }, [ws, guard, router, open]);
   const links = useCallback(async () => {
-    const [{ LinksProvider }, { readLinksAction }] = await Promise.all([
-      import('../po/links/store'),
-      import('../../app/(app)/po-registration-links'),
-    ]);
-    const first = readLinksAction(ws ?? '').catch(() => null);
+    const { LinksHere } = await import('./LinksHere');
     return function around(tab: ReactNode) {
       return (
-        <LinksProvider key={ws} ws={ws ?? ''} first={first}>
+        <LinksHere key={ws} ws={ws ?? ''}>
           {tab}
-        </LinksProvider>
+        </LinksHere>
       );
     };
   }, [ws]);

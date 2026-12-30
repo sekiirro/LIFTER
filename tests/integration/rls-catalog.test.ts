@@ -4774,6 +4774,7 @@ describe('T080 pending FX resolver RPC catalog', () => {
     for (const relation of [
       'app_private.manual_client_terms',
       'app_private.manual_client_installments',
+      'app_private.manual_client_requests', // 20270330021000
     ]) {
       const [table] = await db`
         select c.relrowsecurity,c.relforcerowsecurity,
