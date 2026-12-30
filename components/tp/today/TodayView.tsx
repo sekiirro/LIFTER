@@ -66,6 +66,7 @@ export const extra = {
     mineOnly: 'Showing your clients first. Switch to see the whole workspace.',
     queueEmptyMine: 'None of your clients need anything right now.',
     queueEmptyAll: 'Nobody in this workspace needs anything right now.',
+    queueUnknown: 'Nothing to show from what could be loaded.',
     noDeadline: 'No deadline',
     ageMinutes: '{n} min ago',
     ageHours: '{n} h ago',
@@ -94,6 +95,7 @@ export const extra = {
     mineOnly: 'بنعرض عملاءك الأول. غيّر لو عايز تشوف الجيم كله.',
     queueEmptyMine: 'مفيش عميل من عملاءك محتاج حاجة دلوقتي.',
     queueEmptyAll: 'مفيش حد في الجيم محتاج حاجة دلوقتي.',
+    queueUnknown: 'مفيش شغل ظاهر من اللي اتحمّل.',
     noDeadline: 'من غير ميعاد',
     ageMinutes: 'من {n} د',
     ageHours: 'من {n} س',
@@ -208,7 +210,8 @@ export function TodayView({
   const firstName = data.trainerName.split(/\s+/)[0] ?? data.trainerName;
   const summary =
     x.summary(counts.overdue, counts.today, counts.soon, counts.reply) ||
-    x.summaryClear;
+    /* Something did not load: nobody knows that nothing is due. The notice below says so. */
+    (data.partial ? '' : x.summaryClear);
 
   return (
     <main className="tp-today" dir={dir} data-tour="tp-title">
@@ -274,7 +277,11 @@ export function TodayView({
             <div className="tp-empty">
               <CalendarCheck2 size={26} aria-hidden />
               <p className="m-0">
-                {scope === 'mine' ? x.queueEmptyMine : x.queueEmptyAll}
+                {data.partial
+                  ? x.queueUnknown
+                  : scope === 'mine'
+                    ? x.queueEmptyMine
+                    : x.queueEmptyAll}
               </p>
             </div>
           ) : (

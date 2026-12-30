@@ -44,10 +44,11 @@ import {
   smooth,
   useKeys,
   useSettle,
+  useEdges,
 } from '../kit';
 import { joined, lateOf, useDesk, useMore } from '../store';
 import { FOLLOW_MARK } from '../marks';
-import { firstOf, whoDid, type Words } from '../words';
+import { firstOf, num, whoDid, type Words } from '../words';
 import { Answer } from './Answer';
 import { Past } from './Past';
 import './follow.css';
@@ -119,7 +120,6 @@ export function Lanes() {
   const find = useFind();
   const box = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLElement>(null);
   const groups = (find.view ?? work).groups;
   const groupOf = (id: string) => groups.find((g) => g.id === id);
   /* A lane without a coach is there only when it has something to say. */
@@ -243,6 +243,8 @@ export function Lanes() {
   const span = work.asOf - oldest;
   const many = lanes.length > 5;
   /* Whose lane is in view is always in sight in the line of faces. */
+  /* More faces than fit: the side they go on to fades out. */
+  const [strip, beyond, edges] = useEdges<HTMLElement>(found.length);
   useLayoutEffect(() => {
     const el = strip.current;
     const me = el?.querySelector<HTMLElement>("[aria-pressed='true']");
@@ -254,26 +256,7 @@ export function Lanes() {
         left: a.left + a.width / 2 - b.left - b.width / 2,
         behavior: smooth(),
       });
-  }, [view]);
-  /* More faces than fit: the side they go on to fades out. */
-  const [beyond, setBeyond] = useState<[boolean, boolean]>([false, false]);
-  const edges = useCallback(() => {
-    const el = strip.current;
-    if (!el) return;
-    const past = Math.abs(el.scrollLeft);
-    const before = past > 4;
-    const after = past + el.clientWidth < el.scrollWidth - 4;
-    setBeyond((b) => (b[0] === before && b[1] === after ? b : [before, after]));
-  }, []);
-  const faces = found.length;
-  useLayoutEffect(() => {
-    const el = strip.current;
-    if (!el) return;
-    edges();
-    const o = new ResizeObserver(edges);
-    o.observe(el);
-    return () => o.disconnect();
-  }, [edges, faces]);
+  }, [view, strip]);
   const jump = (id: string) => {
     setShown(id);
     note(id, null);
@@ -406,7 +389,7 @@ export function Lanes() {
                       </small>
                     ) : null}
                   </b>
-                  <span className="gec-num">{n}</span>
+                  <span className="gec-num">{num(n)}</span>
                 </button>
               );
             })}
@@ -482,13 +465,13 @@ function Ratio({ n, late }: { n: number; late: number }) {
       style={{ '--p': n ? late / n : 0 } as CSSProperties}
     >
       <span>
-        <b className="gec-num">{n}</b> {t.reviewWord(n)}
+        <b className="gec-num">{num(n)}</b> {t.reviewWord(n)}
       </span>
       <i aria-hidden>
         <i />
       </i>
       <span>
-        <b className="gec-num">{late}</b> {t.overWord}
+        <b className="gec-num">{num(late)}</b> {t.overWord}
       </span>
     </p>
   );
@@ -588,7 +571,7 @@ function Lane({
         </div>
         {total ? (
           <strong className="gec-num" aria-label={t.waitingReview(total)}>
-            {total}
+            {num(total)}
           </strong>
         ) : null}
       </header>

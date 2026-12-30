@@ -496,6 +496,8 @@ const ownerCoachesPrivate = [
   'client_avatar_defaults',
   'drop_client_avatar',
   'give_client_avatar',
+  // 20270330030000: the rows of the staff's check-in read.
+  'staff_checkins',
   'wo_team_allowed',
   'wo_team_waits',
 ];

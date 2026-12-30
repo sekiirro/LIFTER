@@ -152,7 +152,7 @@ function dayKey(t: number) {
     .join('-');
 }
 
-/** Last 90 Cairo days of check-ins for one client, from the existing get_trainer_checkins contract. */
+/** Last 90 Cairo days of check-ins for one client. The database is asked for this client, never for the whole gym. */
 export async function loadClientCheckins(
   session: SessionRpc,
   target: { clientId: string; workspaceId: string },
@@ -162,23 +162,23 @@ export async function loadClientCheckins(
   const to = dayKey(now);
   const returned: Record<string, unknown>[] = [];
   let capped = false;
-  // Trainers read the workspace check-in projection (gated by read_form_answers) and keep this client's rows.
   const PAGE = 100;
-  const MAX_PAGES = 20;
+  const MAX_PAGES = 5;
   for (let page = 0; page < MAX_PAGES; page += 1) {
-    const result = await session.rpc('get_trainer_checkins', {
+    const result = await session.rpc('get_staff_checkins', {
       p_workspace_id: target.workspaceId,
       p_from: from,
       p_to: to,
       p_limit: PAGE,
       p_offset: page * PAGE,
+      p_client_id: target.clientId,
     });
     if (result.error)
       return { status: result.error.code === '42501' ? 'denied' : 'error' };
     const batch = Array.isArray(result.data)
       ? (result.data as Record<string, unknown>[])
       : [];
-    returned.push(...batch.filter((row) => row.client_id === target.clientId));
+    returned.push(...batch);
     if (batch.length < PAGE) break;
     if (page === MAX_PAGES - 1) capped = true;
   }

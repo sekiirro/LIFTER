@@ -22,7 +22,7 @@ import {
 import type { Month, Row, Rule } from '../../../../lib/leaderboard/month';
 import { Again, Head, useSettle, useWords } from '../kit';
 import { BOARD_MARK } from '../marks';
-import { monthName } from '../words';
+import { monthName, num } from '../words';
 import { Handle, Person } from './Person';
 
 export const RULE_ICON = {
@@ -102,7 +102,9 @@ export function Top({
           </span>
         ) : (
           <span>
-            {monthName(m.month, l)}، {t.alone}
+            {monthName(m.month, l)}
+            {t.comma}
+            {t.alone}
           </span>
         )}
       </Head>
@@ -147,7 +149,6 @@ export function Standings({
               type="button"
               data-row={r.key}
               aria-pressed={r.key === on}
-              aria-label={r.name ? `${t.place(r.n!)}، ${r.name}` : t.hiddenRow}
               onClick={(e) => pick(r, e.currentTarget)}
               onPointerEnter={() => hover?.(r.key)}
               onPointerLeave={() => hover?.(null)}
@@ -160,14 +161,15 @@ export function Standings({
                   transition={quick ? { duration: 0 } : settle}
                 />
               ) : null}
-              <b className="gec-num">{r.n}</b>
+              <b className="gec-num">
+                {r.n ? <span className="gec-sr">{t.placeWord} </span> : null}
+                {r.n}
+              </b>
               <span className="glb-face">
                 <Person row={r} glad={r.key === on} />
               </span>
               {r.name ? <Handle name={r.name} /> : <em>{t.hiddenRow}</em>}
-              <span className="glb-ask" aria-hidden>
-                {t.ask}
-              </span>
+              {r.name ? <span className="glb-ask">{t.ask}</span> : null}
             </button>
             {tied ? <small>{t.same}</small> : null}
           </li>
@@ -318,7 +320,7 @@ export function Out({ m }: { m: Month }) {
       {n ? (
         <h2>
           {t.outT}
-          <b className="gec-num">{n}</b>
+          <b className="gec-num">{num(n)}</b>
         </h2>
       ) : null}
       {n ? (
@@ -338,7 +340,7 @@ export function Out({ m }: { m: Month }) {
                   aria-expanded={shown}
                   onClick={() => setOpen(shown ? null : x.why)}
                 >
-                  <b className="gec-num">{x.count}</b>
+                  <b className="gec-num">{num(x.count)}</b>
                   <span>
                     {t.outWhy[x.why]}
                     <ChevronDown size={18} aria-hidden />

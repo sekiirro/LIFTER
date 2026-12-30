@@ -16,10 +16,9 @@ import { ToastProvider } from '../../components/ui/Toast';
 import type { TrainerCheckinRow } from '../../lib/workforce/types';
 import TrainerCheckinsPage from '../../app/(app)/(gated)/workforce/check-ins/page';
 import TrainerCheckinsLoading from '../../app/(app)/(gated)/workforce/check-ins/loading';
-import {
-  confirmTrainerFollowupAction,
-  loadMoreTrainerCheckinsAction,
-} from '../../app/(app)/workforce/check-ins/actions';
+import * as actions from '../../app/(app)/workforce/check-ins/actions';
+
+const { confirmTrainerFollowupAction } = actions;
 
 const TestToastProvider = ToastProvider as unknown as (props: {
   dismissLabel: string;
@@ -44,7 +43,6 @@ const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   cookies: vi.fn(),
   session: vi.fn(),
-  readTrainerCheckins: vi.fn(),
   confirmTrainerCheckinFollowup: vi.fn(),
   confirmTrainerFollowupAction: vi.fn(),
   confirmCheckinFollowups: vi.fn(),
@@ -61,7 +59,6 @@ vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mocks.session,
 }));
 vi.mock('../../lib/workforce/checkins', () => ({
-  readTrainerCheckins: mocks.readTrainerCheckins,
   confirmTrainerCheckinFollowup: mocks.confirmTrainerCheckinFollowup,
   confirmCheckinFollowups: mocks.confirmCheckinFollowups,
   rejectCheckinFollowup: mocks.rejectCheckinFollowup,
@@ -398,33 +395,8 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
     });
   });
 
-  it('requests the next RPC page at the current row offset', async () => {
-    mocks.actor.mockResolvedValue({
-      role: 'trainer',
-      activeWorkspaceIds: ['ws-1'],
-    });
-    mocks.readTrainerCheckins.mockResolvedValue({
-      status: 'ok',
-      checkins: [sampleCheckins[2]!],
-    });
-
-    const result = await loadMoreTrainerCheckinsAction(
-      {
-        workspaceId: 'ws-1',
-        from: '2026-01-01',
-        to: '2026-12-31',
-      },
-      100,
-    );
-
-    expect(mocks.readTrainerCheckins).toHaveBeenCalledWith({
-      workspaceId: 'ws-1',
-      from: '2026-01-01',
-      to: '2026-12-31',
-      limit: 100,
-      offset: 100,
-    });
-    expect(result).toEqual({ status: 'ok', checkins: [sampleCheckins[2]] });
+  it('answers nothing but the follow-up: the whole gym’s list has no address any more (T01-1)', () => {
+    expect(Object.keys(actions)).toEqual(['confirmTrainerFollowupAction']);
   });
 
   it('renders empty state when no check-ins exist', () => {
@@ -457,6 +429,10 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
   ] as const)(
     'renders the approved loading copy in %s',
     async (locale, expectedLoading) => {
+      mocks.actor.mockResolvedValue({
+        role: 'trainer',
+        activeWorkspaceIds: ['ws-1'],
+      });
       mocks.cookies.mockResolvedValue({ get: () => ({ value: locale }) });
       const messages = getMessages(locale);
       const html = renderToStaticMarkup(await TrainerCheckinsLoading());
@@ -479,40 +455,6 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
   });
 
   describe('TrainerCheckinsPage server authorization', () => {
-    it('gives a trainer their check-in list (the gym owner has a queue of their own: p14w-checkins-routing)', async () => {
-      mocks.actor.mockResolvedValue({
-        role: 'trainer',
-        activeWorkspaceIds: ['ws-1'],
-      });
-      mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
-      mocks.session.mockResolvedValue({
-        from: () => ({
-          select: () => ({
-            order: () => ({
-              in: () =>
-                Promise.resolve({
-                  data: [{ id: 'ws-1', name: 'Alpha Gym' }],
-                  error: null,
-                }),
-            }),
-          }),
-        }),
-      });
-      mocks.readTrainerCheckins.mockResolvedValue({
-        status: 'ok',
-        checkins: sampleCheckins,
-      });
-
-      const page = await TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: 'ws-1' }),
-      });
-      const html = renderToStaticMarkup(page);
-
-      expect(html).toContain('Weekly check-ins');
-      expect(html).toContain('Ahmed Youssef');
-      expect(html).not.toContain('followup-disputes');
-    });
-
     it('denies Sales with no existence disclosure', async () => {
       mocks.actor.mockResolvedValue({
         role: 'sales',
@@ -530,43 +472,6 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       const en = getMessages('en');
       expect(html).toContain(en['workforce.checkin.denied']);
       expect(html).not.toContain('trainer-checkins-table');
-    });
-
-    it('allows Trainer and displays check-in queue', async () => {
-      mocks.actor.mockResolvedValue({
-        role: 'trainer',
-        activeWorkspaceIds: ['ws-1'],
-      });
-      mocks.cookies.mockResolvedValue({
-        get: () => ({ value: 'en' }),
-      });
-      mocks.session.mockResolvedValue({
-        from: () => ({
-          select: () => ({
-            order: () => ({
-              in: () =>
-                Promise.resolve({
-                  data: [{ id: 'ws-1', name: 'Alpha Gym' }],
-                  error: null,
-                }),
-            }),
-          }),
-        }),
-      });
-      mocks.readTrainerCheckins.mockResolvedValue({
-        status: 'ok',
-        checkins: sampleCheckins,
-      });
-
-      const page = await TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: 'ws-1' }),
-      });
-      const html = renderToStaticMarkup(page);
-
-      expect(html).toContain('Weekly check-ins');
-      expect(html).toContain('Ahmed Youssef');
-      expect(html).toContain('Sara Karim');
-      expect(html).not.toContain('followup-disputes');
     });
   });
 });

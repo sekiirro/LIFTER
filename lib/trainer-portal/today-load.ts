@@ -3,7 +3,7 @@ import 'server-only';
  * Today (T4-1) server loader. Composes only existing, authorized reads:
  *  - staff_client_directory_v2 (coaching_work): plan deadlines (`urgencyKind === 'plan'`, D-03 due),
  *    client names, and "mine" via the trainerIds filter (TP-BG-01 interim for is_assigned_to_me);
- *  - get_trainer_checkins: weekly follow-ups (Pending/Late with followup_due_at) and check-ins
+ *  - get_trainer_checkins: the gym's weekly follow-ups (Pending/Late with followup_due_at) and check-ins
  *    the client can still send (information only — never the trainer's fault);
  *  - food_replacement_requests (RLS coaching_work): open requests.
  * Trainer names of other trainers are never returned (responsibleTrainerName is dropped here).
@@ -176,7 +176,7 @@ export async function loadTrainerToday(
         });
     }
 
-  // Workspace-wide check-ins: get_trainer_checkins is assignment-scoped, the directory is not. It names one check-in per
+  // The first page of check-ins does not reach every client of a large gym; the directory does. It names one check-in per
   // client. Without a submission nobody has sent it: it waits for the client, and there is nothing to review.
   const place = (id: string) => items.findIndex((entry) => entry.id === id);
   const reviewed = new Set(

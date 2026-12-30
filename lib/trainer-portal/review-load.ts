@@ -1,7 +1,7 @@
 import 'server-only';
 /**
- * Check-in review (T9-1): the trainer's own assignments from get_trainer_checkins (assignment-scoped
- * by the database; p_limit ≤ 100, so paged). No other trainers' identities are returned to the UI.
+ * Check-in review (T9-1): the first 500 weeks of the whole gym from get_trainer_checkins (p_limit ≤ 100, so paged): a coach
+ * may read them all. No other trainers' identities are returned to the UI.
  */
 import type { Actor } from '../auth/authorize';
 import { createSessionClient } from '../supabase/server';

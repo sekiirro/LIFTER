@@ -1,10 +1,3 @@
-.gec-sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 /* ---- months */
 .gec-head p:has(.glb-months) {
   margin-block-start: 2px;
@@ -306,6 +299,8 @@
 }
 .gar-left {
   position: relative;
+  /* Clear of the bar that stays on top, with some air. */
+  scroll-margin-block-start: 72px;
 }
 
 /* ---- the order beside the stage: one room, its heading stays and its lines move under it */
@@ -375,7 +370,11 @@
   position: relative;
 }
 .glb-rows li[data-tied] {
-  margin-block-end: 6px;
+  margin-block-end: 12px;
+}
+/* A long name goes on in a second line: the words on the seam above it stay clear of both. */
+.glb-rows li[data-tied] + li button {
+  padding-block: 7px;
 }
 .glb-rows li button {
   position: relative;
@@ -460,7 +459,7 @@
 .glb-rows li > small {
   position: absolute;
   z-index: 1;
-  inset-block-end: -14px;
+  inset-block-end: -17px;
   inset-inline-end: 52px;
   padding-inline: 10px;
   border-radius: var(--radius-capsule);

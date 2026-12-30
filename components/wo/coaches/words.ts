@@ -3,14 +3,16 @@ import type { Kind } from '../../../lib/team/work';
 
 /** Isolates a name so it keeps its own direction inside a sentence. */
 export const iso = (x: string) => `\u2068${x}\u2069`;
+/** Counts of people and work, 3883 as 3,883, with the same digits in both languages. A place in the order stays a plain number. */
+export const num = (n: number) => n.toLocaleString('en-US');
 const ar = (n: number, one: string, two: string, few: string, many: string) =>
   n === 1
     ? one
     : n === 2
       ? two
-      : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+      : `${num(n)} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
 const en = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
+  `${num(n)} ${n === 1 ? one : many}`;
 export const firstOf = (name: string) => name.split(' ')[0]!;
 
 const AR = {
@@ -34,7 +36,7 @@ const AR = {
     Kind,
     string
   >,
-  more: (n: number) => `و${n} كمان`,
+  more: (n: number) => `و${num(n)} كمان`,
   calm: (who: string) => `${iso(who)} مخلّص كل اللي عنده`,
   /** The request is the subject, never the coach and never a guess about who the client is. */
   waitsFor: (
@@ -53,7 +55,8 @@ const AR = {
   allKinds: 'كل الشغل',
   noKind: (kind: Kind, who: string) =>
     `مفيش ${{ checkin: 'متابعات مستنية', plan: 'خطط مستنية', swap: 'طلبات أكل مستنية' }[kind]} ${iso(who)}`,
-  seeAll: (n: number) => (n === 1 ? 'شوف الحاجة الباقية' : `شوف كل الـ${n}`),
+  seeAll: (n: number) =>
+    n === 1 ? 'شوف الحاجة الباقية' : `شوف كل الـ${num(n)}`,
   noCoaches: 'مفيش مدربين في الجيم ده',
   noCoachesWhy: 'أول ما مدرب ينضم، شغله هيظهر هنا.',
   failed: 'البيانات ماوصلتش',
@@ -62,7 +65,7 @@ const AR = {
   trying: 'بيجرّب…',
   answerFailed: 'الإجابات ماوصلتش',
   restLate: (n: number, late: number): string =>
-    late ? `كمان ${n}، منهم ${late} عدّت 24 ساعة` : `كمان ${n}`,
+    late ? `كمان ${num(n)}، منهم ${num(late)} عدّت 24 ساعة` : `كمان ${num(n)}`,
   pastT: 'اتراجعت قريب',
   pastState: {
     onTime: 'في ميعادها',
@@ -93,7 +96,7 @@ const AR = {
   hiddenRow: 'مركز من غير اسم',
   hiddenWhy:
     'صاحب المركز ده اسمه مش بيظهر دلوقتي. مكانه محفوظ، والأرقام بتعدّ الأسماء اللي ظاهرة بس، زي ما العملاء شايفينها.',
-  andHidden: (n: number) => `و${n} من غير اسم ظاهر`,
+  andHidden: (n: number) => `و${num(n)} من غير اسم ظاهر`,
   person: (name: string) => ([...name].length === 1 ? `العميل ${name}` : name),
   carry: (n: number, h: number) =>
     `${ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')}، أقدمها من ${AR.wait(h)}`,
@@ -153,6 +156,9 @@ const AR = {
   months: 'الشهور',
   whyPlace: (n: number) => `ليه المركز ${n}؟`,
   place: (n: number) => `المركز ${n}`,
+  /** Said before the number that is seen, so the name of a line begins with what stands on it. */
+  placeWord: 'المركز',
+  comma: '، ',
   stage: 'المنصة',
   same: 'نفس النتيجة',
   won: {
@@ -198,7 +204,7 @@ const AR = {
   offWhy: 'العملاء كمان مش شايفينها. فريق LIFTER هو اللي بيشغّلها.',
   noMonth: 'لسه مفيش ترتيب اتنشر',
   noMonthWhy: 'أول ما شهر يتنشر، هتشوف مين فيه وليه.',
-  moreNames: (n: number) => `و${n} كمان`,
+  moreNames: (n: number) => `و${num(n)} كمان`,
   opening: 'الصفحة بتتفتح',
   noAccess: 'مالكش وصول للصفحة دي دلوقتي',
   noAccessWhy: 'لو ده مش مقصود، كلّم فريق LIFTER.',
@@ -218,7 +224,7 @@ const EN: Words = {
   coaches: (n) => en(n, 'coach', 'coaches'),
   kind: { checkin: 'Check-in', plan: 'Plan', swap: 'Food swap' },
   kinds: { checkin: 'Check-ins', plan: 'Plans', swap: 'Food swaps' },
-  more: (n) => `${n} more`,
+  more: (n) => `${num(n)} more`,
   calm: (who) => `${iso(who)} has nothing waiting`,
   waitsFor: (kind, coach, h) => [
     {
@@ -232,7 +238,7 @@ const EN: Words = {
   allKinds: 'All work',
   noKind: (kind, who) =>
     `No ${{ checkin: 'check-ins', plan: 'plans', swap: 'food swaps' }[kind]} waiting for ${iso(who)}`,
-  seeAll: (n) => (n === 1 ? 'See the one that is left' : `See all ${n}`),
+  seeAll: (n) => (n === 1 ? 'See the one that is left' : `See all ${num(n)}`),
   noCoaches: 'No coaches in this gym',
   noCoachesWhy: 'As soon as a coach joins, their work shows here.',
   failed: 'The data did not arrive',
@@ -241,7 +247,7 @@ const EN: Words = {
   trying: 'Trying…',
   answerFailed: 'The answers did not arrive',
   restLate: (n, late) =>
-    late ? `${n} more, ${late} over 24 hours` : `${n} more`,
+    late ? `${num(n)} more, ${num(late)} over 24 hours` : `${num(n)} more`,
   pastT: 'Reviewed lately',
   pastState: {
     onTime: 'On time',
@@ -250,7 +256,7 @@ const EN: Words = {
   },
   pastBy: (who, d) => `Reviewed by ${iso(who)}, ${d}`,
   whyRejected: 'Why',
-  notTaken: (n) => `${n} not accepted`,
+  notTaken: (n) => `${num(n)} not accepted`,
   jump: 'Go to a coach',
   ask: 'Why?',
   askHint: 'Press a place to see how it was decided',
@@ -270,7 +276,7 @@ const EN: Words = {
   hiddenRow: 'A place without a name',
   hiddenWhy:
     'The name of whoever holds this place isn’t shown now. The place is kept, and the numbers count only the names shown, as clients see them.',
-  andHidden: (n) => `and ${n} without a name shown`,
+  andHidden: (n) => `and ${num(n)} without a name shown`,
   person: (name) => ([...name].length === 1 ? `Client ${name}` : name),
   carry: (n, h) => `${en(n, 'task', 'tasks')}, oldest ${EN.wait(h)}`,
   free: 'Nothing waiting',
@@ -295,7 +301,7 @@ const EN: Words = {
   close: 'Close',
   back: (who) => `Back to ${iso(who)} in Team`,
   file: 'Open client file',
-  done: (n) => `${n} reviewed`,
+  done: (n) => `${num(n)} reviewed`,
   clear: 'No check-ins are waiting for review',
   last: 'The last place of this month',
   outT: 'Not ranked',
@@ -318,6 +324,8 @@ const EN: Words = {
   months: 'Months',
   whyPlace: (n) => `Why place ${n}?`,
   place: (n) => `Place ${n}`,
+  placeWord: 'Place',
+  comma: ', ',
   stage: 'Podium',
   same: 'Same result',
   won: {
@@ -356,7 +364,7 @@ const EN: Words = {
   offWhy: 'Clients don’t see it either. The LIFTER team can switch it on.',
   noMonth: 'No month has been published yet',
   noMonthWhy: 'As soon as one is, you will see who is in it and why.',
-  moreNames: (n) => `and ${n} more`,
+  moreNames: (n) => `and ${num(n)} more`,
   opening: 'Opening the page',
   noAccess: 'You don’t have access to this page now',
   noAccessWhy: 'If that isn’t meant to be, contact the LIFTER team.',
