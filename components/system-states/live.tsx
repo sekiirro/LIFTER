@@ -9,7 +9,7 @@ import { useDeckContext } from '../po/deck/context';
 import { useShellCopy } from '../shell/wo/hooks';
 import { askGyms, askHere } from './ask';
 import type { Gym } from './gyms.server';
-import { open, takeOpening } from './open';
+import { goneAfter, open, takeOpening } from './open';
 import { reach } from './reach';
 import { StateView, type Tried } from './StateView';
 import { stateWords } from './words';
@@ -129,11 +129,13 @@ function Inside({ at }: { at: { stopped: Gym; open: Gym } | null }) {
 
 /* ---- one of two gyms is stopped */
 
-/** One goes in through that door while the page behind it is being fetched. */
+/** One goes in through that door. How long that takes; nothing where movement is not wanted. */
 function through(door: string) {
   const page = document.querySelector<HTMLElement>('[data-state-page]');
   const going = page && takeOpening('door', page, door);
-  if (going) open(going, true);
+  if (!going) return 0;
+  open(going, true);
+  return goneAfter('door');
 }
 
 function OneStopped({ stopped, open: next }: { stopped: Gym; open: Gym }) {
@@ -151,10 +153,11 @@ function OneStopped({ stopped, open: next }: { stopped: Gym; open: Gym }) {
       }}
       /* A page that was not found is only looked for again when it is fetched anew. */
       onBack={() => {
-        through('[data-shut]');
-        location.reload();
+        /* The shutter that was down goes up: that is the answer, so it is seen before the page is fetched. */
+        setTimeout(() => location.reload(), through('[data-shut]'));
       }}
       onAct={() => {
+        /* Here the way was open all along, and nobody waits for a drawing. */
         through('[data-door]');
         location.assign(`/?workspace=${encodeURIComponent(next.id)}`);
       }}

@@ -63,6 +63,9 @@ export function takeOpening(
   return { way, copy, box, hole, ground: ground(page) };
 }
 
+/** When the old state has left, counted by the clock: a hidden tab draws no frames. */
+export const goneAfter = (way: Way) => MS[way] * GONE[way] + 40;
+
 /** `stay`: the page itself is being fetched anew. The old state leaves, and its ground stands until then. */
 export function open(
   { way, copy, box, hole, ground: colour }: Opening,
