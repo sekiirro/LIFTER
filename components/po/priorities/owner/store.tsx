@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { subscribeReadMarks } from '../../../../lib/priorities/invalidate';
 import { useDeckPage } from '../../deck/context';
 import { PrioritiesContext, type Done, type Priorities } from '../context';
 import { rowOf, type Item, type Person } from '../model';
@@ -318,6 +319,11 @@ export function OwnerBoard({
     }, EVERY);
     return () => clearInterval(id);
   }, [again]);
+  /* Marked in the bell above it: the number and the dots here follow. */
+  useEffect(
+    () => subscribeReadMarks((id) => void (id === ws && again())),
+    [ws, again],
+  );
 
   /* -------------------------------------------------- what is asked for */
   const placeOf = useCallback(

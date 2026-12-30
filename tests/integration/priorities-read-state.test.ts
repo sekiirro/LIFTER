@@ -416,7 +416,9 @@ it('T006 bulk RPC is security-definer, WO/workspace scoped, and not default-exec
     "has_workspace_access(p_workspace_id,'coaching_work')",
   );
   expect(fn!.body).toContain('recipient_user_id=actor');
-  expect(fn!.body).toContain('v_event_key := item->>');
+  /* The feed is read once, not again for every hundred items (20270330034000). */
+  expect(fn!.body.match(/wo_priorities_feed\(/g)).toHaveLength(1);
+  expect(fn!.body).not.toMatch(/read_priorities\(|\bloop\b/);
   expect(fn!.body).not.toContain('detail=sqlstate');
 });
 

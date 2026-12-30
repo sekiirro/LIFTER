@@ -20,3 +20,20 @@ export function subscribePrioritiesInvalidation(
 export function invalidatePriorities(workspaceId?: string): void {
   for (const listener of listeners) listener(workspaceId);
 }
+
+/* Marked in the bell, so whatever else shows what is unopened asks again. Apart from the call above, because Priorities itself
+   makes that one after each reading. */
+const markListeners = new Set<(workspaceId: string) => void>();
+
+export function subscribeReadMarks(
+  listener: (workspaceId: string) => void,
+): () => void {
+  markListeners.add(listener);
+  return () => {
+    markListeners.delete(listener);
+  };
+}
+
+export function readMarksChanged(workspaceId: string): void {
+  for (const listener of markListeners) listener(workspaceId);
+}

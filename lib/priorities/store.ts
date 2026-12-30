@@ -17,6 +17,7 @@ import {
 import type { PriorityItem } from './contract';
 import {
   invalidatePriorities,
+  readMarksChanged,
   subscribePrioritiesInvalidation,
 } from './invalidate';
 
@@ -359,8 +360,10 @@ export async function setPriorityRead(
     ok = false;
   }
   inflight.delete(id);
-  if (!mutating(workspaceId))
+  if (!mutating(workspaceId)) {
     void loadPriorities(workspaceId, { silent: true });
+    readMarksChanged(workspaceId);
+  }
   if (ok) {
     set(workspaceId, (s) => ({
       ...s,
@@ -410,6 +413,7 @@ export async function markAllPrioritiesRead(
       markAllProgress: null,
       announcement: { seq: s.announcement.seq + 1, kind: 'all' },
     }));
+    readMarksChanged(workspaceId);
     await loadPriorities(workspaceId, { silent: true });
     return true;
   } catch {
@@ -424,6 +428,8 @@ export async function markAllPrioritiesRead(
         failedCount: initial.unreadCount,
       },
     }));
+    /* An answer that was lost may still have been saved. */
+    readMarksChanged(workspaceId);
     void loadPriorities(workspaceId, { silent: true });
     return false;
   }
