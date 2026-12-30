@@ -190,7 +190,10 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
     await page.goto(`/reports?workspace=${fixture.wsA.id}`);
     await expect(
       page.getByRole('heading', {
-        name: role === 'woB' ? 'Page not found' : en['reports.denied'],
+        name:
+          role === 'woB'
+            ? 'There’s no page at this link'
+            : 'This page isn’t open to your account',
         exact: true,
       }),
     ).toBeVisible();

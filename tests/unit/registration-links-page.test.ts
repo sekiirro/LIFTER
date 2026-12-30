@@ -34,6 +34,9 @@ vi.mock('next/headers', () => ({ cookies: m.cookies }));
 vi.mock('next/navigation', () => ({
   notFound: m.notFound,
   forbidden: m.notFound,
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/x',
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../../components/auth/AuthPreferences', () => ({
   AuthPreferences: () => createElement('div'),
@@ -65,6 +68,7 @@ import Public, {
 import Loading from '../../app/(app)/(gated)/registration-links/loading';
 import StaffError from '../../app/(app)/(gated)/registration-links/error';
 import PublicError from '../../app/register/[token]/error';
+import { stateWords } from '../../components/system-states/words';
 import { getMessages } from '../../lib/i18n';
 const ws = '00000000-0000-0000-0000-000000000001';
 beforeEach(() => {
@@ -303,7 +307,7 @@ it('loading and error shells are localized, contain no data and offer staff retr
   const staff = renderToStaticMarkup(
     createElement(StaffError, { reset: vi.fn() }),
   );
-  expect(staff).toContain(getMessages('ar')['registration.unavailable']);
+  expect(staff).toContain(stateWords.ar.failed.title);
   expect(staff).toContain('<button');
   const publicError = renderToStaticMarkup(createElement(PublicError));
   expect(publicError).toContain(

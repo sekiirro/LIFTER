@@ -65,6 +65,8 @@ vi.mock('next/headers', () => ({ cookies: mock.cookies }));
 vi.mock('next/navigation', () => ({
   notFound: mock.notFound,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/x',
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mock.session,
