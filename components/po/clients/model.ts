@@ -61,6 +61,8 @@ export type Checkin = {
   /** The last moment the client has to send it. */
   until: string | null;
   sent: string | null;
+  /** When its review is due. After a change of coach it is later than 24 hours from sending. Left out: those 24 hours. */
+  due?: string | null;
   seen: string | null;
   by: string | null;
   /** What became of the coach's mark: the owner confirms or refuses it. */
@@ -313,10 +315,17 @@ export type Cell =
     }
   | { type: 'ice'; k: number; from: string; to: string; len: number };
 
+/** When the review of one that was sent is due. */
+export const dueOf = (x: Pick<Checkin, 'sent' | 'due'>) =>
+  x.due ? Date.parse(x.due) : Date.parse(x.sent!) + DAY;
+/** How much of the 24 hours a review has is used up. Over 1: late. */
+export const spentOf = (x: Pick<Checkin, 'sent' | 'due'>, now: number) =>
+  Math.max(0, 1 + (now - dueOf(x)) / DAY);
+
 export function weekState(x: Checkin, now: number): WeekState | 'now' {
   if (!x.sent) return x.until && Date.parse(x.until) > now ? 'now' : 'missed';
   if (x.seen && x.mark !== 'rejected') return 'answered';
-  return now - Date.parse(x.sent) > DAY ? 'late' : 'waiting';
+  return now > dueOf(x) ? 'late' : 'waiting';
 }
 /** Somebody still has to review it. One the Platform Owner has judged as not reviewed is settled: it stays red, and asks for nothing. */
 export const isOwed = (x: Checkin, now: number) =>

@@ -48,6 +48,7 @@ export function weeksFrom(v: unknown): Omit<Checkin, 'k'>[] {
     on: must(day(w.on), 'week.on'),
     until: str(w.until),
     sent: str(w.sent),
+    due: str(w.due),
     seen: str(w.seen),
     by: str(w.by),
     mark:

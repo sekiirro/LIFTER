@@ -21,6 +21,7 @@ import {
   scaleOf,
   usualHours,
   isOwed,
+  spentOf,
   type Cell,
   type Checkin,
   type Client,
@@ -757,7 +758,9 @@ function One({
       </div>
     );
   const done = !!x.seen && x.mark !== 'rejected',
-    spent = ((done ? Date.parse(x.seen!) : NOW) - Date.parse(x.sent)) / DAY,
+    spent = done
+      ? (Date.parse(x.seen!) - Date.parse(x.sent)) / DAY
+      : spentOf(x, NOW),
     h = Math.max(1, Math.round(spent * 24)),
     marked = faceOf(c, x.by),
     sentOn = dayOf(x.sent),

@@ -35,6 +35,7 @@ import {
   scaleOf,
   usableDays,
   usualHours,
+  spentOf,
   weekState,
   type Client,
 } from './model';
@@ -42,7 +43,7 @@ import { Disc } from './Disc';
 import { firstName, useFile, useSay } from './kit';
 import { airOf, Horizon, skyAt } from './Sky';
 import { calmOf, type Step, type Tab } from './steps';
-import { curve, DAY, Face, Roll, round, runs, SPRING, useSeen } from './vis';
+import { curve, Face, Roll, round, runs, SPRING, useSeen } from './vis';
 import { CopyText } from './Record';
 
 export const GOAL = {
@@ -105,7 +106,7 @@ export function Overview({
   const rest = steps
     .slice(1)
     .filter((s) => s !== also && s.id !== 'nutrition' && s.id !== 'workout');
-  const spent = x?.sent ? (NOW - Date.parse(x.sent)) / DAY : 0;
+  const spent = x?.sent ? spentOf(x, NOW) : 0;
   return (
     <div className="ov2">
       <section

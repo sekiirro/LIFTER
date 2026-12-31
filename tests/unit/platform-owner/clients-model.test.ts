@@ -4,11 +4,13 @@ import {
   cellsFor,
   isOwed,
   scaleOf,
+  spentOf,
   termLeft,
   usableDays,
   weekState,
   type Client,
 } from '../../../components/po/clients/model';
+import { weeksFrom } from '../../../components/po/clients/live';
 import { runs } from '../../../components/po/clients/vis';
 import {
   readListAddress,
@@ -117,6 +119,24 @@ describe('the weeks of a subscription', () => {
         mark: 'rejected',
       }),
     ).toBe('late');
+  });
+  it('gives a new coach the time the database says, not 24 hours from sending', () => {
+    /* Sent two days ago; the client changed coach this morning. */
+    const x = {
+      ...asked('2026-12-21'),
+      k: 1,
+      sent: '2026-12-25T10:00:00Z',
+      due: '2026-12-28T04:00:00Z',
+    };
+    expect(weekState(x, now)).toBe('waiting');
+    expect(spentOf(x, now)).toBeCloseTo(6 / 24);
+    expect(weekState(x, Date.parse('2026-12-28T04:00:01Z'))).toBe('late');
+    /* Without a time of its own it is what it always was. */
+    expect(weekState({ ...x, due: null }, now)).toBe('late');
+    expect(spentOf({ ...x, due: null }, now)).toBeCloseTo(2);
+    expect(
+      weeksFrom([{ id: 'a', on: '2026-12-21', sent: x.sent, due: x.due }])[0],
+    ).toMatchObject({ due: x.due });
   });
 });
 

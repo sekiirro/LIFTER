@@ -9,6 +9,7 @@ import {
   isLate,
   lastEnd,
   isOwed,
+  dueOf,
   weekState,
   type Client,
 } from './model';
@@ -89,7 +90,7 @@ export function stepsOf(
     .flatMap((y) => y.checkins.map((x) => ({ ...x, term: y.id })))
     .filter((x) => isOwed(x, NOW));
   for (const x of owed) {
-    const left = Date.parse(x.sent!) + 86_400_000 - NOW,
+    const left = dueOf(x) - NOW,
       h = Math.max(1, Math.floor(Math.abs(left) / 3_600_000)),
       late = weekState(x, NOW) === 'late',
       long = h >= 48 ? unit(Math.floor(h / 24), 'day') : unit(h, 'hour');
