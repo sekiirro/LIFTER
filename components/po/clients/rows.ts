@@ -2,7 +2,14 @@
 import { parseLook, type Look } from '../../../lib/platform-owner/look';
 import type { DiscState } from './Disc';
 import { list, rec, str, termFrom, weeksFrom, type Raw } from './live';
-import { between, cellsFor, KNOWN, named, type Bi, type Cell } from './model';
+import {
+  between,
+  weeksOfTerm,
+  KNOWN,
+  named,
+  type Bi,
+  type Cell,
+} from './model';
 
 export type RowPicture = {
   weeks: { s: DiscState; part: number }[];
@@ -54,7 +61,7 @@ export function rowsFrom(raw: Raw): RowFacts | null {
               Number((i as unknown[])[1]),
             ],
           );
-        const { cells } = cellsFor(
+        const { cells } = weeksOfTerm(
           t,
           str(r.from),
           ice,

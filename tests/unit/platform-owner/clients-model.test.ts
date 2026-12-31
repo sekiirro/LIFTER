@@ -4,9 +4,11 @@ import {
   cellsFor,
   isOwed,
   scaleOf,
+  settle,
   spentOf,
   termLeft,
   usableDays,
+  weeksOfTerm,
   weekState,
   type Client,
 } from '../../../components/po/clients/model';
@@ -103,22 +105,26 @@ describe('the weeks of a subscription', () => {
     expect([a.checkins.length, b.checkins.length]).toEqual([0, 1]);
   });
   describe('a check-in whose day is no ask day any more', () => {
-    const weeks = (ice: [string, number][], x: ReturnType<typeof asked>[]) => {
-      const got = cellsFor(
-        { start: '2026-12-01', end: '2026-12-31', pack },
-        '2026-12-01',
-        ice,
-        x,
+    const file = (
+      terms: [start: string, end: string][],
+      ice: [string, number][],
+      weeks: ReturnType<typeof asked>[],
+    ) =>
+      settle({
         today,
         now,
-      );
-      return {
-        ...got,
-        ids: got.cells.flatMap((c) =>
+        from: terms[0]![0],
+        weeks,
+        past: { ice },
+        terms: terms.map(([start, end]) => ({ start, end, pack, freezes: [] })),
+      } as unknown as Client).terms.map((t) => ({
+        checkins: t.checkins,
+        ids: t.cells.flatMap((c) =>
           c.type === 'week' ? [c.x?.id ?? null] : [],
         ),
-      };
-    };
+      }));
+    const weeks = (ice: [string, number][], x: ReturnType<typeof asked>[]) =>
+      file([['2026-12-01', '2026-12-31']], ice, x)[0]!;
     const sent = { sent: '2026-12-26T00:00:00Z' };
     it('stands in its week after a freeze on the day it was asked', () => {
       /* Asked on the 22nd, frozen the same day: the week now ends later. */
@@ -170,15 +176,79 @@ describe('the weeks of a subscription', () => {
       );
       expect(full.checkins.some((x) => x.id === '2026-12-10')).toBe(true);
     });
-    it('belongs to one subscription only', () => {
-      const x = [asked('2026-12-03', sent)],
-        on = (start: string, end: string) =>
-          cellsFor({ start, end, pack }, '2026-11-01', [], x, today, now)
-            .checkins.length;
-      expect([
-        on('2026-11-01', '2026-12-01'),
-        on('2026-12-01', '2026-12-31'),
-      ]).toEqual([0, 1]);
+    it('stands in one subscription only, also on the day of a renewal', () => {
+      const where = (on: string, ...terms: [string, string][]) =>
+        file(terms, [], [asked(on, sent)]).map((t) => t.checkins.length);
+      /* Inside the second one. */
+      expect(
+        where(
+          '2026-12-03',
+          ['2026-11-01', '2026-12-01'],
+          ['2026-12-01', '2026-12-31'],
+        ),
+      ).toEqual([0, 1]);
+      /* The day one ends and the next begins. */
+      expect(
+        where(
+          '2026-12-01',
+          ['2026-11-01', '2026-12-01'],
+          ['2026-12-01', '2026-12-31'],
+        ),
+      ).toEqual([1, 0]);
+      /* The first day of a renewal that came later. */
+      expect(
+        where(
+          '2026-12-10',
+          ['2026-11-01', '2026-12-01'],
+          ['2026-12-10', '2027-01-09'],
+        ),
+      ).toEqual([0, 1]);
+      /* Between two: in the one before it, as long as it waits. */
+      expect(
+        where(
+          '2026-12-05',
+          ['2026-11-01', '2026-12-01'],
+          ['2026-12-10', '2027-01-09'],
+        ),
+      ).toEqual([1, 0]);
+    });
+    it('leaves a settled one between two subscriptions where it was: nowhere', () => {
+      expect(
+        file(
+          [['2026-11-01', '2026-12-01']],
+          [],
+          [
+            asked('2026-12-05', {
+              sent: '2026-12-05T08:00:00Z',
+              seen: '2026-12-05T09:00:00Z',
+            }),
+          ],
+        )[0]!.checkins,
+      ).toEqual([]);
+    });
+    it('is drawn in the list as in the file', () => {
+      const x = [asked('2026-12-08'), asked('2026-12-10', sent)];
+      const row = weeksOfTerm(
+        { start: '2026-12-01', end: '2026-12-31', pack },
+        '2026-12-01',
+        [],
+        x,
+        today,
+        now,
+      );
+      expect(
+        row.cells.flatMap((c) => (c.type === 'week' ? [c.x?.id ?? null] : [])),
+      ).toEqual(weeks([], x).ids);
+      expect(row.checkins).toHaveLength(2);
+    });
+    it('loses none that waits as long as a week is left', () => {
+      const all = ['02', '03', '04', '09', '10'].map((d) =>
+        asked(`2026-12-${d}`, sent),
+      );
+      const got = weeks([], all);
+      expect(got.checkins.map((x) => x.id).sort()).toEqual(
+        all.map((x) => x.id),
+      );
     });
   });
   it('says how a check-in stands', () => {

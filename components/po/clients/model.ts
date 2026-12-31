@@ -424,42 +424,78 @@ export function cellsFor(
   }
   /* The last one is asked on the day after the end, and only when something follows. */
   close(add(t.end, -1), count % 7 === 0 && byDay.has(t.end) ? t.end : null);
-  strays(cells, checkins, asked, t.start, t.end, today, now);
   return { cells, checkins };
 }
 /**
- * A check-in asked on a day that is not an ask day any more: the subscription was frozen later that same day, or a freeze was taken
- * back. The client has it and somebody may still have to review it, so it stands in the week it falls into, or in the nearest one
- * that has none. Only where there is no room does one that waits for a review take the place of one that does not.
+ * Puts one check-in that has no ask day into the weeks of a subscription: into the week it falls into, or the nearest one that has
+ * none. A settled one goes no further than the week beside it. Only where there is no room at all does one that waits for a review
+ * take the place of one that does not.
  */
-function strays(
-  cells: Cell[],
-  checkins: Checkin[],
-  asked: Omit<Checkin, 'k'>[],
-  start: string,
-  end: string,
+function place(
+  into: Pick<Term, 'cells' | 'checkins'>,
+  raw: Omit<Checkin, 'k'>,
   today: string,
   now: number,
 ) {
-  const weeks = cells.filter((c) => c.type === 'week'),
-    has = new Set(checkins.map((x) => x.id)),
-    left = asked.filter((x) => !has.has(x.id) && x.on > start && x.on <= end);
-  if (!left.length || !weeks.length) return;
-  for (const raw of left.sort(byDay)) {
-    const found = weeks.findIndex((w) => raw.on >= w.from && raw.on <= w.to),
-      at = found < 0 ? weeks.length - 1 : found,
-      owed = isOwed({ ...raw, k: 0 }, now),
-      free = [at, at - 1, at + 1].find(
-        (i) => weeks[i] && !weeks[i].x && (owed || weeks[i].from <= today),
-      ),
-      into = weeks[free ?? (owed && !isOwed(weeks[at]!.x!, now) ? at : -1)];
-    if (!into) continue;
-    const x = { ...raw, k: into.k };
-    if (into.x) checkins.splice(checkins.indexOf(into.x), 1);
-    Object.assign(into, { x, part: 1, state: weekState(x, now) });
-    checkins.push(x);
+  const weeks = into.cells.filter((c) => c.type === 'week'),
+    found = weeks.findIndex((w) => raw.on >= w.from && raw.on <= w.to),
+    at = found < 0 ? weeks.length - 1 : found,
+    owed = isOwed({ ...raw, k: 0 }, now),
+    /* The nearest first, and of two as near the earlier one. */
+    near = weeks
+      .map((w, i) => ({ w, far: Math.abs(i - at), i }))
+      .sort((p, q) => p.far - q.far || p.i - q.i),
+    week = (
+      near.find(
+        ({ w, far }) => !w.x && (owed || (far < 2 && w.from <= today)),
+      ) ?? (owed ? near.find(({ w }) => !isOwed(w.x!, now)) : undefined)
+    )?.w;
+  if (!week) return;
+  const x = { ...raw, k: week.k };
+  if (week.x) into.checkins.splice(into.checkins.indexOf(week.x), 1);
+  Object.assign(week, { x, part: 1, state: weekState(x, now) });
+  into.checkins.push(x);
+  into.checkins.sort((p, q) => p.k - q.k);
+}
+/**
+ * Check-ins asked on a day that is not an ask day any more: the subscription was frozen later that same day, a freeze was taken back,
+ * or it was renewed on that day. The client has them and somebody may still have to review them, so none that waits is lost: each
+ * stands in the subscription it was asked in, or in the last one before it.
+ */
+function strays(
+  terms: Pick<Term, 'start' | 'end' | 'cells' | 'checkins'>[],
+  asked: Omit<Checkin, 'k'>[],
+  today: string,
+  now: number,
+) {
+  const has = new Set(terms.flatMap((t) => t.checkins.map((x) => x.id))),
+    begun = terms.filter((t) => t.start && t.end);
+  for (const raw of asked.filter((x) => !has.has(x.id)).sort(byDay)) {
+    const home =
+      begun.find((t) => raw.on > t.start! && raw.on <= t.end!) ??
+      begun.find((t) => raw.on === t.start) ??
+      (isOwed({ ...raw, k: 0 }, now)
+        ? begun.filter((t) => t.start! < raw.on).at(-1)
+        : undefined);
+    if (home) place(home, raw, today, now);
   }
-  checkins.sort((a, b) => a.k - b.k);
+}
+/** One subscription as the lists draw it, with the check-ins that have no ask day. The file settles all of them together. */
+export function weeksOfTerm(
+  t: Pick<Term, 'start' | 'end' | 'pack'>,
+  from: string | null,
+  ice: Ice,
+  asked: Omit<Checkin, 'k'>[],
+  today: string,
+  now: number,
+) {
+  const one = {
+    start: t.start,
+    end: t.end,
+    ...cellsFor(t, from, ice, asked, today, now),
+  };
+  strays([one], asked, today, now);
+  return { cells: one.cells, checkins: one.checkins };
 }
 export const iceOf = (terms: Pick<Term, 'freezes'>[]): Ice =>
   terms.flatMap((t) => t.freezes.map((f): [string, number] => [f.on, f.held]));
@@ -467,14 +503,13 @@ export const iceOf = (terms: Pick<Term, 'freezes'>[]): Ice =>
 export function settle(
   c: Omit<Client, 'terms'> & { terms: Omit<Term, 'cells' | 'checkins'>[] },
 ): Client {
-  const ice = [...c.past.ice, ...iceOf(c.terms)];
-  return {
-    ...c,
-    terms: c.terms.map((t) => ({
+  const ice = [...c.past.ice, ...iceOf(c.terms)],
+    terms = c.terms.map((t) => ({
       ...t,
       ...cellsFor(t, c.from, ice, c.weeks, c.today, c.now),
-    })),
-  };
+    }));
+  strays(terms, c.weeks, c.today, c.now);
+  return { ...c, terms };
 }
 
 /* ---- a long history, in pieces */
