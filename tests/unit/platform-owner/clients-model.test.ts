@@ -102,6 +102,85 @@ describe('the weeks of a subscription', () => {
       );
     expect([a.checkins.length, b.checkins.length]).toEqual([0, 1]);
   });
+  describe('a check-in whose day is no ask day any more', () => {
+    const weeks = (ice: [string, number][], x: ReturnType<typeof asked>[]) => {
+      const got = cellsFor(
+        { start: '2026-12-01', end: '2026-12-31', pack },
+        '2026-12-01',
+        ice,
+        x,
+        today,
+        now,
+      );
+      return {
+        ...got,
+        ids: got.cells.flatMap((c) =>
+          c.type === 'week' ? [c.x?.id ?? null] : [],
+        ),
+      };
+    };
+    const sent = { sent: '2026-12-26T00:00:00Z' };
+    it('stands in its week after a freeze on the day it was asked', () => {
+      /* Asked on the 22nd, frozen the same day: the week now ends later. */
+      const got = weeks(
+        [['2026-12-22', 3]],
+        [asked('2026-12-08'), asked('2026-12-15'), asked('2026-12-22', sent)],
+      );
+      expect(got.ids).toEqual(['2026-12-08', '2026-12-15', '2026-12-22', null]);
+      expect(got.checkins.map((x) => x.k)).toEqual([1, 2, 3]);
+      expect(
+        got.checkins.filter((x) => isOwed(x, now)).map((x) => x.id),
+      ).toEqual(['2026-12-22']);
+    });
+    it('keeps every one after a freeze was taken back', () => {
+      /* Five frozen days that count again: everything asked after them moves. */
+      const got = weeks(
+        [],
+        [asked('2026-12-08'), asked('2026-12-20'), asked('2026-12-27', sent)],
+      );
+      expect(got.ids).toEqual([
+        '2026-12-08',
+        null,
+        '2026-12-20',
+        '2026-12-27',
+        null,
+      ]);
+    });
+    it('makes room for one that waits, and never shows one twice', () => {
+      const done = (on: string) =>
+        asked(on, {
+          sent: `${on}T08:00:00Z`,
+          seen: `${on}T09:00:00Z`,
+        });
+      const got = weeks(
+        [],
+        [done('2026-12-08'), done('2026-12-15'), asked('2026-12-10', sent)],
+      );
+      expect(got.ids.filter(Boolean)).toHaveLength(3);
+      expect(new Set(got.checkins.map((x) => x.id)).size).toBe(3);
+      const full = weeks(
+        [],
+        [
+          done('2026-12-08'),
+          done('2026-12-15'),
+          done('2026-12-22'),
+          asked('2026-12-10', sent),
+          asked('2026-12-29'),
+        ],
+      );
+      expect(full.checkins.some((x) => x.id === '2026-12-10')).toBe(true);
+    });
+    it('belongs to one subscription only', () => {
+      const x = [asked('2026-12-03', sent)],
+        on = (start: string, end: string) =>
+          cellsFor({ start, end, pack }, '2026-11-01', [], x, today, now)
+            .checkins.length;
+      expect([
+        on('2026-11-01', '2026-12-01'),
+        on('2026-12-01', '2026-12-31'),
+      ]).toEqual([0, 1]);
+    });
+  });
   it('says how a check-in stands', () => {
     const s = (m: object) =>
       weekState({ ...asked('2026-12-21'), k: 1, ...m }, now);

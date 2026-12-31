@@ -424,7 +424,42 @@ export function cellsFor(
   }
   /* The last one is asked on the day after the end, and only when something follows. */
   close(add(t.end, -1), count % 7 === 0 && byDay.has(t.end) ? t.end : null);
+  strays(cells, checkins, asked, t.start, t.end, today, now);
   return { cells, checkins };
+}
+/**
+ * A check-in asked on a day that is not an ask day any more: the subscription was frozen later that same day, or a freeze was taken
+ * back. The client has it and somebody may still have to review it, so it stands in the week it falls into, or in the nearest one
+ * that has none. Only where there is no room does one that waits for a review take the place of one that does not.
+ */
+function strays(
+  cells: Cell[],
+  checkins: Checkin[],
+  asked: Omit<Checkin, 'k'>[],
+  start: string,
+  end: string,
+  today: string,
+  now: number,
+) {
+  const weeks = cells.filter((c) => c.type === 'week'),
+    has = new Set(checkins.map((x) => x.id)),
+    left = asked.filter((x) => !has.has(x.id) && x.on > start && x.on <= end);
+  if (!left.length || !weeks.length) return;
+  for (const raw of left.sort(byDay)) {
+    const found = weeks.findIndex((w) => raw.on >= w.from && raw.on <= w.to),
+      at = found < 0 ? weeks.length - 1 : found,
+      owed = isOwed({ ...raw, k: 0 }, now),
+      free = [at, at - 1, at + 1].find(
+        (i) => weeks[i] && !weeks[i].x && (owed || weeks[i].from <= today),
+      ),
+      into = weeks[free ?? (owed && !isOwed(weeks[at]!.x!, now) ? at : -1)];
+    if (!into) continue;
+    const x = { ...raw, k: into.k };
+    if (into.x) checkins.splice(checkins.indexOf(into.x), 1);
+    Object.assign(into, { x, part: 1, state: weekState(x, now) });
+    checkins.push(x);
+  }
+  checkins.sort((a, b) => a.k - b.k);
 }
 export const iceOf = (terms: Pick<Term, 'freezes'>[]): Ice =>
   terms.flatMap((t) => t.freezes.map((f): [string, number] => [f.on, f.held]));
