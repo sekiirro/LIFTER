@@ -12,13 +12,10 @@
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { admin, sql } from './harness';
-import {
-  clientContext,
-  createStaff,
-  type ClientContext,
-  type StaffUser,
-} from './client-accounts-fixture';
+import { admin, createStaff, sql } from './harness';
+import { clientContext, type ClientContext } from './client-accounts-fixture';
+
+type StaffUser = Awaited<ReturnType<typeof createStaff>>;
 
 let db: ReturnType<typeof sql>;
 let ctx: ClientContext;
@@ -68,7 +65,6 @@ describe('P7 Trainer Payroll Follow-up — Q1 late results & N2 estimated salary
   });
 
   afterAll(async () => {
-    await ctx?.close();
     await db?.end();
   });
 
