@@ -127,6 +127,7 @@ describe('P7 Trainer Pay Month — 20270331022300 activated (rule ON; requires 0
           select public.p7_set_point_value(${trainer.userId}, date '2025-12-01', 1000, 'EGP', 0, ${randomUUID()}) as res`;
         expect(setVal?.res.status).toBe('ok');
 
+        await tx`set local role none`;
         const [decRow] = await tx`
           select state from app_private.p7_payroll_rows(array[${trainer.userId}]::uuid[], date '2025-12-01')`;
         expect(decRow?.state.total_minor).toBe('1050000');
@@ -147,6 +148,7 @@ describe('P7 Trainer Pay Month — 20270331022300 activated (rule ON; requires 0
         expect(febRow?.state.points.points_month).toBe('2026-02-01');
 
         // Review and approve Dec: lineage freezes points_rule & points_month beside points (never inside points)
+        await tx`set local role authenticated`;
         const [snap] = await tx`
           select public.p7_create_payroll_snapshot(${trainer.userId}, date '2025-12-01', ${randomUUID()}) as res`;
         await tx`
@@ -366,9 +368,11 @@ describe('P7 Trainer Pay Month — 20270331022300 activated (rule ON; requires 0
         await tx`select public.p7_set_basic_salary(${sales.userId}, ${cur!.cur_month}::date, 'Egypt', 500000, 'EGP', 0, ${randomUUID()})`;
 
         // Current month trainer without value -> blocked with points_month_open
+        await tx`set local role none`;
         const [tCurRow] = await tx`
           select state->>'blocked' as blocked from app_private.p7_payroll_rows(array[${trainer.userId}]::uuid[], ${cur!.cur_month}::date)`;
         expect(tCurRow?.blocked).toBe('points_month_open');
+        await tx`set local role authenticated`;
         await expect(
           tx.savepoint(async (sp) => {
             await sp`select public.p7_create_payroll_snapshot(${trainer.userId}, ${cur!.cur_month}::date, ${randomUUID()})`;
@@ -376,14 +380,17 @@ describe('P7 Trainer Pay Month — 20270331022300 activated (rule ON; requires 0
         ).rejects.toThrow(/points_month_open/);
 
         // Ended previous month trainer without value -> allowed
+        await tx`set local role none`;
         const [tPrevRow] = await tx`
           select state->>'blocked' as blocked from app_private.p7_payroll_rows(array[${trainer.userId}]::uuid[], ${cur!.prev_month}::date)`;
         expect(tPrevRow?.blocked).toBeNull();
+        await tx`set local role authenticated`;
         const [prevSnap] = await tx`
           select public.p7_create_payroll_snapshot(${trainer.userId}, ${cur!.prev_month}::date, ${randomUUID()}) as res`;
         expect(prevSnap?.res.amount_minor).toBe('500000');
 
         // Current month sales without value -> allowed (points_month is prev_month <> cur_month)
+        await tx`set local role none`;
         const [sCurRow] = await tx`
           select state->>'blocked' as blocked from app_private.p7_payroll_rows(array[${sales.userId}]::uuid[], ${cur!.cur_month}::date)`;
         expect(sCurRow?.blocked).toBeNull();

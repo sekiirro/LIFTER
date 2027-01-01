@@ -191,18 +191,18 @@ describe('P7 manual payroll money inputs', () => {
     ).rejects.toThrow();
     await setSalary(po, {
       p_employee_id: trainer.userId,
-      p_effective_month: '2027-03-01',
+      p_effective_month: '2025-03-01',
       p_market: 'Egypt',
       p_amount_minor: '100000',
       p_currency: 'EGP',
       p_expected_revision: 0,
       p_idempotency_key: randomUUID(),
     });
-    const reviewed = await snapshot(po, trainer.userId, '2027-03-01');
+    const reviewed = await snapshot(po, trainer.userId, '2025-03-01');
     await expect(
       setSalary(trainer, {
         p_employee_id: trainer.userId,
-        p_effective_month: '2027-03-01',
+        p_effective_month: '2025-03-01',
         p_market: 'Egypt',
         p_amount_minor: '100000',
         p_currency: 'EGP',
@@ -211,15 +211,15 @@ describe('P7 manual payroll money inputs', () => {
       }),
     ).rejects.toThrow(/p7_platform_owner_required/);
     await expect(
-      snapshot(trainer, trainer.userId, '2027-03-01'),
+      snapshot(trainer, trainer.userId, '2025-03-01'),
     ).rejects.toThrow(/p7_platform_owner_required/);
     await expect(
-      approve(trainer, trainer.userId, '2027-03-01', reviewed),
+      approve(trainer, trainer.userId, '2025-03-01', reviewed),
     ).rejects.toThrow(/p7_platform_owner_required/);
     await expect(post(wo, input())).rejects.toThrow(
       /p7_platform_owner_required/,
     );
-    await expect(snapshot(wo, trainer.userId, '2027-03-01')).rejects.toThrow(
+    await expect(snapshot(wo, trainer.userId, '2025-03-01')).rejects.toThrow(
       /p7_platform_owner_required/,
     );
     const results = await Promise.all([
@@ -745,7 +745,7 @@ describe('P7 salary snapshots and external-paid approval', () => {
     const salaryAttempts = await Promise.allSettled([
       setSalary(po, {
         p_employee_id: trainer.userId,
-        p_effective_month: '2027-02-01',
+        p_effective_month: '2025-02-01',
         p_market: 'Egypt',
         p_amount_minor: '70000',
         p_currency: 'EGP',
@@ -754,7 +754,7 @@ describe('P7 salary snapshots and external-paid approval', () => {
       }),
       setSalary(po, {
         p_employee_id: trainer.userId,
-        p_effective_month: '2027-02-01',
+        p_effective_month: '2025-02-01',
         p_market: 'Egypt',
         p_amount_minor: '71000',
         p_currency: 'EGP',
@@ -769,8 +769,8 @@ describe('P7 salary snapshots and external-paid approval', () => {
       salaryAttempts.filter((item) => item.status === 'rejected'),
     ).toHaveLength(1);
     const versions = await Promise.all([
-      snapshot(po, trainer.userId, '2027-02-01'),
-      snapshot(po, trainer.userId, '2027-02-01'),
+      snapshot(po, trainer.userId, '2025-02-01'),
+      snapshot(po, trainer.userId, '2025-02-01'),
     ]);
     expect(versions.map((item) => item.version).sort()).toEqual([1, 2]);
     expect(new Set(versions.map((item) => item.id)).size).toBe(2);
@@ -779,7 +779,7 @@ describe('P7 salary snapshots and external-paid approval', () => {
 
 describe('P7 PO payroll-month hydration projection', () => {
   it('returns salary revision, saved inputs, latest snapshot and approval only to PO', async () => {
-    const month = '2031-04-01';
+    const month = '2025-04-01';
     await setSalary(po, {
       p_employee_id: trainer.userId,
       p_effective_month: month,

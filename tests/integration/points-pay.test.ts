@@ -290,6 +290,7 @@ describe('points and pay', () => {
 
   it('needs a written reason for every amount typed by hand', async () => {
     const who = f.trainerB.userId;
+    await salary(who, now);
     const extra = (p_reason: string) =>
       po('p7_post_monetary_payroll_input', {
         p_employee_id: who,

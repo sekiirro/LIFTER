@@ -425,9 +425,9 @@ describe('the salaries', () => {
         await db`select count(*)::int as n from public.p7_payroll_approvals where employee_id = any(${who}::uuid[])`
       )[0]!.n,
     );
-  const salaries = async (who: string[]) =>
+  const salaries = async (who: string[], month = last) =>
     (
-      await db`select employee_id as id, amount_minor::int as minor, revision as rev from public.p7_salary_revisions where employee_id = any(${who}::uuid[]) and effective_month=${first(now)} order by revision`
+      await db`select employee_id as id, amount_minor::int as minor, revision as rev from public.p7_salary_revisions where employee_id = any(${who}::uuid[]) and effective_month=${first(month)} order by revision`
     ).map((r) => ({ ...r }));
 
   it('sets several at once or none', async () => {
@@ -435,17 +435,17 @@ describe('the salaries', () => {
       z = f.trainerB.userId;
     await expect(
       po('po_finance_salaries', {
-        p_month: first(now),
+        p_month: first(last),
         p_people: [base(a, 1400000), base(z, 900000, 3)],
       }),
     ).rejects.toThrow();
     expect(await salaries([a, z])).toEqual([]);
     const rows = [base(a, 1400000), base(z, 900000)];
     expect(
-      await po('po_finance_salaries', { p_month: first(now), p_people: rows }),
+      await po('po_finance_salaries', { p_month: first(last), p_people: rows }),
     ).toMatchObject({ status: 'ok' });
     // The same press again changes nothing.
-    await po('po_finance_salaries', { p_month: first(now), p_people: rows });
+    await po('po_finance_salaries', { p_month: first(last), p_people: rows });
     expect(await salaries([a, z])).toHaveLength(2);
   });
 
@@ -458,28 +458,28 @@ describe('the salaries', () => {
         cur: 'EGP',
         key,
       });
-    await expect(pay([row(a, 1400000), row(z, 900001)])).rejects.toThrow(
+    await expect(pay([row(a, 1400000), row(z, 900001)], last)).rejects.toThrow(
       /salary_changed/,
     );
     await expect(
-      pay([row(a, 1400000), { ...row(z, 900000), cur: 'USD' }]),
+      pay([row(a, 1400000), { ...row(z, 900000), cur: 'USD' }], last),
     ).rejects.toThrow(/salary_changed/);
     expect(await approvals([a, z])).toBe(0);
-    const page = read(await book(now), now).salaries.rows.filter((r) =>
+    const page = read(await book(last), last).salaries.rows.filter((r) =>
       [a, z].includes(r.staff.id),
     );
     expect(page.map((r) => r.net).sort()).toEqual([1400000, 900000]);
     const rows = page.map((r) => row(r.staff.id, r.net!));
-    const first_ = await pay(rows);
+    const first_ = await pay(rows, last);
     expect(first_.paid).toHaveLength(2);
     // The answer got lost and the page asks again with the same keys.
-    expect(await pay(rows)).toEqual(first_);
+    expect(await pay(rows, last)).toEqual(first_);
     expect(await approvals([a, z])).toBe(2);
     // Another window, with keys of its own.
-    await expect(pay([row(a, 1400000)])).rejects.toThrow(
+    await expect(pay([row(a, 1400000)], last)).rejects.toThrow(
       /payroll_already_approved/,
     );
-    const after = read(await book(now), now).salaries.rows.filter((r) =>
+    const after = read(await book(last), last).salaries.rows.filter((r) =>
       [a, z].includes(r.staff.id),
     );
     expect(
@@ -490,7 +490,7 @@ describe('the salaries', () => {
     ).toBe(true);
     await expect(
       po('po_finance_salaries', {
-        p_month: first(now),
+        p_month: first(last),
         p_people: [base(a, 1500000, 1)],
       }),
     ).rejects.toThrow(/payroll_already_approved/);
@@ -547,7 +547,7 @@ describe('the salaries', () => {
     ).toEqual({ status: 'ok' });
     expect(await count()).toBe(2);
     expect(
-      read(await book(now), now).salaries.rows.find((r) => r.staff.id === a)!
+      read(await book(last), last).salaries.rows.find((r) => r.staff.id === a)!
         .net,
     ).toBe(1400000);
   });
