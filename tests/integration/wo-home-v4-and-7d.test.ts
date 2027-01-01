@@ -123,8 +123,11 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
   it('wo_home_month: refund, correction reversal, fractional FX, unrated currency, and exact sum(days)=paid_minor', async () => {
     await inRollback(async (tx) => {
       const [dates] = await tx`
-        select date_trunc('month', (statement_timestamp() at time zone 'Africa/Cairo')::date)::date as mstart`;
+        select
+          date_trunc('month', (statement_timestamp() at time zone 'Africa/Cairo')::date)::date as mstart,
+          (statement_timestamp() at time zone 'Africa/Cairo')::date as today`;
       const mstart = dates!.mstart as Date;
+      const today = dates!.today as Date;
       const [sub] = await tx`
         select id from public.subscriptions where workspace_id = ${WS_CAIRO}::uuid limit 1`;
       const ev1 = randomUUID();
@@ -146,21 +149,21 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
           (id, workspace_id, subscription_id, obligation_id, installment_seq, revision, previous_event_id, kind, reverses_event_id, amount_minor, commission_minor, currency, collected_on, effective_on, recorded_at, recorded_by, operation_id)
         values
           (${ev1}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob1}::uuid, 1, 1, null, 'collection', null, 10000, 1000, 'USD', ${mstart}::date, ${mstart}::date, (${mstart}::date::timestamp at time zone 'Africa/Cairo') + interval '2 hours', ${WO_UID}::uuid, gen_random_uuid()),
-          (${ev2}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob2}::uuid, 2, 1, null, 'collection', null, 10000, 1000, 'USD', ${mstart}::date + 1, ${mstart}::date + 1, ((${mstart}::date + 1)::timestamp at time zone 'Africa/Cairo') + interval '2 hours', ${WO_UID}::uuid, gen_random_uuid()),
-          (${ev3}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob3}::uuid, 3, 1, null, 'collection', null, 25000, 2500, 'EUR', ${mstart}::date + 2, ${mstart}::date + 2, ((${mstart}::date + 2)::timestamp at time zone 'Africa/Cairo') + interval '2 hours', ${WO_UID}::uuid, gen_random_uuid()),
-          (${ev4}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, 4, 1, null, 'collection', null, 50000, 5000, 'EGP', ${mstart}::date + 2, ${mstart}::date + 2, ((${mstart}::date + 2)::timestamp at time zone 'Africa/Cairo') + interval '3 hours', ${WO_UID}::uuid, gen_random_uuid()),
-          (${evRev}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, 4, 2, ${ev4}::uuid, 'correction_reversal', ${ev4}::uuid, -50000, -5000, 'EGP', null, ${mstart}::date + 2, ((${mstart}::date + 2)::timestamp at time zone 'Africa/Cairo') + interval '4 hours', ${WO_UID}::uuid, gen_random_uuid())`;
+          (${ev2}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob2}::uuid, 2, 1, null, 'collection', null, 10000, 1000, 'USD', least(${mstart}::date + 1, ${today}::date), least(${mstart}::date + 1, ${today}::date), (least(${mstart}::date + 1, ${today}::date)::timestamp at time zone 'Africa/Cairo') + interval '2 hours', ${WO_UID}::uuid, gen_random_uuid()),
+          (${ev3}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob3}::uuid, 3, 1, null, 'collection', null, 25000, 2500, 'EUR', least(${mstart}::date + 2, ${today}::date), least(${mstart}::date + 2, ${today}::date), (least(${mstart}::date + 2, ${today}::date)::timestamp at time zone 'Africa/Cairo') + interval '2 hours', ${WO_UID}::uuid, gen_random_uuid()),
+          (${ev4}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, 4, 1, null, 'collection', null, 50000, 5000, 'EGP', least(${mstart}::date + 2, ${today}::date), least(${mstart}::date + 2, ${today}::date), (least(${mstart}::date + 2, ${today}::date)::timestamp at time zone 'Africa/Cairo') + interval '3 hours', ${WO_UID}::uuid, gen_random_uuid()),
+          (${evRev}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, 4, 2, ${ev4}::uuid, 'correction_reversal', ${ev4}::uuid, -50000, -5000, 'EGP', null, least(${mstart}::date + 2, ${today}::date), (least(${mstart}::date + 2, ${today}::date)::timestamp at time zone 'Africa/Cairo') + interval '4 hours', ${WO_UID}::uuid, gen_random_uuid())`;
       await tx`
         insert into app_private.package_reporting_fx_snapshots
           (workspace_id, payment_event_id, source_currency, status, provider_key, rate, exact_egp_minor, publication_date, transaction_at)
         values
           (${WS_CAIRO}::uuid, ${ev1}::uuid, 'USD', 'ready', 'CBE', 49.333333, 493333.33, ${mstart}::date, (${mstart}::date::timestamp at time zone 'Africa/Cairo') + interval '2 hours'),
-          (${WS_CAIRO}::uuid, ${ev2}::uuid, 'USD', 'ready', 'CBE', 49.333333, 493333.33, ${mstart}::date + 1, ((${mstart}::date + 1)::timestamp at time zone 'Africa/Cairo') + interval '2 hours')`;
+          (${WS_CAIRO}::uuid, ${ev2}::uuid, 'USD', 'ready', 'CBE', 49.333333, 493333.33, least(${mstart}::date + 1, ${today}::date), (least(${mstart}::date + 1, ${today}::date)::timestamp at time zone 'Africa/Cairo') + interval '2 hours')`;
       await tx`
         insert into public.refund_allocation_events
           (id, workspace_id, subscription_id, obligation_id, refund_operation_id, source_collection_event_id, amount_minor, commission_minor, currency, effective_on, recorded_at, recorded_by)
         values
-          (${refAlloc}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, ${refOp}::uuid, ${ev4}::uuid, -10000, -1000, 'EGP', ${mstart}::date + 1, now(), ${PO_UID}::uuid)`;
+          (${refAlloc}::uuid, ${WS_CAIRO}::uuid, ${sub!.id}::uuid, ${ob4}::uuid, ${refOp}::uuid, ${ev4}::uuid, -10000, -1000, 'EGP', least(${mstart}::date + 1, ${today}::date), now(), ${PO_UID}::uuid)`;
       await tx`set local session_replication_role = origin`;
 
       await asRole(tx, WO_UID);

@@ -664,19 +664,22 @@ describe('the salary month', () => {
     ).items.find((i) => i.event_key === `payroll:${first(month)}`)?.rows ?? [];
 
   it('brings every unpaid month to Priorities with a link to that month, and takes it away when it is paid', async () => {
+    // A salary month becomes due on the 2nd of the following month; on day 1, `last` is still 'final'.
+    const dueFirst = today.endsWith('-01') ? shiftMonth(older, -1) : older,
+      dueSecond = today.endsWith('-01') ? older : last;
     const a = f.trainerA.userId,
       z = f.trainerB.userId,
       mine = async (month: string) =>
         (await inside(month))
           .filter((r) => [a, z].includes(String(r.employee_id)))
           .map((r) => [r.employee_id, r.amount_minor, r.blocked]);
-    await salary(a, older, 500000);
-    await salary(z, older, 400000);
-    await salary(a, last, 500000);
+    await salary(a, dueFirst, 500000);
+    await salary(z, dueFirst, 400000);
+    await salary(a, dueSecond, 500000);
     // This month is not over, so it is not there, however long it is unpaid.
     await salary(a, now, 500000);
     const list = await feed();
-    for (const m of [older, last])
+    for (const m of [dueFirst, dueSecond])
       expect(list).toContainEqual(
         expect.objectContaining({
           event_key: `payroll:${first(m)}`,
@@ -686,24 +689,24 @@ describe('the salary month', () => {
     expect(list.some((i) => i.event_key === `payroll:${first(now)}`)).toBe(
       false,
     );
-    expect((await mine(older)).sort()).toEqual(
+    expect((await mine(dueFirst)).sort()).toEqual(
       [
         [a, '500000', null],
         [z, '400000', null],
       ].sort(),
     );
     // Somebody paid the month before and forgotten in this one is named, with the reason.
-    expect(await mine(last)).toContainEqual([z, null, 'no_salary']);
+    expect(await mine(dueSecond)).toContainEqual([z, null, 'no_salary']);
     const n = list.find(
-      (i) => i.event_key === `payroll:${first(older)}`,
+      (i) => i.event_key === `payroll:${first(dueFirst)}`,
     )!.quantity;
-    await pay(a, older, 500000);
+    await pay(a, dueFirst, 500000);
     expect(
-      (await feed()).find((i) => i.event_key === `payroll:${first(older)}`)!
+      (await feed()).find((i) => i.event_key === `payroll:${first(dueFirst)}`)!
         .quantity,
     ).toBe(n - 1);
-    await pay(z, older, 400000);
-    expect(await mine(older)).toEqual([]);
+    await pay(z, dueFirst, 400000);
+    expect(await mine(dueFirst)).toEqual([]);
   });
 
   it('shows people the reasons of their own extras and deductions, and nobody else’s', async () => {
