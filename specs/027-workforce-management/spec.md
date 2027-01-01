@@ -104,6 +104,7 @@ The PO reviews rolling 90-day strikes at thresholds 3/6/9, handles departure, im
 - **FR-006**: Keep F19 source events immutable. Durable earned facts and all plan/check-in penalties, refund reversals, PO deductions, adjustments and corrections use a separate append-only attributed KPI ledger. Net Points = Earned + Transformation/Feedback - Penalties + PO Adjustments. Ledger rows are signed and summed once; negative totals are valid. Use exact numeric scale 2 arithmetic and canonical decimal strings over APIs, never JavaScript floating point; transformation/feedback weights have at most two decimal places. No point changes salary. _(Amended 2026-12-25: closed positive points add an incentive to the following month's payroll; they never change the base salary. See the clarification session of that date.)_ Follow-up dispute resolution outcomes (`valid`, `falseFollowUp`, `additionalPenalty`) map to explicit ledger actions through this append-only correction path; the original -0.5 check-in event stays posted and immutable; `valid` appends +0.5, `falseFollowUp` makes no ledger change, and `additionalPenalty` records the PO-entered positive amount (exactly 2 decimal places, maximum 99,999,999.99) as an append-only negative ledger entry. Opening from the PO report ledger entry point requires the corresponding -0.5 `checkin_delay` ledger entry (T036-01 C); without it the request is refused with no ledger change. A `valid` resolution always appends the +0.5 reversal while the original -0.5 stays posted.
 
   _(Amended 31 Dec 2026, trainers only, the owner: «مرتب ديسمبر مع أساسي ديسمبر، حتى لو اتصرف في يناير». A trainer's points of month M are in the salary of month M, whenever it is transferred. Sales and every other role are unchanged.)_
+
 - **FR-007**: Only PO may add, deduct, correct or reattribute points, set compensation/incentives/financial deductions, approve payroll, decide full-refund staff fault, and select individual deductions. Automatic events are limited to explicitly approved triggers. No automatic discipline.
 - **FR-008**: PO sets one monthly Basic Salary per Trainer/Sales employee, including provisioning; WO excluded. Salary is person-level across workspaces and owned by the platform PO; point reports remain per workspace. PO chooses a currency allowed for that market (Egypt: EGP; International: EGP/USD/SAR). Payroll approval means already paid externally. No payout or automatic salary deduction. Staff read only their own compensation.
 - **FR-009**: Monthly transformation entry uses Trainer/month counts and per-transformation points. Feedback counts use per-Trainer defaults +1/-1 with customization and history. Notify PO through existing notification/outbox, deduped by workspace+month and behind existing scheduler activation gates. Preserve immutable revisions; exactly one latest effective revision per Trainer/month/category contributes; superseded revisions remain history but are not additive. Draft and PO-approve AR/EN copy per screen batch before each UI slice.
@@ -236,6 +237,7 @@ Owner decisions, quoted:
 > - Closed monthly points contribute to the following month's payroll.
 
 > _(Amended 31 Dec 2026, trainers only, the owner: «مرتب ديسمبر مع أساسي ديسمبر، حتى لو اتصرف في يناير». A trainer's points of month M are in the salary of month M, whenever it is transferred. Sales and every other role are unchanged.)_
+>
 > - Positive net points generate a financial incentive automatically.
 > - Negative net points never reduce the base salary.
 > - Finalized and paid payroll records remain immutable.
@@ -251,6 +253,7 @@ How it is built (migrations `20270306000000`, `20270306001000`, `20270306002000`
 - Points of month M go into the salary of month M+1, once M is closed in every workspace the employee worked in. Corrections for an older closed month count in the open month and are paid at the older month's own value. A sum at or below zero adds nothing.
 
   _(Amended 31 Dec 2026, trainers only, the owner: «مرتب ديسمبر مع أساسي ديسمبر، حتى لو اتصرف في يناير». A trainer's points of month M are in the salary of month M, whenever it is transferred. Sales and every other role are unchanged.)_
+
 - The incentive is part of the reviewed payroll snapshot, so an approval stays bound to an exact amount (FR-028). Whatever changes a figure after the review asks for a new review; nothing changes after the approval.
 - Overdue check-ins are evaluated every ten minutes and once more when a month is closed. The evaluation starts at the moment the migration is installed. Older overdue check-ins are never charged by themselves.
 - A closing reports check-ins it could not settle in time; they count in the open month.

@@ -25,9 +25,11 @@ async function createMember(
 ) {
   const staff = await createStaff(role, label);
   checked(
-    await admin()
-      .from('workspace_memberships')
-      .insert({ workspace_id: workspaceId, user_id: staff.userId, granted_by: grantedBy }),
+    await admin().from('workspace_memberships').insert({
+      workspace_id: workspaceId,
+      user_id: staff.userId,
+      granted_by: grantedBy,
+    }),
   );
   return staff;
 }
@@ -82,8 +84,18 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
 
   it('rule OFF: preserves M-1 / P+1 mapping, real points pay, unapproved snapshot watermark (stale: false), and legacy approval without points_rule', async () => {
     const ctx = await clientContext();
-    const trainer = await createMember('trainer', 'pm-off-t', ctx.wsA.id, ctx.po.userId);
-    const sales = await createMember('sales', 'pm-off-s', ctx.wsA.id, ctx.po.userId);
+    const trainer = await createMember(
+      'trainer',
+      'pm-off-t',
+      ctx.wsA.id,
+      ctx.po.userId,
+    );
+    const sales = await createMember(
+      'sales',
+      'pm-off-s',
+      ctx.wsA.id,
+      ctx.po.userId,
+    );
     const rollback = new Error('rollback');
 
     await expect(
@@ -105,8 +117,22 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
         });
 
         // Real points (5.00 trainer, 4.00 sales) in Oct 2025 + workspace close + real point value (1000 minor = 10 EGP)
-        await seedEarnedPoints(tx, ctx.wsA.id, trainer.userId, '2025-10-01', 10, 0.5);
-        await seedEarnedPoints(tx, ctx.wsA.id, sales.userId, '2025-10-01', 8, 0.5);
+        await seedEarnedPoints(
+          tx,
+          ctx.wsA.id,
+          trainer.userId,
+          '2025-10-01',
+          10,
+          0.5,
+        );
+        await seedEarnedPoints(
+          tx,
+          ctx.wsA.id,
+          sales.userId,
+          '2025-10-01',
+          8,
+          0.5,
+        );
         await tx`select app_private.p7_close_month(${ctx.wsA.id}, date '2025-10-01', null)`;
 
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: ctx.po.userId, role: 'authenticated' })}, true)`;
@@ -116,8 +142,10 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
         await tx`select public.p7_set_point_value(${trainer.userId}, date '2025-10-01', 1000, 'EGP', 0, ${randomUUID()})`;
         await tx`select public.p7_set_point_value(${sales.userId}, date '2025-10-01', 1000, 'EGP', 0, ${randomUUID()})`;
 
-        const [tSnap] = await tx`select public.p7_create_payroll_snapshot(${trainer.userId}, date '2025-11-01', ${randomUUID()}) as res`;
-        const [sSnap] = await tx`select public.p7_create_payroll_snapshot(${sales.userId}, date '2025-11-01', ${randomUUID()}) as res`;
+        const [tSnap] =
+          await tx`select public.p7_create_payroll_snapshot(${trainer.userId}, date '2025-11-01', ${randomUUID()}) as res`;
+        const [sSnap] =
+          await tx`select public.p7_create_payroll_snapshot(${sales.userId}, date '2025-11-01', ${randomUUID()}) as res`;
         expect(tSnap?.res.amount_minor).toBe('505000');
         expect(sSnap?.res.amount_minor).toBe('404000');
 
@@ -126,8 +154,16 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
           select employee_id, state->>'total_minor' as total_minor, state->'snapshot'->>'stale' as stale
           from app_private.p7_payroll_rows(array[${trainer.userId}, ${sales.userId}]::uuid[], date '2025-11-01')`;
         const byId = Object.fromEntries(offRows.map((r) => [r.employee_id, r]));
-        expect(byId[trainer.userId]).toEqual({ employee_id: trainer.userId, total_minor: '505000', stale: 'false' });
-        expect(byId[sales.userId]).toEqual({ employee_id: sales.userId, total_minor: '404000', stale: 'false' });
+        expect(byId[trainer.userId]).toEqual({
+          employee_id: trainer.userId,
+          total_minor: '505000',
+          stale: 'false',
+        });
+        expect(byId[sales.userId]).toEqual({
+          employee_id: sales.userId,
+          total_minor: '404000',
+          stale: 'false',
+        });
 
         // Approve both under rule OFF: lineage stays legacy (no points_rule / points_month added)
         await tx`set local role authenticated`;
@@ -141,8 +177,10 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
           )`;
 
         await tx`set local role none`;
-        const [tLin] = await tx`select lineage from public.p7_payroll_snapshots where id = (${tSnap?.res.id})::uuid`;
-        const [sLin] = await tx`select lineage from public.p7_payroll_snapshots where id = (${sSnap?.res.id})::uuid`;
+        const [tLin] =
+          await tx`select lineage from public.p7_payroll_snapshots where id = (${tSnap?.res.id})::uuid`;
+        const [sLin] =
+          await tx`select lineage from public.p7_payroll_snapshots where id = (${sSnap?.res.id})::uuid`;
         expect(tLin?.lineage.points_rule).toBeUndefined();
         expect(sLin?.lineage.points_rule).toBeUndefined();
 
@@ -153,19 +191,26 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
 
   it('preflight: blocks on a running stranded month (even with net 0 and no value) and returns rule_start_month and will_close', async () => {
     const ctx = await clientContext();
-    const trainer = await createMember('trainer', 'pm-pf-t', ctx.wsA.id, ctx.po.userId);
+    const trainer = await createMember(
+      'trainer',
+      'pm-pf-t',
+      ctx.wsA.id,
+      ctx.po.userId,
+    );
     const rollback = new Error('rollback');
 
     await expect(
       db.begin(async (tx) => {
         await tx`update app_private.p7_pay_month_policy set trainer_same_month = false where only_row`;
-        const [cur] = await tx`select app_private.p7_month_for_trigger(statement_timestamp())::text as cur_month`;
+        const [cur] =
+          await tx`select app_private.p7_month_for_trigger(statement_timestamp())::text as cur_month`;
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: ctx.po.userId, role: 'authenticated' })}, true)`;
         await tx`set local role authenticated`;
 
         // Approve current running month under old rule (no value) -> stranded running month blocks activation (A-REVIEW #4)
         await tx`select public.p7_set_basic_salary(${trainer.userId}, ${cur!.cur_month}::date, 'Egypt', 500000, 'EGP', 0, ${randomUUID()})`;
-        const [snap] = await tx`select public.p7_create_payroll_snapshot(${trainer.userId}, ${cur!.cur_month}::date, ${randomUUID()}) as res`;
+        const [snap] =
+          await tx`select public.p7_create_payroll_snapshot(${trainer.userId}, ${cur!.cur_month}::date, ${randomUUID()}) as res`;
         await tx`
           select public.p7_approve_external_payroll(
             ${trainer.userId}, ${cur!.cur_month}::date, (${snap?.res.id})::uuid, 1, 500000, 'EGP', ${randomUUID()}
@@ -175,7 +220,13 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
         expect(pf?.res.status).toBe('ok');
         expect(pf?.res.rule_start_month).toBe('2026-12-01');
         expect(Array.isArray(pf?.res.will_close)).toBe(true);
-        const hit = (pf?.res.rows as Array<{ employee_id: string; kind: string; blocks: boolean }>).find(
+        const hit = (
+          pf?.res.rows as Array<{
+            employee_id: string;
+            kind: string;
+            blocks: boolean;
+          }>
+        ).find(
           (r) => r.employee_id === trainer.userId && r.kind === 'stranded_a',
         );
         expect(hit?.blocks).toBe(true);
@@ -187,14 +238,28 @@ describe('P7 Trainer Pay Month — 20270331021600 machinery (rule OFF, turn 38)'
 
   it('p7_close_trainer_month is idempotent, records line-only trainers in covered_trainers, and enforces append-only immutability', async () => {
     const ctx = await clientContext();
-    const lineOnlyTrainer = await createMember('trainer', 'pm-line-only', ctx.wsB.id, ctx.po.userId);
+    const lineOnlyTrainer = await createMember(
+      'trainer',
+      'pm-line-only',
+      ctx.wsB.id,
+      ctx.po.userId,
+    );
     const rollback = new Error('rollback');
 
     await expect(
       db.begin(async (tx) => {
-        await seedEarnedPoints(tx, ctx.wsA.id, lineOnlyTrainer.userId, '2025-12-01', 2, 0.5);
-        const [cl1] = await tx`select app_private.p7_close_trainer_month(${ctx.wsA.id}, date '2025-12-01', null) as res`;
-        const [cl2] = await tx`select app_private.p7_close_trainer_month(${ctx.wsA.id}, date '2025-12-01', null) as res`;
+        await seedEarnedPoints(
+          tx,
+          ctx.wsA.id,
+          lineOnlyTrainer.userId,
+          '2025-12-01',
+          2,
+          0.5,
+        );
+        const [cl1] =
+          await tx`select app_private.p7_close_trainer_month(${ctx.wsA.id}, date '2025-12-01', null) as res`;
+        const [cl2] =
+          await tx`select app_private.p7_close_trainer_month(${ctx.wsA.id}, date '2025-12-01', null) as res`;
         expect(cl1?.res.status).toBe('finalized');
         expect(cl1?.res.closing_id).toBe(cl2?.res.closing_id);
 
