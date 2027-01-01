@@ -1557,13 +1557,13 @@
     rgb(255 255 255 / 0.5),
     transparent
   );
-  translate: 260% 0;
+  translate: 110% 0;
 }
 .fin:dir(ltr) .fin-flux > i::after {
   translate: -110% 0;
 }
 .fin-work:has(.fin-done:hover, .fin-cta:focus-visible) .fin-flux > i::after {
-  translate: -110% 0;
+  translate: -260% 0;
   transition: translate 900ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .fin:dir(ltr)

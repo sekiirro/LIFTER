@@ -444,10 +444,10 @@ export function Balance({
           data-side={before ? 'before' : 'after'}
           data-under={under || undefined}
           style={{ '--x': x / 100, '--top': 1 - p.Y(top) / H } as CSSProperties}
-          dir={l === 'ar' ? 'rtl' : 'ltr'}
+          dir="ltr"
           aria-live={pinned ? 'polite' : 'off'}
         >
-          <div key={step.d}>
+          <div key={step.d} dir={l === 'ar' ? 'rtl' : 'ltr'}>
             <Reader
               m={m}
               s={step}

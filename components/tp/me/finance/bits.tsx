@@ -71,7 +71,11 @@ function lay(el: HTMLElement) {
   const on = el.querySelector<HTMLElement>('[data-on]');
   el.toggleAttribute('data-none', !on);
   if (!on) return;
-  el.style.setProperty('--gx', `${on.offsetLeft}px`);
+  const rtl = getComputedStyle(el).direction === 'rtl';
+  const gx = rtl
+    ? -(el.clientWidth - on.offsetLeft - on.offsetWidth)
+    : on.offsetLeft;
+  el.style.setProperty('--gx', `${gx}px`);
   el.style.setProperty('--gy', `${on.offsetTop}px`);
   el.style.setProperty('--gw', `${on.offsetWidth}px`);
   el.style.setProperty('--gh', `${on.offsetHeight}px`);
