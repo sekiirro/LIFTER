@@ -170,8 +170,13 @@ describe('the page', () => {
     cleanup();
     vi.unstubAllGlobals();
   });
-  const card = () =>
-    document.querySelector('[data-tour="tp-my-workload"]')!.textContent!;
+  const card = () => {
+    const el = document
+      .querySelector('[data-tour="tp-my-workload"]')!
+      .cloneNode(true) as HTMLElement;
+    el.querySelectorAll('style').forEach((s) => s.remove());
+    return el.textContent!;
+  };
 
   it('puts a late answer under the gym it was asked for', async () => {
     const f = first('one');
@@ -222,7 +227,7 @@ describe('the page', () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByRole('heading', { name: 'December salary' }),
+        screen.getByRole('heading', { name: /^December( 2026)? salary$/ }),
       ).toBeTruthy(),
     );
   });

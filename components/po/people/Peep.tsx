@@ -42,6 +42,7 @@ export function useParts() {
     void fetch(new URL('./peeps.json', import.meta.url))
       .then((r) => r.json())
       .then((p: Parts) => {
+        if (!p || typeof p !== 'object' || !('body' in p)) return;
         parts = p;
         heard.forEach((f) => f());
       })
@@ -59,7 +60,7 @@ export function useParts() {
   );
 }
 export const partOf = (cat: Cat, name?: string) =>
-  (name && parts?.[cat][name]) || [];
+  (name && parts?.[cat]?.[name]) || [];
 
 let clips = 0;
 const Path = ({ l }: { l: Layer }) => {

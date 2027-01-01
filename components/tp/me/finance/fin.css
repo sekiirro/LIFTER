@@ -162,7 +162,7 @@
 }
 .fin-glide {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   inline-size: var(--gw);
   block-size: var(--gh);
@@ -713,7 +713,7 @@
 .fin-reader {
   position: absolute;
   z-index: 2;
-  left: calc((100% - 44px) * var(--x));
+  inset-inline-start: calc((100% - 44px) * var(--x));
   inset-block-end: calc(34px + (100% - 34px) * var(--top) + 14px);
   inline-size: 320px;
   padding: 14px 16px;
@@ -920,18 +920,18 @@
 .fin-track::before {
   content: '';
   position: absolute;
-  left: calc(var(--zero) * 100%);
+  inset-inline-start: calc(var(--zero) * 100%);
   inset-block: -7px;
   inline-size: 1px;
   background: var(--ink-3);
   opacity: 0.5;
-  transition: left var(--go) var(--travel);
+  transition: inset-inline-start var(--go) var(--travel);
 }
 .fin-track i {
   --lead: var(--fin-lit);
   position: absolute;
   block-size: 100%;
-  left: calc(var(--zero) * 100% + 2px);
+  inset-inline-start: calc(var(--zero) * 100% + 2px);
   border-radius: 2px 6px 6px 2px;
   background: linear-gradient(
     90deg,
@@ -940,13 +940,13 @@
   );
   transition:
     inline-size var(--go) var(--travel),
-    left var(--go) var(--travel),
-    right var(--go) var(--travel);
+    inset-inline-start var(--go) var(--travel),
+    inset-inline-end var(--go) var(--travel);
 }
 .fin-track i[data-off] {
   --lead: light-dark(#e98676, #ff9d8c);
-  left: auto;
-  right: calc((1 - var(--zero)) * 100% + 1px);
+  inset-inline-start: auto;
+  inset-inline-end: calc((1 - var(--zero)) * 100% + 1px);
   border-radius: 6px 2px 2px 6px;
   background: light-dark(#d9604f, #c25646);
 }
@@ -1549,7 +1549,7 @@
   content: '';
   position: absolute;
   inset-block: 0;
-  left: 0;
+  inset-inline-start: 0;
   inline-size: 40%;
   background: linear-gradient(
     90deg,

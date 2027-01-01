@@ -63,7 +63,7 @@ async function seed(tx: Tx) {
   await tx.unsafe('set local session_replication_role = replica');
   for (const back of [0, 1]) {
     await tx`insert into public.p7_earned_points (workspace_id, staff_user_id, points, effective_month, original_month, trigger_at, rule_version, source_key, source_hash)
-      select ${GYM}, ${KARIM}, 1, m, m, now() - ${back} * interval '1 month', 'p7-plan-workout-v1', gen_random_uuid(), 'x'
+      select ${GYM}, ${KARIM}, 0.50, m, m, now() - ${back} * interval '1 month', 'p7-plan-workout-v1', gen_random_uuid(), 'x'
       from (select (date_trunc('month', now() at time zone 'Africa/Cairo') - ${back} * interval '1 month')::date as m) x,
         generate_series(1, 40)`;
     await tx`insert into public.p7_adjustment_entries (workspace_id, staff_user_id, points, effective_month, original_month, source_key, source_hash, reason_code)

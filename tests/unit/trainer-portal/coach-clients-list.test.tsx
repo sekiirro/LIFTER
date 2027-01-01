@@ -153,6 +153,7 @@ const answer = (n: number, page = 0, total = 40) =>
       after: (page + 1) * 15 < total ? `c${page + 1}` : null,
       rows: [{ ...row(n), phone: undefined }],
       phones: { [id(n)]: `+2010000000${n}` },
+      months: {},
     },
   });
 let answers: ((a: Asked) => Response | Promise<Response>) | null = null;
@@ -476,7 +477,14 @@ describe('a letter that is still being put together', () => {
   it('changes nothing for an owner: the same field, the same questions, no word about ranks', async () => {
     const open = vi.fn(async (...sent: unknown[]) => {
       void sent;
-      return { status: 'unavailable' as const };
+      return {
+        status: 'ok' as const,
+        total: 40,
+        page: 0,
+        start: null,
+        after: 'c1',
+        rows: FIRST,
+      };
     });
     const { ListPortContext, GYM } =
       await import('../../../components/clients-table/port');

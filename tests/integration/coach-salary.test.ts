@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
-import { ownerGym } from './owner-gym-fixture';
+import { ownerGym, PLATFORM_OWNER } from './owner-gym-fixture';
 
 /** A coach's own salary in one call (20270331010300): the same figures as the three functions it replaces. */
 const db = sql();
@@ -183,7 +183,7 @@ describe('a coach’s own salary', () => {
     await inRollback(async (tx) => {
       await tx.unsafe('reset role');
       const read = async () => {
-        await as(tx, OWNER);
+        await as(tx, PLATFORM_OWNER);
         const [r] = await tx<
           {
             j: {
@@ -214,7 +214,7 @@ describe('a coach’s own salary', () => {
 
       /* November is before the rule's first month: the gym's own job closes it, two months on. */
       await tx`update app_private.p7_pay_month_policy set rule_start_month = '2026-12-01'`;
-      await as(tx, OWNER);
+      await as(tx, PLATFORM_OWNER);
       const [nov] = await tx<
         { j: { coach: Record<string, { closes_on: string }> }; d: string }[]
       >`select public.po_finance_people('2026-11-01') as j, public.po_trainer_same_month('2026-11-01')::text as d`;

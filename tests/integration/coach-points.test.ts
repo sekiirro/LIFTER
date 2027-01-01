@@ -144,7 +144,7 @@ describe('a coach’s own points', () => {
         (
           await tx<{ id: string }[]>`insert into public.p7_earned_points
             (workspace_id, staff_user_id, points, effective_month, original_month, trigger_at, rule_version, source_key, source_hash)
-            select ${GYM}, ${who}, 0.5, m, m, now(), 'p7-test', gen_random_uuid(), 'x'
+            select ${GYM}, ${who}, 0.50, m, m, now(), 'p7-checkin-coverage-v1', gen_random_uuid(), 'x'
             from (select date_trunc('month', now() at time zone 'Africa/Cairo')::date as m) x returning id`
         )[0]!.id;
       const covered = await earned(KARIM);

@@ -411,7 +411,10 @@ describe('a rejection', () => {
   // U3 (owner decision): a refused review costs the coach who did it (actual reviewer),
   // even when the client had no assigned coach at submission time.
   it('charges the actual reviewer under U3 even when no coach was assigned', async () => {
-    const c = await checkin({ coach: false });
+    const c = await checkin({
+      coach: false,
+      submitted: new Date(`${now.slice(0, 8)}01T10:00:00Z`),
+    });
     expect(await reject(c)).toEqual({
       status: 'ok',
       deduction: 'deducted',

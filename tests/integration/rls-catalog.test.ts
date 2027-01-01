@@ -536,6 +536,7 @@ const coachReadsPrivate = [
   'coach_own_clients',
   'coach_people_json',
   'coach_plan_items',
+  'coach_point_facts',
   'coach_reads_clients',
   'coach_search_entries',
   'coach_summary_gym',

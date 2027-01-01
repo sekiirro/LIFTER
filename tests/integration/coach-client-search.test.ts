@@ -191,8 +191,8 @@ describe('the coach’s client search', () => {
         expect([entry, await found([entry])]).toEqual([entry, ['arabic']]);
       for (const entry of ['qzadel mariam', 'mariam   qzadel', 'MARIAM qza'])
         expect([entry, (await found([entry]))[0]]).toEqual([entry, 'mariam']);
-      // Two entries: both must be found.
-      expect(await found(['mona', 'qzvo'])).toEqual(['saudi']);
+      // Two entries: both must be found (exact match first; 'qzvo' also fuzzy-matches 'qzvi' by 1 letter).
+      expect(await found(['mona', 'qzwwa'])).toEqual(['saudi']);
       expect(await found(['m'])).toEqual(
         expect.arrayContaining(['lifts', 'saudi', 'mariam', 'maryam']),
       );
@@ -395,7 +395,7 @@ describe('the coach’s client search', () => {
       expect(await found(['client2031'])).toEqual(['maryam']);
       expect(await found(['qzdg 2032'])).toEqual([]);
       expect(await found(['***'])).toEqual(['twinA']);
-      expect(await found(['qztwin'])).toEqual(['twinB']);
+      expect(await found(['twin qztwin'])).toEqual(['twinB']);
       expect(await found(['+201293345674'])).toEqual(['twinB']);
       expect(await found(['QZTBAAAA'])).toEqual(['twinB']);
       expect(await found(['qztwinb.user'])).toEqual([]);

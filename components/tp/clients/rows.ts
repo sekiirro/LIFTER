@@ -18,8 +18,8 @@ export const withPhones = ({
 >): CoachRow[] =>
   rows.map((row) => ({
     ...row,
-    phone: phones[row.clientId] ?? null,
-    purchasedMonths: months[row.clientId] ?? null,
+    phone: phones?.[row.clientId] ?? null,
+    purchasedMonths: months?.[row.clientId] ?? null,
   }));
 
 /** The drawing of each row. Whose client it is stands in the row itself. */

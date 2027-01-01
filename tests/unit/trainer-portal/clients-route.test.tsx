@@ -137,6 +137,7 @@ describe('Clients for a coach: the owners’ list behind a coach’s own door', 
       expect.objectContaining({ search_tokens: [], filters: {} }),
       null,
       0,
+      true,
     ]);
     expect(shown).toMatchObject({
       me: SELF,
