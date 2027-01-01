@@ -411,15 +411,15 @@ describe('a rejection', () => {
   // U3 (owner decision): a refused review costs the coach who did it (actual reviewer),
   // even when the client had no assigned coach at submission time.
   it('charges the actual reviewer under U3 even when no coach was assigned', async () => {
-    const c = await checkin({
-      coach: false,
-      submitted: new Date(`${now.slice(0, 8)}01T10:00:00Z`),
-    });
+    const submitted = new Date(Date.now() - 26 * HOUR);
+    const [subMonth] =
+      await db`select app_private.p7_month_for_trigger(${submitted})::date::text as m`;
+    const c = await checkin({ coach: false, submitted });
     expect(await reject(c)).toEqual({
       status: 'ok',
       deduction: 'deducted',
       counts_in: now,
-      belongs_to: now,
+      belongs_to: subMonth!.m,
     });
     await evaluate();
     const reviewerEntries = await db`

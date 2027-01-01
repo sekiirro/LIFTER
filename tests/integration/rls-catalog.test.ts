@@ -1318,6 +1318,7 @@ describe('tenancy security catalog (T007)', () => {
         'client_avatar_choices',
         'client_avatar_defaults',
         // Run only inside their definer callers, which decide who is asking.
+        'coach_point_facts',
         'po_registration_link_rows',
         'po_registration_link_items',
         'registration_link_message_ok',
