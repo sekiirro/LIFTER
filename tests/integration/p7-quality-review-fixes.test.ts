@@ -790,7 +790,7 @@ describe('PR #334 review-round-2 fixes', () => {
       expect(revisions.data).toHaveLength(1);
     });
 
-    it('CUMREV-027-03: record_monthly_quality refuses writes for finalized months', async () => {
+    it('CUMREV-027-03 + Q1: first-posted results after close route once to open month and refuse any second revision', async () => {
       const trainer = await createStaff('trainer', 'quality-cumrev-03');
       checked(
         await admin().from('workspace_memberships').insert({
@@ -810,8 +810,10 @@ describe('PR #334 review-round-2 fixes', () => {
       expect(finalized.error).toBeNull();
       expect(finalized.data).toMatchObject({ status: 'finalized' });
 
-      // 2. Try to record quality for the finalized month -> must be refused
-      const closedWrite = await f.po.client.rpc('record_monthly_quality', {
+      // 2. Q1: First-posted results after close route once into the new open month,
+      // preserving `month` as source period without altering the closed snapshot.
+      const firstKey = `finalized-q1-first-${randomUUID()}`;
+      const lateWrite = await f.po.client.rpc('record_monthly_quality', {
         p_workspace_id: f.wsA.id,
         p_trainer_id: trainer.userId,
         p_month: closedMonth,
@@ -820,22 +822,46 @@ describe('PR #334 review-round-2 fixes', () => {
         p_negative_count: 1,
         p_positive_weight: null,
         p_negative_weight: null,
-        p_idempotency_key: `finalized-fence-test-${randomUUID()}`,
+        p_idempotency_key: firstKey,
         p_expected_revision: 0,
       });
-      expect(closedWrite.error).not.toBeNull();
-      expect(closedWrite.error?.code).toBe('23514');
+      expect(lateWrite.error).toBeNull();
+      expect(lateWrite.data).toMatchObject({
+        month: closedMonth,
+        revision: 1,
+        net_points: '2.00',
+      });
+      expect(
+        (lateWrite.data as { effective_month: string }).effective_month >
+          closedMonth,
+      ).toBe(true);
 
-      // Verify no revision row was inserted for the finalized month
+      // 3. Second revision on the finalized source month must still be refused (23514)
+      const secondWrite = await f.po.client.rpc('record_monthly_quality', {
+        p_workspace_id: f.wsA.id,
+        p_trainer_id: trainer.userId,
+        p_month: closedMonth,
+        p_category: 'feedback',
+        p_positive_count: 4,
+        p_negative_count: 1,
+        p_positive_weight: null,
+        p_negative_weight: null,
+        p_idempotency_key: `finalized-fence-rev2-${randomUUID()}`,
+        p_expected_revision: 1,
+      });
+      expect(secondWrite.error).not.toBeNull();
+      expect(secondWrite.error?.code).toBe('23514');
+
+      // Verify exactly 1 routed row exists for the finalized source month
       const [closedRows] = await db`
         select count(*)::int as count from public.p7_monthly_quality_revisions
         where workspace_id = ${f.wsA.id}::uuid
           and trainer_id = ${trainer.userId}::uuid
           and month = ${closedMonth}
       `;
-      expect(closedRows?.count).toBe(0);
+      expect(closedRows?.count).toBe(1);
 
-      // 3. Open month must still be accepted
+      // 4. Open month must still be accepted directly in its own month
       const openKey = `open-fence-test-${randomUUID()}`;
       const openWrite = await f.po.client.rpc('record_monthly_quality', {
         p_workspace_id: f.wsA.id,
@@ -850,7 +876,10 @@ describe('PR #334 review-round-2 fixes', () => {
         p_expected_revision: 0,
       });
       expect(openWrite.error).toBeNull();
-      expect(openWrite.data).toMatchObject({ month: openMonth });
+      expect(openWrite.data).toMatchObject({
+        month: openMonth,
+        effective_month: openMonth,
+      });
     });
   });
 });
