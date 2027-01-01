@@ -26,13 +26,11 @@ async function createMember(
 ) {
   const staff = await createStaff(role, label);
   checked(
-    await admin()
-      .from('workspace_memberships')
-      .insert({
-        workspace_id: workspaceId,
-        user_id: staff.userId,
-        granted_by: grantedBy,
-      }),
+    await admin().from('workspace_memberships').insert({
+      workspace_id: workspaceId,
+      user_id: staff.userId,
+      granted_by: grantedBy,
+    }),
   );
   return staff;
 }
