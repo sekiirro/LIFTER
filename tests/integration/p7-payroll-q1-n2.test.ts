@@ -200,17 +200,23 @@ describe('P7 Trainer Payroll Follow-up — Q1 late results & N2 estimated salary
           )
         `;
       }
-      await tx`
-        insert into public.p7_adjustment_entries(
-          workspace_id, staff_user_id, operation, reason_code, source_key, points,
-          effective_month, original_month, actor_user_id, reason, source_hash
-        ) values (
-          ${ctx.wsA.id}::uuid, ${trainerB.userId}::uuid, 'deduct', 'manual', ${randomUUID()}::uuid, -3.00,
-          ${octDate}::date, ${octDate}::date, ${ctx.po.userId}::uuid,
-          'N2 negative floor test', ${`n2-oct-neg-${randomUUID()}`}
-        )
-      `;
     });
+
+    const { error: adjErr } = await ctx.po.client.rpc(
+      'p7_post_point_adjustment',
+      {
+        p_workspace_id: ctx.wsA.id,
+        p_staff_user_id: trainerB.userId,
+        p_operation: 'deduct',
+        p_points: '-3.00',
+        p_effective_month: octDate,
+        p_original_entry_kind: null,
+        p_original_entry_id: null,
+        p_reason: 'N2 negative floor test',
+        p_idempotency_key: randomUUID(),
+      },
+    );
+    if (adjErr) throw new Error(adjErr.message);
 
     // Close Oct and Nov trainer months after seeding
     await db`select app_private.p7_close_trainer_month(${ctx.wsA.id}::uuid, ${octDate}::date, null)`;
