@@ -724,6 +724,7 @@ describe('the salary month', () => {
           p_idempotency_key: randomUUID(),
           p_reason: why,
         });
+    if (today.endsWith('-01')) await salary(a, last, 500000);
     await salary(s, last, 300000);
     await add(a, 'incentive', 20000, 'Covered for Hana');
     await add(a, 'deduction', 5000, 'Two late calls');
@@ -778,7 +779,10 @@ describe('the salary month', () => {
       (r) => r.staff.id === z,
     )!;
     expect([p.pay.base, p.net, p.pay.paid]).toEqual([null, null, null]);
-    expect(p.pay.last).toMatchObject({ month: older, minor: 400000 });
+    expect(p.pay.last).toMatchObject({
+      month: today.endsWith('-01') ? shiftMonth(older, -1) : older,
+      minor: 400000,
+    });
     expect(await count()).toBe(0);
     await salary(z, last, 420000);
     const q = read(await book(last), last).salaries.rows.find(
