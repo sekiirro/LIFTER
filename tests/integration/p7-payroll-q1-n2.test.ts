@@ -205,7 +205,7 @@ describe('P7 Trainer Payroll Follow-up — Q1 late results & N2 estimated salary
           workspace_id, staff_user_id, operation, reason_code, source_key, points,
           effective_month, original_month, actor_user_id, reason, source_hash
         ) values (
-          ${ctx.wsA.id}::uuid, ${trainerB.userId}::uuid, 'manual', 'manual', ${randomUUID()}::uuid, -3.00,
+          ${ctx.wsA.id}::uuid, ${trainerB.userId}::uuid, 'deduct', 'manual', ${randomUUID()}::uuid, -3.00,
           ${octDate}::date, ${octDate}::date, ${ctx.po.userId}::uuid,
           'N2 negative floor test', ${`n2-oct-neg-${randomUUID()}`}
         )
