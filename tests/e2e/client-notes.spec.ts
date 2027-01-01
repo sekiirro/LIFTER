@@ -202,7 +202,9 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       );
       await expect(notesTab).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('main.cx[data-tab="notes"]')).toBeVisible();
-      await expect(page.locator('.nw-sheet textarea')).toBeVisible();
+      await expect(
+        page.locator('.nw-sheet textarea').filter({ visible: true }),
+      ).toBeVisible();
       await expect(
         page.getByRole('button', {
           name: variant.locale === 'ar' ? 'احفظ الملاحظة' : 'Save note',
@@ -272,10 +274,13 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
     await page.goto(
       `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
     );
-    await expect(page.locator('.nw-sheet textarea')).toBeVisible();
+    const noteBox = page
+      .locator('.nw-sheet textarea')
+      .filter({ visible: true });
+    await expect(noteBox).toBeVisible();
     await settleAnimations(page);
     const body = `F20 persisted note ${Date.now()}`;
-    await page.locator('.nw-sheet textarea').fill(body);
+    await noteBox.fill(body);
     const createResponse = page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&
@@ -305,7 +310,10 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
     await page.goto(
       `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
     );
-    await expect(page.locator('.nw-sheet textarea')).toBeVisible();
+    const noteBox = page
+      .locator('.nw-sheet textarea')
+      .filter({ visible: true });
+    await expect(noteBox).toBeVisible();
     const notesBeforeNavigation = await fixture.countNotes();
     const messages = getMessages('en');
     const clientPostResponses: { path: string; status: number }[] = [];
@@ -328,7 +336,7 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
     const clientsHref = await clientsLink.getAttribute('href');
     expect(clientsHref).toMatch(/^\/clients(?:\?|$)/u);
     const draft = 'unsaved navigation draft';
-    await page.locator('.nw-sheet textarea').fill(draft);
+    await noteBox.fill(draft);
     await expect(page.locator('nav.cx-tabs .tab-kept')).toBeVisible();
 
     await clientsLink.evaluate((link) =>
@@ -347,8 +355,8 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
     await page.goto(
       `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
     );
-    await expect(page.locator('.nw-sheet textarea')).toHaveValue(draft);
-    await page.locator('.nw-sheet textarea').fill('');
+    await expect(noteBox).toHaveValue(draft);
+    await noteBox.fill('');
   });
 
   test('renders the signed-in sign-out control accessibly across locale and theme variants', async ({
