@@ -137,6 +137,7 @@ export async function readPersonPoints(
     events: PointEvent[];
     months: {
       month: string;
+      salary?: string | null;
       net: number;
       waits: string[];
       closed: boolean;
@@ -155,6 +156,14 @@ export async function readPersonPoints(
     value_from: string | null;
     weights: PersonPoints['weights'];
     currency: string | null;
+    held_covers?: {
+      id: string;
+      ws: string;
+      assignment_id: string;
+      month: string;
+      reason: string | null;
+      at: string;
+    }[];
   } | null;
   if (error || raw?.status !== 'ok') return null;
   return {
@@ -174,7 +183,8 @@ export async function readPersonPoints(
         minor: Number(m.pay?.incentive_minor ?? 0),
         currency: m.pay?.currency ?? null,
         value: m.pay?.value_minor ? Number(m.pay.value_minor) : null,
-        salary: shiftMonth(m.month, 1),
+        /* The server names a coach's; a sales month goes with the next salary. */
+        salary: m.salary === undefined ? shiftMonth(m.month, 1) : m.salary,
       },
     })),
     values: raw.values.map((v) => ({
@@ -186,5 +196,17 @@ export async function readPersonPoints(
     valueFrom: raw.value_from,
     weights: raw.weights,
     currency: raw.currency,
+    ...(Array.isArray(raw.held_covers)
+      ? {
+          heldCovers: raw.held_covers.map((h) => ({
+            id: h.id,
+            ws: h.ws,
+            assignmentId: h.assignment_id,
+            month: h.month,
+            reason: h.reason,
+            at: h.at,
+          })),
+        }
+      : {}),
   };
 }

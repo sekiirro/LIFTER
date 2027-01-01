@@ -15,11 +15,22 @@ import {
 import { tierLabel, type TierRank } from '../../../lib/packages/tier-label';
 import { Act, Ask, useFile, useSay } from './kit';
 import { agreed, dropped, movedTo } from './proof';
-import { add, currentTerm, iceNow, lastEnd, type Client } from './model';
+import {
+  add,
+  currentTerm,
+  iceNow,
+  lastEnd,
+  type Client,
+  type OwnerClient,
+} from './model';
 
 export type When = 'now' | 'date' | 'renewal';
 type T = (en: string, ar: string) => string;
-type Planned = NonNullable<NonNullable<Client['sub']>['next']>;
+/** With what goes back: for the reader who arranges it. */
+type Planned = NonNullable<NonNullable<OwnerClient['sub']>['next']>;
+/** What anybody who opens the file may read of it. */
+type Said = NonNullable<NonNullable<Client['sub']>['next']>;
+const plannedOf = (c: Client) => (c.sub?.next ?? null) as Planned | null;
 
 /** Why it can't start before the term ends, in the owner's words. */
 const blockLine = (b: Block, t: T): string =>
@@ -51,7 +62,7 @@ const blockLine = (b: Block, t: T): string =>
   })[b];
 
 export function DowngradeAsk({ c, close }: { c: Client; close: () => void }) {
-  const planned = c.sub?.next ?? null,
+  const planned = plannedOf(c),
     [change, setChange] = useState(false),
     { t } = useSay();
   return (
@@ -118,7 +129,7 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
     { port, act } = useFile(),
     less = port.less!,
     id = useId(),
-    planned = c.sub?.next ?? null,
+    planned = plannedOf(c),
     now = currentTerm(c)!,
     end = lastEnd(c)!,
     first = add(c.today, 1),
@@ -537,8 +548,8 @@ function Due({
           [
             t('Price', 'السعر'),
             t(
-              `${money(now.minor, p.cur)} to ${money(p.minor, p.cur)}`,
-              `من ${money(now.minor, p.cur)} لـ ${money(p.minor, p.cur)}`,
+              `${money(now.minor!, p.cur)} to ${money(p.minor, p.cur)}`,
+              `من ${money(now.minor!, p.cur)} لـ ${money(p.minor, p.cur)}`,
             ),
           ],
         ]}
@@ -769,7 +780,7 @@ function Money({
 
 /** What it is and when, in one line. */
 export const agreedLine = (
-  p: Planned,
+  p: Said,
   { t, date }: Pick<ReturnType<typeof useSay>, 't' | 'date'>,
 ) =>
   p.on
@@ -783,7 +794,7 @@ export const agreedLine = (
       );
 /** How the agreed package stands today. */
 export const stateLine = (
-  p: Planned,
+  p: Said,
   t: T,
   money: (minor: number, cur: string) => string,
 ): string => {
@@ -806,6 +817,11 @@ export const stateLine = (
             `${money(p.minor, p.cur)}، وبسعر يوم التسجيل.`,
           );
     case 'price':
+      if (p.seen === undefined)
+        return t(
+          `It costs ${money(p.minor, p.cur)} now, not what it did when it was agreed.`,
+          `بقت بـ ${money(p.minor, p.cur)}، مش زي يوم الاتفاق.`,
+        );
       return t(
         `It costs ${money(p.minor, p.cur)} now. It was ${money(p.seen, p.cur)} when you chose it.`,
         `بقت بـ ${money(p.minor, p.cur)}، وكانت بـ ${money(p.seen, p.cur)} لما اخترتها.`,

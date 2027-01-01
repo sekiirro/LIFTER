@@ -1,0 +1,274 @@
+/* What only a coach's Clients pages draw. */
+/* Copy the number, open Telegram: one pair, the same in a row and in the head of a file. */
+.tpc-reach {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.tpc-way {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--label-2-solid);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    scale 150ms var(--ease-out);
+}
+/* The row is meant: its ways step forward. The one that is meant wears the gym's colour. */
+.ct-row:is(:hover, :focus-within) .tpc-way {
+  color: var(--label);
+}
+@media (hover: hover) {
+  .tpc-reach .tpc-way:hover {
+    background: var(--fill-3);
+    color: var(--tint-text);
+  }
+}
+.tpc-reach .tpc-way:is(:focus-visible, [data-done]) {
+  color: var(--tint-text);
+}
+.tpc-way:active {
+  scale: 0.96;
+}
+.tpc-way:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+[dir='rtl'] .tpc-way .lucide-send {
+  transform: scaleX(-1);
+}
+/* The sign and its answer lie on each other, so nothing moves aside. */
+.tpc-way > i {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  transition:
+    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+    filter 300ms cubic-bezier(0.2, 0, 0, 1),
+    scale 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tpc-way:not([data-done]) > i:last-child,
+.tpc-way[data-done] > i:first-child {
+  opacity: 0;
+  filter: blur(4px);
+  scale: 0.25;
+}
+@media (min-width: 768px) {
+  /* Each keeps its place under the one above, also where the other is missing. */
+  .ct-row .tpc-reach {
+    display: grid;
+    grid-template-columns: 36px 36px;
+  }
+  .ct-row .tpc-reach > a {
+    grid-column: 2;
+  }
+}
+@media (max-width: 767px) {
+  .ct-row .tpc-way {
+    background: var(--fill-3);
+  }
+  /* The head of a file is a grid of its own here: these have a whole line of it. */
+  .cx .who > div > .tpc-head {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .tpc-way {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px),
+  (min-width: 768px) and (pointer: coarse) {
+  .ct-row .tpc-reach {
+    grid-template-columns: 44px 44px;
+  }
+}
+.tpc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 8px;
+}
+.tpc-reach[data-head] {
+  gap: 8px;
+}
+.tpc-reach[data-head] > .tpc-way {
+  background: var(--fill-3);
+}
+.tpc-id {
+  color: var(--label-2-solid);
+  font: var(--t-meta);
+}
+/* A few words over a sign, on the inverted surface of the list's own cards. */
+@keyframes tpc-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.tpc-tip,
+.tpc-number {
+  z-index: 60;
+  max-inline-size: min(300px, calc(100vw - 24px));
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--label);
+  box-shadow: var(--shadow-popover);
+  color: var(--bg);
+  font-size: var(--type-footnote-size);
+  font-weight: 550;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: tpc-in 150ms var(--ease-out);
+}
+.tpc-tip {
+  padding: 6px 10px;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  pointer-events: none;
+}
+.tpc-number {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+.tpc-number p {
+  margin: 0;
+}
+.tpc-number input {
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  color: inherit;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.tpc-number input:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 1px;
+}
+/* The package of a row: it looks like the owners', and answers. */
+.tpc-pack {
+  position: relative;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: default;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.tpc-pack::after {
+  position: absolute;
+  inset: -5px -6px;
+  content: '';
+}
+.tpc-pack:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .tpc-pack::after {
+    inset: -12px -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tpc-tip,
+  .tpc-number {
+    animation: none;
+  }
+  .tpc-way,
+  .tpc-way > i {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .tpc-tip,
+  .tpc-number {
+    border-color: CanvasText;
+  }
+}
+/* Who wrote a reading, beside it. Only a coach's page draws these (Port.authors). */
+.pg-by {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 6px;
+}
+.pg-by :is(bdi, span:not(.face)) {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-by .face {
+  flex: none;
+}
+.pg-story > summary {
+  min-block-size: 24px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: var(--t-meta);
+  list-style: none;
+}
+.pg-story > summary::-webkit-details-marker {
+  display: none;
+}
+.pg-story > summary i {
+  flex: none;
+  color: var(--label-2-solid);
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pg-story > summary:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.pg-story ul {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+.pg-rows .pg-story li:is(*, :hover) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 0;
+  background: none;
+  font: var(--t-meta);
+}
+.pg-rows .pg-story li time {
+  grid-column: 2;
+  color: var(--label-2-solid);
+}
+/* A week that was sent and that nobody has to review, in the short map of the weeks: the client's half as in every sent one. */
+.rv-map [data-s='sent'] u:first-child {
+  background: #59bfe3;
+}
+.cx[data-one] .rv-map [data-s='sent'] u:first-child {
+  background: var(--half-a);
+}
+.tpc-none {
+  color: var(--label-2-solid);
+  font: var(--t-meta);
+}

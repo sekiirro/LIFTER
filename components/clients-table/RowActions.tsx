@@ -46,24 +46,30 @@ export function RowActions({
   dir: 'ltr' | 'rtl';
   copy: ClientsActionsCopy;
   tableCopy: ClientsTableCopy;
-  onExport: (clientId: string, kind: ExportKind, format: ExportFormat) => void;
+  /** Missing: this reader takes no plans out, so it isn't in the menu. */
+  onExport?: (clientId: string, kind: ExportKind, format: ExportFormat) => void;
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const look = useListLook();
+  const exports = !!onExport;
   const items = useMemo<NestedMenuItem[]>(
     () => [
       ...TARGETS.map(({ id, key }) => ({
         id: `go:${id}`,
         label: copy.row[key],
       })),
-      {
-        id: 'export',
-        label: copy.row.export,
-        items: exportKindItems(copy),
-      },
+      ...(exports
+        ? [
+            {
+              id: 'export',
+              label: copy.row.export,
+              items: exportKindItems(copy),
+            },
+          ]
+        : []),
     ],
-    [copy],
+    [copy, exports],
   );
   return (
     <NestedMenu
@@ -97,7 +103,7 @@ export function RowActions({
           return;
         }
         const parsed = parseExportId(id);
-        if (parsed) onExport(clientId, parsed.kind, parsed.format);
+        if (parsed) onExport?.(clientId, parsed.kind, parsed.format);
       }}
     />
   );

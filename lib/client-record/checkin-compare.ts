@@ -70,6 +70,12 @@ export function readCheckinQuestions(
       if (typeof id === 'string')
         choices[id] = localized(labels[i], locale) ?? id;
     });
+    /* Some stored versions hold each choice as { id, label }: without this the page shows the raw id. */
+    (Array.isArray(q.options) ? q.options : []).forEach((option) => {
+      const o = option as { id?: unknown; label?: unknown } | null;
+      const label = typeof o?.id === 'string' && localized(o.label, locale);
+      if (label) choices[o!.id as string] ??= label;
+    });
     const descriptions = Array.isArray(q.optionDescriptions)
       ? q.optionDescriptions
       : [];

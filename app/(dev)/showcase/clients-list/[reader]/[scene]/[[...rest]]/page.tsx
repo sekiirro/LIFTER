@@ -1,9 +1,11 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { SampleFile } from '../../../../../../../components/po/clients/showcase/SampleFile';
+import { CoachBoardSample } from '../../../../../../../components/tp/board/Sample';
 import { SampleList } from '../../../../../../../components/po/clients/showcase/SampleList';
 import {
   DONE,
+  isCoach,
   isReader,
   isScene,
   settledIn,
@@ -34,6 +36,19 @@ export default async function Page({
   const query = await searchParams,
     jar = await cookies(),
     done = settledIn(jar.get(DONE)?.value);
+  if (rest[0] === 'workspace-leaderboard' && isCoach(reader))
+    return (
+      <CoachBoardSample
+        kind={
+          ({ empty: 'empty', refused: 'off', long: 'long' } as const)[
+            scene as 'empty'
+          ] ?? 'busy'
+        }
+        base={`/showcase/clients-list/${reader}/${scene}`}
+        lost={scene === 'failed'}
+        pace={scene === 'slow' ? 2500 : 140}
+      />
+    );
   if (rest[0] !== 'clients') return null;
   await new Promise((r) => setTimeout(r, scene === 'slow' ? 2500 : 120));
   if (rest[1]) {
@@ -50,6 +65,7 @@ export default async function Page({
   return (
     <SampleList
       {...readList(reader, scene, query, done)}
+      coach={isCoach(reader)}
       countries={phoneCountryOptions(
         parseLocale(jar.get(LOCALE_COOKIE)?.value),
       )}

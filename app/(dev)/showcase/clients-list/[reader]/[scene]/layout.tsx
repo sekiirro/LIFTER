@@ -9,7 +9,7 @@ import { isShowcaseEnabled } from '../../../../../../lib/design/showcase';
 import '../../../../../../components/ds/ds.css';
 import '../../../../../../components/po/shell/po-shell.css';
 
-/** The Clients list and file on invented people, for both owners. 404 unless LIFTER_SHOWCASE=1. */
+/** The Clients list and file on invented people, for both owners and a coach. 404 unless LIFTER_SHOWCASE=1. */
 export default async function Layout({
   children,
   params,

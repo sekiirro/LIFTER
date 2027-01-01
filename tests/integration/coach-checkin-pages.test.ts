@@ -268,10 +268,17 @@ describe('the coach’s check-ins and own work', () => {
         Object.values(w.clients).reduce((a, b) => a + b, 0);
       expect(sum(his)).toBe(await count(KARIM));
       expect(sum(hers)).toBe(await count(YASMIN));
-      /* A coach whose clients all went: the gym is there, and nothing of it is called theirs. */
-      await tx.unsafe('set local session_replication_role = replica');
-      await tx`update public.client_trainer_assignments set ended_at = now(), ended_by = ${OWNER} where workspace_id = ${GYM} and trainer_user_id = ${KARIM} and ended_at is null`;
-      await tx.unsafe('set local session_replication_role = origin');
+      /* A coach whose clients all went: the gym is there, and nothing of it is called theirs.
+       * Reassign Karim's clients through assign_client_responsible_trainer (the real app RPC)
+       * so U4/U5 responsibility_windows triggers run rather than bypassing triggers in replica mode. */
+      const karimClients = await tx<{ client_id: string }[]>`
+        select client_id from public.client_trainer_assignments
+        where workspace_id = ${GYM} and trainer_user_id = ${KARIM} and ended_at is null`;
+      await as(tx, PLATFORM_OWNER);
+      for (const row of karimClients) {
+        await tx`select public.assign_client_responsible_trainer(${GYM}, ${row.client_id}, ${YASMIN})`;
+      }
+      await tx.unsafe('reset role');
       await as(tx, KARIM);
       const none = await work(tx, later);
       expect(none.clients).toEqual({});

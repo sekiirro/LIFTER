@@ -1,4 +1,5 @@
 /** What the page can do. The product asks the server; the preview changes its own made-up people. Both answer the same way. */
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import type { Smaller } from '../../../lib/platform-owner/downgrade';
 import type { Client, ReadingPage, TermPage } from './model';
 import type { Said } from './answers';
@@ -44,7 +45,17 @@ export type Less = {
  * One reader and one client. A power this reader does not have is not here at all, so the page cannot draw it, and nothing in the
  * page asks who is signed in.
  */
+/** Where a client stands among others. `chosen`: only among those somebody ticked. */
+export type Place = PlaceInList & { chosen?: true };
 export type Port = {
+  /** The registration of a client who is not approved yet is on a page this reader can open. Absent: yes. */
+  approves?: false;
+  /** A review somebody else reported can be confirmed. Absent: yes. */
+  confirms?: false;
+  /** The history of the measurements says who wrote each one and who corrected it, with their face. */
+  authors?: true;
+  /** Writes down that this reader opened a waiting check-in and had its answers in front of them. */
+  open?: (checkin: string) => Promise<Done>;
   /** Judges reviews for the whole platform: a review that was refused is this reader's own decision. */
   judges?: true;
   /** Sees gyms besides the one in the frame, so the page says which one this client is in. */

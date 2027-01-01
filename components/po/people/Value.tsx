@@ -26,7 +26,8 @@ export function ValueOfPoint({
   const m = moreFor(locale),
     id = useId(),
     box = useRef<HTMLInputElement>(null);
-  /* Last month goes with this month's salary, so it can still be given a value until that salary is paid. */
+  /* Months whose salary is not approved yet can still be given a value; the server says where that starts. */
+  const sameMonth = data.months.at(-1)?.pay.salary === data.now;
   const months = [-1, 0, 1]
     .map((by) => shiftMonth(data.now, by))
     .filter((x) => !data.valueFrom || x >= data.valueFrom);
@@ -115,7 +116,7 @@ export function ValueOfPoint({
         </div>
       </fieldset>
       <p className="ptr-po-vals-help">
-        {m.valueHelp}
+        {sameMonth ? m.valueHelpSame : m.valueHelp}
         {data.valueFrom ? ` ${m.valueStays}` : ''}
       </p>
       <div className="ptr-po-act">

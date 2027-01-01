@@ -4,6 +4,7 @@
 import { Check, FileText, Quote } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -29,12 +30,145 @@ import {
 } from './model';
 import { Disc, stateOf } from './Disc';
 import { Act, Ask, firstName, Pick, useFile, useSay } from './kit';
+import type { Done, Port, Why } from './port';
 import { formed, reviewed } from './proof';
 import { Clock24, Mark } from './Overview';
 import { useQuery } from './Record';
 import { DAY, Face, isImeKey, SPRING, useDrag, useKeys, useWide } from './vis';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Optional, and an owner's page has neither: then this page asks and says what it always did. */
+type Opens = Port & {
+  /** Writes down that this reader opened a waiting check-in and had its answers in front of them. */
+  open?: (checkin: string) => Promise<Done>;
+  /** false: a review somebody else reported is not this reader's to confirm. */
+  confirms?: false;
+};
+type Assigned = Client & {
+  /** Somebody coaches this client, also when this reader is not told who. */
+  assigned?: boolean;
+};
+/** What the server decided about a review done for another coach. It alone decides; this page only says it. */
+type Cover = {
+  status: 'earned' | 'held' | 'none' | 'confirmed' | 'revoked';
+  points: number;
+  reason?: string;
+};
+type Covered = Done & { coverage?: Cover };
+/** Another coach's client, for a reader whose own openings count. */
+const isCover = (c: Assigned, port: Opens) =>
+  !!port.open && !!c.assigned && c.coach !== c.me;
+const NOT_COUNTED: Record<string, [string, string]> = {
+  own_client: ['the client is yours now', 'العميل بقى من عملائك'],
+  own_responsibility: [
+    'this review was yours to do',
+    'المراجعة دي كانت عليك إنت',
+  ],
+  was_clients_coach: [
+    'the client was yours after sending it',
+    'العميل كان معاك بعد ما بعتها',
+  ],
+  no_responsible_coach: [
+    'no coach was responsible for it',
+    'ماكانش فيه مدرب مسؤول عنها',
+  ],
+  not_client_submitted: [
+    'the client did not send it alone, or the team corrected it',
+    'العميل ما بعتهاش بنفسه، أو الفريق صحّح فيها',
+  ],
+  answers_not_opened: [
+    'opening it first was not recorded',
+    'ما اتسجلش إنك فتحتها الأول',
+  ],
+};
+/** One line after a review done for somebody else: earned, held, or nothing and why. */
+function coverLine(
+  got: Cover | undefined,
+  { t, n }: Pick<ReturnType<typeof useSay>, 't' | 'n'>,
+) {
+  if (!got)
+    return t(
+      'Recorded. Whether this cover counts did not come back. You will find it in My work.',
+      'اتسجلت. الرد على التغطية ما وصلش، هتلاقيه في شغلي.',
+    );
+  if (got.status === 'earned' || got.status === 'confirmed')
+    return t(
+      `Recorded. The cover counted: ${n(got.points)} point for you.`,
+      `اتسجلت. التغطية اتحسبت: ${n(got.points)} نقطة ليك.`,
+    );
+  if (got.status === 'held')
+    return t(
+      'Recorded. The cover is waiting to be checked before it counts.',
+      'اتسجلت. التغطية مستنية تتراجع قبل ما تتحسب.',
+    );
+  const why = NOT_COUNTED[got.reason ?? ''];
+  return why
+    ? t(
+        `Recorded. It did not count as cover: ${why[0]}.`,
+        `اتسجلت. ما اتحسبتش تغطية: ${why[1]}.`,
+      )
+    : t('Recorded. It did not count as cover.', 'اتسجلت. ما اتحسبتش تغطية.');
+}
+type Resting = Checkin & {
+  /** Sent, and nobody has to review it now. */
+  idle?: true;
+};
+/** Somebody still has to review it, and it is asked for now. */
+const owes = (x: Resting, now: number) => !x.idle && isOwed(x, now);
+/** `no`: not asked yet, the answers are not here. `off`: this reader's openings are not written down at all. Else why it did not happen. */
+type Opening = 'off' | 'no' | 'busy' | 'ok' | Why;
+/** One call for one check-in as long as the file is open, also when its tab is left and entered again. Only one that did not happen is forgotten. */
+const openings = new WeakMap<Port, Map<string, Promise<'ok' | Why>>>();
+function openOnce(port: Opens, id: string): Promise<'ok' | Why> {
+  const all = openings.get(port) ?? new Map<string, Promise<'ok' | Why>>();
+  openings.set(port, all);
+  const known = all.get(id);
+  if (known) return known;
+  const call = Promise.resolve(port.open!(id)).then(
+    (done) => (done.ok ? 'ok' : done.why),
+    (): Why => 'unsure',
+  );
+  all.set(id, call);
+  void call.then((is) => is === 'ok' || all.delete(id));
+  return call;
+}
+/** The file moved on: asking the same again cannot help, reading it again does. */
+const MOVED: readonly string[] = ['changed', 'taken', 'closed'];
+/** `id`: the waiting check-in that is selected, `here`: its answers stand on the page, `anew`: reads the file again and says so. */
+function useOpening(
+  port: Opens,
+  id: string | null,
+  here: boolean,
+  anew: () => Promise<boolean>,
+) {
+  const [got, setGot] = useState<{ id: string; is: 'ok' | Why } | null>(null),
+    [round, setRound] = useState(0),
+    can = !!port.open,
+    read = useRef(anew);
+  useEffect(() => {
+    read.current = anew;
+  });
+  useEffect(() => {
+    if (!can || !id || !here) return;
+    let live = true;
+    void openOnce(port, id).then(async (is) => {
+      if (!live) return;
+      /* Could the file not be read either, the whole thing may be tried again. */
+      const now = MOVED.includes(is) && !(await read.current()) ? 'failed' : is;
+      if (live) setGot({ id, is: now });
+    });
+    return () => {
+      live = false;
+    };
+  }, [can, port, id, here, round]);
+  const again = useCallback(() => {
+    setGot(null);
+    setRound((x) => x + 1);
+  }, []);
+  const is: Opening =
+    !can || !id ? 'off' : !here ? 'no' : got?.id !== id ? 'busy' : got.is;
+  return [is, again] as const;
+}
 /** Stands in the list of subscriptions for the ones that are not here yet. */
 const MORE = 'more';
 export function Checkins({ c }: { c: Client }) {
@@ -49,6 +183,8 @@ export function Checkins({ c }: { c: Client }) {
       past,
       olderTerms,
       olderReadings,
+      look,
+      tell,
     } = useFile(),
     q = useQuery();
   const now = currentTerm(c),
@@ -69,7 +205,7 @@ export function Checkins({ c }: { c: Client }) {
       [all],
     );
   const asked = link ? link.k : Number(q.get('week'));
-  const owed = term?.checkins.find((x) => isOwed(x, c.now)),
+  const owed = term?.checkins.find((x) => owes(x, c.now)),
     lastSent = [...(term?.checkins ?? [])].reverse().find((x) => x.sent);
   const k = cells.some((x) => x.k === asked && x.state !== 'ahead')
     ? asked
@@ -151,6 +287,27 @@ export function Checkins({ c }: { c: Client }) {
       'replace',
     );
   };
+  const [opening, openAgain] = useOpening(
+      port,
+      x && owes(x, c.now) ? x.id : null,
+      !!x && !!answers[x.id],
+      /* As after a review that came too late. */
+      async () => {
+        tell(
+          t(
+            'Somebody changed this first. You see it as it is now.',
+            'حد غيّر ده قبلك. اللي قدامك هو الوضع دلوقتي.',
+          ),
+        );
+        /* The list behind this file reads itself again, too. */
+        sessionStorage.setItem('clients:stale', '1');
+        const fresh = await look();
+        if (!fresh) tell(null);
+        return !!fresh;
+      },
+    ),
+    ready = opening === 'off' || opening === 'ok',
+    covers = isCover(c, port);
   const [ask, setAsk] = useState(false),
     [form, setForm] = useState(false),
     [peek, setPeek] = useState<number | null>(null),
@@ -159,7 +316,7 @@ export function Checkins({ c }: { c: Client }) {
   useKeys({
     Comma: () => (at > 0 ? go(line[at - 1]) : void olderTerms()),
     Period: () => go(line[at + 1]),
-    KeyR: x && isOwed(x, c.now) ? () => setAsk(true) : undefined,
+    KeyR: x && owes(x, c.now) && ready ? () => setAsk(true) : undefined,
   });
   const intake = (
     <div className="intake2" data-state={c.intake.state}>
@@ -384,6 +541,8 @@ export function Checkins({ c }: { c: Client }) {
               again: () => x && want([x.id]),
               before: before?.x ?? null,
               ask: () => setAsk(true),
+              opening,
+              openAgain,
             }}
           />
         </motion.section>
@@ -404,13 +563,29 @@ export function Checkins({ c }: { c: Client }) {
             'ده بيأكد إن المتابعة اتقرت واترد عليها على تيليجرام. LIFTER مش بيبعت حاجة. بتتسجل باسمك ومش بترجع.',
           )}
         </p>
+        {covers && (
+          <p>
+            {t(
+              'Another coach’s client. This is cover, 0.5 point if accepted.',
+              'عميل مدرب تاني. دي تغطية، 0.5 نقطة لو اتقبلت.',
+            )}
+          </p>
+        )}
         <Act
           label={t('Mark as reviewed', 'علّم إنها اتراجعت')}
           busyLabel={t('Saving', 'بنحفظ')}
           close={() => setAsk(false)}
-          go={() => {
+          go={async () => {
             setFresh(x!.id);
-            return act(() => port.reviewed(x!.id), reviewed(x!.id));
+            const cover = covers;
+            const done: Covered = await act(
+              () => port.reviewed(x!.id),
+              reviewed(x!.id),
+            );
+            /* An answer that got lost has its own line. */
+            if (done.ok && !done.late && cover)
+              tell(coverLine(done.coverage, s));
+            return done;
           }}
         />
       </Ask>
@@ -527,23 +702,29 @@ function River({
           const say =
             st === 'answered'
               ? t(`${h}h`, `${n(h!)} س`)
-              : st === 'waiting'
-                ? t('waiting', 'مستنية')
-                : st === 'late'
-                  ? t('late', 'متأخرة')
-                  : st === 'missed'
-                    ? t('not sent', 'ما اتبعتتش')
-                    : st === 'now'
-                      ? x.x
-                        ? t('asked', 'اتطلبت')
-                        : t('this week', 'الأسبوع ده')
-                      : st === 'unasked'
-                        ? t('not asked', 'ما اتطلبتش')
-                        : '';
+              : st === 'sent'
+                ? t('sent', 'اتبعتت')
+                : st === 'waiting'
+                  ? t('waiting', 'مستنية')
+                  : st === 'late'
+                    ? t('late', 'متأخرة')
+                    : st === 'missed'
+                      ? t('not sent', 'ما اتبعتتش')
+                      : st === 'now'
+                        ? x.x
+                          ? t('asked', 'اتطلبت')
+                          : t('this week', 'الأسبوع ده')
+                        : st === 'unasked'
+                          ? t('not asked', 'ما اتطلبتش')
+                          : '';
           const full = {
             answered: t(
               `sent and reviewed in ${unit(h ?? 1, 'hour')}`,
               `اتبعتت واتراجعت في ${unit(h ?? 1, 'hour')}`,
+            ),
+            sent: t(
+              'sent, nobody has to review it now',
+              'اتبعتت، ومفيش مراجعة مطلوبة دلوقتي',
             ),
             waiting: t('sent, waiting for a review', 'اتبعتت ومستنية مراجعة'),
             late: t('sent, the review is late', 'اتبعتت والمراجعة متأخرة'),
@@ -674,6 +855,8 @@ function One({
   again,
   before,
   ask,
+  opening,
+  openAgain,
 }: {
   c: Client;
   cell: WeekCell;
@@ -685,9 +868,11 @@ function One({
   again: () => void;
   before: Checkin | null;
   ask: () => void;
+  opening: Opening;
+  openAgain: () => void;
 }) {
   const s = useSay(),
-    { t, n, date, time, ago, unit, lang } = s,
+    { t, n, date, time, ago, unit, lang, why } = s,
     { port } = useFile(),
     who = firstName(c),
     by = coachOf(c),
@@ -758,6 +943,8 @@ function One({
       </div>
     );
   const done = !!x.seen && x.mark !== 'rejected',
+    /* Sent, and nobody has to review it now: no clock, nothing late, nothing to press. */
+    rests = !done && x.mark !== 'rejected' && !!(x as Resting).idle,
     spent = done
       ? (Date.parse(x.seen!) - Date.parse(x.sent)) / DAY
       : spentOf(x, NOW),
@@ -888,9 +1075,9 @@ function One({
           </>
         )}
       </div>
-      <aside className="ck-seen" data-s={state}>
+      <aside className="ck-seen" data-s={rests ? 'sent' : state}>
         <Face who={done && marked ? marked : by} />
-        {x.mark === 'rejected' ? null : done ? (
+        {x.mark === 'rejected' || rests ? null : done ? (
           <Clock24 part={Math.min(1, spent)} size={108}>
             <span aria-hidden>
               <Check size={22} />
@@ -918,20 +1105,27 @@ function One({
                 )
             : x.mark === 'rejected'
               ? t('Not reviewed', 'ما اتراجعتش')
-              : spent > 1
-                ? by
-                  ? t(
-                      `${firstName(by)}’s review is ${late(spent, unit)} late`,
-                      `مراجعة ${firstName(by)} متأخرة ${late(spent, unit)}`,
-                    )
+              : rests
+                ? t('Nobody has to review it now', 'مفيش مراجعة مطلوبة دلوقتي')
+                : spent > 1
+                  ? by
+                    ? by.id === c.me
+                      ? t(
+                          `Your review is ${late(spent, unit)} late`,
+                          `مراجعتك متأخرة ${late(spent, unit)}`,
+                        )
+                      : t(
+                          `${firstName(by)}’s review is ${late(spent, unit)} late`,
+                          `مراجعة ${firstName(by)} متأخرة ${late(spent, unit)}`,
+                        )
+                    : t(
+                        `Review is ${late(spent, unit)} late`,
+                        `المراجعة متأخرة ${late(spent, unit)}`,
+                      )
                   : t(
-                      `Review is ${late(spent, unit)} late`,
-                      `المراجعة متأخرة ${late(spent, unit)}`,
-                    )
-                : t(
-                    `${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} left to review`,
-                    `فاضل ${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} على المراجعة`,
-                  )}
+                      `${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} left to review`,
+                      `فاضل ${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} على المراجعة`,
+                    )}
         </h4>
         <p>
           {t(
@@ -946,14 +1140,31 @@ function One({
               )
             : ''}
           <br />
+          {/* Whose openings are written down has a clock of their own, and is told when it ends. */}
+          {opening !== 'off' && x.due && (
+            <>
+              {t(
+                `Review due ${date(x.due)}, ${time(x.due)}`,
+                `ميعاد المراجعة ${date(x.due)}، ${time(x.due)}`,
+              )}
+              <br />
+            </>
+          )}
           {done
             ? t(
                 `Marked ${date(x.seen!)}, ${time(x.seen!)}${marked && x.by !== c.me ? ` by ${marked.name}` : ''}`,
                 `اتعلّم ${date(x.seen!)}، ${time(x.seen!)}${marked && x.by !== c.me ? ` (${marked.name})` : ''}`,
               )
             : by
-              ? t(`${firstName(by)} coaches ${who}`, `المدرب: ${firstName(by)}`)
-              : t('Nobody coaches this client', 'مفيش مدرب مع العميل ده')}
+              ? by.id === c.me
+                ? t(`You coach ${who}`, `${who} من عملائك`)
+                : t(
+                    `${firstName(by)} coaches ${who}`,
+                    `المدرب: ${firstName(by)}`,
+                  )
+              : (c as Assigned).assigned
+                ? t('Another coach’s client', 'عميل مدرب تاني')
+                : t('Nobody coaches this client', 'مفيش مدرب مع العميل ده')}
         </p>
         {x.mark === 'rejected' && (
           <p className="ck-mark" data-tone="red">
@@ -983,7 +1194,7 @@ function One({
             )}
           </p>
         )}
-        {!done && x.mark !== 'rejected' && by && by.id !== c.me && (
+        {!done && !rests && x.mark !== 'rejected' && by && by.id !== c.me && (
           <p className="ck-whose">
             {t(
               `Waiting for ${firstName(by)}. Press only if you did it instead: it is recorded under your name.`,
@@ -991,12 +1202,53 @@ function One({
             )}
           </p>
         )}
-        {!done && x.mark !== 'rejected' ? (
-          <button type="button" className="sky-go" onClick={ask}>
+        {MOVED.includes(opening) ? (
+          <p className="ck-whose" role="alert">
+            {t(
+              'It changed meanwhile, so it can’t be marked here now.',
+              'حاجة اتغيرت في النص، فمش هتقدر تعلّمها من هنا دلوقتي.',
+            )}
+          </p>
+        ) : opening === 'denied' ||
+          opening === 'refused' ||
+          opening === 'limited' ? (
+          <p className="ck-whose" role="alert">
+            {why(opening)}
+          </p>
+        ) : opening === 'no' && failed ? (
+          <p className="ck-whose">
+            {t(
+              'You can mark it once its answers are read.',
+              'تقدر تعلّمها أول ما إجاباتها تتقري.',
+            )}
+          </p>
+        ) : opening === 'off' ||
+          opening === 'no' ||
+          opening === 'busy' ||
+          opening === 'ok' ? null : (
+          <p className="ck-whose" role="alert">
+            {t(
+              'LIFTER could not record that you opened this check-in, so it can’t be marked yet. Nothing was marked.',
+              'ما اتسجلش إنك فتحت المتابعة دي، فمش هتقدر تعلّمها دلوقتي. مفيش حاجة اتعلّمت.',
+            )}{' '}
+            <button type="button" className="cx-text" onClick={openAgain}>
+              {t('Try again', 'جرّب تاني')}
+            </button>
+          </p>
+        )}
+        {rests ? null : !done && x.mark !== 'rejected' ? (
+          <button
+            type="button"
+            className="sky-go"
+            disabled={(opening !== 'off' && opening !== 'ok') || undefined}
+            onClick={ask}
+          >
             <Check size={17} aria-hidden />
             {t('Mark as reviewed', 'علّم إنها اتراجعت')}
           </button>
-        ) : x.mark === 'reported' && x.by !== c.me ? (
+        ) : x.mark === 'reported' &&
+          x.by !== c.me &&
+          (port as Opens).confirms !== false ? (
           <button type="button" className="sky-soft" onClick={ask}>
             <Check size={17} aria-hidden />
             {t('Confirm this review', 'أكد المراجعة دي')}

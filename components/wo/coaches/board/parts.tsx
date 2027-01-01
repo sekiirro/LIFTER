@@ -19,11 +19,12 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import type { Month, Row, Rule } from '../../../../lib/leaderboard/month';
+import type { Row, Rule } from '../../../../lib/leaderboard/month';
 import { Again, Head, useSettle, useWords } from '../kit';
 import { BOARD_MARK } from '../marks';
 import { monthName, num } from '../words';
 import { Handle, Person } from './Person';
+import type { Month } from './pick';
 
 export const RULE_ICON = {
   score: ChevronsUp,
@@ -126,9 +127,12 @@ export function Standings({
   pick,
   hover,
   quick,
+  plain,
 }: {
   rows: Row[];
   from?: number;
+  /** The order alone: nothing offers a reason. */
+  plain?: boolean;
   on?: string;
   /** By letter the mark is simply there. */
   quick?: boolean;
@@ -169,7 +173,9 @@ export function Standings({
                 <Person row={r} glad={r.key === on} />
               </span>
               {r.name ? <Handle name={r.name} /> : <em>{t.hiddenRow}</em>}
-              {r.name ? <span className="glb-ask">{t.ask}</span> : null}
+              {r.name && !plain ? (
+                <span className="glb-ask">{t.ask}</span>
+              ) : null}
             </button>
             {tied ? <small>{t.same}</small> : null}
           </li>
@@ -191,8 +197,10 @@ export function Rail({
   total,
   rest,
   load,
+  plain,
 }: {
   rows: Row[];
+  plain?: boolean;
   named: number;
   total: number;
   rest: 'idle' | 'busy' | 'lost';
@@ -290,6 +298,7 @@ export function Rail({
           quick={quick}
           pick={pick}
           hover={hover}
+          plain={plain}
         />
         {partial ? (
           <div ref={end} className="glb-end">

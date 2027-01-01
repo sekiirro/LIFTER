@@ -63,13 +63,12 @@ describe('F22 first-activation unit recipient with the F11 assignment (T011)', (
     expect(await deliver(p.fixture.po.client, nutrition)).toMatchObject({
       status: 'ok',
     });
-    const rows = await units(client.clientId);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      recipient_trainer_user_id: p.fixture.trainerA.userId,
-      unit_count: 1,
-    });
-    expect(rows[0]!.recipient_trainer_user_id).not.toBe(p.fixture.po.userId);
+    // U1 + R2: when an owner (PO) delivers a first plan, 0 points are awarded to PO or the assigned trainer.
+    expect(await units(client.clientId)).toHaveLength(0);
+    const [poEarned] = await p.db`
+      select count(*)::int as n from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.po.userId}`;
+    expect(poEarned!.n).toBe(0);
   });
 
   it('credits the completing Trainer when no Trainer is assigned and adds no unit for a later assignment or revision', async () => {
@@ -82,10 +81,14 @@ describe('F22 first-activation unit recipient with the F11 assignment (T011)', (
     );
     await deliver(p.fixture.trainerA.client, workout);
     await deliver(p.fixture.trainerA.client, nutrition);
-    const first = await units(client.clientId);
-    expect(first).toHaveLength(1);
-    expect(first[0]!.recipient_trainer_user_id).toBe(p.fixture.trainerA.userId);
-    // A later assignment and a later revision never add another unit.
+    // U1: delivering both first plans earns +0.50 + +0.50 = 1.00 in p7_earned_points (0 legacy units).
+    expect(await units(client.clientId)).toHaveLength(0);
+    const earnedBefore = await p.db`
+      select staff_user_id, points::text as points from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.trainerA.userId}
+        and rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')`;
+    expect(earnedBefore.length).toBeGreaterThanOrEqual(2);
+    // A later assignment and a later revision never add another earned row.
     await p.fixture.po.client.rpc('assign_client_responsible_trainer', {
       p_workspace_id: p.fixture.wsA.id,
       p_client_id: client.clientId,
@@ -104,7 +107,11 @@ describe('F22 first-activation unit recipient with the F11 assignment (T011)', (
         'workout',
       ),
     ).toMatchObject({ status: 'ok' });
-    expect(await units(client.clientId)).toHaveLength(1);
+    const earnedAfter = await p.db`
+      select staff_user_id, points::text as points from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.trainerA.userId}
+        and rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')`;
+    expect(earnedAfter).toHaveLength(earnedBefore.length);
   });
 
   it('refuses a foreign-workspace Trainer as responsible Trainer and writes no assignment or unit for it', async () => {
@@ -131,11 +138,11 @@ describe('F22 first-activation unit recipient with the F11 assignment (T011)', (
     );
     await deliver(p.fixture.trainerA.client, workout);
     await deliver(p.fixture.trainerA.client, nutrition);
-    const rows = await units(client.clientId);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.recipient_trainer_user_id).toBe(p.fixture.trainerA.userId);
-    expect(rows[0]!.recipient_trainer_user_id).not.toBe(
-      p.fixture.trainerB.userId,
-    );
+    // U1: delivering trainerA earns +0.50 each in p7_earned_points; foreign trainerB earns 0.
+    expect(await units(client.clientId)).toHaveLength(0);
+    const [bPoints] = await p.db`
+      select count(*)::int as n from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.trainerB.userId}`;
+    expect(bPoints!.n).toBe(0);
   });
 });

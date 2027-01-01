@@ -7,14 +7,23 @@
 import type { CSSProperties } from 'react';
 import { useWords } from '../kit';
 
-export function Vacant({ off }: { off?: boolean }) {
+export function Vacant({
+  off,
+  title,
+  why,
+}: {
+  off?: boolean;
+  /** What a page says here in its own words. */
+  title?: string;
+  why?: string;
+}) {
   const { t } = useWords();
   return (
     <section className="gar-stage gva" data-off={off || undefined}>
       {off ? null : <i className="gar-light" aria-hidden />}
       <div className="gva-say">
-        <h2>{off ? t.off : t.noMonth}</h2>
-        <p>{off ? t.offWhy : t.noMonthWhy}</p>
+        <h2>{off ? t.off : (title ?? t.noMonth)}</h2>
+        {title ? null : <p>{off ? t.offWhy : (why ?? t.noMonthWhy)}</p>}
       </div>
       <div className="gva-blocks" aria-hidden>
         {[2, 1, 3].map((n, i) => (

@@ -103,16 +103,15 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         const assignmentId = assignment!.id as string;
         await tx`insert into public.form_answer_revisions(workspace_id,assignment_id,revision,answer_values)
         values(${f.wsA.id},${assignmentId},1,${tx.json({ workoutAdherence: 8, dietAdherence: 5 })})`;
-        await tx`insert into app_private.form_submissions(workspace_id,assignment_id,revision,submitted_at)
-        values(${f.wsA.id},${assignmentId},1,clock_timestamp() - interval '26 hours')`;
+        // Assign trainerA BEFORE form_submissions so Window #1 opens for trainerA (U5).
         await tx`insert into public.client_trainer_assignments(
         workspace_id,client_id,trainer_user_id,assigned_by,assigned_at,workspace_membership_id
       ) select ${f.wsA.id},${ids.client},${f.trainerA.userId},${f.po.userId},
-        s.submitted_at - interval '1 hour',m.id
-        from app_private.form_submissions s
-        join public.workspace_memberships m
-          on m.workspace_id=s.workspace_id and m.user_id=${f.trainerA.userId}
-        where s.workspace_id=${f.wsA.id} and s.assignment_id=${assignmentId}`;
+        clock_timestamp() - interval '27 hours',m.id
+        from public.workspace_memberships m
+        where m.workspace_id=${f.wsA.id} and m.user_id=${f.trainerA.userId}`;
+        await tx`insert into app_private.form_submissions(workspace_id,assignment_id,revision,submitted_at)
+        values(${f.wsA.id},${assignmentId},1,clock_timestamp() - interval '26 hours')`;
 
         const result = await asUser(
           tx,
@@ -317,16 +316,15 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         values
           (${f.wsA.id},${assignmentId},1,${tx.json({ workoutAdherence: 6, dietAdherence: 4 })}),
           (${f.wsA.id},${assignmentId},2,${tx.json({ workoutAdherence: 8, dietAdherence: 5 })})`;
-      await tx`insert into app_private.form_submissions(workspace_id,assignment_id,revision,submitted_at)
-        values(${f.wsA.id},${assignmentId},2,clock_timestamp() - interval '26 hours')`;
+      // Assign trainerA BEFORE form_submissions so Window #1 opens for trainerA (U5).
       await tx`insert into public.client_trainer_assignments(
         workspace_id,client_id,trainer_user_id,assigned_by,assigned_at,workspace_membership_id
       ) select ${f.wsA.id},${ids.client},${f.trainerA.userId},${f.po.userId},
-        s.submitted_at - interval '1 hour',m.id
-        from app_private.form_submissions s
-        join public.workspace_memberships m
-          on m.workspace_id=s.workspace_id and m.user_id=${f.trainerA.userId}
-        where s.workspace_id=${f.wsA.id} and s.assignment_id=${assignmentId}`;
+        clock_timestamp() - interval '27 hours',m.id
+        from public.workspace_memberships m
+        where m.workspace_id=${f.wsA.id} and m.user_id=${f.trainerA.userId}`;
+      await tx`insert into app_private.form_submissions(workspace_id,assignment_id,revision,submitted_at)
+        values(${f.wsA.id},${assignmentId},2,clock_timestamp() - interval '26 hours')`;
       await tx`insert into public.workspace_memberships(workspace_id,user_id,granted_by)
         values(${f.wsA.id},${f.trainerB.userId},${f.po.userId})`;
       await tx`insert into app_private.workforce_checkin_transitions(
@@ -391,7 +389,11 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         (sp) =>
           sp`select public.confirm_trainer_checkin_followup(${f.wsA.id},${assignmentId}) as result`,
       );
-      expect(duplicate[0]?.result).toEqual(confirmed[0]?.result);
+      // ACCEPTANCE.md Case 37: a second coach confirming an already-answered check-in gets
+      // status='already_answered' (without colleague name) rather than replaying ok.
+      expect(duplicate[0]?.result).toMatchObject({
+        status: 'already_answered',
+      });
       const followedUp = await asUser(
         tx,
         f.trainerB.userId,
@@ -453,7 +455,8 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
           (select count(*)::int from app_private.client_inbox_notices
             where workspace_id=${f.wsA.id} and source_key=${assignmentId}) as client_notices,
           (select count(*)::int from app_private.staff_inbox_notices
-            where workspace_id=${f.wsA.id} and source_key=${assignmentId}) as staff_notices
+            where workspace_id=${f.wsA.id} and source_key=${assignmentId}
+              and notice_kind <> 'checkin_submitted') as staff_notices
       `;
       expect(noticeCounts).toMatchObject({
         client_notices: 0,
@@ -499,8 +502,10 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
       invoke(doubleClick.trainers[0]!),
       invoke(doubleClick.trainers[1]!),
     ]);
-    expect(first).toMatchObject({ status: 'ok' });
-    expect(second).toEqual(first);
+    // ACCEPTANCE.md Case 37: simultaneous confirms by two distinct coaches serialize into
+    // exactly one 'ok' and one 'already_answered' (without leaking colleague name).
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual(['already_answered', 'ok']);
     const [count] = await db`
       select count(*)::int as count from app_private.workforce_checkin_transitions
       where workspace_id=${doubleClick.workspaceId}
@@ -824,6 +829,8 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
           'app_private.form_assignment_policies->form_versions',
           'app_private.form_submissions->form_answer_revisions',
           'app_private.form_submissions->form_assignments',
+          // 20270331000100: workforce_checkin_transitions.window_id -> responsibility_windows -> clients (F26 purge-safe).
+          'app_private.responsibility_windows->clients',
           'app_private.workforce_checkin_transitions->app_private.form_submissions',
           'form_answer_revisions->form_assignments',
           'form_assignments->app_private.form_assignment_occurrences',
@@ -852,6 +859,8 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
           'source_key',
           'source_hash',
           'original_month',
+          // U1 / Case 52 (20270331000100): opaque non-PII client group key for half-point deduplication.
+          'client_group_key',
         ]);
 
         const sourceKey = randomUUID();

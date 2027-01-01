@@ -10,11 +10,11 @@ import { ownerPlan } from './ownerPlan';
 import type { DeckPlan } from './plan';
 import type { DeckBoot, DeckPort } from './port';
 
-function News() {
+function News({ portal }: { portal: 'workspace_owner' | 'trainer' }) {
   const { ws, locale } = useDeckContext()!;
   return (
     <ReleaseHost
-      portal="workspace_owner"
+      portal={portal}
       workspaceId={ws?.id ?? null}
       locale={locale === 'ar' ? 'ar' : 'en'}
     />
@@ -26,12 +26,15 @@ export function OwnerDeck({
   port,
   base,
   plan = ownerPlan,
+  portal = 'workspace_owner',
   children,
 }: {
   boot: DeckBoot;
   port: DeckPort;
   base?: string;
   plan?: DeckPlan;
+  /** Whose updates What's New shows. A coach stands in the same Deck. */
+  portal?: 'workspace_owner' | 'trainer';
   children: ReactNode;
 }) {
   return (
@@ -54,7 +57,7 @@ export function OwnerDeck({
       {/* Priorities puts its heading here. */}
       <div id="pr-head-slot" className="dk-head-slot" />
       {children}
-      <News />
+      <News portal={portal} />
     </DeckShell>
   );
 }

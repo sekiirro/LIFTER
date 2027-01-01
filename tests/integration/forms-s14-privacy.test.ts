@@ -144,6 +144,8 @@ describe('T048 personal-data authorization and erasure', () => {
         and p.oid <> to_regprocedure('public.read_form_replies(uuid,uuid,uuid,integer,boolean)')
         -- The Nutrition Lab's client profile checks the plan editor's right and audits each read (nutrition-lab-integration.test.ts).
         and p.oid <> to_regprocedure('public.read_client_nutrition_profile(uuid,uuid)')
+        -- A coach's preview: at most three answers, recorded as viewed, the earlier ones too when a difference is sent (coach-today.test.ts).
+        and p.oid <> to_regprocedure('public.coach_checkin_preview(uuid,uuid)')
         and has_function_privilege('authenticated',p.oid,'execute')
         and (p.prosrc ilike '%form_answer_revisions%'
           or p.prosrc ilike '%form_answer_drafts%')
@@ -325,10 +327,11 @@ describe('T048 personal-data authorization and erasure', () => {
 
   it('provides a single audited reader before answer data can be returned', async () => {
     const rows = await db`
+      -- W1 / Safeguard 5 / T01 Item 6: public.read_form_answer delegates to app_private.read_form_answer_internal(..., false).
       select to_regprocedure('public.read_form_answer(uuid,uuid,text)') is not null as present,
         p.prosrc as body
       from (select 1) seed
-      left join pg_catalog.pg_proc p on p.oid=to_regprocedure('public.read_form_answer(uuid,uuid,text)')
+      left join pg_catalog.pg_proc p on p.oid=to_regprocedure('app_private.read_form_answer_internal(uuid,uuid,text,boolean)')
     `;
     expect(rows[0]?.present).toBe(true);
     const body = rows[0]?.body as string;

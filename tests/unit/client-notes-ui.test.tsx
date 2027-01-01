@@ -1960,6 +1960,92 @@ describe('ClientNotes behaviour', () => {
     expect(host!.querySelector('textarea')).toBeNull();
   });
 
+  it('keeps a warned press from the frame and lets the frame follow the replay without a second question', async () => {
+    await render({
+      locale: 'en',
+      messages: mEn,
+      status: 'ready',
+      notes: [],
+    });
+    await act(async () =>
+      setValue(host!.querySelector('textarea')!, 'unsaved'),
+    );
+    const link = dom!.window.document.createElement('a');
+    link.href = '/clients';
+    dom!.window.document.body.append(link);
+    /* The frame's link, as the Deck's: it hears bubbling presses and asks its own beforeunload question. */
+    const heard: boolean[] = [];
+    link.addEventListener('click', (event) => {
+      const ask = new dom!.window.Event('beforeunload', { cancelable: true });
+      dom!.window.dispatchEvent(ask);
+      heard.push(ask.defaultPrevented);
+      event.preventDefault();
+    });
+    const press = () =>
+      link.dispatchEvent(
+        new dom!.window.MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+        }),
+      );
+    await act(async () => {
+      press();
+    });
+    expect(heard).toEqual([]);
+    /* A second press outside the open question is kept from the frame too. */
+    await act(async () => {
+      press();
+    });
+    expect(heard).toEqual([]);
+    const discard = Array.from(
+      host!.querySelectorAll<HTMLButtonElement>('dialog button'),
+    ).find(
+      (button) => button.textContent === mEn['clientNotes.exitWarning.discard'],
+    )!;
+    await act(async () => discard.click());
+    /* Heard once, and the notes do not ask again while the frame follows the link. */
+    expect(heard).toEqual([false]);
+  });
+
+  it('leaves a link inside another window to that window, and still answers its beforeunload question', async () => {
+    await render({
+      locale: 'en',
+      messages: mEn,
+      status: 'ready',
+      notes: [],
+    });
+    await act(async () =>
+      setValue(host!.querySelector('textarea')!, 'unsaved'),
+    );
+    /* The frame's phone menu: a window over the page with its own links. */
+    const sheet = dom!.window.document.createElement('div');
+    sheet.setAttribute('role', 'dialog');
+    const link = dom!.window.document.createElement('a');
+    link.href = '/workspace-leaderboard';
+    sheet.append(link);
+    dom!.window.document.body.append(sheet);
+    let heard = 0;
+    link.addEventListener('click', (event) => {
+      heard += 1;
+      event.preventDefault();
+    });
+    const press = new dom!.window.MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    await act(async () => {
+      link.dispatchEvent(press);
+    });
+    expect(heard).toBe(1);
+    expect(host!.querySelector('dialog')).toBeNull();
+    const ask = new dom!.window.Event('beforeunload', { cancelable: true });
+    dom!.window.dispatchEvent(ask);
+    expect(ask.defaultPrevented).toBe(true);
+    sheet.remove();
+  });
+
   it('keeps navigation and beforeunload protection armed for a discarded unknown edit', async () => {
     const note = {
       id: 'n-pending-edit',

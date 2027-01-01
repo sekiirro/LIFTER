@@ -33,8 +33,12 @@ describe('finding where a tour begins', () => {
     expect(first!.page.name.en).toBe('My work');
   });
   it('finds in either language, however the letters are written', () => {
-    expect(ask('الاولويات', 'ar')[0]).toMatchObject({ name: 'الأولويات' });
-    expect(ask('priorities', 'ar')[0]).toMatchObject({ name: 'الأولويات' });
+    expect(ask('الايام الجاية', 'ar')[0]).toMatchObject({
+      name: 'الأيام الجاية',
+    });
+    expect(ask('coming days', 'ar')[0]).toMatchObject({
+      name: 'الأيام الجاية',
+    });
     expect(ask('متابعات')[0]?.page.path).toBe('/trainer-check-ins');
   });
   it('narrows a page by its role', () => {
@@ -42,8 +46,8 @@ describe('finding where a tour begins', () => {
     expect(hits[0]?.role.id).toBe('sales');
   });
   it('puts pages before parts, and never lists the menu or a whole page twice', () => {
-    const hits = ask('priorit');
-    expect(hits[0]).toMatchObject({ anchor: null, name: 'Priorities' });
+    const hits = ask('check');
+    expect(hits[0]).toMatchObject({ anchor: null, name: 'Check-ins' });
     expect(hits.every((f) => !f.anchor || !inMenu(f.anchor))).toBe(true);
     expect(ask('whole')).toEqual([]);
   });

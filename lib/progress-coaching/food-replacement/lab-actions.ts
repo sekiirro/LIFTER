@@ -39,7 +39,7 @@ export async function loadLabRequestAction(
   if (!session) return null;
   const { data, error } = await session
     .from('food_replacement_requests')
-    .select('id, item_id, request_text, prepared_alternative_id')
+    .select('id, item_id, request_text, prepared_alternative_id, prepared_kind')
     .eq('id', input.requestId)
     .eq('workspace_id', input.workspaceId)
     .eq('plan_id', input.planId)
@@ -50,7 +50,9 @@ export async function loadLabRequestAction(
     id: String(data.id),
     itemId: String(data.item_id),
     text: String(data.request_text),
-    draftPrepared: typeof data.prepared_alternative_id === 'string',
+    draftPrepared:
+      typeof data.prepared_alternative_id === 'string' ||
+      data.prepared_kind === 'main',
   };
 }
 

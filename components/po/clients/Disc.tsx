@@ -1,17 +1,9 @@
 'use client';
 /** One week as a disc in two halves. The client sends the top, the coach closes it with the bottom. */
 import { memo } from 'react';
-import type { Cell } from './model';
+import { stateOf, type DiscState } from './model';
 
-export type DiscState =
-  | 'answered'
-  | 'waiting'
-  | 'late'
-  | 'missed'
-  | 'now'
-  | 'ahead'
-  | 'unasked'
-  | 'ice';
+export { stateOf, type DiscState };
 export const Disc = memo(function Disc({
   s,
   size = 14,
@@ -91,6 +83,8 @@ export const Disc = memo(function Disc({
           <path d={top} className="disc-top" />
           {s === 'answered' ? (
             <path d={low} className="disc-low" />
+          ) : s === 'sent' ? (
+            <path d={olow} className="disc-open" strokeWidth={w} />
           ) : (
             <path d={olow} className="disc-wait" strokeWidth={w * 1.25} />
           )}
@@ -112,5 +106,3 @@ export const Disc = memo(function Disc({
     <g transform={`translate(${x} ${y})`}>{body}</g>
   );
 });
-export const stateOf = (c: Cell): DiscState =>
-  c.type === 'ice' ? 'ice' : c.state;

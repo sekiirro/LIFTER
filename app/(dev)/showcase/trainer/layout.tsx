@@ -1,8 +1,6 @@
-import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { canViewSamplePages } from '../../../../lib/platform-owner/samples.server';
-import { parseTheme, THEME_COOKIE } from '../../../../lib/design/preferences';
 import { TrainerShowcaseFrame } from '../../../../components/tp/showcase/TrainerShowcaseFrame';
 
 /**
@@ -16,10 +14,9 @@ export default async function TrainerShowcaseLayout({
   children: ReactNode;
 }) {
   if (!(await canViewSamplePages())) notFound();
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <Suspense fallback={null}>
-      <TrainerShowcaseFrame theme={theme}>{children}</TrainerShowcaseFrame>
+      <TrainerShowcaseFrame>{children}</TrainerShowcaseFrame>
     </Suspense>
   );
 }

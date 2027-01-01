@@ -28,7 +28,17 @@ export async function readPerformance(
     first = book?.spaces[ws]?.first;
   /* Before the workspace there was nothing to review or close: its first month answers. Its first month is never before itself. */
   if (first && m < first) return readPerformance(ws, first);
-  return book ? { status: 'ok', book } : { status: 'failed' };
+  if (!book) return { status: 'failed' };
+  /* Absent on an older database: as before. */
+  const rule = await client.rpc('po_trainer_same_month', {
+    p_month: `${m}-01`,
+  });
+  return typeof rule.data === 'string'
+    ? {
+        status: 'ok',
+        book: { ...book, coachSame: true, coachClosesOn: rule.data },
+      }
+    : { status: 'ok', book };
 }
 
 /** Late first plans are written down when somebody looks for them. Done once when the view opens, before it is read. */

@@ -41,6 +41,7 @@ import { useReach } from './reach';
 import { useQuery } from './Record';
 import {
   curve,
+  Face,
   isImeKey,
   near,
   Roll,
@@ -55,6 +56,48 @@ import {
 const RANGE = ['30', '90', '365', 'all'] as const;
 const GUTTER = 232;
 type Range = (typeof RANGE)[number] | 'own';
+/** Who wrote this reading and, once it was corrected, who changed it and from what. Opened by press or keyboard, not by hovering. */
+function Story({ c, p }: { c: Client; p: Reading }) {
+  const { t, n, date } = useSay();
+  const who = (id: string | null) => {
+    const face = faceOf(c, id);
+    return (
+      <>
+        <Face who={face} size={18} />
+        {face ? (
+          <bdi>{id === c.me ? t('You', 'إنت') : face.name}</bdi>
+        ) : (
+          <span>{t('Someone who left', 'حد ساب الفريق')}</span>
+        )}
+      </>
+    );
+  };
+  const first =
+    p.from === 'checkin' ? <span>{t('Check-in', 'متابعة')}</span> : who(p.by);
+  if (!p.was.length) return <small className="pg-by">{first}</small>;
+  return (
+    <details className="pg-story">
+      <summary className="pg-by">
+        {who(p.was[p.was.length - 1]!.by)}
+        <i>{t('corrected', 'صحّحها')}</i>
+      </summary>
+      <ul>
+        <li>
+          <b dir="ltr">{n(p.was[0]!.value)}</b>
+          <span className="pg-by">{first}</span>
+          <time dateTime={p.on}>{date(p.on, 'long')}</time>
+        </li>
+        {p.was.map((w, i) => (
+          <li key={w.at}>
+            <b dir="ltr">{n(p.was[i + 1]?.value ?? p.value)}</b>
+            <span className="pg-by">{who(w.by)}</span>
+            <time dateTime={w.at}>{date(w.at, 'long')}</time>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 type Draft = { id: string | null; on: string; text: string };
 
 export function Progress({ c }: { c: Client }) {
@@ -569,29 +612,33 @@ export function Progress({ c }: { c: Client }) {
                     <bdi dir="ltr">
                       {d === null ? t('first', 'الأولى') : d ? signed(d) : '0'}
                     </bdi>
-                    <small
-                      title={
-                        p.was
-                          .map(
-                            (w) =>
-                              `${n(w.value)} · ${date(w.at, 'long')}${w.by && faceOf(c, w.by) ? ` · ${faceOf(c, w.by)!.name}` : ''}`,
+                    {port.authors ? (
+                      <Story c={c} p={p} />
+                    ) : (
+                      <small
+                        title={
+                          p.was
+                            .map(
+                              (w) =>
+                                `${n(w.value)} · ${date(w.at, 'long')}${w.by && faceOf(c, w.by) ? ` · ${faceOf(c, w.by)!.name}` : ''}`,
+                            )
+                            .join('\n') || undefined
+                        }
+                      >
+                        {p.was.length ? (
+                          t(
+                            `was ${n(p.was[p.was.length - 1]!.value)}`,
+                            `كانت ${n(p.was[p.was.length - 1]!.value)}`,
                           )
-                          .join('\n') || undefined
-                      }
-                    >
-                      {p.was.length ? (
-                        t(
-                          `was ${n(p.was[p.was.length - 1]!.value)}`,
-                          `كانت ${n(p.was[p.was.length - 1]!.value)}`,
-                        )
-                      ) : p.from === 'checkin' ? (
-                        t('Check-in', 'متابعة')
-                      ) : faceOf(c, p.by) ? (
-                        <bdi>{firstName(faceOf(c, p.by)!)}</bdi>
-                      ) : (
-                        t('Typed in', 'إدخال يدوي')
-                      )}
-                    </small>
+                        ) : p.from === 'checkin' ? (
+                          t('Check-in', 'متابعة')
+                        ) : faceOf(c, p.by) ? (
+                          <bdi>{firstName(faceOf(c, p.by)!)}</bdi>
+                        ) : (
+                          t('Typed in', 'إدخال يدوي')
+                        )}
+                      </small>
+                    )}
                   </span>
                   <button
                     type="button"

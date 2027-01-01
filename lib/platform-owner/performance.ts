@@ -114,11 +114,32 @@ export type MonthMark = {
 };
 export type Part = { kind: PointKind; n: number; c: number };
 
+export type HeldCoverRow = {
+  id: string;
+  assignmentId: string;
+  performer: string;
+  covered: string;
+  month: string;
+  reason: string | null;
+  at: number;
+};
+export type CoveragePairRow = {
+  performer: string;
+  covered: string;
+  earned: number;
+  held: number;
+  confirmed: number;
+  revoked: number;
+};
+
 export type Book = {
   now: number;
   ws: string;
   month: string;
   thisMonth: string;
+  /** Coaches' points are in the same month's salary and close by themselves as it ends. */
+  coachSame?: boolean;
+  coachClosesOn?: string;
   /** Every workspace: its first month, and how many check-ins of this month have no follow-up there. */
   spaces: Record<string, { first: string; open: number }>;
   checkins: CheckIn[];
@@ -136,6 +157,8 @@ export type Book = {
   /** By month. */
   closed: Record<string, Closed>;
   refunds: Refund[];
+  heldCovers?: HeldCoverRow[];
+  coveragePairs?: CoveragePairRow[];
 };
 
 /* ------------------------------------------------------------ the calendar */
@@ -594,6 +617,31 @@ export function readBook(raw: unknown): Book | null {
       client: (x.client as string | undefined) ?? '—',
       at: at(x.at),
     })),
+    ...(Array.isArray(r.held_covers)
+      ? {
+          heldCovers: (r.held_covers as Raw[]).map((x) => ({
+            id: x.id as string,
+            assignmentId: x.assignment_id as string,
+            performer: x.performer as string,
+            covered: x.covered as string,
+            month: x.month as string,
+            reason: (x.reason as string | null | undefined) ?? null,
+            at: at(x.at),
+          })),
+        }
+      : {}),
+    ...(Array.isArray(r.coverage_pairs)
+      ? {
+          coveragePairs: (r.coverage_pairs as Raw[]).map((x) => ({
+            performer: x.performer as string,
+            covered: x.covered as string,
+            earned: Number(x.earned ?? 0),
+            held: Number(x.held ?? 0),
+            confirmed: Number(x.confirmed ?? 0),
+            revoked: Number(x.revoked ?? 0),
+          })),
+        }
+      : {}),
   };
 }
 

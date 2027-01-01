@@ -10,7 +10,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
 import {
@@ -21,7 +20,7 @@ import {
   type Older as Past,
 } from './kit';
 import { joined, withReadings, withTerms, type Client } from './model';
-import type { Done, Port } from './port';
+import type { Place, Done, Port } from './port';
 import type { Proof } from './proof';
 import { useKeyboard } from './reach';
 import { Record as ClientRecord, TABS, type From } from './Record';
@@ -33,7 +32,7 @@ const OLD = 5 * 60_000;
 export type Opened = {
   first: Client;
   said: Record<string, Said>;
-  place: PlaceInList | null;
+  place: Place | null;
   list: string;
   from?: From;
 };
@@ -45,8 +44,14 @@ export function ClientFile({
   place,
   list,
   from: origin = null,
+  contact,
+  news = null,
   children,
 }: Opened & {
+  /** What happened on the way here, said where the page says what a press came to. */
+  news?: string | null;
+  /** Ways to reach this client, beside their name. */
+  contact?: ReactNode;
   /** Everything this reader may do. `now` is the file as the page shows it. Must stay the same function while one client is open. */
   make: (now: () => Client) => Port;
   /** A window of its own over the file. */
@@ -86,6 +91,10 @@ export function ClientFile({
       'Somebody changed this first. You see it as it is now.',
       'حد غيّر ده قبلك. اللي قدامك هو الوضع دلوقتي.',
     );
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only the browser knows it
+    if (news) setTold(news);
+  }, [news]);
   const reading = useRef(0),
     open = useRef<(() => Promise<Done>) | null>(null);
   const again = useCallback(async () => {
@@ -143,7 +152,7 @@ export function ClientFile({
       c.terms.some(
         (x) =>
           x.id === named ||
-          x.payments.some((p) => p.id === named) ||
+          x.payments?.some((p) => p.id === named) ||
           x.checkins.some((y) => y.id === named),
       )
     )
@@ -324,7 +333,14 @@ export function ClientFile({
   return (
     <LangProvider value={locale}>
       <FileProvider value={file}>
-        <ClientRecord c={c} tab={tab} list={list} from={origin} place={place} />
+        <ClientRecord
+          c={c}
+          tab={tab}
+          list={list}
+          from={origin}
+          place={place}
+          contact={contact}
+        />
         {children}
       </FileProvider>
     </LangProvider>

@@ -1,41 +1,52 @@
 import { notFound } from 'next/navigation';
+import { FoodLive } from '../../../../components/tp/desk/FoodLive';
+import { TodayUnavailable } from '../../../../components/tp/today/TodayStates';
 import { requireCachedActor } from '../../../../lib/auth/actor';
-import { createSessionClient } from '../../../../lib/supabase/server';
-import { loadTrainerRequests } from '../../../../lib/trainer-portal/requests-load';
-import { RequestsView } from '../../../../components/tp/requests/RequestsView';
+import { readCoachFood } from '../../../../lib/trainer-portal/coach-food';
+import { resolveTrainerWorkspace } from '../../../../lib/trainer-portal/workspace';
+import '../../../../components/tp/desk/desk.css';
+import '../../../../components/tp/desk/review.css';
+import '../../../../components/tp/desk/food.css';
 
-/** Trainer Portal food-replacement inbox (T8-1). Trainers only; owners keep their own surfaces. */
+/** A coach's food requests. Coaches only; the owners keep their own places for them. */
 export default async function TrainerRequestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ workspace?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const actor = await requireCachedActor();
   if (actor.role !== 'trainer') notFound();
-  const requested = (await searchParams).workspace;
-  const client = await createSessionClient();
-  if (!client) notFound();
-  const listed = await client
-    .from('workspaces')
-    .select('id,name')
-    .in('id', actor.activeWorkspaceIds)
-    .order('name');
-  const ordered = ((listed.data ?? []) as { id: string }[]).map(
-    (row) => row.id,
-  );
-  const workspaceId =
-    typeof requested === 'string'
-      ? requested
-      : (ordered[0] ?? actor.activeWorkspaceIds[0]);
-  if (!workspaceId || !actor.activeWorkspaceIds.includes(workspaceId))
-    notFound();
-  const result = await loadTrainerRequests(actor, workspaceId);
+  if (!actor.activeWorkspaceIds.length)
+    return <TodayUnavailable reason="noWorkspace" />;
+  const query = await searchParams,
+    one = (k: string) => {
+      const v = query[k];
+      return typeof v === 'string' && v ? v : null;
+    },
+    ws = await resolveTrainerWorkspace(actor, query.workspace);
+  if (!ws)
+    return (
+      <TodayUnavailable
+        reason={typeof query.workspace === 'string' ? 'revoked' : 'error'}
+      />
+    );
+  const mine = one('mine') === '1',
+    find = (one('q') ?? '').slice(0, 80),
+    raw = await readCoachFood(ws, {
+      scope: mine ? 'mine' : 'gym',
+      search: find.trim() || null,
+      after: null,
+      focus: null,
+      limit: 16,
+    });
+  if (raw === 'denied') return <TodayUnavailable reason="revoked" />;
+  /* A read that failed arrives as null: the page asks again itself and says so, it is never an empty list. */
   return (
-    <RequestsView
-      workspaceId={workspaceId}
-      requests={result.status === 'ok' ? result.requests : []}
-      failed={result.status !== 'ok'}
-      serverNow={result.status === 'ok' ? result.now : 0}
+    <FoodLive
+      key={ws}
+      ws={ws}
+      raw={typeof raw === 'string' ? null : raw}
+      start={{ open: one('open'), mine, find, item: one('item') }}
     />
   );
 }

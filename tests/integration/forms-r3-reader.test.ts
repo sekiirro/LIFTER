@@ -20,9 +20,10 @@ function hasAuditBeforeAnswer(body: string) {
 describe('T004 single audited answer reader', () => {
   it('routes current, draft, and history through the single mode-aware reader', async () => {
     const [reader] = await db`
-      select p.prosrc as body, pg_catalog.pg_get_function_arguments(p.oid) as args
+      -- W1 / Safeguard 5 / T01 Item 6: public.read_form_answer delegates to app_private.read_form_answer_internal(..., false).
+      select p.prosrc as body, pg_catalog.pg_get_function_arguments(to_regprocedure('public.read_form_answer(uuid,uuid,text)')) as args
       from pg_catalog.pg_proc p
-      where p.oid=to_regprocedure('public.read_form_answer(uuid,uuid,text)')
+      where p.oid=to_regprocedure('app_private.read_form_answer_internal(uuid,uuid,text,boolean)')
     `;
 
     expect(reader).toBeDefined();
@@ -64,6 +65,8 @@ describe('T004 single audited answer reader', () => {
         and p.oid <> to_regprocedure('public.read_form_replies(uuid,uuid,uuid,integer,boolean)')
         -- The Nutrition Lab's client profile checks the plan editor's right and audits each read (nutrition-lab-integration.test.ts).
         and p.oid <> to_regprocedure('public.read_client_nutrition_profile(uuid,uuid)')
+        -- A coach's preview: at most three answers, recorded as viewed, the earlier ones too when a difference is sent (coach-today.test.ts).
+        and p.oid <> to_regprocedure('public.coach_checkin_preview(uuid,uuid)')
         and has_function_privilege('authenticated',p.oid,'execute')
     `;
 
@@ -171,8 +174,9 @@ describe('T004 single audited answer reader', () => {
         `;
         expect(JSON.stringify(auditDetails!.details)).not.toContain('female');
 
+        // W1 / Safeguard 5: mutate the underlying single audited reader implementation.
         const [readerDefinition] = await tx`
-          select pg_get_functiondef('public.read_form_answer(uuid,uuid,text)'::regprocedure) as definition
+          select pg_get_functiondef('app_private.read_form_answer_internal(uuid,uuid,text,boolean)'::regprocedure) as definition
         `;
         const auditLeakMutant = String(readerDefinition!.definition).replace(
           "jsonb_build_object('view', p_view, 'revision', viewed_revision)",

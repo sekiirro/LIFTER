@@ -82,21 +82,29 @@ describe('F22 first-plan delivery and activation (T007)', () => {
       publishRequest(nutrition),
     );
     expect(completing).toMatchObject({ status: 'ok' });
+    // U1 (owner decision): first workout & nutrition plans award +0.50 each in p7_earned_points
+    // directly to their delivering coach (0 rows in legacy productivity_units).
     expect(await counts(client)).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     const [activation] = await p.db`
-      select a.activation_source, u.recipient_trainer_user_id
+      select a.activation_source
       from public.subscription_activations a
-      join public.productivity_units u
-        on u.workspace_id=a.workspace_id and u.activation_id=a.id
       where a.workspace_id=${p.fixture.wsA.id} and a.subscription_id=${client.subscriptionId}`;
     expect(activation).toEqual({
       activation_source: 'plan_deliveries',
-      recipient_trainer_user_id: p.fixture.trainerA.userId,
     });
+    const earned = await p.db`
+      select staff_user_id, rule_version, points::text as points
+      from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.trainerA.userId}
+        and rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')
+      order by rule_version`;
+    expect(
+      earned.filter((r) => r.points === '0.50').length,
+    ).toBeGreaterThanOrEqual(2);
 
     // The next portal read reflects the F13 activation and lists both plans.
     const overview = await clientRead(p.db, client.authUserId, 'overview');
@@ -142,10 +150,11 @@ describe('F22 first-plan delivery and activation (T007)', () => {
       expect(['ok', 'unavailable']).toContain(result.status);
     const retried = await publishVia(p.fixture.trainerA.client, request);
     expect(retried).toEqual(ok[0]);
+    // U1: no legacy productivity_units row; exactly 2 deliveries and 1 activation.
     expect(await counts(client)).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
   });
 
@@ -170,10 +179,11 @@ describe('F22 first-plan delivery and activation (T007)', () => {
       status: 'ok',
       receipt: { revisionNumber: 2 },
     });
+    // U1: later revision adds no activation and no legacy productivity_units row.
     expect(await counts(client)).toEqual({
       deliveries: 3,
       activations: 1,
-      units: 1,
+      units: 0,
     });
   });
 
@@ -193,10 +203,12 @@ describe('F22 first-plan delivery and activation (T007)', () => {
       status: 'ok',
       activation_source: 'po_override',
     });
+    // R1 (owner reading): PO manual override activates with 0 legacy units and 0 points;
+    // later first-plan deliveries by a coach earn +0.50 each under U1.
     expect(await counts(client)).toEqual({
       deliveries: 0,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     // The portal reflects the override activation on the next read.
     const overview = await clientRead(p.db, client.authUserId, 'overview');
@@ -211,10 +223,11 @@ describe('F22 first-plan delivery and activation (T007)', () => {
         await publishVia(p.fixture.trainerA.client, publishRequest(plan)),
       ).toMatchObject({ status: 'ok' });
     }
+    // U1 + R1: deliveries after override write 0 legacy units (credit is in p7_earned_points).
     expect(await counts(client)).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
   });
 });

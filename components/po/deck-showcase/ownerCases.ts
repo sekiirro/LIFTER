@@ -18,6 +18,8 @@ export const OWNER_CASES = [
   'slow',
   'empty',
   'trap',
+  /* One gym with its own logo, one without: the mark beside the initials (T02-C-frame). */
+  'logo',
 ] as const;
 export type OwnerCase = (typeof OWNER_CASES)[number];
 
@@ -55,8 +57,20 @@ const TOWNS: readonly (readonly [string, string])[] = [
   ['Nile Strength Club Maadi', '#0071E3'],
 ];
 
+/** An invented gym logo, drawn here: no file, no real brand. */
+export const SAMPLE_LOGO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0B3D2E"/><path d="M14 40 L26 22 L34 34 L40 26 L50 40 Z" fill="#F5C542"/><circle cx="44" cy="18" r="5" fill="#F5C542"/></svg>',
+)}`;
+
 export function gymsFor(kind: OwnerCase): Gym[] {
   switch (kind) {
+    case 'logo':
+      return [
+        gym(NILE, 'Nile Strength Club', '#0B3D2E', 48, {
+          look: { color: '#0B3D2E', logo: SAMPLE_LOGO },
+        }),
+        helio('#E4572E'),
+      ];
     case 'twin':
     case 'slow':
       return [nile('#0071E3'), helio('#E4572E')];

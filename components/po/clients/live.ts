@@ -6,16 +6,18 @@ import {
   settle,
   type Asked,
   type Bi,
-  type Checkin,
   type Client,
+  type Checkin,
   type Life,
   type Metric,
+  type OwnerClient,
+  type OwnerTerm,
+  type OwnerTermPage,
   type Past,
   type Person,
   type Reading,
   type ReadingPage,
   type Term,
-  type TermPage,
 } from './model';
 
 export type Raw = Record<string, unknown>;
@@ -57,9 +59,13 @@ export function weeksFrom(v: unknown): Omit<Checkin, 'k'>[] {
         : null,
     why: str(w.why),
     open: w.open === true,
+    ...(w.idle === true ? { idle: true as const } : {}),
   }));
 }
-export function termFrom(t: Raw): Omit<Term, 'cells' | 'checkins'> {
+/** A subscription without what was agreed and paid: all that a reader who is told no money is sent. */
+export function plainTermFrom(
+  t: Raw,
+): Omit<Term, 'cells' | 'checkins' | 'minor' | 'cur' | 'payments'> {
   const p = rec(t.pack);
   return {
     id: must(str(t.id), 'term'),
@@ -79,19 +85,6 @@ export function termFrom(t: Raw): Omit<Term, 'cells' | 'checkins'> {
     start: day(t.start),
     end: day(t.end),
     contract: day(t.contract),
-    minor: must(num(t.price), 'price'),
-    cur: must(str(t.cur), 'cur'),
-    payments: list(t.payments).map((x) => ({
-      id: must(str(x.id), 'payment'),
-      due: day(x.due),
-      paid: day(x.paid),
-      booked: day(x.booked),
-      minor: must(num(x.minor), 'payment.minor'),
-      n: num(x.n) ?? 1,
-      of: num(x.of) ?? 1,
-      back: num(x.back) ?? 0,
-      ...(x.upgrade === true ? { upgrade: true } : {}),
-    })),
     freezes: list(t.freezes).map((f) => ({
       id: must(str(f.id), 'freeze'),
       on: must(day(f.on), 'freeze.on'),
@@ -102,6 +95,23 @@ export function termFrom(t: Raw): Omit<Term, 'cells' | 'checkins'> {
     })),
   };
 }
+/** The same with its money, which an owner's file never goes without. */
+export const termFrom = (t: Raw): Omit<OwnerTerm, 'cells' | 'checkins'> => ({
+  ...plainTermFrom(t),
+  minor: must(num(t.price), 'price'),
+  cur: must(str(t.cur), 'cur'),
+  payments: list(t.payments).map((x) => ({
+    id: must(str(x.id), 'payment'),
+    due: day(x.due),
+    paid: day(x.paid),
+    booked: day(x.booked),
+    minor: must(num(x.minor), 'payment.minor'),
+    n: num(x.n) ?? 1,
+    of: num(x.of) ?? 1,
+    back: num(x.back) ?? 0,
+    ...(x.upgrade === true ? { upgrade: true } : {}),
+  })),
+});
 const unitOf = (r: Raw): Bi => {
   const en = str(r.unit_en),
     ar = str(r.unit_ar);
@@ -122,17 +132,12 @@ const readingFrom = (r: Raw): Reading => ({
   })),
 });
 const whole = (v: unknown) => Math.max(0, Math.trunc(num(v) ?? 0));
-const pastFrom = (v: unknown, here: number): Past => {
+const pastFrom = (v: unknown, here: number): Omit<Past, 'money' | 'pays'> => {
   const p = rec(v);
   return {
     terms: whole(p.terms),
     count: num(p.count) ?? here,
     since: day(p.since),
-    money: list(p.money).map((m) => ({
-      cur: must(str(m.cur), 'past.cur'),
-      minor: must(num(m.minor), 'past.minor'),
-    })),
-    pays: whole(p.pays),
     reviews: whole(p.reviews),
     ice: (Array.isArray(p.ice) ? p.ice : []).flatMap((x: unknown) =>
       Array.isArray(x) && day(x[0]) && num(x[1])
@@ -151,18 +156,21 @@ const checked = <T>(what: string, f: () => T): T | null => {
     return null;
   }
 };
-export const termPageFrom = (raw: unknown): TermPage | null =>
+const pageOf = <T>(raw: unknown, termOf: (t: Raw) => T) =>
   checked('older subscriptions', () => {
     const p = rec(raw);
     return p.status === 'ok'
       ? {
-          terms: list(p.terms).map(termFrom),
+          terms: list(p.terms).map(termOf),
           weeks: weeksFrom(p.weeks),
           more: whole(p.more),
           at: str(p.at),
         }
       : null;
   });
+export const termPageFrom = (raw: unknown): OwnerTermPage | null =>
+  pageOf(raw, termFrom);
+export const plainTermPageFrom = (raw: unknown) => pageOf(raw, plainTermFrom);
 export const readingPageFrom = (raw: unknown): ReadingPage | null =>
   checked('older readings', () => {
     const p = rec(raw);
@@ -172,131 +180,164 @@ export const readingPageFrom = (raw: unknown): ReadingPage | null =>
       (points[must(str(r.type), 'reading.type')] ??= []).push(readingFrom(r));
     return { points, from: day(p.from) };
   });
-/** Everything that comes with the file itself. Goal, plans, notes and forms are read beside it and laid on top. */
-export function clientFrom(
-  raw: unknown,
-  me: string,
-  more: Pick<
-    Client,
-    | 'goal'
-    | 'near'
-    | 'notes'
-    | 'moreNotes'
-    | 'notesFailed'
-    | 'workout'
-    | 'nutrition'
-    | 'plansFailed'
-    | 'intake'
-    | 'events'
-    | 'sub'
-  >,
-): Client | null {
-  try {
-    const f = rec(raw),
-      c = rec(f.client);
-    if (f.status !== 'ok') return null;
-    const people: Record<string, Person> = {};
-    for (const [id, v] of Object.entries(rec(f.people))) {
-      const p = rec(v);
-      people[id] = {
-        id,
-        name: str(p.name) ?? '—',
-        role: str(p.role) ?? '',
-        look: parseLook(p.look),
-        here: p.here === true,
-      };
-    }
-    const readings = list(f.readings),
-      kinds = rec(f.kinds),
-      wanted = list(f.asked);
-    const types = [
-      ...new Set([
-        ...wanted.map((a) => must(str(a.type), 'asked')),
-        ...readings.map((r) => must(str(r.type), 'reading.type')),
-      ]),
-    ];
-    const said = named(types),
-      words = (t: string): Bi =>
-        said[t]!.name ??
-        bi(wanted.find((a) => a.type === t)?.label) ??
-        bi(rec(kinds[t]).label) ?? {
-          en: t,
-          ar: t,
-        };
-    const metrics: Metric[] = types.flatMap((t) => {
-      const mine = readings.filter((r) => r.type === t);
-      if (!mine.length) return [];
+/** Names and drawings. What each of them is here is an owner's to know (clientFrom). */
+export const peopleFrom = (v: unknown): Record<string, Person> =>
+  Object.fromEntries(
+    Object.entries(rec(v)).map(([id, raw]) => {
+      const p = rec(raw);
       return [
+        id,
         {
-          key: said[t]!.key,
-          hue: said[t]!.hue,
-          type: t,
-          name: words(t),
-          unit: unitOf(rec(kinds[t])),
-          points: mine.map(readingFrom),
+          id,
+          name: str(p.name) ?? '—',
+          look: parseLook(p.look),
+          here: p.here === true,
         },
       ];
-    });
-    const order = (k: string) =>
-      ['weight', 'waist', 'hips', 'chest', 'arm', 'thigh'].indexOf(k) + 1 || 99;
-    metrics.sort((a, b) => order(a.key) - order(b.key));
-    const asked: Asked[] = wanted.map((a) => {
-      const t = a.type as string;
-      return {
+    }),
+  );
+type More = Pick<
+  Client,
+  | 'goal'
+  | 'near'
+  | 'notes'
+  | 'moreNotes'
+  | 'notesFailed'
+  | 'workout'
+  | 'nutrition'
+  | 'plansFailed'
+  | 'intake'
+  | 'events'
+>;
+/** Everything that comes with the file itself and holds no money. Goal, plans, notes and forms are read beside it and laid on top. */
+function fileFrom<
+  T extends Omit<Term, 'cells' | 'checkins'>,
+  M extends More & Pick<Client, 'sub'>,
+>(raw: unknown, me: string, more: M, termOf: (t: Raw) => T) {
+  const f = rec(raw),
+    c = rec(f.client);
+  if (f.status !== 'ok') return null;
+  const people = peopleFrom(f.people);
+  const readings = list(f.readings),
+    kinds = rec(f.kinds),
+    wanted = list(f.asked);
+  const types = [
+    ...new Set([
+      ...wanted.map((a) => must(str(a.type), 'asked')),
+      ...readings.map((r) => must(str(r.type), 'reading.type')),
+    ]),
+  ];
+  const said = named(types),
+    words = (t: string): Bi =>
+      said[t]!.name ??
+      bi(wanted.find((a) => a.type === t)?.label) ??
+      bi(rec(kinds[t]).label) ?? {
+        en: t,
+        ar: t,
+      };
+  const metrics: Metric[] = types.flatMap((t) => {
+    const mine = readings.filter((r) => r.type === t);
+    if (!mine.length) return [];
+    return [
+      {
         key: said[t]!.key,
         hue: said[t]!.hue,
         type: t,
         name: words(t),
-        unit: unitOf(a),
-        min: num(a.min),
-        max: num(a.max),
-      };
-    });
-    const life = LIVES.includes(f.life as Life) ? (f.life as Life) : 'other',
-      refund = rec(f.refund);
-    return settle({
-      ...more,
-      id: must(str(c.id), 'id'),
-      ws: must(str(c.ws), 'ws'),
-      wsName: str(c.ws_name) ?? '',
-      name: must(str(c.name), 'name'),
-      username: str(c.username),
-      telegram: str(c.telegram)?.replace(/^@/, '') ?? null,
-      code: str(c.code) ?? '',
-      joined: must(day(c.joined), 'joined'),
-      now: Date.parse(must(str(f.now), 'now')),
-      today: must(day(f.today), 'today'),
-      life,
-      approved: c.approval === 'approved',
-      closed: c.closed === true,
-      me,
-      coach: str(f.coach),
-      people,
-      from: day(f.from),
-      terms: list(f.terms).map(termFrom),
-      past: pastFrom(f.past, list(f.terms).length),
-      weeks: weeksFrom(f.weeks),
-      metrics,
-      asked,
-      twins: list(f.twins).map((t) => ({
-        id: must(str(t.id), 'twin'),
-        ws: must(str(t.ws), 'twin.ws'),
-        wsName: str(t.ws_name) ?? '',
-        username: str(t.username),
-      })),
-      refund: day(refund.on)
-        ? {
-            on: day(refund.on)!,
-            minor: num(refund.minor) ?? 0,
-            cur: str(refund.cur) ?? '',
-          }
-        : null,
-    });
-  } catch (e) {
-    if (e instanceof Unreadable) {
-      console.error('client file unreadable:', e.message);
-      return null;
-    }
-    throw e;
-  }
+        unit: unitOf(rec(kinds[t])),
+        points: mine.map(readingFrom),
+      },
+    ];
+  });
+  const order = (k: string) =>
+    ['weight', 'waist', 'hips', 'chest', 'arm', 'thigh'].indexOf(k) + 1 || 99;
+  metrics.sort((a, b) => order(a.key) - order(b.key));
+  const asked: Asked[] = wanted.map((a) => {
+    const t = a.type as string;
+    return {
+      key: said[t]!.key,
+      hue: said[t]!.hue,
+      type: t,
+      name: words(t),
+      unit: unitOf(a),
+      min: num(a.min),
+      max: num(a.max),
+    };
+  });
+  const life = LIVES.includes(f.life as Life) ? (f.life as Life) : 'other',
+    refund = rec(f.refund);
+  return settle({
+    ...more,
+    id: must(str(c.id), 'id'),
+    ws: must(str(c.ws), 'ws'),
+    wsName: str(c.ws_name) ?? '',
+    name: must(str(c.name), 'name'),
+    username: str(c.username),
+    telegram: str(c.telegram)?.replace(/^@/, '') ?? null,
+    code: str(c.code) ?? '',
+    joined: must(day(c.joined), 'joined'),
+    now: Date.parse(must(str(f.now), 'now')),
+    today: must(day(f.today), 'today'),
+    life,
+    approved: c.approval === 'approved',
+    closed: c.closed === true,
+    me,
+    coach: str(f.coach),
+    people,
+    from: day(f.from),
+    terms: list(f.terms).map(termOf),
+    past: pastFrom(f.past, list(f.terms).length),
+    weeks: weeksFrom(f.weeks),
+    metrics,
+    asked,
+    twins: list(f.twins).map((t) => ({
+      id: must(str(t.id), 'twin'),
+      ws: must(str(t.ws), 'twin.ws'),
+      wsName: str(t.ws_name) ?? '',
+      username: str(t.username),
+    })),
+    refund: day(refund.on) ? { on: day(refund.on)! } : null,
+  });
 }
+/** The file of a reader who is told no money: it holds none, not even a zero. */
+export const plainClientFrom = <M extends More & Pick<Client, 'sub'>>(
+  raw: unknown,
+  me: string,
+  more: M,
+) => checked('client file', () => fileFrom(raw, me, more, plainTermFrom));
+/** An owner's file: the same with everything that was agreed, paid and given back, and what each colleague is here. */
+export const clientFrom = (
+  raw: unknown,
+  me: string,
+  more: More & Pick<OwnerClient, 'sub'>,
+): OwnerClient | null =>
+  checked('client file', () => {
+    const c = fileFrom(raw, me, more, termFrom);
+    if (!c) return null;
+    const f = rec(raw),
+      past = rec(f.past),
+      refund = rec(f.refund),
+      people = rec(f.people);
+    return {
+      ...c,
+      people: Object.fromEntries(
+        Object.entries(c.people).map(([id, p]) => [
+          id,
+          { ...p, role: str(rec(people[id]).role) ?? '' },
+        ]),
+      ),
+      past: {
+        ...c.past,
+        money: list(past.money).map((m) => ({
+          cur: must(str(m.cur), 'past.cur'),
+          minor: must(num(m.minor), 'past.minor'),
+        })),
+        pays: whole(past.pays),
+      },
+      refund: c.refund && {
+        ...c.refund,
+        minor: num(refund.minor) ?? 0,
+        cur: str(refund.cur) ?? '',
+      },
+    };
+  });

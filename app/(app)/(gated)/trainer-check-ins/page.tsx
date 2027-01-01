@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
-import { TrainerReview } from '../../../../components/tp/review/TrainerReview';
-import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
+import { CoachCheckins } from '../../../../components/tp/desk/CoachCheckins';
 import { requireCachedActor } from '../../../../lib/auth/actor';
 import WorkforceCheckinsPage from '../workforce/check-ins/page';
 
@@ -10,37 +8,20 @@ type Search = {
   to?: string | string[];
   trainer?: string | string[];
   open?: string | string[];
-  /** The coach's page: `mine=1`, and one check-in. */
+  /** The coach's page: `mine=1`, `q`, and one check-in (`assignment` in links and notices). */
   mine?: string | string[];
+  q?: string | string[];
   assignment?: string | string[];
 };
 
-/**
- * Trainers get the Trainer Portal check-in review (T9-1); every other role keeps the existing
- * workforce check-ins page unchanged (this file previously re-exported it).
- */
+/** Coaches get their own queue; every other role keeps the gym's check-ins page unchanged. */
 export default async function TrainerCheckinsRoute({
   searchParams,
 }: {
   searchParams: Promise<Search>;
 }) {
   const actor = await requireCachedActor();
-  if (actor.role === 'trainer') {
-    const query = await searchParams;
-    return (
-      <Suspense fallback={<TodaySkeleton />}>
-        <TrainerReview
-          actor={actor}
-          requestedWorkspace={
-            typeof query.workspace === 'string' ? query.workspace : undefined
-          }
-          mine={query.mine === '1'}
-          assignment={
-            typeof query.assignment === 'string' ? query.assignment : undefined
-          }
-        />
-      </Suspense>
-    );
-  }
+  if (actor.role === 'trainer')
+    return <CoachCheckins actor={actor} query={await searchParams} />;
   return <WorkforceCheckinsPage searchParams={searchParams} />;
 }

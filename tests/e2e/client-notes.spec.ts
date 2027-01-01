@@ -207,10 +207,10 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         new RegExp(`[?&]tab=notes(?:&|$)`),
       );
       await expect(
-        page.locator('#tp-content').getByTestId('client-notes'),
+        page.locator('#po-content').getByTestId('client-notes'),
       ).toBeVisible();
       await expect(
-        page.locator('#tp-content').getByText(messages['clientNotes.empty']),
+        page.locator('#po-content').getByText(messages['clientNotes.empty']),
       ).toBeVisible();
       await expect(
         page.getByRole('button', {
@@ -252,7 +252,7 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(
       await page
-        .locator('#tp-content')
+        .locator('#po-content')
         .getByTestId('client-notes')
         .evaluate(
           (element) =>
@@ -479,11 +479,11 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         'lang',
         variant.locale,
       );
-      if (variant.width < 1024)
-        await page
-          .getByRole('button', { name: messages['wo.navigation'] })
-          .click();
-      const profile = page.locator('[data-profile-trigger]');
+      // The coach wears the shared Deck (T02-C-frame): its account button sits in the bar, on phones too.
+      const profile = page
+        .getByRole('button', { name: messages['wo.profile'] })
+        .locator('visible=true')
+        .first();
       await expect(profile).toBeVisible();
       await profile.click();
       await expect(

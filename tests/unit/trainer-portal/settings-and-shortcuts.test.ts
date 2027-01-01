@@ -3,11 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { changeOwnPassword } from '../../../lib/auth/change-password';
-import {
-  GO_KEYS,
-  isTypingTarget,
-  shortcutGroups,
-} from '../../../lib/trainer-portal/shortcuts';
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -90,38 +85,5 @@ describe('changeOwnPassword (TP-PO-1 R6)', () => {
         form(good),
       ),
     ).toEqual({ status: 'unavailable' });
-  });
-});
-
-describe('trainer shortcuts (prompt2 §33)', () => {
-  it('has unique go-to letters that never include excluded destinations', () => {
-    const keys = GO_KEYS.map((entry) => entry.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    const targets = GO_KEYS.map((entry) => entry.to as string);
-    for (const banned of [
-      'payments',
-      'registrationLinks',
-      'approvals',
-      'payroll',
-    ])
-      expect(targets).not.toContain(banned);
-  });
-  it('lists search, help and every go-to in both languages', () => {
-    for (const locale of ['en', 'ar'] as const) {
-      const groups = shortcutGroups(locale, (to) => `L:${to}`, true);
-      expect(groups[0]!.rows[0]!.keys).toEqual(['⌘', 'K']);
-      expect(groups[1]!.rows).toHaveLength(GO_KEYS.length);
-      expect(groups[1]!.rows.every((row) => row.sequence)).toBe(true);
-    }
-    expect(shortcutGroups('en', String, false)[0]!.rows[0]!.keys[0]).toBe(
-      'Ctrl',
-    );
-  });
-  it('ignores letters typed into fields', () => {
-    const input = { closest: () => ({}), isContentEditable: false };
-    const body = { closest: () => null, isContentEditable: false };
-    expect(isTypingTarget(input as unknown as EventTarget)).toBe(true);
-    expect(isTypingTarget(body as unknown as EventTarget)).toBe(false);
-    expect(isTypingTarget(null)).toBe(false);
   });
 });

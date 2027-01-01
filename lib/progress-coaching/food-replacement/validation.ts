@@ -122,7 +122,7 @@ export type AlternativeQuantity = {
     { kind: 'basis'; value: 'g' | 'ml' } | { kind: 'serving'; unitKey: string };
 };
 
-function parseQuantity(input: unknown): AlternativeQuantity | null {
+export function parseQuantity(input: unknown): AlternativeQuantity | null {
   if (!isRecord(input) || !hasOnly(input, ['value', 'unit'])) return null;
   const { value, unit } = input;
   if (
@@ -220,8 +220,10 @@ export type FoodReplacementRequest = {
   itemId: string;
   requestText: string;
   status: RequestStatus;
-  /** True once an F19 draft carries the approved alternative; it still needs a manual publish. */
+  /** True once an F19 draft carries the coach's answer (either kind); it still needs a manual publish. */
   draftPrepared: boolean;
+  /** How it was prepared. Says no more than that it was. */
+  preparedKind?: 'alternative' | 'main' | null;
   createdAt: string;
   resolvedAt: string | null;
 };
@@ -250,7 +252,15 @@ export function parseRequestRow(row: unknown): FoodReplacementRequest | null {
     itemId: row.item_id,
     requestText: row.request_text,
     status: status as RequestStatus,
-    draftPrepared: typeof row.prepared_alternative_id === 'string',
+    draftPrepared:
+      typeof row.prepared_alternative_id === 'string' ||
+      row.prepared_kind === 'main',
+    preparedKind:
+      row.prepared_kind === 'main'
+        ? 'main'
+        : typeof row.prepared_alternative_id === 'string'
+          ? 'alternative'
+          : null,
     createdAt: row.created_at,
     resolvedAt: row.resolved_at as string | null,
   };

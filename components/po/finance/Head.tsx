@@ -87,7 +87,11 @@ export function useTodo(): Todo[] {
       rows = now.salaries.rows,
       ready = rows.filter(
         (r) =>
-          r.net !== null && !r.pay.paid && !r.part?.open.length && !r.pay.clash,
+          r.net !== null &&
+          !r.pay.paid &&
+          !r.part?.open.length &&
+          !r.pay.clash &&
+          !r.pay.running,
       ),
       none = rows.filter((r) => r.net === null),
       out: Todo[] = [];
@@ -117,12 +121,13 @@ export function useTodo(): Todo[] {
           ...(oldestLate ? { open: oldestLate } : {}),
         }),
       });
-    for (const w of c.ws)
-      out.push({
-        id: `close${w}`,
-        text: put(x.sClose, { m: mName(c.month), w: wsOf(w).name }),
-        go: to('salaries', { close: w }),
-      });
+    for (const g of c.groups)
+      for (const w of g.ws)
+        out.push({
+          id: `close${w}${g.month}`,
+          text: `${put(x.sClose, { m: mName(g.month), w: wsOf(w).name })}${c.groups.length > 1 ? ` · ${x.who[g.who]}` : ''}`,
+          go: to('salaries', { close: w }),
+        });
     if (none.length)
       out.push({
         id: 'none',
@@ -328,10 +333,12 @@ export function Head({ search }: { search?: ReactNode }) {
   const cur = book.staff.some((s) => s.cur === 'EGP' && s.ws.length)
       ? 'EGP'
       : 'USD',
-    worth = priceIn(
-      book.prices,
-      book.staff.find((s) => s.cur === cur && s.ws.length)?.id ?? '',
-      pointsMonthOf(THIS_MONTH),
+    first = book.staff.find((s) => s.cur === cur && s.ws.length),
+    worthMonth = pointsMonthOf(THIS_MONTH, first),
+    worth = priceIn(book.prices, first?.id ?? '', worthMonth),
+    /* Named once coaches and sales no longer share a points month. */
+    namesMonth = book.staff.some(
+      (s) => s.pay[THIS_MONTH]?.pointsMonth === THIS_MONTH,
     );
   const last = month === THIS_MONTH,
     id = place ?? 'money';
@@ -414,6 +421,9 @@ export function Head({ search }: { search?: ReactNode }) {
                     <>
                       <span className="sx-long">
                         {put(x.worth, { a: a(worth.minor, worth.cur) })}
+                        {namesMonth
+                          ? ` · ${put(x.worthFromM, { m: mName(worthMonth) })}`
+                          : null}
                       </span>
                       <span className="sx-brief">
                         {put(x.worthShort, { a: a(worth.minor, worth.cur) })}

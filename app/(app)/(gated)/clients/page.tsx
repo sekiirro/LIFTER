@@ -1,26 +1,15 @@
-import { PageHeader } from '../../../../components/ds/PageHeader';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Users } from 'lucide-react';
 import {
   GymListPage,
   ListPage,
 } from '../../../../components/po/clients/ListPage';
-import { ClientsTable } from '../../../../components/clients-table/ClientsTable';
-import { ClientsEmptyState } from '../../../../components/clients-table/ClientsEmptyState';
-import { ClientsLoadError } from '../../../../components/clients-table/ClientsLoadError';
-import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
-import { parseSortParams } from '../../../../lib/client-directory/table-model';
-import type { DirectoryFilters } from '../../../../lib/client-directory/directory-v2';
-import { clientsTableCopy } from '../../../../lib/client-directory/table-copy';
+import { CoachListPage } from '../../../../components/tp/clients/CoachListPage';
 import { requireActor } from '../../../../lib/auth/actor';
 import { authorize } from '../../../../lib/auth/authorize';
 import { roleHasCapability } from '../../../../lib/auth/capabilities';
 import { canReadDirectory } from '../../../../lib/client-directory/query';
-import { loadClientDirectoryV2 } from '../../../../lib/client-directory/service';
-import { getClientTablePreferences } from '../../../../lib/client-directory/preferences';
-import { loadClientFilterOptions } from '../../../../lib/client-directory/filter-options';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import { ensureRequestedWorkspace } from '../../../../lib/workspaces/switcher';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
@@ -33,7 +22,7 @@ type SearchValue = string | string[] | undefined;
 
 /**
  * Clients. Both owners open the owners' list (ListPage: every gym for the Platform Owner, their own gym for a Workspace Owner).
- * A trainer keeps the plain table over the v2 projection (TP-PO-1 R1), which never names other trainers.
+ * A coach opens the same list on T02-B's reads (CoachListPage), which never name another coach.
  */
 export default async function ClientDirectoryPage({
   searchParams,
@@ -115,84 +104,14 @@ export default async function ClientDirectoryPage({
       />
     );
 
-  // The trainer's table: all workspace clients (Decision A), a My clients scope and marker, no other trainers' identities, no
-  // add, import or reassign.
-  const viewer = { role: 'trainer' as const, userId: actor.userId };
-  const sort = parseSortParams(params);
-  // ERR-02: a failed load is its own state (not empty, not 404) and its Retry re-runs the server load.
-  const failed = () => (
-    <main className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14">
-      <PageHeader icon={<Users />} title={clientsTableCopy(locale).title} />
-      <ClientsLoadError locale={locale} />
-    </main>
-  );
-  const load = (filters: DirectoryFilters) =>
-    loadClientDirectoryV2(client, actor, {
-      workspaceId,
-      searchTokens: [],
-      filters,
-      sort,
-      page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
-    });
-  // Trainers open on "My clients"; with nothing assigned (or ?scope=all) they open on the whole workspace.
-  let initialMine = params.scope !== 'all';
-  let loaded = await load(initialMine ? { trainerIds: [viewer.userId] } : {});
-  if (
-    initialMine &&
-    params.scope === undefined &&
-    loaded.status === 'ok' &&
-    loaded.rows.length === 0
-  ) {
-    initialMine = false;
-    loaded = await load({});
-  }
-  if (loaded.status === 'not_permitted' || loaded.status === 'invalid_input')
-    notFound();
-  if (loaded.status !== 'ok') return failed();
-  // Per-user column layout and Package facets are loaded with the page so the first paint is final.
-  const [prefs, facets] = await Promise.all([
-    getClientTablePreferences({ workspaceId, tableKey: 'clients' }),
-    loadClientFilterOptions({ workspaceId }),
-  ]);
+  if (actor.role !== 'trainer') notFound();
+  /* A coach: the same list behind T02-B's door, on everybody in the gym (decision 20). */
   return (
-    <main
-      className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14"
-      data-tour="wo-clients-title"
-    >
-      <PageHeader
-        icon={<Users />}
-        title={clientsTableCopy(locale).title}
-        subtitle={
-          <bdi>
-            {workspaces.find((workspace) => workspace.id === workspaceId)?.name}
-          </bdi>
-        }
-      />
-      {loaded.rows.length === 0 && !initialMine ? (
-        // C10: an empty directory keeps the table shape.
-        <ClientsEmptyState
-          locale={locale}
-          workspaceId={workspaceId}
-          canAdd={false}
-        />
-      ) : (
-        <ClientsTable
-          key={workspaceId}
-          viewer={viewer}
-          initialMine={initialMine}
-          rows={loaded.rows}
-          nextCursor={loaded.nextCursor}
-          locale={locale}
-          workspaceId={workspaceId}
-          sort={sort}
-          initialPreferences={prefs.status === 'ok' ? prefs.preferences : null}
-          filterOptions={
-            facets.status === 'ok'
-              ? { packages: facets.packages, trainers: [] }
-              : null
-          }
-        />
-      )}
-    </main>
+    <CoachListPage
+      session={client}
+      me={actor.userId}
+      query={params}
+      ws={workspaces.find((w) => w.id === workspaceId)!}
+    />
   );
 }

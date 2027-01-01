@@ -1,0 +1,178 @@
+/* Small pieces the coach's pages share (Trainer Portal). The frame is The Deck; nothing here styles it. Moved from
+   the retired TrainerShell's tp-shell.css, rules unchanged (T02-C-frame, 2026-12-31). */
+
+.tp-tab-dot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: calc(50% + 8px);
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-red);
+  box-shadow: 0 0 0 1.5px var(--bg-grouped-secondary);
+}
+[dir='rtl'] .tp-tab-dot {
+  inset-inline-start: auto;
+  inset-inline-end: calc(50% + 8px);
+}
+
+/* Shared small pieces */
+.tp-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-capsule);
+  /* --tint-fill is a solid fill in this DS; pills need a soft tint. */
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint-text);
+  font-size: var(--type-caption-1-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--control-sm);
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--tint-text);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.tp-btn-secondary:hover {
+  background: var(--fill-2);
+}
+.tp-skel {
+  background: var(--fill-4);
+  animation: tp-pulse var(--duration-skeleton, 1.4s) ease-in-out infinite;
+}
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-skel {
+    animation: none;
+  }
+}
+
+/* Showcase-only banner: makes synthetic data unmistakable. */
+.tp-preview-banner {
+  position: fixed;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  z-index: 60;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--sys-yellow);
+  color: #000;
+  font-size: var(--type-caption-1-size);
+  font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .tp-preview-banner {
+    inset-block-end: calc(78px + env(safe-area-inset-bottom));
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* Status dot label (shared by Clients + Subscription). */
+.tp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-subheadline-size);
+  white-space: nowrap;
+}
+.tp-status::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-gray);
+}
+.tp-status[data-tone='green']::before {
+  background: var(--sys-green);
+}
+.tp-status[data-tone='red']::before {
+  background: var(--sys-red);
+}
+.tp-status[data-tone='blue']::before {
+  background: var(--sys-blue);
+}
+.tp-status[data-tone='orange']::before {
+  background: var(--sys-orange);
+}
+
+/* Shared page title + muted text (moved from clients.css for every TP page). */
+.tp-page-title {
+  margin: 0;
+  font-size: var(--type-large-title-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.tp-muted {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+}
+
+/* Route loading skeleton (TpPageSkeleton) */
+.tp-skel-page {
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: var(--tp-page-max, 1760px);
+  margin-inline: auto;
+  padding: 16px var(--tp-page-pad-inline, 20px) 32px;
+}
+.tp-skel {
+  border-radius: 10px;
+  background: var(--fill-4);
+  animation: tp-skel-pulse 1.4s ease-in-out infinite;
+}
+.tp-skel-title {
+  inline-size: 220px;
+  block-size: 32px;
+}
+.tp-skel-line {
+  inline-size: min(420px, 80%);
+  block-size: 14px;
+}
+.tp-skel-rows {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+.tp-skel-row {
+  block-size: 64px;
+  border-radius: 12px;
+}
+@keyframes tp-skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 720px) {
+  .tp-skel-page {
+    padding: 20px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-skel {
+    animation: none;
+  }
+}
+
+/* Trainer Settings grouped list rows (inset separators, iOS grouped list) */
+.tp-set-row + .tp-set-row {
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}

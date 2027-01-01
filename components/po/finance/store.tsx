@@ -24,6 +24,7 @@ import {
   monthOf,
   read,
   shareOf,
+  pointsMonthOf,
   shiftMonth,
   type Book,
   type Client,
@@ -68,6 +69,8 @@ const WALK = 760;
 
 export type Fin = {
   TODAY: string;
+  /** Today is the last day of this month. */
+  lastDay: boolean;
   THIS_MONTH: string;
   /** Nothing happened before it. */ FIRST_MONTH: string;
   /** What this browser remembers is kept under this name. */ memory: string;
@@ -912,10 +915,13 @@ export function FinanceStore({
             ]),
           ),
           staff: b.staff.map((s) => {
-            const at = shiftMonth(m, 1),
-              p = s.pay[at];
+            /* The salary these points are in: that month's for a coach, the next for sales. */
+            const at = [m, shiftMonth(m, 1)].find(
+                (x) => pointsMonthOf(x, s) === m,
+              ),
+              p = at ? s.pay[at] : undefined;
             return p && !p.paid
-              ? { ...s, pay: { ...s.pay, [at]: { ...p, total: undefined } } }
+              ? { ...s, pay: { ...s.pay, [at!]: { ...p, total: undefined } } }
               : s;
           }),
         }),
@@ -1080,6 +1086,7 @@ export function FinanceStore({
   const value: Fin = {
     TODAY,
     THIS_MONTH,
+    lastDay: new Date(Date.parse(TODAY) + 86_400_000).getUTCDate() === 1,
     FIRST_MONTH,
     memory,
     base,

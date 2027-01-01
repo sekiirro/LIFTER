@@ -11,7 +11,7 @@ import {
 } from './validation';
 
 const COLUMNS =
-  'id, client_id, plan_id, plan_version_id, item_id, request_text, status, prepared_alternative_id, created_at, resolved_at';
+  'id, client_id, plan_id, plan_version_id, item_id, request_text, status, prepared_alternative_id, prepared_kind, created_at, resolved_at';
 
 export type RequestListResult =
   | { status: 'ok'; requests: FoodReplacementRequest[] }

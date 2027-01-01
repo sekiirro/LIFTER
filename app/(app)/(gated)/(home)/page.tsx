@@ -10,17 +10,14 @@ import { getMessages } from '../../../../lib/i18n/index';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { SalesHomeView } from '../../../../components/sales/SalesHomeView';
 import { TrainerToday } from '../../../../components/tp/today/TrainerToday';
-import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
+import { TodayWaiting } from '../../../../components/tp/today/TodayWaiting';
 import { Dashboard } from '../../../../components/po/overview/dashboard/Dashboard';
 import { DashboardWaiting } from '../../../../components/po/overview/dashboard/DashboardView';
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams?: Promise<{
-    workspace?: string | string[];
-    period?: string | string[];
-  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
   const actor = await requireActor();
   // P7-2 (D-TODAY-1): clients land on their own Today page.
@@ -63,23 +60,13 @@ export default async function HomePage({
         <OwnerDay actor={actor} query={(await searchParams) ?? {}} />
       </Suspense>
     );
-  // Trainer Portal Today (T4-1). Registration links are not offered to trainers (Decision B).
-  if (actor.role === 'trainer') {
-    const requested = (await searchParams)?.workspace;
+  // The coach's Today. Registration links are not offered to trainers (Decision B).
+  if (actor.role === 'trainer')
     return (
-      <>
-        {staffFormsShortcut}
-        <Suspense fallback={<TodaySkeleton />}>
-          <TrainerToday
-            actor={actor}
-            requestedWorkspace={
-              typeof requested === 'string' ? requested : undefined
-            }
-          />
-        </Suspense>
-      </>
+      <Suspense fallback={<TodayWaiting />}>
+        <TrainerToday actor={actor} query={(await searchParams) ?? {}} />
+      </Suspense>
     );
-  }
   return (
     <>
       {staffFormsShortcut}

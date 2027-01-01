@@ -16,7 +16,7 @@ import {
   type Client,
   type Term,
 } from './model';
-import { Disc, stateOf } from './Disc';
+import { Disc, stateOf, type DiscState } from './Disc';
 import { useSay } from './kit';
 import { curve, day, DAY, isImeKey, Roll, round, runs, useWide } from './vis';
 
@@ -122,7 +122,7 @@ export function Horizon({
     ? (cells.find((k) => d >= k.from && d <= k.to && k.type === 'ice') ??
       cells.find((k) => d >= k.from && d <= k.to))
     : null;
-  const coins = term.payments.filter((p) => p.paid ?? p.due),
+  const coins = (term.payments ?? []).filter((p) => p.paid ?? p.due),
     dayOfPay = (p: (typeof coins)[number]) => {
       const q = (p.paid ?? p.due)!;
       return q < start ? start : q;
@@ -159,6 +159,10 @@ export function Horizon({
               'Check-in waiting for a review',
               'المتابعة مستنية مراجعة',
             ),
+            sent: t(
+              'Check-in sent, nothing to review',
+              'المتابعة اتبعتت، ومفيش مراجعة مطلوبة',
+            ),
             late: t('Review is late', 'المراجعة متأخرة'),
             missed: t('Asked, never sent', 'اتطلبت وما اتبعتتش'),
             now: cell.x
@@ -167,7 +171,7 @@ export function Horizon({
             unasked: t('No check-in was asked', 'مفيش متابعة اتطلبت'),
             ahead: t('Still ahead', 'لسه جاي'),
           } as const
-        )[cell.state];
+        )[stateOf(cell) as Exclude<DiscState, 'ice'>];
   const wk = cell?.type === 'week' ? cell.k : null,
     weeks = cells.filter((k) => k.type === 'week').length;
   const flip = px !== null && px > W - 232;
@@ -353,10 +357,10 @@ export function Horizon({
               data-late={late || undefined}
               data-side={a < 70 ? 'start' : a > W - 90 ? 'end' : undefined}
               style={{ left: a, top: G + (small ? 18 : 20) }}
-              title={money(p.minor, term.cur)}
+              title={money(p.minor, term.cur!)}
             >
               <Coins size={13} aria-hidden />
-              <bdi>{money(p.minor, term.cur)}</bdi>
+              <bdi>{money(p.minor, term.cur!)}</bdi>
               <span className="sr-only">
                 {p.paid ? t('paid', 'مدفوعة') : t('not paid', 'مش مدفوعة')}{' '}
                 {i + 1}
@@ -534,7 +538,7 @@ export function Horizon({
           {paid && (
             <span>
               <Coins size={14} aria-hidden />
-              {money(paid.minor, term.cur)}{' '}
+              {money(paid.minor, term.cur!)}{' '}
               {paid.paid ? t('paid', 'اتدفعت') : t('due', 'مستحقة')}
             </span>
           )}

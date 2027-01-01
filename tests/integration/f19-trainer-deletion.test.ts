@@ -225,13 +225,14 @@ describe('F19 T031 trainer deletion retention integration', () => {
       seeded.subscription,
       trainer.userId,
     );
+    // U1: first plans write +0.50 rows in p7_earned_points (0 legacy productivity_units).
     expect(before).toMatchObject({
       roots: 2,
       drafts: 2,
       revisions: 2,
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     expect(before.plan_audits).toBeGreaterThanOrEqual(4);
     expect(before.plan_ops).toBeGreaterThanOrEqual(3);
@@ -329,7 +330,8 @@ describe('F19 T031 trainer deletion retention integration', () => {
         (select bool_and(authored_by = ${trainer.userId}) from public.plan_revisions where plan_id in (${workoutDraft}, ${nutritionDraft})) as revisions_author_intact,
         (select bool_and(action_codes @> array['publish']::text[]) from public.plan_revision_contributors where plan_id in (${workoutDraft}, ${nutritionDraft}) and user_id = ${trainer.userId}) as contributor_actions_intact,
         (select bool_and(delivered_by = ${trainer.userId}) from public.plan_deliveries where plan_id in (${workoutDraft}, ${nutritionDraft})) as deliveries_author_intact,
-        (select recipient_trainer_user_id = ${trainer.userId} from public.productivity_units where workspace_id = ${context.wsA.id} and client_id = ${seeded.client}) as unit_recipient_intact,
+        -- U1: half-point credits live in p7_earned_points (0 legacy productivity_units).
+        (select bool_and(staff_user_id = ${trainer.userId}) from public.p7_earned_points where workspace_id = ${context.wsA.id} and staff_user_id = ${trainer.userId}) as unit_recipient_intact,
         (select bool_and(actor_user_id = ${trainer.userId}) from public.plan_audit_events where plan_id in (${workoutDraft}, ${nutritionDraft})) as audit_actor_intact
     `;
     expect(retained).toEqual({

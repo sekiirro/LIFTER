@@ -22,12 +22,17 @@ import { motion, MotionConfig } from 'motion/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { DropdownMenu } from 'radix-ui';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { clientsTableCopy } from '../../../lib/client-directory/table-copy';
-import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { coachOf, isOwed, type Client, type Life } from './model';
 import { Act, Ask, useFile, useSay, type File, type Say } from './kit';
-import type { Done } from './port';
+import type { Place, Done } from './port';
 import { aimed, coached } from './proof';
 import { stepsOf, type Step, type Tab } from './steps';
 import { Checkins } from './Checkins';
@@ -110,7 +115,7 @@ export const sectionNames = (
   workout: t('Workout Lab', 'معمل التمرين'),
 });
 /** Where this client was opened from, when that was not the clients list. */
-export type From = 'priority' | null;
+export type From = 'priority' | 'today' | null;
 /** The address of a section of one client. Where they were opened from goes along. */
 export const fileHref = (
   id: string,
@@ -126,17 +131,39 @@ export const fileHref = (
   if (from) p.set('from', from);
   return `/clients/${id}?${p}`;
 };
+/** The list somebody went through only the ticked clients of: the way back is to all of it. */
+const everybody = (list: string) => list.replace('&picked=1', '');
 /** The way back, and how it is called. Priorities finds the person and the place again by itself. */
 export const wayBack = (list: string, ws: string, id: string, from: From) =>
+  from
+    ? `/${from === 'priority' ? 'priority' : ''}?${new URLSearchParams({ workspace: ws, at: 'back' })}`
+    : backToList(everybody(list), ws, id);
+export const fromName = (from: From, t: Say['t']) =>
   from === 'priority'
-    ? `/priority?${new URLSearchParams({ workspace: ws, at: 'back' })}`
-    : backToList(list, ws, id);
+    ? t('Priorities', 'الأولويات')
+    : from === 'today'
+      ? t('Today', 'النهارده')
+      : null;
+/** "4 of 24", and among ticked clients that it is only them. */
+export const placeWords = (
+  p: Pick<Place, 'position' | 'total' | 'chosen'>,
+  { t, n }: Pick<Say, 't' | 'n'>,
+) =>
+  p.chosen
+    ? t(
+        `${n(p.position!)} of ${n(p.total)} selected`,
+        `${n(p.position!)} من ${n(p.total)} مختارين`,
+      )
+    : t(
+        `${n(p.position!)} of ${n(p.total)}`,
+        `${n(p.position!)} من ${n(p.total)}`,
+      );
 export const listHref = (list: string, ws: string) =>
-  `/clients?${list || new URLSearchParams({ workspace: ws })}`;
+  `/clients?${everybody(list) || new URLSearchParams({ workspace: ws })}`;
 /** A list that was searched or filtered: what it holds is a result, not everybody. */
 export const isNarrow = (list: string) =>
   [...new URLSearchParams(list).keys()].some(
-    (k) => !['workspace', 'sort', 'dir', 'page'].includes(k),
+    (k) => !['workspace', 'sort', 'dir', 'page', 'picked'].includes(k),
   );
 
 export function Record({
@@ -145,12 +172,14 @@ export function Record({
   list,
   from,
   place,
+  contact,
 }: {
   c: Client;
   tab: Tab;
   list: string;
   from: From;
-  place: PlaceInList | null;
+  place: Place | null;
+  contact?: ReactNode;
 }) {
   const { drafts, act: change, port, told, tell, doubt } = useFile(),
     say = useSay(),
@@ -259,7 +288,10 @@ export function Record({
     return () => o.disconnect();
   }, []);
   /* While a press is unknown the page may not say that nothing was recorded, nor offer it again. */
-  const steps = stepsOf(c, say, { coach: !!port.coach }).map((s) =>
+  const steps = stepsOf(c, say, {
+    coach: !!port.coach,
+    approve: port.approves,
+  }).map((s) =>
     doubt && s.act?.ask === 'renew'
       ? {
           ...s,
@@ -356,12 +388,14 @@ export function Record({
       className="cx-walk"
       role="group"
       aria-label={
-        narrowed
-          ? t('Clients in your results', 'العملاء اللي في النتيجة')
-          : t('Clients in this list', 'العملاء اللي في القايمة')
+        place?.chosen
+          ? t('Selected clients', 'العملاء المختارين')
+          : narrowed
+            ? t('Clients in your results', 'العملاء اللي في النتيجة')
+            : t('Clients in this list', 'العملاء اللي في القايمة')
       }
     >
-      <small>{t(`${n(at)} of ${n(total)}`, `${n(at)} من ${n(total)}`)}</small>
+      <small>{placeWords(place!, say)}</small>
       {[prev, next].map((x, i) => {
         const I = i ? Fwd : Back;
         return x ? (
@@ -393,8 +427,8 @@ export function Record({
       }}
     >
       <Back size={18} aria-hidden />
-      {from === 'priority'
-        ? t('Priorities', 'الأولويات')
+      {from
+        ? fromName(from, t)
         : narrowed && total
           ? t(
               `${n(total)} ${total === 1 ? 'result' : 'results'}`,
@@ -486,6 +520,7 @@ export function Record({
                 </button>
               )}
             </p>
+            {contact}
             {twin && (
               <p className="cx-twin" data-twin>
                 <UsersRound size={15} aria-hidden />

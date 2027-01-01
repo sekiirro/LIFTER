@@ -198,6 +198,22 @@ html:has(main.ps) {
 .ps[data-first='look'] .ps-you > .ps-day {
   grid-area: 2 / 1 / span 2;
 }
+/* Only what is yours (a coach's Settings): one part, the width of the page, laid out as the owner's own part. */
+.ps[data-alone] .ps-both {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ps[data-alone] .ps-you {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5.4fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 24px 48px;
+  align-items: start;
+}
+.ps[data-alone] .ps-you > header {
+  grid-column: 1 / -1;
+}
+.ps[data-alone] .ps-you > .ps-day {
+  grid-area: 2 / 1 / span 2;
+}
 .ps-studio {
   max-inline-size: none;
   padding: 0;
@@ -1411,5 +1427,13 @@ html:has(main.ps) {
   .ps-row,
   .ps-peek > div {
     padding-inline: 16px;
+  }
+}
+@media (max-width: 1279px) {
+  .ps[data-alone] .ps-you {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ps[data-alone] .ps-you > * {
+    grid-area: auto;
   }
 }

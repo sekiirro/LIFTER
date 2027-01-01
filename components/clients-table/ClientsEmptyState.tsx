@@ -24,10 +24,13 @@ export function ClientsEmptyState({
   locale,
   workspaceId,
   canAdd,
+  body,
 }: {
   locale: Locale;
   workspaceId: string;
   canAdd: boolean;
+  /** What to say to somebody who cannot add clients. */
+  body?: string;
 }) {
   const copy = clientsActionsCopy(locale);
   const tableCopy = clientsTableCopy(locale);
@@ -85,7 +88,7 @@ export function ClientsEmptyState({
             <FileText />
           </span>
           <h2 className="ct-empty-title">{copy.empty.title}</h2>
-          <p className="ct-empty-body">{copy.empty.description}</p>
+          <p className="ct-empty-body">{body ?? copy.empty.description}</p>
           {canAdd ? (
             <div className="ct-empty-actions">
               {adding ? (

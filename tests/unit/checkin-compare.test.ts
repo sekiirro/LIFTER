@@ -147,3 +147,29 @@ describe('check-in comparison', () => {
     expect(formatCheckinAnswer(qs[3], 'meal-2')).toBe('بعد الوجبة 2');
   });
 });
+
+describe('choices stored as { id, label }', () => {
+  it('shows the words, not the id, and lets choices and optionLabels win', () => {
+    const [q, old] = readCheckinQuestions(
+      {
+        questions: [
+          {
+            id: 'a',
+            type: 'singleChoice',
+            options: [{ id: 'b', label: { en: 'Better', ar: 'أحسن' } }, null],
+          },
+          {
+            id: 'c',
+            type: 'singleChoice',
+            choices: ['b'],
+            optionLabels: ['Kept'],
+            options: [{ id: 'b', label: 'Other' }],
+          },
+        ],
+      },
+      'ar',
+    );
+    expect(formatCheckinAnswer(q, 'b')).toBe('أحسن');
+    expect(old!.choices).toEqual({ b: 'Kept' });
+  });
+});

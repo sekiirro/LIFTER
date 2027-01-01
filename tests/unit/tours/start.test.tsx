@@ -83,7 +83,7 @@ describe('New tour', () => {
     expect(document.activeElement).toBe(field);
     expect(who()).toBe('Trainers');
     expect(lit()).toBe('Today');
-    expect(screen.getAllByRole('option')).toHaveLength(6);
+    expect(screen.getAllByRole('option')).toHaveLength(5);
   });
 
   it('opens on the page that was looked at last, or on the people the list was about', () => {
@@ -97,16 +97,16 @@ describe('New tour', () => {
   it('is walked with the arrows and entered with Enter', () => {
     const { field, lit, who, onChoose } = open();
     fireEvent.keyDown(field, { key: 'ArrowDown' });
-    expect(lit()).toBe('Priorities');
+    expect(lit()).toBe('Check-ins');
     fireEvent.keyDown(field, { key: 'ArrowRight' });
     expect([who(), lit()]).toEqual(['Workspace owners', 'Home']);
     fireEvent.keyDown(field, { key: 'ArrowLeft' });
     // Each kind of people keeps its place.
-    expect([who(), lit()]).toEqual(['Trainers', 'Priorities']);
+    expect([who(), lit()]).toEqual(['Trainers', 'Check-ins']);
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(onChoose).toHaveBeenCalledTimes(1);
     expect(onChoose.mock.calls[0]![0]).toMatchObject({
-      page: { portal: 'trainer', path: '/priority' },
+      page: { portal: 'trainer', path: '/trainer-check-ins' },
       anchor: null,
     });
   });
@@ -123,15 +123,15 @@ describe('New tour', () => {
       });
     // Down the list: every word answers at once.
     move(1, 900, 300);
-    expect(lit()).toBe('Priorities');
+    expect(lit()).toBe('Check-ins');
     act(() => void vi.advanceTimersByTime(300));
     // Across to the page, over the words below, from where it stood still.
     move(2, 840, 340);
     move(3, 780, 380);
-    expect(lit()).toBe('Priorities');
+    expect(lit()).toBe('Check-ins');
     // It stopped there after all.
     act(() => void vi.advanceTimersByTime(300));
-    expect(lit()).toBe('Food requests');
+    expect(lit()).toBe('Clients');
     vi.useRealTimers();
   });
 

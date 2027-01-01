@@ -75,7 +75,8 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
       where workspace_id=${context.wsA.id} and source_key=${sourceKey}`).rejects.toThrow(
       'p7_ledger_immutable',
     );
-    await expect(db`truncate public.p7_earned_points`).rejects.toThrow(
+    // 20270331000100: checkin_coverage_claims.earned_point_id FK also blocks plain TRUNCATE; CASCADE hits p7_ledger_immutable.
+    await expect(db`truncate public.p7_earned_points cascade`).rejects.toThrow(
       'p7_ledger_immutable',
     );
     const [row] = await db`
@@ -248,7 +249,7 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
 
   it('routes a late F19 activation out of a finalized month and keeps its snapshot unchanged', async () => {
     const context = await clientContext();
-    const seeded = await db.begin((tx) => graph(tx, context));
+    await db.begin((tx) => graph(tx, context));
     const [periods] = await db`
       select (date_trunc('month', statement_timestamp() at time zone 'Africa/Cairo')::date
         - interval '1 month')::date::text as closed_month,
@@ -265,20 +266,17 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
       select totals from public.p7_month_snapshots
       where workspace_id=${context.wsA.id} and effective_month=${closedMonth}`;
 
-    const activationId = randomUUID();
+    // U1 + R1: first-plan earned points (+0.50) are routed directly through p7_route_closed_period
+    // (legacy productivity_units no longer triggers p7_earn_f19_activation).
     const unitId = randomUUID();
     await db.begin(async (tx) => {
-      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: context.po.userId, role: 'authenticated' })},true)`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: context.trainerA.userId, role: 'authenticated' })},true)`;
       await tx`
-        insert into public.subscription_activations(id,workspace_id,subscription_id,activated_at,
-          delivery_event_id,activation_source)
-        values(${activationId},${context.wsA.id},${seeded.subscription},
-          (${closedMonth}::date + 10) at time zone 'Africa/Cairo',${randomUUID()},'po_override')`;
-      await tx`
-        insert into public.productivity_units(id,workspace_id,client_id,subscription_id,activation_id,
-          recipient_trainer_user_id)
-        values(${unitId},${context.wsA.id},${seeded.client},${seeded.subscription},
-          ${activationId},${context.trainerA.userId})`;
+        insert into public.p7_earned_points(workspace_id,staff_user_id,points,effective_month,
+          trigger_at,rule_version,source_key,source_hash,original_month)
+        values(${context.wsA.id},${context.trainerA.userId},0.50,${closedMonth},
+          (${closedMonth}::date + 10) at time zone 'Africa/Cairo','p7-plan-workout-v1',${unitId},
+          'late-u1-plan-hash',${closedMonth})`;
     });
 
     const [earned] = await db`
@@ -343,27 +341,23 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
 
   it('serializes finalization against a late F19 activation producer', async () => {
     const context = await clientContext();
-    const seeded = await db.begin((tx) => graph(tx, context));
+    await db.begin((tx) => graph(tx, context));
     const [periods] = await db`
       select (date_trunc('month', statement_timestamp() at time zone 'Africa/Cairo')::date
         - interval '1 month')::date::text as closed_month,
         date_trunc('month', statement_timestamp() at time zone 'Africa/Cairo')::date::text as open_month`;
     const closedMonth = periods!.closed_month as string;
     const openMonth = periods!.open_month as string;
-    const activationId = randomUUID();
+    // U1 + R1: serialize finalization against a +0.50 first-plan earned insert on the period fence.
     const unitId = randomUUID();
     const producer = db.begin(async (tx) => {
-      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: context.po.userId, role: 'authenticated' })},true)`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: context.trainerA.userId, role: 'authenticated' })},true)`;
       await tx`
-        insert into public.subscription_activations(id,workspace_id,subscription_id,activated_at,
-          delivery_event_id,activation_source)
-        values(${activationId},${context.wsA.id},${seeded.subscription},
-          (${closedMonth}::date + 10) at time zone 'Africa/Cairo',${randomUUID()},'po_override')`;
-      await tx`
-        insert into public.productivity_units(id,workspace_id,client_id,subscription_id,activation_id,
-          recipient_trainer_user_id)
-        values(${unitId},${context.wsA.id},${seeded.client},${seeded.subscription},
-          ${activationId},${context.trainerA.userId})`;
+        insert into public.p7_earned_points(workspace_id,staff_user_id,points,effective_month,
+          trigger_at,rule_version,source_key,source_hash,original_month)
+        values(${context.wsA.id},${context.trainerA.userId},0.50,${closedMonth},
+          (${closedMonth}::date + 10) at time zone 'Africa/Cairo','p7-plan-workout-v1',${unitId},
+          'concurrent-u1-plan-hash',${closedMonth})`;
     });
     const [finalized] = await Promise.all([
       context.po.client.rpc('p7_finalize_month', {
@@ -383,7 +377,7 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
     expect(earned).toBeDefined();
     if (earned!.effective_month === closedMonth) {
       expect(earned!.original_month).toBe(closedMonth);
-      expect(snapshot!.totals).toEqual({ [context.trainerA.userId]: '1.00' });
+      expect(snapshot!.totals).toEqual({ [context.trainerA.userId]: '0.50' });
     } else {
       expect(earned).toEqual({
         effective_month: openMonth,
@@ -412,20 +406,28 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
     });
 
     await locked;
+    // U1 + R1: PO manual override no longer writes p7_earned_points; test post-lock actor
+    // recheck on a coach's +0.50 first-plan earned write (p7-plan-workout-v1) waiting on the period fence.
     const operationKey = randomUUID();
+    const producerConn = sql();
+    const earnedKey = randomUUID();
     let producerResult = 'pending';
-    const producer = context.po.client
-      .rpc('override_activate_subscription', {
-        p_workspace_id: context.wsA.id,
-        p_subscription_id: seeded.subscription,
-        p_recipient_trainer_user_id: context.trainerA.userId,
-        p_operation_key: operationKey,
+    const producer = producerConn
+      .begin(async (tx) => {
+        await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: context.trainerA.userId, role: 'authenticated' })},true)`;
+        await tx`
+          insert into public.p7_earned_points(workspace_id,staff_user_id,points,effective_month,
+            trigger_at,rule_version,source_key,source_hash,original_month)
+          values(${context.wsA.id},${context.trainerA.userId},0.50,${month},
+            clock_timestamp(),'p7-plan-workout-v1',${earnedKey},'demoted-fence-hash',${month})`;
+        return {
+          error: null as null | { code?: string },
+          data: { status: 'ok' },
+        };
       })
-      .then((result) => {
-        producerResult = result.error
-          ? `error:${result.error.code ?? 'unknown'}`
-          : `status:${result.data?.status ?? 'empty'}`;
-        return result;
+      .catch((error: { code?: string }) => {
+        producerResult = `error:${error.code ?? 'unknown'}`;
+        return { error, data: null };
       });
     try {
       const deadline = Date.now() + 10_000;
@@ -444,8 +446,8 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
       expect(waiting, producerResult).toBe(true);
-      await db`update public.staff_profiles set role='workspace_owner'
-        where user_id=${context.po.userId}`;
+      await db`update public.workspace_memberships set revoked_at=now(), revoked_by=${context.po.userId}
+        where workspace_id=${context.wsA.id} and user_id=${context.trainerA.userId} and revoked_at is null`;
     } finally {
       unlock();
       await barrierTask;
@@ -453,6 +455,7 @@ describe('P7 T028 monthly snapshots and T029 period fence', () => {
     }
 
     const result = await producer;
+    await producerConn.end();
     expect(result.error?.code).toBe('42501');
     const [counts] = await db`
       select

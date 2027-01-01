@@ -63,27 +63,37 @@ export function stepsOf(
   c: Client,
   s: Say,
   /** What this reader can do about it. Without the power, the step says who can. */
-  may: { coach: boolean } = { coach: true },
+  may: { coach: boolean; approve?: boolean } = { coach: true },
 ): Step[] {
   const { t, unit, date, money, ago } = s,
     out: Step[] = [];
   const who = firstName(c),
-    coach = coachOf(c) ? firstName(coachOf(c)!) : null,
+    /* Nobody is told about themselves by name. */
+    coach = coachOf(c) && c.coach !== c.me ? firstName(coachOf(c)!) : null,
     term = currentTerm(c),
     life = c.life,
     { today: TODAY, now: NOW } = c;
   if (life === 'pending_approval')
     out.push({
       id: 'approve',
-      say: t(`Decide on ${who}’s registration`, `القرار في تسجيل ${who}`),
+      say:
+        may.approve === false
+          ? t(
+              `${who}’s registration is waiting for a decision`,
+              `تسجيل ${who} لسه مستني قرار`,
+            )
+          : t(`Decide on ${who}’s registration`, `القرار في تسجيل ${who}`),
       why: t(
         'Nothing else can start before it is approved.',
         'مفيش حاجة تانية هتبدأ قبل الموافقة.',
       ),
-      act: {
-        label: t('Open the registration', 'افتح التسجيل'),
-        out: 'approvals',
-      },
+      act:
+        may.approve === false
+          ? undefined
+          : {
+              label: t('Open the registration', 'افتح التسجيل'),
+              out: 'approvals',
+            },
     });
   /* The one that has waited longest first, whichever subscription it came with. */
   const owed = c.terms
@@ -242,14 +252,14 @@ export function stepsOf(
       },
     });
   for (const x of c.terms)
-    for (const p of x.payments)
+    for (const p of x.payments ?? [])
       if (isLate(c, p))
         out.push({
           id: `pay${p.id}`,
           tone: 'orange',
           say: t(
-            `${money(p.minor, x.cur)} was due ${date(p.due!)}`,
-            `${money(p.minor, x.cur)} كان ميعادها ${date(p.due!)}`,
+            `${money(p.minor, x.cur!)} was due ${date(p.due!)}`,
+            `${money(p.minor, x.cur!)} كان ميعادها ${date(p.due!)}`,
           ),
           why:
             p.of > 1
@@ -302,7 +312,7 @@ export function stepsOf(
       why: t('From subscriptions a long time ago.', 'من اشتراكات قديمة.'),
       act: { label: t('See the check-ins', 'شوف المتابعات'), tab: 'checkins' },
     });
-  if (c.past.pays > 0)
+  if (c.past.pays)
     out.push({
       id: 'oldpay',
       tone: 'orange',
@@ -321,7 +331,7 @@ export function stepsOf(
       },
     });
   const running = c.approved && !c.closed && life !== 'refunded';
-  if (!c.coach && running) {
+  if (!c.coach && !c.assigned && running) {
     const any = c.weeks.some((w) => w.sent);
     out.push({
       id: 'coach',
@@ -366,13 +376,21 @@ export function calmOf(c: Client, s: Say): { say: string; why: string } {
     who = firstName(c);
   if (c.life === 'refunded')
     return {
-      say: t(`${who}’s money was returned`, `فلوس ${who} رجعت`),
-      why: c.refund
+      say:
+        c.refund && !c.refund.cur
+          ? t(`${who}’s subscription is closed`, `اشتراك ${who} اتقفل`)
+          : t(`${who}’s money was returned`, `فلوس ${who} رجعت`),
+      why: c.refund?.cur
         ? t(
-            `${money(c.refund.minor, c.refund.cur)} on ${date(c.refund.on, 'long')}. The subscription is closed.`,
-            `${money(c.refund.minor, c.refund.cur)} يوم ${date(c.refund.on, 'long')}. الاشتراك اتقفل.`,
+            `${money(c.refund.minor!, c.refund.cur)} on ${date(c.refund.on, 'long')}. The subscription is closed.`,
+            `${money(c.refund.minor!, c.refund.cur)} يوم ${date(c.refund.on, 'long')}. الاشتراك اتقفل.`,
           )
-        : t('The subscription is closed.', 'الاشتراك اتقفل.'),
+        : c.refund
+          ? t(
+              `Since ${date(c.refund.on, 'long')}.`,
+              `من ${date(c.refund.on, 'long')}.`,
+            )
+          : t('The subscription is closed.', 'الاشتراك اتقفل.'),
     };
   if (c.life === 'rejected')
     return {

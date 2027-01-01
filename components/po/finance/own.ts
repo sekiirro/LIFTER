@@ -46,7 +46,8 @@ export function ownPlan({
     /* A coach sees what points added only once the salary is paid. */ part =
       theirs && !pay.paid ? null : row.part,
     paid = !!pay.paid,
-    blocked = (!!part?.open.length || !!pay.clash) && !paid && !theirs;
+    blocked =
+      (!!part?.open.length || !!pay.clash || !!pay.running) && !paid && !theirs;
   const list: Pick<
     Part,
     'id' | 'kind' | 'minor' | 'group' | 'line' | 'drawn' | 'stuck'

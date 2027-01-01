@@ -335,6 +335,8 @@ export function ClientNotes(props: ClientNotesProps) {
     : (props.hasMore ?? false);
   const pendingNavigation = useRef<HTMLAnchorElement | null>(null);
   const allowNavigationClick = useRef(false);
+  /* Stays true for the whole replayed click, which allowNavigationClick does not: its capture handler clears it first. */
+  const followingLink = useRef(false);
   const stayGuard = useRef(false);
 
   const openExitWarning = useCallback(
@@ -666,6 +668,9 @@ export function ClientNotes(props: ClientNotesProps) {
   useEffect(() => {
     if (!hasUnsavedChanges) return;
     const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      /* The person already chose to discard: the frame, asking the same question while the link is followed, gets no
+         second one (T02-C-frame). */
+      if (followingLink.current) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -680,7 +685,12 @@ export function ClientNotes(props: ClientNotesProps) {
         const inDialog = (event.target as Element | null)?.closest?.(
           '[role="alertdialog"]',
         );
-        if (!inDialog) event.preventDefault();
+        if (!inDialog) {
+          event.preventDefault();
+          /* A link pressed meanwhile is not heard by the frame either: one question, not two (W01, 2026-12-31). */
+          if ((event.target as Element | null)?.closest?.('a[href]'))
+            event.stopPropagation();
+        }
         return;
       }
       if (
@@ -701,6 +711,9 @@ export function ClientNotes(props: ClientNotesProps) {
         (link.target && link.target !== '_self')
       )
         return;
+      /* A link in a window over the page (the frame's phone menu, its search) belongs to that window: its owner closes it
+         and asks through beforeunload, below. Asked here, the question would open under the window, out of reach. */
+      if (link.closest('dialog, [role="dialog"]')) return;
       const destination = new URL(link.href, window.location.href);
       if (
         destination.origin !== window.location.origin ||
@@ -709,6 +722,8 @@ export function ClientNotes(props: ClientNotesProps) {
       )
         return;
       event.preventDefault();
+      /* Captured on the document, before the frame's link: it never hears the press, so only this question is asked. */
+      event.stopPropagation();
       pendingNavigation.current = link;
       openExitWarning(
         saving
@@ -1098,8 +1113,13 @@ export function ClientNotes(props: ClientNotesProps) {
       pendingNavigation.current = null;
       if (!link?.isConnected) return;
       allowNavigationClick.current = true;
-      link.click();
-      allowNavigationClick.current = false;
+      followingLink.current = true;
+      try {
+        link.click();
+      } finally {
+        allowNavigationClick.current = false;
+        followingLink.current = false;
+      }
     };
     if (!target) {
       pendingNavigation.current = null;

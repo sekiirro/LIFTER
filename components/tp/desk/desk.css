@@ -1,0 +1,1394 @@
+/* A coach's two queues (T02-F-checkins). Type: LIFTER v5 roles looked up with design:value on 2026-12-31, RC2 candidates:
+   pageTitle, sectionTitle, cardTitle, body, bodyCompact, metadata, buttonPrimary, each in its Arabic and English size.
+   Spacing, radii, colours: shipped tokens. Red says late, and only in small words and marks. The gym's family says "yours to do". */
+.tdk {
+  --t-title: 700 32px/44px var(--font-sans);
+  --t-sec: 650 22px/32px var(--font-sans);
+  --t-card: 650 18px/27px var(--font-sans);
+  --t-read: 400 17px/28px var(--font-sans);
+  --t-text: 400 16px/24px var(--font-sans);
+  --t-strong: 600 16px/24px var(--font-sans);
+  --t-small: 400 14px/22px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --flow: to left;
+  --turn: -1;
+  --ink-2: color-mix(in srgb, var(--label) 74%, var(--bg-grouped));
+  --ink-3: color-mix(in srgb, var(--label) 62%, var(--bg-grouped));
+  --late: var(--sys-red-text);
+  --soon: var(--sys-yellow-text);
+  --card: var(--bg-grouped-secondary);
+  --hair: color-mix(in srgb, var(--label) 9%, transparent);
+  --well: color-mix(in srgb, var(--label) 7%, transparent);
+  --well-2: color-mix(in srgb, var(--label) 12%, transparent);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ring: var(--gym-text, var(--tint-text));
+  container: tdk / inline-size;
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 1560px;
+  margin-inline: auto;
+  padding: 0 var(--space-8) var(--space-12);
+  color: var(--label);
+  font: var(--t-text);
+}
+[dir='ltr'] .tdk {
+  --t-title: 700 30px/36px var(--font-sans);
+  --t-sec: 650 20px/26px var(--font-sans);
+  --t-card: 650 16px/21px var(--font-sans);
+  --t-read: 400 15px/22px var(--font-sans);
+  --t-text: 400 14px/20px var(--font-sans);
+  --t-strong: 600 14px/20px var(--font-sans);
+  --t-small: 400 13px/18px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --flow: to right;
+  --turn: 1;
+}
+.tdk :is(h1, h2, h3, p, ul, dl, dd, dt, blockquote, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tdk :is(em, i) {
+  font-style: normal;
+}
+.tdk :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+}
+.tdk button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tdk :is(b, small, bdi) {
+  font-variant-numeric: tabular-nums;
+}
+.tdk :is(h1, h2, [data-receipt]):focus {
+  outline: none;
+}
+.tdk a {
+  color: inherit;
+  text-decoration: none;
+}
+.tdk-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tdk [data-spin] {
+  animation: tdk-spin 900ms linear infinite;
+}
+@keyframes tdk-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* ── head ── */
+.tdk-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 60px;
+  margin-block-end: var(--space-5);
+}
+.tdk-head h1 {
+  font: var(--t-title);
+}
+.tdk-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  flex: none;
+  border-radius: var(--radius-2xl);
+  color: var(--gym-ink);
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+}
+.tdk-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+.tdk-scope {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-1);
+  border-radius: var(--radius-2xl);
+  background: var(--well);
+}
+.tdk-scope > i {
+  position: absolute;
+  inset-block: var(--space-1);
+  inset-inline-start: var(--space-1);
+  inline-size: calc(50% - var(--space-1));
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--label) 13%, var(--card));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  transition:
+    translate 340ms var(--ease),
+    background-color 340ms var(--ease);
+}
+.tdk-scope[data-mine] > i {
+  translate: calc(100% * var(--turn)) 0;
+  background: var(--gym-wash-strong);
+}
+.tdk .tdk-scope button {
+  position: relative;
+  min-block-size: 40px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-xl);
+  font: var(--t-text);
+  color: var(--ink-2);
+  text-align: center;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.tdk-scope b {
+  font-weight: 700;
+}
+.tdk .tdk-scope [aria-checked='true'] {
+  color: var(--label);
+}
+.tdk-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 48px;
+  inline-size: 48px;
+  border-radius: var(--radius-2xl);
+  background: var(--well);
+  transition: inline-size 320ms var(--ease);
+}
+.tdk-find[data-open] {
+  inline-size: 288px;
+}
+.tdk .tdk-find > .tdk-icon {
+  inline-size: 48px;
+  block-size: 48px;
+  background: none;
+}
+.tdk-find:focus-within:has(input:focus) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.tdk .tdk-find input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  font: var(--t-text);
+  outline: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.tdk .tdk-find[data-open] input {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.tdk-find input::placeholder {
+  color: var(--ink-3);
+}
+.tdk .tdk-clear {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  border-radius: var(--radius-xl);
+  color: var(--ink-2);
+}
+
+/* ── buttons ── */
+.tdk .tdk-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  flex: none;
+  border-radius: var(--radius-2xl);
+  background: var(--well);
+  transition: background-color 140ms ease;
+}
+.tdk .tdk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-2xl);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    scale 140ms var(--out);
+}
+.tdk .tdk-btn:active,
+.tdk .tdk-icon:active {
+  scale: 0.96;
+}
+.tdk .tdk-go {
+  background: var(--gym-surface);
+  color: var(--gym-ink);
+  box-shadow: var(--gym-lift);
+}
+.tdk .tdk-go[aria-disabled]:not([data-done]) {
+  filter: saturate(0.6) brightness(0.8);
+}
+.tdk .tdk-plain {
+  background: var(--well);
+}
+.tdk .tdk-quiet {
+  color: var(--ink-2);
+}
+.tdk .tdk-stop {
+  background: color-mix(in srgb, var(--sys-red) 16%, transparent);
+  color: var(--late);
+}
+.tdk :is(.tdk-plain, .tdk-icon)[aria-disabled] {
+  color: var(--ink-3);
+}
+@media (hover: hover) {
+  .tdk :is(.tdk-plain, .tdk-icon, .tdk-quiet):hover {
+    background: var(--well-2);
+  }
+}
+
+/* ── people: own ones whole on a tile, a colleague's a line drawing in a ring ── */
+.tdk-who {
+  contain: strict;
+  display: block;
+  inline-size: var(--face);
+  block-size: var(--face);
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 26%, transparent);
+  filter: saturate(0.25) brightness(1.9);
+}
+:root:not([data-theme='dark']) .tdk-who:not([data-mine]) {
+  filter: saturate(0.25);
+}
+.tdk-who[data-mine] {
+  border-radius: 28%;
+  background: linear-gradient(180deg, var(--gym-mid), var(--gym-deep));
+  box-shadow: none;
+  filter: none;
+}
+.tdk-who[data-mine] .ptr-pk-ground {
+  background: transparent;
+}
+.tdk-name {
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+.tdk [data-ar] {
+  font-family: var(--font-arabic);
+}
+/* Words in the other script keep their own direction, but stay in their column. */
+.tdk-id {
+  display: grid;
+  min-inline-size: 0;
+}
+.tdk-id .tdk-name {
+  font: var(--t-card);
+}
+.tdk-go-in {
+  display: inline-block;
+  vertical-align: -2px;
+  /* Takes no room of its own, so it never stands alone on a line under a long name. */
+  margin-inline: var(--space-1) -20px;
+  color: var(--ink-3);
+  transition: translate 200ms var(--ease);
+}
+.tdk-id small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-id em {
+  color: var(--gym-text);
+  font-weight: 600;
+}
+
+/* ── messages ── */
+.tdk-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4) !important;
+  border-radius: var(--radius-2xl);
+  background: var(--well);
+  color: var(--ink-2);
+}
+.tdk > .tdk-say[role='status'] {
+  margin-block-end: var(--space-4);
+}
+.tdk-say[hidden] {
+  display: none;
+}
+.tdk-say > svg {
+  flex: none;
+}
+.tdk-say > span {
+  flex: 1 1 220px;
+}
+.tdk-say b {
+  color: var(--label);
+  font-weight: 600;
+}
+.tdk-say[data-tone='late'] > svg {
+  color: var(--late);
+}
+.tdk-note {
+  position: fixed;
+  inset-block-end: var(--space-6);
+  inset-inline: 0;
+  z-index: 40;
+  inline-size: fit-content;
+  max-inline-size: min(560px, calc(100vw - 32px));
+  margin-inline: auto !important;
+  padding: var(--space-3) var(--space-5) !important;
+  border-radius: var(--radius-2xl);
+  background: var(--label);
+  color: var(--bg-grouped);
+  font: var(--t-strong);
+  animation: tdk-rise 260ms var(--out);
+}
+@keyframes tdk-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.tdk-blank {
+  padding: clamp(40px, 12vh, 120px) var(--space-6);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.tdk-calm {
+  display: flex;
+  align-items: center;
+  margin-block-end: var(--space-4);
+}
+.tdk-calm i {
+  inline-size: 148px;
+  block-size: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(var(--flow), transparent, var(--gym-data));
+}
+.tdk-calm svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  color: var(--gym-ink);
+  background: var(--gym-surface);
+}
+.tdk-blank h2 {
+  font: var(--t-sec);
+}
+.tdk-blank p {
+  color: var(--ink-2);
+  margin-block-end: var(--space-3);
+}
+.tdk-bones {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+}
+.tdk-bones i {
+  block-size: 16px;
+  inline-size: var(--w, 60%);
+  border-radius: var(--radius-md);
+  background: var(--well);
+  animation: tdk-breathe 1.6s ease-in-out infinite alternate;
+}
+.tdk-bones.tdk-rows {
+  gap: 32px;
+  padding: var(--space-10) var(--space-4);
+}
+.tdk-bones.tdk-rows i {
+  position: relative;
+  margin-inline-start: 60px;
+}
+/* A person and their line: the shape of what comes. */
+.tdk-bones.tdk-rows i::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -14px;
+  inset-inline-start: -60px;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 28%;
+  background: var(--well);
+}
+.tdk-bones.tdk-rows i {
+  margin-block: 14px;
+}
+@keyframes tdk-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+.tdk-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 380ms var(--ease),
+    opacity 200ms ease;
+}
+.tdk-fold[data-on] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.tdk-fold > div {
+  /* Holds what is placed inside, the list for screen readers too: it must fold with the rest, or the page drops later. */
+  position: relative;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.tdk .tdk-more {
+  display: flex;
+  margin: var(--space-5) auto 0;
+}
+
+/* ── two clocks ── */
+.tdk-plane {
+  position: relative;
+  min-inline-size: 0;
+}
+.tdk-c {
+  --pad: var(--space-4);
+}
+.tdk-axis,
+.tdk-grid {
+  position: absolute;
+  inset-inline: var(--from) var(--to);
+}
+.tdk-c .tdk-plane {
+  --who: 44px;
+  --id: 316px;
+  --say: 196px;
+  --gap: var(--space-4);
+  --from: calc(
+    var(--pad) + var(--who) + var(--id) + var(--say) + 3 * var(--gap)
+  );
+  --to: calc(var(--pad) + var(--space-8));
+}
+.tdk-axis {
+  position: sticky;
+  inset-block-start: var(--stick, 64px);
+  z-index: 3;
+  margin-inline: var(--from) var(--to);
+  block-size: 30px;
+}
+.tdk-axis::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--to)) 0 calc(-1 * var(--from));
+  background: linear-gradient(
+    var(--tp-page-bg, var(--bg-grouped)) 80%,
+    transparent
+  );
+}
+.tdk-key {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--from) + var(--pad));
+  display: flex;
+  gap: var(--space-5);
+  font: var(--t-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tdk-key span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tdk-key i {
+  inline-size: 22px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--label) 40%, transparent);
+}
+.tdk-key [data-k='light'] {
+  background: linear-gradient(var(--flow), transparent, var(--gym-data));
+  block-size: 3px;
+}
+.tdk-key [data-k='over'] {
+  background: repeating-linear-gradient(
+    var(--flow),
+    var(--late) 0 6px,
+    transparent 6px 8px
+  );
+}
+.tdk-reach small {
+  display: none;
+}
+.tdk-ticks span {
+  position: absolute;
+  inset-block-start: 0;
+  translate: calc(-50% * var(--turn)) 0;
+  font: var(--t-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tdk-ticks [data-now] {
+  color: var(--label);
+  font-weight: 600;
+}
+.tdk-grid {
+  inset-block: 30px 0;
+  pointer-events: none;
+}
+.tdk-grid i {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: linear-gradient(var(--hair), var(--hair) 92%, transparent);
+}
+.tdk-grid [data-now] {
+  background: linear-gradient(
+    color-mix(in srgb, var(--label) 44%, transparent),
+    color-mix(in srgb, var(--label) 20%, transparent) 92%,
+    transparent
+  );
+}
+.tdk-plane li {
+  position: relative;
+}
+/* A group begins with its number, large, and with room above it. */
+.tdk-plane li > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--pad) var(--space-2);
+  font: var(--t-card);
+  color: var(--ink-2);
+}
+.tdk-plane li:not(:first-child) > h2 {
+  padding-block-start: 44px;
+}
+.tdk-plane h2 b {
+  min-inline-size: var(--who);
+  text-align: center;
+  font: var(--t-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+.tdk-plane h2[data-k='late'] b {
+  color: var(--late);
+}
+.tdk .tdk-c .tdk-row,
+.tdk-c .tdk-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  inline-size: 100%;
+  padding-inline: var(--pad);
+  border-radius: var(--radius-2xl);
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+.tdk-c .tdk-row {
+  grid-template-columns: var(--who) var(--id) var(--say) minmax(0, 1fr);
+  padding-inline-end: var(--to);
+  column-gap: var(--gap);
+  min-block-size: 76px;
+}
+.tdk-time {
+  display: grid;
+}
+.tdk-time b {
+  font: var(--t-card);
+  white-space: nowrap;
+}
+.tdk-time small {
+  font: var(--t-small);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+[data-heat='soon'],
+.tdk-time[data-heat='soon'] b {
+  color: var(--soon);
+}
+[data-heat='late'],
+.tdk-time[data-heat='late'] b {
+  color: var(--late);
+}
+.tdk-time[data-heat] small {
+  color: var(--ink-3);
+}
+@media (hover: hover) {
+  .tdk-row:hover .tdk-go-in {
+    translate: calc(3px * var(--turn)) 0;
+  }
+  .tdk-c .tdk-row:hover {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+  }
+}
+
+.tdk-thread {
+  --y: 36px;
+  --y2: 18px;
+  position: relative;
+  display: block;
+  block-size: 56px;
+}
+.tdk-thread > i {
+  position: absolute;
+}
+/* The same present on every line. */
+.tdk-thread::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--y2) - 8px);
+  inset-inline-start: 69.23%;
+  inline-size: 1px;
+  block-size: calc(var(--y) - var(--y2) + 16px);
+  background: color-mix(in srgb, var(--label) 60%, transparent);
+}
+/* The client's clock: a plain line since they sent it. Older than the scale it comes out of nowhere, without a beginning. */
+.tdk-wait {
+  inset-block-start: calc(var(--y2) - 0.75px);
+  block-size: 1.5px;
+  background: color-mix(in srgb, var(--label) 36%, transparent);
+}
+.tdk-wait[data-cut] {
+  background: linear-gradient(
+    var(--flow),
+    transparent,
+    color-mix(in srgb, var(--label) 36%, transparent) 22%
+  );
+}
+.tdk-sent,
+.tdk-began {
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: -3.5px;
+  border-radius: 50%;
+  background: var(--tp-page-bg, var(--bg-grouped));
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+.tdk-sent {
+  inset-block-start: calc(var(--y2) - 3.5px);
+}
+/* The coach's clock begins with its own ring when it began later than the client's. */
+.tdk-began {
+  inset-block-start: calc(var(--y) - 4.5px);
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline-start: -4.5px;
+  box-shadow: inset 0 0 0 2px var(--gym-data);
+  z-index: 1;
+}
+.tdk-cut {
+  inset-block-start: calc(var(--y) - 5px);
+  inline-size: 12px;
+  block-size: 10px;
+  background: repeating-linear-gradient(
+    calc(90deg + 20deg * var(--turn)),
+    var(--late) 0 1.5px,
+    transparent 1.5px 5px
+  );
+}
+.tdk-light {
+  position: absolute;
+  inset-block-start: 0;
+  block-size: var(--y);
+}
+/* The light itself: it rises from the line towards its end, like the sheets of Daylight. */
+.tdk-light i {
+  position: absolute;
+  inset: calc(var(--y) - 30px) 0 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--gym-glow, var(--gym-data)) 66%, transparent),
+    color-mix(in srgb, var(--gym-glow, var(--gym-data)) 24%, transparent) 34%,
+    color-mix(in srgb, var(--gym-glow, var(--gym-data)) 6%, transparent) 72%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    var(--flow),
+    transparent,
+    rgb(0 0 0 / 0.28) 45%,
+    #000 96%
+  );
+  opacity: 0.86;
+  transition: opacity 200ms ease;
+}
+.tdk-light b {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1.5px;
+  block-size: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: linear-gradient(
+    var(--flow),
+    color-mix(in srgb, var(--gym-data) 12%, transparent),
+    var(--gym-data) 58%,
+    color-mix(in srgb, var(--gym-data) 46%, #fff)
+  );
+}
+.tdk-light b::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 34%;
+  background: linear-gradient(var(--flow), transparent, #fff 80%, transparent);
+  opacity: 0;
+}
+.tdk-left {
+  inset-block-start: calc(var(--y) - 0.75px);
+  block-size: 1.5px;
+  background: repeating-linear-gradient(
+    var(--flow),
+    color-mix(in srgb, var(--label) 40%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+/* Past its end the coach's time is a broken line: told apart from the light by its form, also in a red gym. */
+.tdk-over {
+  inset-block-start: calc(var(--y) - 1px);
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    var(--flow),
+    var(--late) 0 7px,
+    transparent 7px 11px
+  );
+}
+/* Where the coach's time ends: a post, on the line, always the same shape. */
+.tdk-due {
+  inset-block-start: calc(var(--y) - 9px);
+  inline-size: 3px;
+  block-size: 18px;
+  margin-inline-start: -1.5px;
+  border-radius: 2px;
+  background: var(--label);
+}
+[data-late] > .tdk-due {
+  background: var(--late);
+}
+.tdk-when small {
+  position: absolute;
+  inset-block-start: calc(var(--y) + 8px);
+  translate: calc(-50% * var(--turn)) 0;
+  padding-inline: var(--space-1);
+  font: var(--t-small);
+  color: var(--label);
+  background: var(--tp-page-bg, var(--bg-grouped));
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 140ms ease;
+}
+.tdk-thread .tdk-when small:first-child:not([data-due]) {
+  inset-block-start: calc(var(--y2) - 30px);
+}
+@media (hover: hover) {
+  .tdk-row:hover .tdk-when small {
+    opacity: 1;
+    transition-delay: 120ms;
+  }
+  .tdk-row:hover .tdk-light b::after {
+    animation: tdk-charge 620ms var(--ease);
+  }
+  .tdk-row:hover .tdk-light i {
+    opacity: 1;
+  }
+}
+.tdk-row:focus-visible .tdk-when small {
+  opacity: 1;
+}
+.tdk-row:focus-visible .tdk-light b::after {
+  animation: tdk-charge 620ms var(--ease);
+}
+@keyframes tdk-charge {
+  0% {
+    opacity: 0;
+    translate: calc(-100% * var(--turn)) 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(294% * var(--turn)) 0;
+  }
+}
+.tdk-c[data-first] .tdk-light i {
+  animation: tdk-reach 760ms var(--ease) calc(var(--i, 0) * 34ms) backwards;
+}
+/* Every line stands from the first frame; only the light on it is charged. */
+.tdk-c[data-first] .tdk-light b::after {
+  animation: tdk-charge 760ms var(--ease) calc(var(--i, 0) * 34ms);
+}
+@keyframes tdk-reach {
+  from {
+    clip-path: inset(-30px 0 -30px 100%);
+  }
+  to {
+    clip-path: inset(-30px 0 -30px 0);
+  }
+}
+[dir='ltr'] .tdk-c[data-first] .tdk-light i {
+  animation-name: tdk-reach-ltr;
+}
+@keyframes tdk-reach-ltr {
+  from {
+    clip-path: inset(-30px 100% -30px 0);
+  }
+  to {
+    clip-path: inset(-30px 0 -30px 0);
+  }
+}
+@keyframes tdk-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a: the list steps aside and the review stands beside it */
+.tdk-body {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+}
+.tdk-plane li[data-leaving] {
+  overflow: hidden;
+  animation: tdk-leave 380ms var(--ease) forwards;
+}
+@keyframes tdk-leave {
+  from {
+    max-block-size: 120px;
+  }
+  to {
+    max-block-size: 0;
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .tdk-c[data-open] .tdk-body {
+    grid-template-columns: 384px minmax(0, 1fr);
+  }
+  .tdk-c[data-open] .tdk-axis,
+  .tdk-c[data-open] .tdk-grid {
+    display: none;
+  }
+  .tdk-c[data-open] .tdk-plane {
+    max-block-size: calc(100dvh - 150px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-inline-end: var(--space-1);
+  }
+  .tdk-c[data-open] .tdk-id small {
+    display: none;
+  }
+  .tdk-c[data-open] .tdk-time small {
+    display: none;
+  }
+  .tdk-c[data-open] .tdk-plane li > h2 {
+    font: var(--t-strong);
+  }
+  .tdk-c[data-open] .tdk-plane li:not(:first-child) > h2 {
+    padding-block-start: var(--space-6);
+  }
+  .tdk-c[data-open] .tdk-plane h2 b {
+    min-inline-size: 36px;
+    font: var(--t-sec);
+  }
+  .tdk-c[data-open] .tdk-time b,
+  .tdk-c[data-open] .tdk-plane .tdk-name {
+    font: var(--t-strong);
+  }
+  .tdk-c[data-open] .tdk-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    padding-inline: var(--space-3);
+  }
+  .tdk-c[data-open] .tdk-row .tdk-who {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  .tdk-c[data-open] .tdk-row .tdk-when,
+  .tdk-c[data-open] .tdk-go-in {
+    display: none;
+  }
+  /* The narrow list keeps one line for each, only the coach's own clock. */
+  .tdk-c[data-open] .tdk-row .tdk-thread {
+    --y: 13px;
+    --y2: 13px;
+    grid-column: 1 / -1;
+    block-size: 26px;
+  }
+  .tdk-c[data-open] .tdk-row .tdk-thread[data-due] .tdk-wait {
+    display: none;
+  }
+  .tdk-c[data-open] .tdk-row .tdk-thread[data-moved] .tdk-sent {
+    display: none;
+  }
+  .tdk-c[data-open] .tdk-row {
+    min-block-size: 0;
+    padding-block: var(--space-2) 0;
+  }
+  .tdk-c[data-open] [aria-current] {
+    background: var(--gym-wash-strong);
+  }
+  .tdk-c .tdk-row[data-pressed] {
+    background: var(--gym-wash-strong);
+  }
+  /* What was just recorded is said over the foot of the list: never on the next client's answers or buttons. */
+  .tdk-c[data-open] .tdk-note {
+    position: absolute;
+    inset-block: calc(100dvh - 100px) auto;
+    inset-inline: var(--space-8) auto;
+    inline-size: 384px;
+    transform: translateY(-100%);
+    margin-inline: 0 !important;
+  }
+}
+
+/* ── one check-in ── */
+.tdk-rev-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tdk-rev-top > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.tdk-rev-top :is(h1, h2) {
+  font: var(--t-sec);
+}
+.tdk-rev-top p {
+  color: var(--ink-2);
+}
+.tdk-rev-top em {
+  color: var(--gym-text);
+  font-weight: 600;
+}
+.tdk-close {
+  align-self: start;
+}
+.tdk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+}
+.tdk-foot > .tdk-say {
+  flex: 1 1 100%;
+}
+:is(.tdk-main, .tdk-go-line .tdk-go) > span {
+  display: grid;
+}
+:is(.tdk-main, .tdk-go-line .tdk-go) small {
+  font: var(--t-small);
+  font-weight: 500;
+  line-height: 18px;
+}
+.tdk .tdk-main {
+  min-inline-size: 236px;
+  min-block-size: 56px;
+  transition:
+    scale 140ms var(--out),
+    background-color 200ms ease;
+}
+.tdk-reach {
+  display: flex;
+  gap: var(--space-2);
+}
+.tdk-call {
+  position: relative;
+}
+.tdk-pop {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  translate: calc(-50% * var(--turn)) 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--label) 14%, var(--card));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.36);
+  white-space: nowrap;
+  font: var(--t-strong);
+  animation: tdk-pop 170ms var(--out);
+}
+[dir='rtl'] .tdk-pop {
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+}
+@keyframes tdk-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.tdk .tdk-pop :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-xl);
+}
+@media (hover: hover) {
+  .tdk .tdk-pop :is(button, a):hover {
+    background: var(--well-2);
+  }
+}
+
+/* two portions on one scale of grams */
+.tdk-cmp {
+  display: grid;
+  gap: var(--space-5);
+}
+.tdk-pair {
+  min-inline-size: 0;
+}
+.tdk-pair p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.tdk-pair p b {
+  font: var(--t-card);
+}
+.tdk-pair p span {
+  color: var(--ink-2);
+}
+.tdk-pair p small {
+  min-inline-size: 84px;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-pair figcaption {
+  margin-block-start: var(--space-1);
+  font: var(--t-small);
+  color: var(--ink-3);
+}
+.tdk-bar {
+  display: block;
+  block-size: 36px;
+  margin-block-start: var(--space-2);
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
+.tdk-join + .tdk-bar {
+  margin-block: 0 var(--space-2);
+}
+.tdk-bar > span {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  transition: translate 340ms var(--ease);
+}
+.tdk-bar i {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  min-inline-size: 4px;
+  border-inline-end: 3px solid var(--card);
+  background: var(--m) padding-box;
+  cursor: pointer;
+  transition: opacity 180ms ease;
+}
+.tdk [data-macro='protein'] {
+  --m: linear-gradient(var(--macro-protein-soft), var(--macro-protein));
+  --m-flat: var(--macro-protein);
+}
+.tdk [data-macro='carbs'] {
+  --m: linear-gradient(var(--macro-carbs-soft), var(--macro-carbs));
+  --m-flat: var(--macro-carbs);
+}
+.tdk [data-macro='fat'] {
+  --m: linear-gradient(var(--macro-fat-soft), var(--macro-fat));
+  --m-flat: var(--macro-fat);
+}
+.tdk-bar b {
+  font: var(--t-strong);
+  color: #14141c;
+}
+:root:not([data-theme='dark']) .tdk-bar [data-macro='protein'] {
+  --m: linear-gradient(var(--macro-protein), var(--macro-protein-deep));
+}
+:root:not([data-theme='dark']) .tdk-bar [data-macro='protein'] b {
+  color: #fff;
+}
+.tdk-join {
+  display: block;
+  inline-size: 100%;
+  block-size: 14px;
+}
+.tdk-join[data-rtl] {
+  scale: -1 1;
+}
+.tdk-join path {
+  fill: var(--m-flat);
+  opacity: 0.4;
+  animation: tdk-in 220ms ease 140ms backwards;
+}
+.tdk-cmp [data-off] {
+  opacity: 0.22;
+}
+.tdk .tdk-cmp li > * {
+  display: grid;
+  grid-template-columns: 10px 64px minmax(128px, 168px) 48px;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-xl);
+  transition:
+    opacity 180ms ease,
+    background-color 140ms ease;
+}
+.tdk .tdk-cmp li > [data-off] {
+  opacity: 0.6;
+}
+.tdk-cmp li i {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+  background: var(--m-flat, transparent);
+}
+.tdk-ab {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tdk-ab b {
+  color: var(--label);
+}
+.tdk-d {
+  justify-self: start;
+  font: var(--t-strong);
+}
+.tdk .tdk-cmp :is([aria-pressed='true'], [data-lens]) {
+  background: var(--well);
+}
+
+/* ── the two stand-ins ── */
+
+/* ── narrower ── */
+@container tdk (max-width: 1180px) {
+  .tdk-c .tdk-plane {
+    --id: 236px;
+    --say: 186px;
+    --gap: var(--space-3);
+  }
+}
+@container tdk (max-width: 960px) {
+  .tdk-c .tdk-plane {
+    --id: 214px;
+    --say: 164px;
+    --to: var(--pad);
+  }
+  .tdk-ticks span:last-child,
+  .tdk-key [data-k='over'],
+  .tdk-key span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .tdk-c[data-open] .tdk-plane,
+  .tdk-c[data-open] .tdk-head {
+    display: none;
+  }
+}
+@container tdk (max-width: 760px) {
+  .tdk-head {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+  .tdk-head h1 {
+    font: 700 28px/40px var(--font-sans);
+    flex: 1;
+  }
+  .tdk-mark {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 14px;
+  }
+  .tdk-mark svg {
+    inline-size: 24px;
+  }
+  .tdk-tools {
+    display: contents;
+  }
+  .tdk-scope {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .tdk .tdk-scope button {
+    min-block-size: 44px;
+  }
+  .tdk-find[data-open] {
+    order: 2;
+    inline-size: 100%;
+  }
+  .tdk-plane {
+    margin-inline: calc(-1 * var(--space-3));
+  }
+  .tdk-c .tdk-plane {
+    --pad: var(--space-3);
+  }
+  .tdk-c .tdk-plane {
+    --from: var(--pad);
+    --to: var(--pad);
+  }
+  .tdk-c .tdk-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    padding-block: var(--space-3) var(--space-1);
+  }
+  .tdk-c .tdk-thread {
+    grid-column: 1 / -1;
+  }
+  .tdk-time {
+    align-self: start;
+    text-align: end;
+  }
+  .tdk-thread {
+    --y: 28px;
+    --y2: 12px;
+    block-size: 42px;
+  }
+  /* One line is enough while both clocks began together. */
+  .tdk-thread[data-due]:not([data-moved]) {
+    --y: 14px;
+    --y2: 14px;
+    block-size: 28px;
+  }
+  .tdk-thread[data-due]:not([data-moved]) .tdk-wait {
+    display: none;
+  }
+  .tdk-when {
+    display: none;
+  }
+  .tdk-ticks span:first-child,
+  .tdk-ticks span:last-child {
+    display: none;
+  }
+  .tdk-rev-top :is(h1, h2) {
+    font: 650 21px/30px var(--font-sans);
+  }
+  .tdk-foot .tdk-main {
+    flex: 1;
+    max-inline-size: 420px;
+    min-inline-size: 0;
+    padding-inline: var(--space-3);
+  }
+  .tdk .tdk-foot .tdk-main {
+    font: var(--t-strong);
+    line-height: 21px;
+    white-space: normal;
+  }
+  /* No hover here: every way to the client says its name. */
+  .tdk .tdk-reach :is(.tdk-icon, .tdk-plain):not(.tdk-pop *) {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 2px;
+    inline-size: 58px;
+    min-block-size: 52px;
+    block-size: 52px;
+    padding: 0;
+    font: 400 13px/16px var(--font-sans);
+  }
+  /* The faded button already says that there is none. */
+  .tdk-no {
+    display: none;
+  }
+  .tdk .tdk-reach small {
+    display: block;
+    font: inherit;
+  }
+  .tdk-key {
+    display: none;
+  }
+  .tdk-pop {
+    inset-inline: auto -56px;
+    translate: none;
+  }
+  .tdk-note {
+    inset-block-end: calc(172px + env(safe-area-inset-bottom));
+  }
+  .tdk-pair p small {
+    min-inline-size: 72px;
+  }
+  .tdk .tdk-cmp li > * {
+    grid-template-columns: 10px 56px minmax(0, 1fr) 44px;
+    padding-inline: 0;
+  }
+  .tdk-grid {
+    display: none;
+  }
+}
+@container tdk (max-width: 340px) {
+  .tdk .tdk-reach :is(.tdk-icon, .tdk-plain):not(.tdk-pop *) {
+    min-inline-size: 44px;
+    inline-size: 44px;
+    padding-inline: 0;
+  }
+  .tdk .tdk-reach :is(.tdk-icon, .tdk-plain):not(.tdk-pop *) :is(small, span) {
+    display: none;
+  }
+  .tdk-rev .tdk-main > svg {
+    display: none;
+  }
+  .tdk-c .tdk-id small span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tdk *,
+  .tdk *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+@media (max-width: 767px) {
+  .tdk {
+    padding-inline: var(--space-4);
+  }
+}
+/* As in the owner's pages: the frame's content box must not be a scroller of its own, or nothing here can stay in sight. */
+[data-shell-page-content]:has(> .tdk, > * > .tdk) {
+  overflow: visible;
+}

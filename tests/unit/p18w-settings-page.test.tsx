@@ -36,8 +36,8 @@ vi.mock('../../components/settings/LiveOwnSettings', () => ({
 vi.mock('../../components/po/settings/LiveSettings', () => ({
   LiveSettings: () => 'platform settings',
 }));
-vi.mock('../../components/tp/settings/TrainerSettings', () => ({
-  TrainerSettings: () => null,
+vi.mock('../../components/tp/settings/CoachSettings', () => ({
+  CoachSettings: () => null,
 }));
 
 import SettingsPage from '../../app/(app)/(gated)/settings/page';

@@ -20,8 +20,12 @@ import {
 } from '../../../lib/client-directory/list-address';
 import { ClientsEmptyState } from '../../clients-table/ClientsEmptyState';
 import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
-import { ClientsTable, type ListShown } from '../../clients-table/ClientsTable';
-import { orderIn } from '../../clients-table/PhoneTools';
+import {
+  ClientsTable,
+  type ClientsTableProps,
+  type ListShown,
+} from '../../clients-table/ClientsTable';
+import { bestWords, orderIn } from '../../clients-table/PhoneTools';
 import { useListPort } from '../../clients-table/port';
 import { useAddPeople } from '../../people-in/add/ask';
 import { useDeckPage } from '../deck/context';
@@ -104,12 +108,26 @@ let kept: {
 const isNarrow = (a: ListAddress) =>
   a.tokens.length > 0 || Object.values(a.filters).some((x) => x.length);
 
+const isBest = (a: ListAddress) => a.tokens.length > 0 && !a.picked;
+
+/** Nothing is asked but whose they are: the reader's own. */
+const isOwn = (a: ListAddress) =>
+  a.filters.trainerIds.length > 0 &&
+  !isNarrow({ ...a, filters: { ...a.filters, trainerIds: [] } });
+
 export function Directory({
   address,
   start,
   options,
   ws,
   preferences,
+  aside,
+  pack,
+  sold,
+  without,
+  emptyBody,
+  narrowest,
+  firstLook = FIRST_LOOK,
 }: {
   address: ListAddress;
   /** null: the list could not be read. */
@@ -117,7 +135,12 @@ export function Directory({
   options: ListOptions;
   ws: { id: string; name: string } | null;
   preferences: ClientTablePreferencesShape | null;
-}) {
+  /** How the columns first stand, and what Reset goes back to. */
+  firstLook?: ClientTablePreferencesShape;
+} & Pick<
+  ClientsTableProps,
+  'aside' | 'pack' | 'sold' | 'without' | 'emptyBody' | 'narrowest'
+>) {
   const { locale } = useShellCopy(),
     { t, n } = sayIn(locale),
     router = useRouter(),
@@ -219,7 +242,10 @@ export function Directory({
   const [shown, setShown] = useState<{
       total: number | null;
       narrowed: boolean;
+      own: boolean;
       order: ListAddress['sort'];
+      /** Words were asked and no order was chosen: whoever fits them best stands first. */
+      best: boolean;
       gone: { id: string; name: string } | null;
     } | null>(null),
     [slow, setSlow] = useState(false),
@@ -229,7 +255,9 @@ export function Directory({
       setShown({
         total: x.failed ? null : x.total,
         narrowed: isNarrow(x.address),
+        own: !!port.own && isOwn(x.address),
         order: x.address.sort,
+        best: port.ranks === true && isBest(x.address),
         gone: x.gone,
       });
       if (start && !x.failed)
@@ -259,7 +287,7 @@ export function Directory({
           },
         };
     },
-    [start],
+    [port.own, port.ranks, start],
   );
   useKeys({
     Slash: () =>
@@ -268,6 +296,7 @@ export function Directory({
       document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
     KeyF: press('.ct-po .ct-toolbar-actions [aria-haspopup=menu]'),
     KeyE: press('.ct-po [data-export]'),
+    KeyM: port.own ? press('.ct-scope [aria-pressed=false]') : undefined,
     ArrowDown: () => move(1, steps),
     ArrowUp: () => move(-1, steps),
     KeyJ: () => move(1, steps),
@@ -311,8 +340,10 @@ export function Directory({
     return () => window.removeEventListener('keydown', down);
   }, []);
   const total = shown ? shown.total : (list?.total ?? 0),
-    narrowed = shown?.narrowed ?? isNarrow(shownAddress),
+    ownOnly = shown?.own ?? (!!port.own && isOwn(shownAddress)),
+    narrowed = !ownOnly && (shown?.narrowed ?? isNarrow(shownAddress)),
     order = shown?.order ?? shownAddress.sort,
+    best = shown?.best ?? (port.ranks === true && isBest(shownAddress)),
     left = shown?.gone ?? list?.gone ?? null,
     many = (v: number) =>
       t(
@@ -360,16 +391,20 @@ export function Directory({
                     ? t('Looking…', 'بندوّر…')
                     : narrowed
                       ? found(total)
-                      : ws
-                        ? many(total)
-                        : t(
-                            `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
-                            `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
-                          )}
+                      : ownOnly
+                        ? port.own!.words.count(many(total))
+                        : ws
+                          ? many(total)
+                          : t(
+                              `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
+                              `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
+                            )}
                 </span>
               )}
               {start && total !== null && total > 1 && (
-                <span className="cx-order">{orderIn(order, locale)}</span>
+                <span className="cx-order">
+                  {best ? bestWords(locale) : orderIn(order, locale)}
+                </span>
               )}
             </p>
           </div>
@@ -393,7 +428,9 @@ export function Directory({
             </ul>
           ) : null}
           {/* An empty gym is offered it once, in the middle of the page. */}
-          {!ws || (start && nobody) ? null : adding ? (
+          {!ws ||
+          port.can.add === false ||
+          (start && nobody) ? null : adding ? (
             /* It opens over this page. A link would be asked about unsaved work each time somebody comes back to it. */
             <button
               type="button"
@@ -418,7 +455,12 @@ export function Directory({
               {t('Add client', 'ضيف عميل')}
             </Link>
           )}
-          <KeysSheet where="list" exports={port.can.data} />
+          <KeysSheet
+            where="list"
+            exports={port.can.data}
+            picks={port.can.plans !== false}
+            own={!!port.own}
+          />
         </header>
         {left && heard !== left.id && (
           <p className="cx-left" role="status">
@@ -442,7 +484,12 @@ export function Directory({
         {!start || !list ? (
           <ClientsLoadError locale={locale} />
         ) : nobody ? (
-          <ClientsEmptyState locale={locale} workspaceId={ws.id} canAdd />
+          <ClientsEmptyState
+            locale={locale}
+            workspaceId={ws.id}
+            canAdd={port.can.add !== false}
+            body={emptyBody}
+          />
         ) : (
           <div className="contents" aria-busy={old || undefined}>
             <ClientsTable
@@ -458,8 +505,8 @@ export function Directory({
               /* The frame is on its way to another gym: this list no longer speaks for the address. */
               hold={old || (!!ws && !!frame.ws && frame.ws.id !== ws.id)}
               recheck={!!mine?.changed}
-              initialLook={FIRST_LOOK}
-              initialPreferences={preferences ?? FIRST_LOOK}
+              initialLook={firstLook}
+              initialPreferences={preferences ?? firstLook}
               canExport={port.can.data}
               platformMode={!ws}
               workspaces={options.workspaces}
@@ -467,6 +514,7 @@ export function Directory({
               nextCursor={null}
               start={{
                 tokens: shownAddress.tokens,
+                picked: shownAddress.picked,
                 filters: shownAddress.filters,
                 page: list.page,
                 total: list.total,
@@ -477,7 +525,13 @@ export function Directory({
               sort={shownAddress.sort}
               locale={locale}
               workspaceId={ws?.id ?? null}
-              canAdd={!!ws}
+              canAdd={!!ws && port.can.add !== false}
+              aside={aside}
+              pack={pack}
+              sold={sold}
+              without={without}
+              emptyBody={emptyBody}
+              narrowest={narrowest}
               canReassignTrainer={port.can.reassign}
               filterOptions={{
                 packages: options.packages,

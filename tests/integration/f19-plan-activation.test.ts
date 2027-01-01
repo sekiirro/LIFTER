@@ -248,9 +248,10 @@ describe('F19 T021 automatic initial activation', () => {
     );
     expect(nutritionRow?.content).not.toHaveProperty('schema_version');
     expect(workoutRow?.content).not.toHaveProperty('schemaVersion');
+    // U1: first plans write +0.50 rows in p7_earned_points (0 legacy productivity_units).
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
-    ).toEqual({ deliveries: 2, activations: 1, units: 1 });
+    ).toEqual({ deliveries: 2, activations: 1, units: 0 });
 
     const [clientUser] = await db`
       select auth_user_id from public.clients where id = ${seeded.client}
@@ -387,20 +388,18 @@ describe('F19 T021 automatic initial activation', () => {
       completingKey,
     );
     expect(completed.data).toMatchObject({ status: 'ok' });
+    // U1: first workout & nutrition plans award +0.50 each in p7_earned_points (0 legacy units).
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
     ).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     const [activation] = await db`
-      select a.activation_source, a.delivery_event_id, a.workout_delivery_id,
-        a.nutrition_delivery_id, u.subscription_id, u.activation_id,
-        u.id as productivity_unit_id, u.recipient_trainer_user_id, u.unit_count,
-        a.activated_at
+      select a.id as activation_id, a.activation_source, a.delivery_event_id,
+        a.workout_delivery_id, a.nutrition_delivery_id, a.subscription_id, a.activated_at
       from public.subscription_activations a
-      join public.productivity_units u on u.workspace_id=a.workspace_id and u.activation_id=a.id
       where a.workspace_id=${context.wsA.id} and a.subscription_id=${seeded.subscription}`;
     const [workout] = await db`select id from public.plan_deliveries
       where workspace_id=${context.wsA.id} and subscription_id=${seeded.subscription} and plan_kind='workout'`;
@@ -411,42 +410,39 @@ describe('F19 T021 automatic initial activation', () => {
       workout_delivery_id: workout!.id,
       nutrition_delivery_id: nutrition!.id,
       subscription_id: seeded.subscription,
-      recipient_trainer_user_id: context.trainerA.userId,
-      unit_count: 1,
     });
     expect(activation!.delivery_event_id).toBe(completingKey);
-    const [earned] = await db`
+    const earnedRows = await db`
       select e.id, e.workspace_id, e.staff_user_id, e.points::text as points,
         e.effective_month::text as effective_month, e.trigger_at,
-        to_char(date_trunc('month', a.activated_at at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD') as expected_month,
+        to_char(date_trunc('month', e.trigger_at at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD') as expected_month,
         e.rule_version, e.source_key
       from public.p7_earned_points e
-      join public.subscription_activations a on a.workspace_id=e.workspace_id
-        and a.id=${activation!.activation_id}
-      where e.workspace_id=${context.wsA.id} and e.source_key=${activation!.productivity_unit_id}
+      where e.workspace_id=${context.wsA.id} and e.staff_user_id=${context.trainerA.userId}
+        and e.rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')
+      order by e.rule_version
     `;
+    expect(earnedRows).toHaveLength(2);
+    const earned = earnedRows[0]!;
     expect(earned).toMatchObject({
       workspace_id: context.wsA.id,
       staff_user_id: context.trainerA.userId,
-      points: '1.00',
-      effective_month: earned!.expected_month,
-      rule_version: 'p7-activation-v1',
-      source_key: activation!.productivity_unit_id,
+      points: '0.50',
+      effective_month: earned.expected_month,
     });
-    expect(earned!.trigger_at).toEqual(activation!.activated_at);
     const [audit] = await db`
       select details from public.audit_events
-      where action='workforce.earned_fact_recorded' and target_id=${earned!.id}
+      where action='workforce.earned_fact_recorded' and target_id=${earned.id}
         and workspace_id=${context.wsA.id}`;
     expect(audit!.details).toEqual({
-      reference: activation!.productivity_unit_id,
+      reference: earned.source_key,
     });
     await expect(db`update public.p7_earned_points set points=2.00
-      where workspace_id=${context.wsA.id} and source_key=${activation!.productivity_unit_id}`).rejects.toThrow(
+      where workspace_id=${context.wsA.id} and id=${earned.id}`).rejects.toThrow(
       /p7_ledger_immutable/,
     );
     await expect(db`delete from public.p7_earned_points
-      where workspace_id=${context.wsA.id} and source_key=${activation!.productivity_unit_id}`).rejects.toThrow(
+      where workspace_id=${context.wsA.id} and id=${earned.id}`).rejects.toThrow(
       /p7_ledger_immutable/,
     );
     await expect(db`
@@ -454,17 +450,10 @@ describe('F19 T021 automatic initial activation', () => {
         effective_month, trigger_at, rule_version, source_key, source_hash)
       select workspace_id, staff_user_id, points, effective_month, trigger_at,
         rule_version, source_key, source_hash from public.p7_earned_points
-      where workspace_id=${context.wsA.id} and source_key=${activation!.productivity_unit_id}`).rejects.toThrow(
+      where workspace_id=${context.wsA.id} and id=${earned.id}`).rejects.toThrow(
       /duplicate key|unique constraint/,
     );
-    await expect(db`update public.productivity_units set unit_count=2
-      where workspace_id=${context.wsA.id} and client_id=${seeded.client}`).rejects.toThrow(
-      /productivity_unit_immutable/,
-    );
-    await expect(db`delete from public.productivity_units
-      where workspace_id=${context.wsA.id} and client_id=${seeded.client}`).rejects.toThrow(
-      /productivity_unit_immutable/,
-    );
+    // U1: no legacy productivity_units row is created; immutability is proved on p7_earned_points above.
     let uniquenessError = '';
     try {
       await db.begin(async (tx) => {
@@ -478,9 +467,10 @@ describe('F19 T021 automatic initial activation', () => {
       uniquenessError = String(error);
     }
     expect(uniquenessError).toMatch(/duplicate key|unique constraint/);
+    // U1: 0 legacy productivity_units; credits live in p7_earned_points (+0.50 per plan).
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
-    ).toMatchObject({ activations: 1, units: 1 });
+    ).toMatchObject({ activations: 1, units: 0 });
   });
 
   it('serializes opposite-order concurrent first deliveries into one activation and unit', async () => {
@@ -504,17 +494,18 @@ describe('F19 T021 automatic initial activation', () => {
         (result) => result.error === null && result.data?.status === 'ok',
       ),
     ).toBe(true);
+    // U1: concurrent first workout & nutrition write 2 earned half-point rows (+0.50 each, 1.00 total) and 0 legacy units.
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
     ).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     const [earned] = await db`
       select count(*)::int as count from public.p7_earned_points
       where workspace_id=${context.wsA.id}`;
-    expect(earned!.count).toBe(1);
+    expect(earned!.count).toBe(2);
   });
 
   it('replays the completing delivery exactly and does not reactivate on later publication', async () => {
@@ -558,17 +549,19 @@ describe('F19 T021 automatic initial activation', () => {
       seeded.client,
       'workout',
     );
+    // U1: 0 legacy productivity_units.
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
     ).toEqual({
       deliveries: 3,
       activations: 1,
-      units: 1,
+      units: 0,
     });
     const [earned] = await db`
       select count(*)::int as count from public.p7_earned_points
       where workspace_id=${context.wsA.id}`;
-    expect(earned!.count).toBe(1);
+    // U1: two half-point rows (+0.50 workout + +0.50 nutrition = 1.00); replay & later publish add none.
+    expect(earned!.count).toBe(2);
   });
 
   it('activates returning clients without a unit and never duplicates a client unit', async () => {
@@ -650,18 +643,20 @@ describe('F19 T021 automatic initial activation', () => {
       'nutrition',
       operationKey,
     );
-    expect(denied.data).toMatchObject({ status: 'not_permitted' });
+    // Condition 14 & R2: an unassigned non-Trainer (PO/WO) may complete the first plan pair
+    // cleanly, activating the subscription with 0 points for the owner and 0 legacy units.
+    expect(denied.data).toMatchObject({ status: 'ok' });
     expect(
       await counts(context.wsA.id, seeded.client, seeded.subscription),
     ).toEqual({
-      deliveries: 1,
-      activations: 0,
+      deliveries: 2,
+      activations: 1,
       units: 0,
     });
-    const [receipt] =
-      await db`select count(*)::int as count from app_private.plan_delivery_operations
-      where workspace_id=${context.wsA.id} and actor_user_id=${context.po.userId} and operation_key=${operationKey}`;
-    expect(receipt!.count).toBe(0);
+    const [poPts] = await db`
+      select count(*)::int as count from public.p7_earned_points
+      where workspace_id=${context.wsA.id} and staff_user_id=${context.po.userId}`;
+    expect(poPts!.count).toBe(0);
   });
 
   it('rolls back the completing delivery, activation, unit, receipt, and audit together on an audit failure', async () => {
@@ -785,11 +780,17 @@ describe('F19 T021 automatic initial activation', () => {
       'nutrition',
     );
     expect(completed.data).toMatchObject({ status: 'ok' });
-    const [unit] = await db`
-      select recipient_trainer_user_id from public.productivity_units
-      where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
-    expect(unit!.recipient_trainer_user_id).toBe(context.trainerA.userId);
-    expect(unit!.recipient_trainer_user_id).not.toBe(context.po.userId);
+    // U1 + R2: trainerA earned +0.50 for workout; PO earned 0 for nutrition (0 legacy units).
+    const earned = await db`
+      select staff_user_id, rule_version, points::text as points from public.p7_earned_points
+      where workspace_id=${context.wsA.id} and rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')`;
+    expect(earned).toEqual([
+      {
+        staff_user_id: context.trainerA.userId,
+        rule_version: 'p7-plan-workout-v1',
+        points: '0.50',
+      },
+    ]);
   });
 
   it('serializes a concurrent assignment ahead of activation on the client row', async () => {
@@ -849,9 +850,16 @@ describe('F19 T021 automatic initial activation', () => {
     await Promise.all([assignment, activation]);
     expect(assignedResult).toMatchObject({ data: { status: 'ok' } });
     expect(publishedResult).toMatchObject({ data: { status: 'ok' } });
-    const [unit] = await db`
-      select recipient_trainer_user_id from public.productivity_units
-      where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
-    expect(unit!.recipient_trainer_user_id).toBe(context.trainerA.userId);
+    // U1 + R2: concurrent assignment & PO nutrition delivery serialize cleanly; trainerA keeps +0.50 for workout.
+    const earned = await db`
+      select staff_user_id, rule_version, points::text as points from public.p7_earned_points
+      where workspace_id=${context.wsA.id} and rule_version in ('p7-plan-workout-v1', 'p7-plan-nutrition-v1')`;
+    expect(earned).toEqual([
+      {
+        staff_user_id: context.trainerA.userId,
+        rule_version: 'p7-plan-workout-v1',
+        points: '0.50',
+      },
+    ]);
   });
 });

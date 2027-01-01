@@ -36,6 +36,7 @@ import { fill } from '../../../lib/platform-owner/copy';
 import { useCompactViewport } from '../../shell/wo/hooks';
 import { initialsOf } from '../../shell/wo/types';
 import { clientsText, figure, workspacesText, type DeckCopy } from './copy';
+import { waitingFigure } from './WaitingFigure';
 import { fold, platformPlace, type DeckWorkspace, type Waiting } from './core';
 import { useFarWorkspaces, WsTile } from './shared';
 import { skin } from './skin';
@@ -232,7 +233,7 @@ function CardFace({
         ) : compact && !open && active && shell.several ? (
           <ChevronUp size={20} />
         ) : compact && !open ? null : n ? (
-          <b>{figure(n)}</b>
+          <b>{waitingFigure({ n, more: waiting?.more })}</b>
         ) : null}
       </motion.span>
       {compact && !open ? null : (

@@ -8,13 +8,14 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Month, Row } from '../../../../lib/leaderboard/month';
+import type { Row } from '../../../../lib/leaderboard/month';
 import { useParts } from '../../../po/people/Peep';
 import { smooth, useKeys, useSettle, useWords } from '../kit';
 import { useFlight } from './flight';
 import { Out, Rail, RULE_ICON, Top } from './parts';
 import { Handle, Person } from './Person';
-import { useMonths, type MonthPort } from './pick';
+import { useMonths, type Month, type MonthPort, type PlainWords } from './pick';
+import { Vacant } from './Vacant';
 import './board.css';
 
 type Spot = {
@@ -32,8 +33,10 @@ export function Arena(p: {
   port: MonthPort;
   place: number | null;
   note: (month: string, place: number | null) => void;
+  plain?: PlainWords;
 }) {
   const s = useMonths(p);
+  const { plain } = p;
   const { t, on, rows, at, pick } = s;
   const me = at < 0 ? null : rows[at]!;
   const [glad, setGlad] = useState<string | null>(null);
@@ -151,9 +154,17 @@ export function Arena(p: {
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
   });
+  const top = <Top m={on} next={s.next} choose={(m) => void s.month(m)} />;
+  if (plain && !rows.length)
+    return (
+      <>
+        {top}
+        <Vacant title={plain.noNames} />
+      </>
+    );
   return (
     <>
-      <Top m={on} next={s.next} choose={(m) => void s.month(m)} />
+      {top}
       <div
         className="gar"
         ref={room}
@@ -171,6 +182,7 @@ export function Arena(p: {
             again={() => setTurn((x) => x + 1)}
             setGlad={setGlad}
             pick={choose}
+            plain={plain}
           >
             {me ? (
               <div className="gar-bar">
@@ -184,7 +196,7 @@ export function Arena(p: {
                 </button>
                 {me.n ? (
                   <b className="gar-q" aria-hidden>
-                    {t.whyPlace(me.n)}
+                    {(plain ? t.place : t.whyPlace)(me.n)}
                   </b>
                 ) : null}
                 <span className="gar-step">
@@ -214,8 +226,10 @@ export function Arena(p: {
           </Floor>
           {me ? (
             <div className="gar-say" data-named={!!me.n || undefined}>
-              <h2>{me.n ? t.whyPlace(me.n) : t.hiddenRow}</h2>
-              {me.name && (above?.how || (me.how && below)) ? (
+              <h2>
+                {me.n ? (plain ? t.place : t.whyPlace)(me.n) : t.hiddenRow}
+              </h2>
+              {plain ? null : me.name && (above?.how || (me.how && below)) ? (
                 <ul className="gar-because">
                   {above?.how ? (
                     <li>{t.because(above.name!, me.name, above.how)}</li>
@@ -225,7 +239,7 @@ export function Arena(p: {
                   ) : null}
                 </ul>
               ) : null}
-              {!me.name ? (
+              {plain ? null : !me.name ? (
                 <p>{t.hiddenWhy}</p>
               ) : at === on.total - 1 ? (
                 <p>{at ? t.last : t.onlyOne}</p>
@@ -248,10 +262,11 @@ export function Arena(p: {
             rest={s.rest}
             load={() => void s.more()}
             way={s.way * (s.ar ? -1 : 1)}
+            plain={!!plain}
           />
         ) : null}
       </div>
-      <Out m={on} />
+      {plain ? null : <Out m={on} />}
       <p className="gec-sr" aria-live="polite">
         {me?.n ? `${t.place(me.n)}${t.comma}${me.name}` : ''}
       </p>
@@ -324,6 +339,7 @@ function Floor({
   again,
   setGlad,
   pick,
+  plain,
   children,
 }: {
   id: string;
@@ -335,6 +351,7 @@ function Floor({
   again: () => void;
   setGlad: (k: string | null) => void;
   pick: (r: Row) => void;
+  plain?: PlainWords;
   children: React.ReactNode;
 }) {
   const { t, ar } = useWords();
@@ -427,7 +444,7 @@ function Floor({
     >
       <i className="gar-light" aria-hidden />
       {at < 0 && rows.length > 1 ? (
-        <p className="gar-hint">{t.askHint}</p>
+        <p className="gar-hint">{plain?.hint ?? t.askHint}</p>
       ) : null}
       {children}
       {size && here ? (
@@ -538,7 +555,7 @@ function Floor({
                     {part === 'behind' && tieBelow ? (
                       <span className="gar-same">{t.same}</span>
                     ) : null}
-                    {part === 'podium' ? (
+                    {part === 'podium' && !plain ? (
                       <span className="gar-ask">{t.ask}</span>
                     ) : null}
                   </span>

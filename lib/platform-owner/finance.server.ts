@@ -141,7 +141,27 @@ export async function readFinance(
             p_trial_minor: null,
           }),
           ask('po_finance_people', { p_month: `${m}-01` }),
-        ]),
+        ]).then(async ([money, payroll, points, people]) => {
+          /* A coach whose salary takes its own month's points is asked about in that month. */
+          const same = Object.entries(
+            (people.coach ?? {}) as Record<string, { points_month: string }>,
+          )
+            .filter(([, c]) => c.points_month === m)
+            .map(([id]) => id);
+          if (!same.length) return [money, payroll, points, people] as const;
+          const own = await ask('po_points_pay', {
+            p_points_month: `${m}-01`,
+            p_employee_ids: same,
+            p_trial_minor: null,
+          });
+          const rows = [
+            ...((points.rows ?? []) as { user_id: string }[]).filter(
+              (r) => !same.includes(r.user_id),
+            ),
+            ...((own.rows ?? []) as { user_id: string }[]),
+          ];
+          return [money, payroll, { ...points, rows }, people] as const;
+        }),
       ),
     ]);
     const reqNum = (obj: Record<string, unknown>, field: string): number => {
@@ -242,7 +262,7 @@ export async function readFinance(
       const summary = parseBoundedSummary(money.bounded_summary);
       parts[m] = {
         ...linesFrom(money.lines),
-        ...salariesFrom(m, payroll, points, people),
+        ...salariesFrom(m, payroll, points, people, today),
         ...(summary ? { summary } : {}),
       };
     });

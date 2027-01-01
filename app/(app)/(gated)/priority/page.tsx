@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import { TrainerPriorities } from '../../../../components/tp/priorities/TrainerPriorities';
-import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
+import { redirect } from 'next/navigation';
+import { priorityToToday } from '../../../../lib/trainer-portal/priority-to-today';
 import { requireCachedActor } from '../../../../lib/auth/actor';
 import { EmptyState } from '../../../../components/ui/States';
 import { LivePriorities } from '../../../../components/po/priorities/LivePriorities';
@@ -27,16 +27,9 @@ export default async function PriorityPage({
 }) {
   const query = await searchParams;
   const actor = await requireCachedActor();
-  if (actor.role === 'trainer') {
-    // Trainer Portal (T4-2): personal + workspace coaching queue; owner path below is unchanged.
-    const requested =
-      typeof query.workspace === 'string' ? query.workspace : undefined;
-    return (
-      <Suspense fallback={<TodaySkeleton />}>
-        <TrainerPriorities actor={actor} requestedWorkspace={requested} />
-      </Suspense>
-    );
-  }
+  // A coach's Priorities are part of Today. Decided here on the server, for coaches only, and nothing a browser remembers;
+  // the waiting page is already on its way, so the answer is 200 and the browser goes on by itself.
+  if (actor.role === 'trainer') redirect(priorityToToday(query));
   // The Platform Owner has a separate, platform-wide feed and read state (PO-BG-23).
   if (actor.role === 'platform_owner')
     return <LivePriorities details={readPriorityDetails()} />;

@@ -45,9 +45,13 @@ const WORDS: Record<
 export const orderIn = (sort: Sort, locale: Locale) =>
   WORDS[sort.field][sort.direction][locale === 'ar' ? 1 : 0];
 
+export const bestWords = (locale: Locale) =>
+  locale === 'ar' ? 'الأقرب للي كتبته الأول' : 'Best match first';
+
 export function PhoneTools({
   locale,
   sort,
+  best = false,
   onSort,
   onImport,
   onExport,
@@ -61,6 +65,8 @@ export function PhoneTools({
 }: {
   locale: Locale;
   sort: Sort;
+  /** Words were asked and no order was chosen. */
+  best?: boolean;
   onSort: (field: DirectorySort) => void;
   /** Missing: this reader can't, so it isn't there. The button gets the focus back afterwards. */
   onImport?: (from: HTMLButtonElement | null) => void;
@@ -91,8 +97,8 @@ export function PhoneTools({
             className="ct-tool ct-sign"
             data-testid="phone-sort"
             aria-label={t(
-              `Order: ${orderIn(sort, locale)}`,
-              `الترتيب: ${orderIn(sort, locale)}`,
+              `Order: ${best ? bestWords(locale) : orderIn(sort, locale)}`,
+              `الترتيب: ${best ? bestWords(locale) : orderIn(sort, locale)}`,
             )}
           >
             <ArrowUpDown aria-hidden="true" />
@@ -108,10 +114,10 @@ export function PhoneTools({
             <DropdownMenu.Label className="ct-menu-label">
               {t('Order', 'الترتيب')}
             </DropdownMenu.Label>
-            <DropdownMenu.RadioGroup value={sort.field}>
+            <DropdownMenu.RadioGroup value={best ? '' : sort.field}>
               {(['urgency', 'expiry', 'status', 'package'] as const).map(
                 (field) => {
-                  const on = sort.field === field,
+                  const on = !best && sort.field === field,
                     Way = sort.direction === 'asc' ? ArrowDown : ArrowUp;
                   return (
                     <DropdownMenu.RadioItem

@@ -10,10 +10,16 @@ import { useKeys } from './vis';
 export function KeysSheet({
   where,
   exports = true,
+  picks = true,
+  own = false,
 }: {
   where: Tab | 'list';
   /** The list's file with everybody in it: only named where its button is. */
   exports?: boolean;
+  /** Rows can be chosen. */
+  picks?: boolean;
+  /** Some of these clients are the reader's own, and can be asked for alone. */
+  own?: boolean;
 }) {
   const deck = useDeckContext();
   const { t, ar } = useSay(),
@@ -41,7 +47,22 @@ export function KeysSheet({
           [['F'], t('Filter', 'فلتر')],
           [['J', 'K'], t('Move between clients', 'اتنقل بين العملاء')],
           [['Enter'], t('Open the client', 'افتح العميل')],
-          [['X'], t('Select the client', 'علّم على العميل')],
+          ...(own
+            ? [
+                [
+                  ['M'],
+                  t('My clients or everyone', 'عملائي أو كل العملاء'),
+                ] as [string[], string],
+              ]
+            : []),
+          ...(picks
+            ? [
+                [['X'], t('Select the client', 'علّم على العميل')] as [
+                  string[],
+                  string,
+                ],
+              ]
+            : []),
           ...(exports
             ? [[['E'], t('Export', 'تصدير')] as [string[], string]]
             : []),

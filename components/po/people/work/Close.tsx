@@ -116,6 +116,16 @@ export function Close() {
                   {w.kSee}
                 </button>
               ) : null}
+              {b.coachSame ? (
+                <Link
+                  className="ptr-tm-btn"
+                  data-quiet
+                  href={`/payroll?month=${b.month}`}
+                >
+                  {put(w.kSalaries, { m: M })}
+                  <ChevronRight size={15} className="ptr-pp-flip" aria-hidden />
+                </Link>
+              ) : null}
               <Link
                 className="ptr-tm-btn"
                 data-quiet
@@ -255,7 +265,14 @@ export function Close() {
       </section>
       <section>
         <h3>{w.kNot}</h3>
-        <p>{put(w.kPay, { next })}</p>
+        <p>{put(b.coachSame ? w.kPayBoth : w.kPay, { m: M, next })}</p>
+        {b.coachClosesOn && b.coachClosesOn !== closesItself(b.month) ? (
+          <p>
+            {put(w.kSelfCoach, {
+              d: dayText(dayOf(b.coachClosesOn), locale),
+            })}
+          </p>
+        ) : null}
         <p>
           {put(dayOf(closesItself(b.month)) < b.now ? w.kSelfLate : w.kSelf, {
             m: M,

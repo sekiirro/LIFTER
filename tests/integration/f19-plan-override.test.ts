@@ -240,7 +240,8 @@ describe('F19 T022 Platform Owner Override Activate', () => {
           where workspace_id=${context.wsA.id} and client_id=${seeded.client}) as units,
         (select count(*)::int from public.plan_deliveries
           where workspace_id=${context.wsA.id} and subscription_id=${seeded.subscription}) as deliveries`;
-    expect(counts).toEqual({ activations: 1, units: 1, deliveries: 0 });
+    // R1 (owner reading): PO manual override activates with 0 legacy units and 0 points.
+    expect(counts).toEqual({ activations: 1, units: 0, deliveries: 0 });
   });
 
   it('credits the assigned Trainer instead of the selected recipient', async () => {
@@ -270,11 +271,11 @@ describe('F19 T022 Platform Owner Override Activate', () => {
     expect(result.error).toBeNull();
     expect(result.data).toMatchObject({ status: 'ok' });
 
-    const [unit] =
-      await db`select recipient_trainer_user_id from public.productivity_units
+    // R1: PO manual override writes 0 legacy units and 0 earned points, leaving assignment unchanged.
+    const [unitCount] =
+      await db`select count(*)::int as n from public.productivity_units
       where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
-    expect(unit!.recipient_trainer_user_id).toBe(context.trainerA.userId);
-    expect(unit!.recipient_trainer_user_id).not.toBe(selectedTrainer.userId);
+    expect(unitCount!.n).toBe(0);
     const assignments = await db`
       select id, trainer_user_id, assigned_by, ended_at, ended_by
       from public.client_trainer_assignments
@@ -306,10 +307,11 @@ describe('F19 T022 Platform Owner Override Activate', () => {
     );
     expect(result.error).toBeNull();
     expect(result.data).toMatchObject({ status: 'ok' });
-    const [unit] = await db`
-      select recipient_trainer_user_id from public.productivity_units
+    // R1: PO manual override writes 0 legacy units and leaves assignment history unchanged.
+    const [unitCount] =
+      await db`select count(*)::int as n from public.productivity_units
       where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
-    expect(unit!.recipient_trainer_user_id).toBe(selectedTrainer.userId);
+    expect(unitCount!.n).toBe(0);
     const [after] = await db`
       select count(*)::int as count from public.client_trainer_assignments
       where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
@@ -350,7 +352,8 @@ describe('F19 T022 Platform Owner Override Activate', () => {
         where workspace_id=${context.wsA.id} and subscription_id in (${seeded.subscription},${other.subscription})) as activations,
       (select count(*)::int from public.productivity_units
         where workspace_id=${context.wsA.id} and client_id=${seeded.client}) as units`;
-    expect(counts).toEqual({ activations: 1, units: 1 });
+    // R1: 0 legacy units.
+    expect(counts).toEqual({ activations: 1, units: 0 });
   });
 
   it('authorizes the Platform Owner before validating caller parameters', async () => {
@@ -526,7 +529,8 @@ describe('F19 T022 Platform Owner Override Activate', () => {
       (select count(*)::int from public.subscription_activations where subscription_id=${seeded.subscription}) as activations,
       (select count(*)::int from public.productivity_units where client_id=${seeded.client}) as units,
       (select count(*)::int from public.plan_deliveries where subscription_id=${seeded.subscription}) as deliveries`;
-    expect(counts).toEqual({ activations: 1, units: 1, deliveries: 3 });
+    // U1 + R1: deliveries after override write 0 legacy units (credit is +0.50/+0.50 in p7_earned_points).
+    expect(counts).toEqual({ activations: 1, units: 0, deliveries: 3 });
   });
 
   it('overrides after one delivery without fabricating the second delivery', async () => {
@@ -554,7 +558,8 @@ describe('F19 T022 Platform Owner Override Activate', () => {
           where workspace_id=${context.wsA.id} and subscription_id=${seeded.subscription}) as activations,
         (select count(*)::int from public.productivity_units
           where workspace_id=${context.wsA.id} and client_id=${seeded.client}) as units`;
-    expect(counts).toEqual({ deliveries: 1, activations: 1, units: 1 });
+    // R1: 0 legacy units.
+    expect(counts).toEqual({ deliveries: 1, activations: 1, units: 0 });
   });
 
   it('refuses Override after two deliveries already activated the subscription', async () => {
@@ -571,10 +576,11 @@ describe('F19 T022 Platform Owner Override Activate', () => {
           where workspace_id=${context.wsA.id} and client_id=${seeded.client}) as units,
         (select count(*)::int from app_private.f19_override_operations
           where workspace_id=${context.wsA.id} and subscription_id=${seeded.subscription}) as receipts`;
+    // U1: 0 legacy units.
     expect(before).toEqual({
       deliveries: 2,
       activations: 1,
-      units: 1,
+      units: 0,
       receipts: 0,
     });
 
@@ -660,12 +666,11 @@ describe('F19 T022 Platform Owner Override Activate', () => {
       await Promise.all([assignment, override]);
       expect(assignmentResult).toMatchObject({ data: { status: 'ok' } });
       expect(overrideResult).toMatchObject({ data: { status: 'ok' } });
-      const [unit] = await db`
-        select recipient_trainer_user_id from public.productivity_units
+      // R1: concurrent assignment & override serialize cleanly; override writes 0 legacy units.
+      const [unitCount] = await db`
+        select count(*)::int as n from public.productivity_units
         where workspace_id=${context.wsA.id} and client_id=${seeded.client}`;
-      expect(unit!.recipient_trainer_user_id).toBe(
-        assignmentFirst ? context.trainerA.userId : selectedTrainer.userId,
-      );
+      expect(unitCount!.n).toBe(0);
       const assignments = await db`
         select trainer_user_id from public.client_trainer_assignments
         where workspace_id=${context.wsA.id} and client_id=${seeded.client}
@@ -681,7 +686,7 @@ describe('F19 T022 Platform Owner Override Activate', () => {
             where workspace_id=${context.wsA.id} and client_id=${seeded.client}) as units,
           (select count(*)::int from app_private.f19_override_operations
             where workspace_id=${context.wsA.id} and subscription_id=${seeded.subscription}) as receipts`;
-      expect(counts).toEqual({ activations: 1, units: 1, receipts: 1 });
+      expect(counts).toEqual({ activations: 1, units: 0, receipts: 1 });
     },
   );
 

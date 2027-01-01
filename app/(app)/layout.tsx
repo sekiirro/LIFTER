@@ -8,9 +8,8 @@ import {
   loadOwnFacts,
   loadOwnWorkspaces,
 } from '../../lib/workspaces/own.server';
-import { formatWorkspaceLabel } from '../../lib/workspaces/switcher';
 import { AppShell } from '../../components/shell/AppShell';
-import { TrainerShell } from '../../components/tp/shell/TrainerShell';
+import { TrainerPortal } from '../../components/tp/shell/TrainerPortal';
 import { OwnerPortal } from '../../components/po/deck/OwnerPortal';
 import { PlatformDeck } from '../../components/po/deck/PlatformDeck';
 import { parsePrefs, prefsCookie } from '../../components/po/deck/port';
@@ -22,12 +21,7 @@ import '../../components/ds/ds.css';
 import '../../components/po/shell/po-shell.css';
 import '../../components/shell/page-content.css';
 import { BrandScope } from '../../components/ui/BrandScope';
-import {
-  LOCALE_COOKIE,
-  parseLocale,
-  THEME_COOKIE,
-  parseTheme,
-} from '../../lib/design/preferences';
+import { LOCALE_COOKIE, parseLocale } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 import '../design/legacy-aliases.css';
 import styles from './staff-brand-scope.module.css';
@@ -143,63 +137,45 @@ export default async function StaffLayout({
     );
   }
   if (actor.role === 'trainer') {
-    // Trainer Portal (T3-2): own shell + IA; workspaces = the trainer's active memberships (RLS member read).
+    // Trainer Portal: the owners' Deck with the coach's plan and port (T02-C-frame, accepted 2026-12-31). Gyms are the
+    // coach's live memberships only; the open gym's look comes with it, as for owners.
+    const prefs = parsePrefs(preferences.get(prefsCookie(actor.userId))?.value);
+    const asked = new URLSearchParams(
+      (await headers()).get('x-lifter-search') ?? '',
+    ).get('workspace');
     const client = await createSessionClient();
-    const [workspaceRows, account, staffNames] = client
-      ? await Promise.all([
-          actor.activeWorkspaceIds.length
-            ? client
-                .from('workspaces')
-                .select('id,name')
-                .in('id', actor.activeWorkspaceIds)
-                .order('name')
-            : Promise.resolve({ data: [], error: null }),
-          client.auth.getUser(),
-          readStaffDisplayNames(client, [actor.userId]),
-        ])
-      : [null, null, null];
-    const rows = (workspaceRows?.data ?? []) as { id: string; name: string }[];
-    // Name order matches the pages' default workspace (first by name) so shell and page agree.
-    const workspaces = [
-      ...rows
-        .filter((row) => actor.activeWorkspaceIds.includes(row.id))
-        .map((row) => ({
-          id: row.id,
-          label: formatWorkspaceLabel(row.name, messages['wo.ironGym']),
-        })),
-      ...actor.activeWorkspaceIds
-        .filter((id) => !rows.some((row) => row.id === id))
-        .map((id) => ({ id, label: messages['wo.workspace'] })),
-    ];
-    const brandWorkspaceId = workspaces[0]?.id ?? null;
-    const brand = await loadWorkspaceBrand(brandWorkspaceId);
+    const [page, account, staffNames] = await Promise.all([
+      loadOwnWorkspaces(
+        actor,
+        [...(asked ? [asked] : []), ...prefs.slots],
+        messages['wo.ironGym'],
+      ),
+      client?.auth.getUser() ?? null,
+      client ? readStaffDisplayNames(client, [actor.userId]) : null,
+    ]);
     return (
-      <BrandScope
-        page
-        className={styles.scope}
-        color={brand.color}
-        cornerStyle={brand.cornerStyle}
-        backgroundTone={brand.backgroundTone}
-        data-staff-brand-workspace={brand.color ? brandWorkspaceId : undefined}
-      >
-        <TrainerShell
-          theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
-          profile={{
-            userId: actor.userId,
+      <TrainerPortal
+        boot={{
+          userId: actor.userId,
+          profile: {
             name:
               staffNames?.[actor.userId]?.trim() ||
               (locale === 'ar' ? 'مدرّب' : 'Trainer'),
-            role: locale === 'ar' ? 'مدرّب' : 'Trainer',
             email: account?.data.user?.email,
-          }}
-          workspaces={workspaces}
-        >
-          {children}
-        </TrainerShell>
-      </BrandScope>
+          },
+          workspaces: page?.items ?? null,
+          total: page?.total ?? 0,
+          home: page?.home,
+          prefs,
+          /* A gym's counts are the owners'; the coach's own come with T02-B's read (COORDINATION 9). */
+          facts: Promise.resolve({ decisions: null, clients: null }),
+        }}
+      >
+        {children}
+      </TrainerPortal>
     );
   }
-  // Trainers return above (TrainerShell); legacy AppShell now serves the client role only.
+  // Trainers return above (TrainerPortal); legacy AppShell now serves the client role only.
   const navigationRole = actor.role === null ? ('client' as const) : null;
   const workspaceId =
     actor.activeWorkspaceIds.length === 1 ? actor.activeWorkspaceIds[0]! : null;

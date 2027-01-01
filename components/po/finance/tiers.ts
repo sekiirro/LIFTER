@@ -6,7 +6,7 @@ export type TierId = 'paid' | 'ready' | 'wait';
 export const tierOf = (r: SalaryRow): TierId =>
   r.pay.paid
     ? 'paid'
-    : r.net === null || r.part?.open.length || r.pay.clash
+    : r.net === null || r.part?.open.length || r.pay.clash || r.pay.running
       ? 'wait'
       : 'ready';
 export type Tier = {

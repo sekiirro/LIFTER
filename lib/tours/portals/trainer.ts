@@ -13,15 +13,14 @@ export const trainer: PortalTours = {
       path: '/',
       preview: '/showcase/trainer',
       name: n('Today', 'النهارده'),
-      clock: true,
-      keeps: ['tp-title', 'tp-today-week', 'tp-today-queue', 'tp-today-rail'],
-    },
-    {
-      path: '/priority',
-      preview: '/showcase/trainer/priority',
-      previewAlso: ['/showcase/trainer/priorities'],
-      name: n('Priorities', 'الأولويات'),
-      keeps: ['tp-priority-list', 'tp-priority-filter', 'tp-nav-priorities'],
+      keeps: [
+        'tp-title',
+        'tp-today-filter',
+        'tp-today-queue',
+        'tp-today-week',
+        'tp-today-rail',
+        'tp-nav-today',
+      ],
     },
     {
       path: '/trainer-check-ins',
@@ -52,17 +51,13 @@ export const trainer: PortalTours = {
       preview: '/showcase/trainer/me',
       previewAlso: ['/showcase/trainer/myWork'],
       name: n('My work', 'شغلي'),
-      keeps: ['tp-my-workload', 'tp-my-pay', 'tp-nav-mywork'],
+      keeps: ['tp-my-points', 'tp-my-pay', 'tp-my-workload', 'tp-nav-mywork'],
     },
   ],
   places: {
     'tp-nav-today': {
       name: n('Today in the menu', 'النهارده في القايمة'),
       press: { to: '/' },
-    },
-    'tp-nav-priorities': {
-      name: n('Priorities in the menu', 'الأولويات في القايمة'),
-      press: { to: '/priority' },
     },
     'tp-nav-checkins': {
       name: n('Check-ins in the menu', 'المتابعات في القايمة'),
@@ -93,12 +88,20 @@ export const trainer: PortalTours = {
       name: n('Food library in the menu', 'مكتبة الأكل في القايمة'),
     },
     'tp-nav-forms': { name: n('Forms in the menu', 'الاستمارات في القايمة') },
+    'tp-nav-leaderboard': {
+      name: n('Leaderboard in the menu', 'لوحة الصدارة في القايمة'),
+    },
+    'tp-nav-settings': {
+      name: n('Settings in the menu', 'الإعدادات في القايمة'),
+    },
+    'tp-workspace': { name: n('The workspace card', 'كارت المساحة') },
     'tp-title': { name: n('The whole Today page', 'صفحة النهارده كلها') },
-    'tp-today-week': { name: n('Next 7 days', 'الـ 7 أيام الجاية') },
-    'tp-today-queue': { name: n('Your queue', 'الشغل اللي قدامك') },
-    'tp-today-rail': { name: n('Quick actions', 'إجراءات سريعة') },
-    'tp-priority-list': { name: n('Priorities list', 'ليستة الأولويات') },
-    'tp-priority-filter': { name: n('Priority filters', 'فلاتر الأولويات') },
+    'tp-today-filter': {
+      name: n('Overdue, Today, Later, Done', 'متأخرة، النهارده، بعدين، خلصت'),
+    },
+    'tp-today-week': { name: n('Coming days', 'الأيام الجاية') },
+    'tp-today-queue': { name: n('In order', 'بالدور') },
+    'tp-today-rail': { name: n('Need a message', 'محتاجين تكلمهم') },
     'tp-checkins-list': {
       name: n('The whole Check-ins page', 'صفحة المتابعات كلها'),
       holdsActions: true,
@@ -113,9 +116,18 @@ export const trainer: PortalTours = {
       name: n('Answer a request', 'الرد على الطلب'),
       holdsActions: true,
     },
-    'tp-my-workload': { name: n('The whole My work page', 'صفحة شغلي كلها') },
+    'tp-my-points': { name: n('Your points this month', 'نقطك في الشهر') },
+    'tp-my-workload': {
+      name: n('Your work now in this gym', 'شغلك دلوقتي في الجيم'),
+    },
+    'tp-my-months': { name: n('Your salaries', 'مرتباتك') },
     'tp-my-pay': { name: n('Your pay', 'مرتبك') },
   },
   renamed: {},
-  replaced: {},
+  /* Priorities became part of Today: a coach's /priority leads there. */
+  replaced: {
+    'tp-priority-list': 'tp-today-queue',
+    'tp-priority-filter': 'tp-today-filter',
+    'tp-nav-priorities': 'tp-nav-today',
+  },
 };

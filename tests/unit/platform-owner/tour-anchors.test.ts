@@ -10,7 +10,7 @@ const anchorPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 describe('tour page previews and anchor contracts', () => {
   it('provides a sample preview for every tour page', () => {
-    expect(TOUR_PAGES.length).toBe(17);
+    expect(TOUR_PAGES.length).toBe(16);
     expect(TOUR_PAGES.every((page) => page.preview !== null)).toBe(true);
   });
 

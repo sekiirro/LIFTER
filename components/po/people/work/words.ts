@@ -227,6 +227,9 @@ const en = {
   kNothing: 'adds nothing to a salary',
   kNot: 'Doesn’t happen',
   kPay: 'Nobody is paid. Points above zero join {next}’s salaries, and you still review and pay those in Salaries.',
+  kPayBoth:
+    'Nobody is paid. Points above zero join {m}’s salaries for coaches and {next}’s for sales, and you still review and pay those in Salaries.',
+  kSelfCoach: 'Coaches’ points close by themselves on {d}.',
   kSelf: 'You don’t have to do this. {m} closes by itself on {d}.',
   kUndo: 'Closing can’t be undone.',
   kGo: 'Hold to close {m}',
@@ -250,10 +253,10 @@ const en = {
   /* counting */
   hTitle: 'How this is counted',
   h1: 'A check-in is due when its 24 hours end. It counts in that month, for the coach responsible at that moment.',
-  h2: 'No follow-up: the 24 hours are over and nobody wrote one down. Late: it came after them, or you said no to it. Each costs 0.5 once.',
+  h2: 'No follow-up: the coach’s 24 hours are over and nobody wrote one down. Late: it came after them, or you said no to it. Each costs that coach 0.5, once. If another coach takes over after that, their 24 hours start fresh.',
   h3: 'Still inside 24 hours, or never sent by the client: not counted, and never the coach’s fault.',
   h4: 'Late first plans are the last 90 days, whichever month you look at.',
-  h5: 'Points are this workspace only: new clients, results and what you added, less late first plans (1) and late check-ins (0.5).',
+  h5: 'Points are this workspace only: first plans (0.5 each), check-ins covered (0.5), results and what you added, less late first plans (1) and late or refused check-ins (0.5).',
   /* trouble */
   failed: 'That wasn’t saved. Try again.',
   partFailed:
@@ -606,6 +609,9 @@ const ar: W = {
   kNothing: 'مش هتزود حاجة على المرتب',
   kNot: 'مش هيحصل',
   kPay: 'محدش هيقبض دلوقتي. النقط اللي فوق الصفر هتنضم لمرتبات {next}، وإنت لسه هتراجعها وتدفعها من المرتبات.',
+  kPayBoth:
+    'محدش هيقبض دلوقتي. النقط اللي فوق الصفر هتنضم لمرتبات {m} للمدربين و{next} للسيلز، وإنت لسه هتراجعها وتدفعها من المرتبات.',
+  kSelfCoach: 'نقط المدربين بتتقفل لوحدها يوم {d}.',
   kSelf: 'مش لازم تعمل ده بنفسك. {m} هيتقفل لوحده {d}.',
   kUndo: 'القفل مالوش رجوع.',
   kGo: 'دوس مطوّل عشان تقفل {m}',
@@ -628,10 +634,10 @@ const ar: W = {
   kFailed: '{m} ما اتقفلش. مفيش حاجة اتغيرت، جرّب تاني.',
   hTitle: 'بتتحسب إزاي',
   h1: 'التشيك إن بيتحسب في الشهر اللي الـ 24 ساعة بتاعته خلصت فيه، على المدرب المسؤول ساعتها.',
-  h2: 'من غير متابعة: الـ 24 ساعة خلصت ومحدش سجّل متابعة. متأخر: المتابعة جت بعدها، أو إنت قلت عليها لأ. كل واحدة بتخصم 0.5 مرة واحدة.',
+  h2: 'من غير متابعة: الـ 24 ساعة بتاعة المدرب خلصت ومحدش سجّل متابعة. متأخر: المتابعة جت بعدها، أو إنت قلت عليها لأ. كل واحدة بتخصم من المدرب ده 0.5 مرة واحدة. لو مدرب تاني استلم بعد كده، الـ 24 ساعة بتبدأ له من الأول.',
   h3: 'لسه جوه الـ 24 ساعة، أو العميل ما بعتوش: مش محسوب، ومش غلط المدرب.',
   h4: 'الخطط الأولى المتأخرة هي آخر 90 يوم، أيًا كان الشهر اللي بتبص عليه.',
-  h5: 'النقط هنا بتاعة المساحة دي بس: العملاء الجداد والنتايج واللي إنت زودته، ناقص الخطط الأولى المتأخرة (1) والتشيك إن المتأخر (0.5).',
+  h5: 'النقط هنا بتاعة المساحة دي بس: الخطط الأولى (0.5 لكل خطة) والتشيك إنز اللي اتغطّت (0.5) والنتايج واللي إنت زودته، ناقص الخطط الأولى المتأخرة (1) والتشيك إنز المتأخرة أو المرفوضة (0.5).',
   failed: 'ما اتحفظتش. جرّب تاني.',
   partFailed:
     'النتايج والخطط المتأخرة مش عارفين نقراها دلوقتي. التشيك إنز كلها موجودة.',
@@ -971,11 +977,19 @@ export const monthShort = (m: string, l: Locale) =>
 export const partName = (x: PointKind, l: Locale) =>
   ({
     activation: ['New clients who started', 'عملاء جداد بدأوا'],
+    plan_nutrition: ['First nutrition plans', 'خطط تغذية أولى'],
+    plan_workout: ['First workout plans', 'خطط تمرين أولى'],
+    checkin_coverage: ['Check-ins covered', 'تشيك إنز اتغطّت'],
+    coverage_clawback: ['Cover rewards taken back', 'مكافآت تغطية اتسحبت'],
+    coverage_restore: ['Cover rewards given back', 'مكافآت تغطية رجعت'],
     acquisition: ['New clients approved', 'عملاء جداد اتقبلوا'],
     results: ['Results you wrote', 'النتايج اللي كتبتها'],
     manual: ['Added or taken by you', 'إنت زودتها أو خصمتها'],
     plan_delay: ['Late first plans', 'خطط أولى متأخرة'],
-    checkin_delay: ['Late or missing follow-ups', 'متابعات متأخرة أو ناقصة'],
+    checkin_delay: [
+      'Late, missing or refused follow-ups',
+      'متابعات متأخرة أو ناقصة أو مرفوضة',
+    ],
     refund: ['Refunds', 'فلوس رجعت'],
     dispute: ['Given back after a check', 'رجعت بعد مراجعة'],
   })[x][l === 'ar' ? 1 : 0]!;

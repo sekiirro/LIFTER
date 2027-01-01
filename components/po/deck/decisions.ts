@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import type { DeckPlan } from './plan';
 import type { DeckBoot, DeckDecisions, DeckPort, DeckTally } from './port';
-import type { Waiting } from './core';
+import type { DeckKey, Waiting } from './core';
 
 const NONE: readonly PoPriority[] = [];
 const FRESH_MS = 15_000;
@@ -13,6 +13,8 @@ export type NewsAsk = {
   boot: DeckBoot;
   port: DeckPort;
   place: string;
+  /** The page on screen, as the plan names it. */
+  at?: DeckKey;
   plan: DeckPlan;
   /** The workspace the page on screen belongs to. */
   ws?: string;
@@ -35,6 +37,11 @@ export type DeckNews = {
   markRead: (keys: readonly string[]) => Promise<void>;
   /** Where the server can do it in one step. */
   markAllRead?: () => Promise<void>;
+  /**
+   * A coach's frame only: the totals a page already read for itself (COORDINATION 23). `askedAt`: this device's
+   * `Date.now()` when the page started that request; left out, the moment it is handed over. Elsewhere absent.
+   */
+  takeSummary?: (summary: unknown, askedAt?: number) => void;
 };
 
 /** One copy of what is waiting, shared by the bell, the cards, the navigation and search. */

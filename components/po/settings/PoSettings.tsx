@@ -60,13 +60,16 @@ type Around = {
 export function Settings({
   port,
   first = 'you',
+  who,
   children,
 }: {
   port: Pick<SettingsPort, 'changePassword'>;
   /** What the page opens with. The other part follows, and a phone gets a way straight to it. */
   first?: 'you' | 'look';
-  /** The part a whole workspace sees. */
-  children: (around: Around) => ReactNode;
+  /** The person's role under their name, where neither owner's word fits (a coach). */
+  who?: string;
+  /** The part a whole workspace sees. Left out (a coach): the page is only what is yours. */
+  children?: (around: Around) => ReactNode;
 }) {
   const deck = useDeckContext();
   if (!deck) throw new Error('Settings outside its shell');
@@ -109,7 +112,7 @@ export function Settings({
     <section key="you" className="ps-you" aria-labelledby="ps-you">
       <header>
         <h2 id="ps-you">{w.you}</h2>
-        {own ? null : jump('looks')}
+        {own || !children ? null : jump('looks')}
         <p>{w.youWhy}</p>
       </header>
       <Daylight value={choice} device={device} w={w} onPick={pickTheme} />
@@ -184,7 +187,7 @@ export function Settings({
       </div>
     </section>
   );
-  const looks = (
+  const looks = children ? (
     <section key="looks" className="ps-all" aria-labelledby="ps-looks">
       <header>
         <h2 id="ps-looks">{own ? w.look : w.looks}</h2>
@@ -196,10 +199,10 @@ export function Settings({
       </header>
       {children({ w, locale, theme, deck })}
     </section>
-  );
+  ) : null;
   return (
     <MotionConfig reducedMotion="user">
-      <main className="ps" data-first={first}>
+      <main className="ps" data-first={first} data-alone={!looks || undefined}>
         <header className="ps-top">
           <span className="ps-sign" aria-hidden>
             <svg viewBox="0 0 56 56" width="56" height="56">
@@ -214,7 +217,7 @@ export function Settings({
               {deck.profile.email ? (
                 <bdi dir="ltr">{deck.profile.email}</bdi>
               ) : null}
-              <span>{own ? w.owner : w.role}</span>
+              <span>{who ?? (own ? w.owner : w.role)}</span>
             </p>
           </div>
         </header>

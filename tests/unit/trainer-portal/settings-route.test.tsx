@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   session: vi.fn(),
-  trainerSettings: vi.fn(),
+  coachSettings: vi.fn(),
   ownSettings: vi.fn(),
 }));
 
@@ -15,9 +15,9 @@ vi.mock('../../../lib/supabase/server', () => ({
 vi.mock('../../../lib/staff/display-names', () => ({
   readStaffDisplayNames: vi.fn(async () => ({ 'trainer-1': 'Mona Coach' })),
 }));
-vi.mock('../../../components/tp/settings/TrainerSettings', () => ({
-  TrainerSettings: (props: unknown) => {
-    mocks.trainerSettings(props);
+vi.mock('../../../components/tp/settings/CoachSettings', () => ({
+  CoachSettings: (props: unknown) => {
+    mocks.coachSettings(props);
     return null;
   },
 }));
@@ -82,25 +82,16 @@ async function render(role: string, workspace?: string) {
   });
 }
 
-describe('Trainer Settings route (TP-PO-1 R6)', () => {
+describe('Trainer Settings route (T02-C-frame)', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('renders Trainer Settings with own profile and only active workspaces', async () => {
+  it("gives a coach the owners' shared Settings, only their own part, and reads no gym", async () => {
     const element = await render('trainer', WS_B);
     const { renderToStaticMarkup } = await import('react-dom/server');
     renderToStaticMarkup(element);
     expect(mocks.ownSettings).not.toHaveBeenCalled();
-    expect(mocks.trainerSettings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'Mona Coach',
-        email: 'mona@example.test',
-        currentWorkspaceId: WS_B,
-        workspaces: [
-          { id: WS_A, name: 'Alpha Gym' },
-          { id: WS_B, name: 'Beta Gym' },
-        ],
-      }),
-    );
+    expect(mocks.coachSettings).toHaveBeenCalledTimes(1);
+    expect(mocks.session).not.toHaveBeenCalled();
   });
 
   it('404s a workspace the trainer is not active in', async () => {

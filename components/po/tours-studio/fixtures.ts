@@ -57,23 +57,23 @@ const rid = (n: string) => `7b000000-0000-4000-8000-${n.padStart(12, '0')}`;
 
 export const TOUR_PRIORITIES: Tour = {
   id: tid('1'),
-  name: 'Priorities, in one list',
+  name: 'Everything waiting, on one page',
   portal: 'trainer',
   updatedAt: '2026-12-22T09:00:00.000Z',
   steps: [
     s(
       'p1',
-      '/priority',
-      'tp-priority-filter',
-      L('See one kind at a time', 'شوف نوع واحد في المرة'),
+      '/',
+      'tp-today-filter',
+      L('See one part of the day', 'شوف جزء واحد من يومك'),
       L(
-        'Choose Check-ins to see only the people waiting for a reply.',
-        'اختار المتابعات عشان تشوف بس الناس اللي مستنية رد.',
+        'Choose Overdue to see only the people whose time has passed.',
+        'اختار متأخرة عشان تشوف بس الناس اللي فات ميعادها.',
       ),
     ),
     s(
       'p2',
-      '/priority',
+      '/',
       'tp-nav-checkins',
       L('Every check-in lives here', 'كل المتابعات هنا'),
       L(
@@ -350,26 +350,11 @@ const LONG_WORDS: [
     'Your queue, late work first',
     'الشغل اللي قدامك، المتأخر الأول',
   ],
-  ['/', 'tp-today-rail', 'Shortcuts you use most', 'أكتر اختصارات بتستخدمها'],
-  [
-    '/',
-    'tp-nav-priorities',
-    'Priorities has its own place',
-    'الأولويات بقى ليها مكان',
-  ],
-  [
-    '/priority',
-    'tp-priority-filter',
-    'See one kind at a time',
-    'شوف نوع واحد في المرة',
-  ],
-  ['/priority', 'tp-priority-list', 'Most urgent at the top', 'المستعجل فوق'],
-  [
-    '/priority',
-    'tp-nav-checkins',
-    'Every check-in lives here',
-    'كل المتابعات هنا',
-  ],
+  ['/', 'tp-today-rail', 'Clients who need a message', 'عملاء محتاجين تكلمهم'],
+  ['/', 'tp-nav-today', 'Today brings you back here', 'النهارده بترجّعك هنا'],
+  ['/', 'tp-today-filter', 'See one part of the day', 'شوف جزء واحد من يومك'],
+  ['/', 'tp-title', 'Your whole day on one page', 'يومك كله في صفحة واحدة'],
+  ['/', 'tp-nav-checkins', 'Every check-in lives here', 'كل المتابعات هنا'],
   [
     '/trainer-check-ins',
     'tp-checkins-filter',
@@ -421,8 +406,7 @@ const TOUR_LONG: Tour = {
   updatedAt: '2026-12-23T09:00:00.000Z',
   steps: LONG_WORDS.map(([path, anchor, en, ar], i) =>
     s(`g${i + 1}`, path, anchor, L(en, ar), L('', ''), {
-      waitForClick:
-        anchor === 'tp-nav-priorities' || anchor === 'tp-nav-checkins',
+      waitForClick: anchor === 'tp-nav-checkins',
     }),
   ),
 };
@@ -436,8 +420,8 @@ const WORST: Tour[] = [
     steps: [
       s(
         'x1',
-        '/priority',
-        'tp-priority-filter',
+        '/',
+        'tp-today-filter',
         L(
           'A title nobody would write but the server accepts, long enough to reach a fourth line on a narrow phone screen',
           'عنوان محدش هيكتبه بس السيرفر بيقبله، طويل لدرجة إنه يوصل لسطر رابع على شاشة موبايل صغيرة',
@@ -447,10 +431,10 @@ const WORST: Tour[] = [
           'كلام كتير جداً في أول خطوة، عشان فيه ناس بتشرح كل حاجة تعرفها مرة واحدة ومابتقفش غير لما المكان يخلص. وبعده لينك https://example.test/a/very/long/path وكلمة English في النص، ورقم 6,000.00 EGP، وجملة تانية وراها، وجملة تالتة عشان نتأكد إن الكارت لسه جوه الشاشة.',
         ),
       ),
-      s('x2', '/priority', 'tp-priority-list', L('.', '.'), L('', '')),
+      s('x2', '/', 'tp-today-queue', L('.', '.'), L('', '')),
       s(
         'x3',
-        '/priority',
+        '/',
         null,
         L('🏋️ أحمد Ali 96 kg', '🏋️ أحمد Ali 96 كجم'),
         L('', ''),
@@ -539,10 +523,10 @@ export const RELEASES: Release[] = [
   release(
     rid('1'),
     '2.5',
-    L('Priorities for trainers', 'الأولويات للمدربين'),
+    L('A new Today for trainers', 'صفحة النهارده الجديدة للمدربين'),
     L(
-      'Everything that needs you today, in one list.',
-      'كل اللي محتاجك النهارده في ليستة واحدة.',
+      'Everything that needs you today, on one page.',
+      'كل اللي محتاجك النهارده في صفحة واحدة.',
     ),
     'scheduled',
     '2027-01-05T07:00:00.000Z',
@@ -596,7 +580,7 @@ const DAY = [
 
 /** An owner who works in Arabic names tours in Arabic. */
 const NAMES_AR: Readonly<Record<string, string>> = {
-  [TOUR_PRIORITIES.id]: 'الأولويات في ليستة واحدة',
+  [TOUR_PRIORITIES.id]: 'كل المستنيين في صفحة واحدة',
   [TOUR_AROUND.id]: 'لفّة في تطبيق العميل',
   [TOUR_REQUESTS.id]: 'الرد على طلبات الأكل',
   [TOUR_DAY.id]: 'يومك في نظرة',
@@ -675,7 +659,6 @@ const crowd = (
 });
 const T_PAGES = [
   ['trainer', '/'],
-  ['trainer', '/priority'],
   ['trainer', '/trainer-check-ins'],
   ['trainer', '/requests'],
   ['trainer', '/clients'],
@@ -701,7 +684,6 @@ const S_PAGES = [
 export const CROWD: readonly Role[] = [
   crowd('trainer', L('Trainers', 'المدربين'), T_PAGES, [
     ['Today', 'النهارده'],
-    ['Priorities', 'الأولويات'],
     ['Check-ins', 'المتابعات'],
     ['Food requests', 'طلبات البدائل'],
     ['Clients', 'العملاء'],
@@ -717,6 +699,7 @@ export const CROWD: readonly Role[] = [
     ['Forms', 'الاستمارات'],
     ['Plan books and printing', 'كتب الخطط والطباعة'],
     ['Notifications', 'الإشعارات'],
+    ['Leaderboard', 'لوحة الصدارة'],
     ['Settings', 'الإعدادات'],
   ]),
   crowd('workspace_owner', L('Workspace owners', 'أصحاب المساحات'), O_PAGES, [
@@ -790,12 +773,12 @@ export const CROWD: readonly Role[] = [
 
 /** The "redesign" scene: names the page lost since the tours were written, as a real redesign would leave it. */
 export const REDESIGN: Readonly<Record<string, readonly string[]>> = {
-  '/priority': ['tp-priority-filter'],
+  '/': ['tp-today-filter'],
   '/trainer-check-ins': ['tp-checkins-filter'],
 };
 export const REDESIGN_ADDS: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = {
   // The same filters came back under another name: a likely match, for the owner to confirm.
-  '/priority': { 'tp-priority-filter': 'tp-priority-filter-bar' },
+  '/': { 'tp-today-filter': 'tp-today-filter-bar' },
 };

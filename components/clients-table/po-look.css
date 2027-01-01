@@ -1358,3 +1358,174 @@
     min-block-size: 44px;
   }
 }
+
+/* ---- A reader with clients of their own among these (ListPort.own). Nobody else's page sets the attribute. */
+.ct-po[data-own] .tw-own {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 82%, var(--bg-grouped-secondary));
+  box-shadow: 0 0 0 2px var(--ct-row-bg, var(--bg-grouped-secondary));
+  color: var(--bg-grouped-secondary);
+  text-decoration: none;
+}
+/* The word stands in the column beside it, so the row's edge stays free: a line there reads as chosen. */
+.ct-po[data-own] .tw-own svg {
+  position: static;
+}
+.ct-po[data-own] .ct-body .ct-row[data-mine='true'] .ct-cell-client::before {
+  content: none;
+}
+.ct-po[data-own] .ct-trainer {
+  color: var(--label-2-solid);
+  white-space: normal;
+}
+.ct-po[data-own] .ct-trainer[data-own] {
+  color: var(--tint-text);
+  font-weight: 650;
+}
+/* The owners' grid. A call and Telegram (76) take what a coach's name and face would, so every other column stands where theirs does. */
+@media (min-width: 768px) {
+  .ct-po[data-own] .ct-toolbar-search {
+    flex-basis: 200px;
+  }
+  .ct-po[data-own] .ct-table {
+    --fit-trainer: 64px;
+    --fit-actions: 168px;
+  }
+  @container clients (max-width: 1180px) {
+    .ct-po[data-own] .ct-table {
+      --fit-trainer: 84px;
+      --fit-actions: 112px;
+    }
+  }
+  @container clients (max-width: 1050px) {
+    .ct-po[data-own] .ct-table {
+      --fit-client: 234px;
+      --fit-trainer: 60px;
+    }
+    .ct-po[data-own] .ct-table[data-long] {
+      --fit-client: 202px;
+      --fit-trainer: 60px;
+    }
+  }
+}
+/* Whose clients: after the search and its filters, where the owners bring clients in. As high as everything beside it. */
+.ct-po[data-own] .ct-scope {
+  flex: none;
+  gap: 0;
+  padding: 2px;
+  background: var(--fill-3);
+  box-shadow: none;
+}
+.ct-po[data-own] .ct-scope > button {
+  justify-content: center;
+  min-block-size: 36px;
+  border-radius: calc(var(--radius-lg) - 2px);
+  color: var(--label-2-solid);
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ct-po[data-own] .ct-scope > button[aria-pressed='true'] {
+  background: var(--bg-grouped-secondary);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--label) 18%, transparent);
+  color: var(--label);
+}
+[data-theme='dark'] .ct-po[data-own] .ct-scope > button[aria-pressed='true'] {
+  background: var(--fill-1, var(--fill-3));
+}
+.ct-po[data-own] .ct-scope > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .ct-po[data-own] .ct-scope > button[aria-pressed='true'] {
+    outline: 2px solid SelectedItem;
+    outline-offset: -2px;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .ct-po[data-own] .ct-scope > button {
+    min-block-size: 40px;
+  }
+}
+@media (max-width: 767px) {
+  /* Over the whole width, under the search. */
+  .ct-po[data-own] .ct-toolbar-row {
+    flex-wrap: wrap;
+  }
+  .ct-po[data-own] .ct-scope {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    inline-size: 100%;
+  }
+  /* A card has no menu, but the ways to reach somebody stand beside what waits, a finger wide. */
+  .ct-po[data-own] .ct-body .ct-row:has(.tpc-reach) > [data-col='urgency'] {
+    padding-inline-end: 98px;
+  }
+  .ct-po[data-own] .ct-body .ct-row > [data-col='actions'] {
+    grid-area: 2 / 4 !important;
+    display: flex !important;
+    align-self: center;
+    justify-self: end;
+    justify-content: flex-end;
+    /* It takes no width from the name above it. */
+    inline-size: 0;
+  }
+  .ct-po[data-own] .ct-body .ct-row > [data-col='actions'] > :not(.tpc-reach) {
+    display: none;
+  }
+}
+/* What is left comes first, its last day stands behind it, and the package has a line's air of its own. No row gets taller for it. */
+.ct-po[data-own] .tw-term-cell .tw-lead b:not([data-quiet]) {
+  font-weight: 650;
+}
+.ct-po[data-own] .tw-term-cell small {
+  color: var(--label-2-solid);
+}
+@media (max-width: 767px) {
+  .ct-po[data-own] .tw-term-cell .tw-two {
+    column-gap: 8px;
+  }
+}
+@media (min-width: 768px) {
+  .ct-po[data-own] .tw-term-cell .tw-pack {
+    font-weight: 500;
+  }
+  .ct-po[data-own] .tw-term-cell .tw-lead b {
+    line-height: 20px;
+  }
+  .ct-po[data-own] .tw-term-cell .tw-lead b:not([data-quiet]) {
+    font: var(--t-card);
+    line-height: 20px;
+  }
+  .ct-po[data-own] .tw-term-cell :is(small, .tw-pack) {
+    line-height: 17px;
+  }
+  .ct-po[data-own] .tw-term-cell .tw-pack {
+    margin-block-start: 5px;
+  }
+  .ct-po[data-own]:lang(ar) .tw-term-cell .tw-lead b {
+    line-height: 24px;
+  }
+  .ct-po[data-own]:lang(ar) .tw-term-cell :is(small, .tw-pack) {
+    line-height: 20px;
+  }
+}
+.ct-po[data-own] .ct-scope > button {
+  text-align: center;
+}
+.ct-po[data-own] .ct-find input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+@media (max-width: 374px) {
+  /* Beside two ways to reach somebody a long wait takes a second line. */
+  .ct-po[data-own] .ct-body [data-col='urgency'] .tw-two b {
+    white-space: normal;
+  }
+}

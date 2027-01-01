@@ -511,7 +511,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_directory_v2(uuid,jsonb)',
-    migration: '20270330005100_sent_checkin_first.sql',
+    migration: '20270331000300_tp_responsibility_readers.sql',
     name: 'public.staff_client_directory_v2',
   },
   {
@@ -565,7 +565,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.submit_form_assignment(uuid,uuid,integer,uuid)',
-    migration: '20261112031600_f15_direct_rpc_answer_validation.sql',
+    migration: '20270331000200_tp_responsibility_writers.sql',
     name: 'public.submit_form_assignment',
   },
   {

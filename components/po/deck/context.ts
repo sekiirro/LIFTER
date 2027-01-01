@@ -34,6 +34,7 @@ export type DeckPage = Pick<
   | 'visit'
   | 'href'
   | 'guard'
+  | 'takeSummary'
 > & {
   status: Deck['status'] | 'absent';
   /** null: not known. It draws no number, never 0. */

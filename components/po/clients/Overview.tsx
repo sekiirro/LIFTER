@@ -350,7 +350,7 @@ export function Overview({
           change={port.coach ? () => setAsk('coach') : undefined}
         />
       )}
-      {c.terms.length > 0 && <Money c={c} open={open} />}
+      {c.terms.length > 0 && c.past.money && <Money c={c} open={open} />}
       <About c={c} setAsk={setAsk} />
     </div>
   );
@@ -763,20 +763,31 @@ function Coach({
     );
   const wait = c.terms
       .flatMap((x) => x.checkins)
-      .find((x) => ['waiting', 'late'].includes(weekState(x, NOW))),
-    wh = wait ? (NOW - Date.parse(wait.sent!)) / 3_600_000 : null;
+      .find((x) => !x.idle && ['waiting', 'late'].includes(weekState(x, NOW))),
+    wh = wait ? spentOf(wait, NOW) * 24 : null,
+    self = !!by && by.id === c.me;
   return (
     <div
       role="group"
       className="coach2"
       aria-label={t('Coach', 'المدرب')}
-      data-none={!by || undefined}
+      data-none={(!by && !c.assigned) || undefined}
     >
       <Face who={by} />
       <div className="coach2-say">
-        <h3>{by ? <bdi>{by.name}</bdi> : t('Nobody yet', 'لسه مفيش')}</h3>
+        <h3>
+          {self ? (
+            t('You', 'إنت')
+          ) : by ? (
+            <bdi>{by.name}</bdi>
+          ) : c.assigned ? (
+            t('Another coach', 'مدرب تاني')
+          ) : (
+            t('Nobody yet', 'لسه مفيش')
+          )}
+        </h3>
         <p>
-          {!by
+          {!by && !c.assigned
             ? t(
                 'Check-ins have no one to review them.',
                 'المتابعات ملهاش حد يراجعها.',
@@ -785,7 +796,7 @@ function Coach({
               ? t('No check-in reviewed yet.', 'لسه مفيش متابعة اتراجعت.')
               : t(
                   `Usually reviews in ${unit(usual.hours, 'hour')}`,
-                  `${who}: المراجعة عادةً في ${unit(usual.hours, 'hour')}`,
+                  `${who && !self ? `${who}: ` : ''}المراجعة عادةً في ${unit(usual.hours, 'hour')}`,
                 )}
         </p>
         {!c.closed && change && (
@@ -1048,7 +1059,9 @@ function Food({ c, open }: { c: Client; open: Open }) {
 /** One line is enough here: the money has its own page. Nothing is added across currencies: a client pays in one. */
 function Money({ c, open }: { c: Client; open: Open }) {
   const { t, money, n } = useSay(),
-    all = c.terms.flatMap((x) => x.payments.map((p) => ({ ...p, cur: x.cur }))),
+    all = c.terms.flatMap((x) =>
+      (x.payments ?? []).map((p) => ({ ...p, cur: x.cur! })),
+    ),
     curs = [...new Set(all.map((p) => p.cur))],
     of = (l: typeof all, f: (p: (typeof all)[number]) => number) =>
       curs
@@ -1063,7 +1076,7 @@ function Money({ c, open }: { c: Client; open: Open }) {
     said = (l: ReturnType<typeof of>) =>
       l.map(([q, v]) => money(v, q)).join(' + '),
     /* The database adds this up over every subscription, also the ones that are not here. */
-    got = c.past.money.map((m) => [m.cur, m.minor] as const),
+    got = (c.past.money ?? []).map((m) => [m.cur, m.minor] as const),
     paid = got.length,
     late = of(
       all.filter((p) => isLate(c, p)),
@@ -1218,6 +1231,14 @@ function About({
                   </dd>
                 </div>
               </dl>
+              {c.eventsFailed && (
+                <p role="alert">
+                  {t(
+                    'What happened so far could not be read. Reload the page to try again.',
+                    'مقدرناش نقرا اللي حصل لحد دلوقتي. حدّث الصفحة وجرّب تاني.',
+                  )}
+                </p>
+              )}
               <ol className="lately2">
                 {c.events
                   .filter((e) => eventWord[e.what])

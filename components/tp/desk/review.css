@@ -1,0 +1,346 @@
+/* One check-in, read as a conversation: the question in its own voice, the answer large, last week's right under it.
+   Type: LIFTER v5 roles by design:value on 2026-12-31 (sectionTitle, bodyLarge, cardTitle, body, bodyCompact, metadata), RC2 candidates;
+   the large answer is typeScaleAr/typeScale macos large-title, shipped. No rules, boxes or dots: distance does the grouping. */
+.tdk {
+  --t-ask: 600 17px/26px var(--font-sans);
+  --t-big: 700 32px/40px var(--font-sans);
+  --t-word: 650 22px/34px var(--font-sans);
+  --t-was: 400 16px/24px var(--font-sans);
+  --t-long: 400 19px/32px var(--font-sans);
+}
+[dir='ltr'] .tdk {
+  --t-ask: 600 15px/22px var(--font-sans);
+  --t-big: 700 30px/36px var(--font-sans);
+  --t-word: 650 20px/28px var(--font-sans);
+  --t-was: 400 14px/20px var(--font-sans);
+  --t-long: 400 17px/26px var(--font-sans);
+}
+.tdk-rev {
+  position: relative;
+  border-radius: var(--radius-sheet);
+  background:
+    radial-gradient(
+      620px 240px at 100% 0,
+      color-mix(in srgb, var(--gym-glow, var(--gym-data)) 22%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+}
+[dir='ltr'] .tdk-rev {
+  background:
+    radial-gradient(
+      620px 240px at 0 0,
+      color-mix(in srgb, var(--gym-glow, var(--gym-data)) 22%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+}
+.tdk-rev > .tdk-rev-top {
+  padding: var(--space-6) var(--space-8) var(--space-5);
+}
+.tdk-limit {
+  display: grid;
+  justify-items: end;
+  text-align: end;
+  font: var(--t-small);
+}
+.tdk-limit b {
+  font: var(--t-card);
+  color: var(--label);
+}
+.tdk-limit b[data-heat='soon'] {
+  color: var(--soon);
+}
+.tdk-limit b[data-heat='late'] {
+  color: var(--late);
+}
+.tdk-rev > .tdk-say {
+  margin: 0 var(--space-8) var(--space-4);
+}
+.tdk-sheet {
+  display: grid;
+  align-content: start;
+  gap: 30px;
+  padding: var(--space-1) var(--space-8) var(--space-6);
+  animation: tdk-in 180ms ease;
+}
+.tdk-a {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.tdk-a dt {
+  font: var(--t-ask);
+  color: var(--label);
+  text-wrap: balance;
+}
+.tdk-now > span:first-child {
+  font: var(--t-big);
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+.tdk-now em {
+  font: var(--t-was);
+  color: var(--ink-2);
+}
+.tdk-a:not([data-kind='number']) .tdk-now > span:first-child {
+  display: block;
+  font: var(--t-word);
+  text-wrap: pretty;
+}
+.tdk-a[data-long] .tdk-now > span:first-child {
+  font: var(--t-long);
+}
+.tdk-a .tdk-now[data-none] > span:first-child {
+  font: var(--t-was);
+  color: var(--ink-2);
+}
+.tdk-was {
+  font: var(--t-was);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.tdk-delta {
+  /* Written left to right inside an Arabic line, so the room is on both sides: 9 and −3 must never read as one number. */
+  margin-inline: var(--space-3);
+  font-weight: 600;
+  color: var(--label);
+}
+/* The answers in the form's order, on three fixed edges. */
+.tdk-line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px var(--space-8);
+}
+.tdk-line[data-n='1'] > * {
+  grid-column: 1 / -1;
+  max-inline-size: 72ch;
+}
+/* Their own words first, last week's right under them. */
+.tdk-words :is(.tdk-now, .tdk-was) {
+  inline-size: fit-content;
+  max-inline-size: min(74ch, 100%);
+}
+.tdk-words .tdk-was {
+  padding-block-start: 4px;
+  text-wrap: pretty;
+}
+
+/* ten places, five and five */
+.tdk-ranks {
+  display: grid;
+  gap: 4px;
+  inline-size: fit-content;
+  margin-block: 6px 4px;
+}
+.tdk-ranks > span {
+  display: flex;
+  gap: 4px;
+}
+.tdk-ranks i {
+  inline-size: 11px;
+  block-size: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+}
+.tdk-ranks i:nth-child(5) {
+  margin-inline-end: 5px;
+}
+.tdk-ranks i[data-on] {
+  background: color-mix(in srgb, var(--label) 82%, transparent);
+}
+.tdk-ranks [data-old] i {
+  block-size: 5px;
+  border-radius: 2px;
+}
+.tdk-ranks [data-old] i[data-on] {
+  background: color-mix(in srgb, var(--label) 62%, transparent);
+}
+
+.tdk-rev .tdk-foot {
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-8) var(--space-5);
+}
+.tdk-cover {
+  font: var(--t-small);
+  color: var(--ink-2);
+  margin-inline-start: var(--space-3) !important;
+}
+.tdk-rev .tdk-bones {
+  align-content: start;
+  gap: 36px;
+  padding: var(--space-6) var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  /* The page stands still. The queue and the answers each move in their own place, and nothing lies over an answer. */
+  .tdk-c[data-open] {
+    padding-block-end: 0;
+  }
+  .tdk-c[data-open] .tdk-beside {
+    min-inline-size: 0;
+    animation: tdk-beside 300ms var(--ease);
+  }
+  .tdk-beside .tdk-rev {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    /* One height for every client, so the button stays where the hand already is while the next answers come. */
+    block-size: min(calc(100dvh - 156px), 880px);
+  }
+  .tdk-beside .tdk-rev:has(> .tdk-say) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  /* Always the last row, also when there is nothing between the head and it. */
+  .tdk-beside .tdk-rev > .tdk-foot {
+    grid-row: -2;
+  }
+  .tdk-beside .tdk-sheet {
+    padding-block-end: 36px;
+    mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+  }
+  .tdk-beside :is(.tdk-sheet, .tdk-bones) {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+@keyframes tdk-beside {
+  from {
+    opacity: 0;
+    translate: calc(-28px * var(--turn)) 0;
+  }
+}
+@container tdk (max-width: 1240px) {
+  .tdk-rev > .tdk-rev-top,
+  .tdk-rev .tdk-foot {
+    padding-inline: var(--space-6);
+  }
+  .tdk-sheet {
+    padding-inline: var(--space-6);
+  }
+  .tdk-line {
+    column-gap: var(--space-5);
+  }
+}
+
+/* ── phone and tablet: the answers are the page, the name and the way on stand still ── */
+@media (max-width: 1023px) {
+  [dir] .tdk .tdk-rev {
+    border-radius: 0;
+    background: none;
+    padding-block-end: 132px;
+  }
+  .tdk .tdk-rev > .tdk-rev-top {
+    position: sticky;
+    inset-block-start: 56px;
+    z-index: 20;
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    background: var(--tp-page-bg, var(--bg-grouped));
+  }
+  .tdk .tdk-sheet,
+  .tdk .tdk-rev .tdk-bones {
+    padding-inline: 0;
+  }
+  .tdk .tdk-rev .tdk-foot {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    padding: var(--space-2) var(--space-4)
+      calc(70px + env(safe-area-inset-bottom));
+    background: var(--tp-page-bg, var(--bg-grouped));
+    box-shadow: 0 -1px 0 var(--hair);
+  }
+  .tdk-rev > .tdk-say {
+    margin-inline: 0;
+  }
+}
+@container tdk (max-width: 760px) {
+  .tdk {
+    --t-ask: 600 17px/26px var(--font-sans);
+  }
+  .tdk-rev > .tdk-rev-top {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+  .tdk-rev-top .tdk-who {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .tdk-rev-top :is(h1, h2) {
+    font: 650 21px/30px var(--font-sans);
+  }
+  .tdk-limit {
+    order: 4;
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-4);
+    text-align: start;
+  }
+  /* The list has just said it, and here every line is taken from the answers. */
+  .tdk-limit [data-less] {
+    display: none;
+  }
+  .tdk-sheet {
+    gap: 28px;
+  }
+  .tdk-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* One answer is one block: the figure at the end of its own line, last week's under the number. */
+  .tdk-line .tdk-a[data-kind='number'] .tdk-now {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .tdk-rev .tdk-foot {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+  .tdk-rev .tdk-foot:has(.tdk-say, .tdk-cover) {
+    flex-wrap: wrap;
+  }
+  .tdk-cover {
+    order: -1;
+    flex: 1 1 100%;
+    margin: 0 !important;
+  }
+  .tdk-rev .tdk-reach {
+    gap: var(--space-1);
+  }
+}
+@container tdk (min-width: 761px) and (max-width: 1000px) {
+  .tdk-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A laptop: the same answers closer together, so an ordinary week is read without scrolling. */
+@media (min-width: 1024px) and (max-height: 920px) {
+  .tdk {
+    --t-big: 700 28px/34px var(--font-sans);
+  }
+  .tdk-beside .tdk-rev > .tdk-rev-top {
+    padding-block: var(--space-4) var(--space-2);
+  }
+  .tdk-beside .tdk-sheet {
+    gap: 18px;
+    padding-block-end: 20px;
+    mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  }
+  .tdk-beside .tdk-line {
+    row-gap: 18px;
+  }
+  .tdk-beside .tdk-ranks {
+    margin-block: 3px 2px;
+  }
+  .tdk-beside .tdk-rev .tdk-foot {
+    padding-block: var(--space-2) var(--space-3);
+  }
+}

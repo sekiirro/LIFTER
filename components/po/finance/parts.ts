@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { pointsMonthOf } from './model';
 import { useFin } from './store';
 
 export const latin = (s: string) =>
@@ -20,18 +19,41 @@ export const pts = (c: number) => {
   return `${c < 0 ? '−' : ''}${Number.isInteger(a) ? a : a.toFixed((a * 10) % 1 ? 2 : 1)}`;
 };
 
-/** Who is waiting for a workspace to close the points month before this one, and what turns into money when it does. */
+/**
+ * Who is waiting for a workspace to close a points month, and what turns into money when it does. Coaches and sales may
+ * wait for two different months: one group each, never one sum over both. A coach's running month is not in it: it closes
+ * by itself.
+ */
 export function useClosing() {
   const { book, now } = useFin();
   return useMemo(() => {
-    const month = pointsMonthOf(now.month),
-      rows = now.salaries.rows.filter((r) => r.part?.open.length),
-      ws = [...new Set(rows.flatMap((r) => r.part!.open))];
+    const open = now.salaries.rows.filter(
+        (r) => r.part?.open.length && !r.pay.running,
+      ),
+      groups = [...new Set(open.map((r) => r.part!.month))]
+        .sort()
+        .map((month) => {
+          const rows = open.filter((r) => r.part!.month === month),
+            coach = rows.some((r) => r.staff.role === 'coach'),
+            sales = rows.some((r) => r.staff.role !== 'coach');
+          return {
+            month,
+            rows,
+            ws: [...new Set(rows.flatMap((r) => r.part!.open))],
+            who:
+              coach && sales
+                ? ('both' as const)
+                : coach
+                  ? ('coach' as const)
+                  : ('sales' as const),
+          };
+        }),
+      ws = [...new Set(groups.flatMap((g) => g.ws))];
     return {
-      month,
-      rows,
+      groups,
+      rows: open,
       ws,
-      lacks: rows.filter((r) => r.staff.role === 'coach' && !r.part!.results),
+      lacks: open.filter((r) => r.staff.role === 'coach' && !r.part!.results),
       review: ws.reduce((n, w) => n + (book.reviews[w] ?? 0), 0),
     };
   }, [book, now]);

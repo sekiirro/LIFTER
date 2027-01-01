@@ -10,7 +10,13 @@ import {
   useState,
 } from 'react';
 import { useTwice } from '../approvals/twice';
-import { round, type Cur, type Payment, type Refund } from './model';
+import {
+  round,
+  type Cur,
+  type Payment,
+  type Refund,
+  pointsMonthOf,
+} from './model';
 import { pts } from './parts';
 import { useFin } from './store';
 
@@ -276,6 +282,7 @@ export function useExport() {
           'Role',
           'Base salary',
           'Points',
+          'Points month',
           'Worth',
           'Extras',
           'Deductions',
@@ -291,6 +298,7 @@ export function useExport() {
           r.staff.role,
           r.pay.base === null ? null : plain(r.pay.base),
           r.part ? r.part.net / 100 : null,
+          r.part?.month ?? pointsMonthOf(now.month, r.staff),
           r.part ? plain(r.part.minor) : null,
           plain(r.extra),
           plain(-r.cut),
