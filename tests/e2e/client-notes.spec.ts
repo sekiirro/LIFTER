@@ -187,34 +187,34 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         width: variant.width,
         height: variant.height,
       });
-      await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+      await page.goto(
+        `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
+      );
+      const recordNavigation = page.locator('nav.cx-tabs');
+      const notesTab = recordNavigation.locator(
+        '[data-tour="client-tab-notes"]',
+      );
+      await expect(recordNavigation).toBeVisible();
       await settleAnimations(page);
-      const messages = getMessages(variant.locale);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
         variant.direction,
       );
-      const recordNavigation = page.getByRole('navigation', {
-        name: messages['s92.rec.tabs'],
-      });
-      const notesLink = recordNavigation.getByRole('link', {
-        name: messages['clientNotes.tab'],
-      });
-      await expect(recordNavigation).toBeVisible();
-      await expect(notesLink).toHaveAttribute('aria-current', 'page');
-      await expect(notesLink).toHaveAttribute(
-        'href',
-        new RegExp(`[?&]tab=notes(?:&|$)`),
-      );
-      await expect(
-        page.locator('#po-content').getByTestId('client-notes'),
-      ).toBeVisible();
-      await expect(
-        page.locator('#po-content').getByText(messages['clientNotes.empty']),
-      ).toBeVisible();
+      await expect(notesTab).toHaveAttribute('aria-current', 'page');
+      await expect(page.locator('main.cx[data-tab="notes"]')).toBeVisible();
+      await expect(page.locator('.nw-sheet textarea')).toBeVisible();
       await expect(
         page.getByRole('button', {
-          name: messages['clientNotes.create'],
+          name: variant.locale === 'ar' ? 'احفظ الملاحظة' : 'Save note',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('heading', {
+          name:
+            variant.locale === 'ar'
+              ? 'لسه محدش كتب حاجة'
+              : 'Nobody has written anything yet',
           exact: true,
         }),
       ).toBeVisible();
@@ -236,24 +236,21 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       });
     }
 
-    const notesLink = page.getByRole('link', {
-      name: getMessages('ar')['clientNotes.tab'],
-    });
-    await notesLink.focus();
+    const notesTab = page.locator('nav.cx-tabs [data-tour="client-tab-notes"]');
+    await notesTab.focus();
     await settleAnimations(page);
-    await expect(notesLink).toBeFocused();
+    await expect(notesTab).toBeFocused();
     expect(
-      await notesLink.evaluate(
+      await notesTab.evaluate(
         (element) => getComputedStyle(element).outlineStyle,
       ),
     ).toBe('solid');
     await page.keyboard.press('Enter');
-    await expect(notesLink).toHaveAttribute('aria-current', 'page');
+    await expect(notesTab).toHaveAttribute('aria-current', 'page');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(
       await page
-        .locator('#po-content')
-        .getByTestId('client-notes')
+        .locator('.nw')
         .evaluate(
           (element) =>
             element
@@ -272,39 +269,31 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       { name: LOCALE_COOKIE, value: 'en', url: origin },
       { name: THEME_COOKIE, value: 'light', url: origin },
     ]);
-    await page.goto(`/clients/${fixture.clientId}?tab=notes`);
-    await settleAnimations(page);
-    await page
-      .getByRole('button', { name: getMessages('en')['clientNotes.create'] })
-      .click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goto(
+      `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
+    );
+    await expect(page.locator('.nw-sheet textarea')).toBeVisible();
     await settleAnimations(page);
     const body = `F20 persisted note ${Date.now()}`;
-    await page
-      .getByRole('textbox', {
-        name: getMessages('en')['clientNotes.noteLabel'],
-      })
-      .fill(body);
+    await page.locator('.nw-sheet textarea').fill(body);
     const createResponse = page.waitForResponse(
       (response) =>
         response.request().method() === 'POST' &&
         response.url().startsWith(`${origin}/clients/${fixture.clientId}`),
     );
-    await page
-      .getByRole('button', { name: getMessages('en')['clientNotes.saveNote'] })
-      .click();
+    await page.getByRole('button', { name: 'Save note', exact: true }).click();
     expect((await createResponse).status()).toBe(200);
     await expect(
-      page.getByRole('article').getByText(body, { exact: true }),
+      page.locator('.nw-cols').getByText(body, { exact: true }),
     ).toBeVisible();
     await expect.poll(() => fixture.countNotes()).toBe(1);
     await page.reload();
     await expect(
-      page.getByRole('article').getByText(body, { exact: true }),
+      page.locator('.nw-cols').getByText(body, { exact: true }),
     ).toBeVisible();
   });
 
-  test('warns before following in-app navigation with an unsaved note', async ({
+  test('preserves an unsaved note draft across in-app navigation without saving it', async ({
     page,
     context,
   }) => {
@@ -313,7 +302,10 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       { name: LOCALE_COOKIE, value: 'en', url: origin },
       { name: THEME_COOKIE, value: 'light', url: origin },
     ]);
-    await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+    await page.goto(
+      `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
+    );
+    await expect(page.locator('.nw-sheet textarea')).toBeVisible();
     const notesBeforeNavigation = await fixture.countNotes();
     const messages = getMessages('en');
     const clientPostResponses: { path: string; status: number }[] = [];
@@ -335,15 +327,9 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       .first();
     const clientsHref = await clientsLink.getAttribute('href');
     expect(clientsHref).toMatch(/^\/clients(?:\?|$)/u);
-    await page
-      .getByRole('button', { name: messages['clientNotes.create'] })
-      .click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await settleAnimations(page);
     const draft = 'unsaved navigation draft';
-    await page
-      .getByRole('textbox', { name: messages['clientNotes.noteLabel'] })
-      .fill(draft);
+    await page.locator('.nw-sheet textarea').fill(draft);
+    await expect(page.locator('nav.cx-tabs .tab-kept')).toBeVisible();
 
     await clientsLink.evaluate((link) =>
       link.dispatchEvent(
@@ -354,45 +340,15 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         }),
       ),
     );
-    const warning = page.getByRole('alertdialog');
-    await expect(warning).toContainText(
-      messages['clientNotes.exitWarning.title'],
-    );
-    await settleAnimations(page);
-    await expect(page).toHaveURL(
-      `${origin}/clients/${fixture.clientId}?tab=notes`,
-    );
-    await warning
-      .getByRole('button', {
-        name: messages['clientNotes.exitWarning.stay'],
-      })
-      .click();
-    await settleAnimations(page);
+    await expect(page).toHaveURL(/\/clients(?:\?|$)/u);
     await expect.poll(() => fixture.countNotes()).toBe(notesBeforeNavigation);
-    console.info(
-      `W21b Notes Stay client route responses: ${JSON.stringify(clientPostResponses)}`,
-    );
-    await expect(warning).toBeHidden();
-    await expect(page.getByRole('dialog').locator('textarea')).toHaveValue(
-      draft,
-    );
+    expect(clientPostResponses).toEqual([]);
 
-    await clientsLink.evaluate((link) =>
-      link.dispatchEvent(
-        new MouseEvent('click', {
-          bubbles: true,
-          cancelable: true,
-          view: window,
-        }),
-      ),
+    await page.goto(
+      `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
     );
-    await page
-      .getByRole('alertdialog')
-      .getByRole('button', {
-        name: messages['clientNotes.exitWarning.discard'],
-      })
-      .click();
-    await expect(page).toHaveURL(`${origin}${clientsHref}`);
+    await expect(page.locator('.nw-sheet textarea')).toHaveValue(draft);
+    await page.locator('.nw-sheet textarea').fill('');
   });
 
   test('renders the signed-in sign-out control accessibly across locale and theme variants', async ({
@@ -468,9 +424,17 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         width: variant.width,
         height: variant.height,
       });
-      await page.goto(`/clients/${fixture.clientId}?tab=notes`);
-      await settleAnimations(page);
+      await page.goto(
+        `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
+      );
       const messages = getMessages(variant.locale);
+      // The coach wears the shared Deck (T02-C-frame): its account button sits in the bar, on phones too.
+      const profile = page
+        .getByRole('button', { name: messages['wo.profile'] })
+        .locator('visible=true')
+        .first();
+      await expect(profile).toBeVisible();
+      await settleAnimations(page);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
         variant.direction,
@@ -479,12 +443,6 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         'lang',
         variant.locale,
       );
-      // The coach wears the shared Deck (T02-C-frame): its account button sits in the bar, on phones too.
-      const profile = page
-        .getByRole('button', { name: messages['wo.profile'] })
-        .locator('visible=true')
-        .first();
-      await expect(profile).toBeVisible();
       await profile.click();
       await expect(
         page.getByRole('button', { name: messages['auth.signOut'] }),

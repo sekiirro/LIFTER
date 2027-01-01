@@ -322,6 +322,7 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     });
   });
 
+  /** Coach uses the shared Directory behind the coach port: live search, table rows, and All/Mine scope. */
   const staffDirectoryReady = async (
     page: Page,
     m: ReturnType<typeof getMessages>,
@@ -329,41 +330,25 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     const locale =
       (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
     const tableCopy = clientsTableCopy(locale);
-    const search = page
-      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
-      .filter({ visible: true });
-    await expect(search).toHaveAttribute(
-      'placeholder',
-      tableCopy.toolbar.searchPlaceholder,
-    );
-    await search.fill(p.run);
-    await search.press('Enter');
     await expect(
       page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
     ).toBeVisible();
-    await expect(
-      page.getByTestId('client-directory-results').getByRole('row'),
-    ).toHaveCount(3);
-    await expect(
-      page
-        .getByTestId('client-directory-results')
-        .locator('[role="row"]:not(.ct-head) [data-col="status"]'),
-    ).toHaveText([
-      tableCopy.status.active,
-      tableCopy.status.awaitingActivation,
-    ]);
-    await expect(
-      page.getByRole('columnheader', { name: tableCopy.columns.status }),
-    ).toBeVisible();
+    await expect(page.getByTestId('clients-scope')).toBeVisible();
+    await page
+      .getByRole('textbox', { name: tableCopy.toolbar.searchLabel })
+      .filter({ visible: true })
+      .fill(p.run);
+    const results = page.getByRole('table');
+    await expect(results).toContainText('Portal active');
+    await expect(results).toContainText('Portal awaiting');
+    await expect(results).toContainText(tableCopy.status.active);
+    await expect(results).toContainText(tableCopy.status.awaitingActivation);
     await expect(
       page.getByRole('button', {
         name: tableCopy.toolbar.filter,
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByTestId('client-directory-results')).toContainText(
-      p.run,
-    );
   };
 
   /** Both owners have one list: it answers while one types. */
@@ -434,7 +419,7 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     const tableCopy = clientsTableCopy('en');
     await page.goto(`/clients?workspace=${p.fixture.wsA.id}`);
     const searchInput = page
-      .getByRole('combobox', {
+      .getByRole('textbox', {
         name: clientsTableCopy('en').toolbar.searchLabel,
       })
       .filter({ visible: true });
@@ -446,13 +431,9 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     await expect(emptyResults).toContainText(tableCopy.grid.noResultsTitle);
     await expect(emptyResults).toContainText(tableCopy.grid.noResultsBody);
 
-    // Keyboard navigation: focus search field and tab through controls
+    // Keyboard navigation: focus search field and tab through toolbar controls
     await searchInput.focus();
     await expect(searchInput).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(
-      page.getByRole('button', { name: 'Clear all', exact: true }),
-    ).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
       page.getByRole('button', {

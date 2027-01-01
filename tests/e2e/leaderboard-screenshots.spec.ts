@@ -413,74 +413,51 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     context,
   }) => {
     test.setTimeout(240_000);
-    const path = `/clients/${listed[0]!.clientId}`;
+    const path = `/clients/${listed[0]!.clientId}?workspace=${encodeURIComponent(f.wsA.id)}`;
     await forEachVariant(page, f.trainerA.client, async (variant) => {
-      const m = getMessages(variant.locale);
+      const ar = variant.locale === 'ar';
       await page.goto(path, { waitUntil: 'domcontentloaded' });
-      // Client Details now presents Goals inline in the overview record.
-      const editGoal = page.getByRole('button', {
-        name: `${m['s92.rec.edit']}: ${m['clientGoals.goalType']}`,
-      });
+      // Client Details presents the client's goal inline in the shared ClientFile header.
+      const editGoal = page.locator('button.who-goal');
       await expect(editGoal).toBeVisible();
+      // Fixture default goal type is Maintenance ("Stay as they are" / "ثبات").
+      await expect(editGoal).toContainText(ar ? 'ثبات' : 'Stay as they are');
       await editGoal.click();
-      const goalSelect = page.getByLabel(m['clientGoals.goalType'], {
-        exact: true,
+      const dialog = page.getByRole('dialog', {
+        name: ar ? 'الهدف إيه؟' : 'What is the goal?',
       });
-      // Fixture default goal type is Maintenance.
-      await expect(goalSelect).toHaveValue('maintenance');
-      const subscription = page.getByRole('region', {
-        name: m['s100.cl.subscription'],
+      await expect(dialog).toBeVisible();
+      const maintenanceRadio = dialog.getByRole('radio', {
+        name: ar ? 'ثبات' : 'Stay as they are',
       });
-      await expect(
-        subscription.getByText(m['s100.cl.ov.shortGoal'], { exact: true }),
-      ).toBeVisible();
-      await expect(subscription).toContainText(m['s100.cl.ov.notSet']);
+      await expect(maintenanceRadio).toBeChecked();
 
-      // Keyboard focus on select and tab to save button
-      await goalSelect.focus();
-      await expect(goalSelect).toBeFocused();
-      await page.keyboard.press('Tab');
-      const saveGoalBtn = page.getByRole('button', {
-        name: m['s92.rec.save'],
-      });
-      await expect(saveGoalBtn).toBeFocused();
+      // Keyboard focus on the active goal radio inside the dialog
+      await maintenanceRadio.focus();
+      await expect(maintenanceRadio).toBeFocused();
 
       await capture(page, 'client-details-goals', variant);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
     });
-    const m = getMessages('en');
     await context.addCookies([
       { name: LOCALE_COOKIE, value: 'en', url: origin },
     ]);
     await installLeaderboardSession(context, f.trainerA.client);
     await page.goto(path);
-    const goalSelect = page.getByLabel(m['clientGoals.goalType'], {
-      exact: true,
-    });
-    // A click that lands before hydration is lost on CI runners: retry the
-    // edit click until the goal select is shown.
+    const editGoal = page.locator('button.who-goal');
+    const dialog = page.getByRole('dialog', { name: 'What is the goal?' });
+    // A click that lands before hydration is lost on CI runners: retry until the dialog opens.
     await expect(async () => {
-      await page
-        .getByRole('button', {
-          name: `${m['s92.rec.edit']}: ${m['clientGoals.goalType']}`,
-        })
-        .click({ timeout: 5_000 });
-      await expect(goalSelect).toBeVisible({ timeout: 2_000 });
+      await editGoal.click({ timeout: 5_000 });
+      await expect(dialog).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 60_000 });
-    await goalSelect.selectOption('fat_loss');
-    await page.getByRole('button', { name: m['s92.rec.save'] }).click();
-    await expect(
-      page.getByRole('status').filter({ hasText: m['clientGoals.saved'] }),
-    ).toBeVisible();
+    await dialog.getByRole('radio', { name: 'Lose fat' }).click();
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(editGoal).toContainText('Lose fat');
     await page.reload();
-    // The saved goal shows in the overview card and in the profile record.
-    await expect(
-      page
-        .getByRole('region', { name: m['s100.cl.subscription'] })
-        .getByText(m['clientGoals.goalType.fatLoss'], { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(m['clientGoals.goalType.fatLoss'], { exact: true }),
-    ).toHaveCount(2);
+    await expect(page.locator('button.who-goal')).toContainText('Lose fat');
   });
 
   test.afterAll(async () => {
