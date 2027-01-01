@@ -17,9 +17,12 @@ export const isKnown = (p: Pay) => p.status === 'ok' && p.basic !== null;
 /** The amount a salary stands at: approved, or the part that is known. */
 export const amountOf = (p: Pay) =>
   p.approved ? minor(p.approvedTotal) : known(p);
-/** N2, not decided: payroll's own figure, only for a month every gym has closed. */
+/** N2 (Ibrahim, 2027-01-01): authoritative payroll figure before approval, only for a closed month with a set rate. */
 export const guessOf = (p: Pay, both?: boolean) =>
-  both && p.pointsStatus === 'ready' && p.pointsExpected
+  both &&
+  !p.approved &&
+  p.pointsStatus === 'ready' &&
+  typeof p.pointsExpected === 'string'
     ? minor(p.pointsExpected)
     : null;
 /** Approving a salary is marking it as paid; there is no state between the two. */
@@ -161,7 +164,10 @@ export function PayCard({
             : p.approved
               ? stateOf(p, l)
               : guess !== null
-                ? t('متوقع، وممكن يتغيّر', 'Expected, can still change')
+                ? t(
+                    'مرتب متوقع · لسه ما اتعمدش',
+                    'Estimated salary · Not approved yet',
+                  )
                 : t(
                     'لحد دلوقتي، من غير قيمة النقط',
                     'So far, without the points value',

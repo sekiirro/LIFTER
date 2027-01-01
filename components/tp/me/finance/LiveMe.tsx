@@ -166,6 +166,7 @@ export function LiveMe({ first }: { first: First }) {
         names={names}
         work={(id): WorkRead => data.work.get(id) ?? 'loading'}
         port={port}
+        both
         at={query.get('month') ?? undefined}
         lost={{ points: !data.points, pay: !data.pay }}
         retry={(what) => (what === 'work' ? gym(ws) : person(what))}
