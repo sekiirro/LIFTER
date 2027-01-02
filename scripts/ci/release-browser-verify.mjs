@@ -151,7 +151,7 @@ async function seedFixture() {
     `;
     const [offer] = await tx`
       insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
-      values (${wsId}::uuid, ${pkg.id}::uuid, 60, 2, true, 1)
+      values (${wsId}::uuid, ${pkg.id}::uuid, 90, 3, true, 1)
       returning id
     `;
     const [ver] = await tx`
@@ -159,8 +159,8 @@ async function seedFixture() {
         workspace_id, offer_id, version, name_ar, name_en, price_minor, currency,
         commission_rate_bp, duration_days, duration_months, published_by, market, type
       ) values (
-        ${wsId}::uuid, ${offer.id}::uuid, 1, 'باقة 60 يوم', 'Release 60D', 200000, 'EGP',
-        500, 60, 2, ${po.userId}::uuid, 'Egypt', 'Year-round'
+        ${wsId}::uuid, ${offer.id}::uuid, 1, 'باقة 90 يوم', 'Release 90D', 200000, 'EGP',
+        500, 90, 3, ${po.userId}::uuid, 'Egypt', 'Year-round'
       ) returning id
     `;
     await tx`update public.package_offers set current_version_id = ${ver.id}::uuid where id = ${offer.id}::uuid`;
@@ -177,6 +177,10 @@ async function seedFixture() {
       )
     `;
     await tx`
+      insert into app_private.client_avatars (client_id, preset)
+      values (${clientId}::uuid, app_private.any_client_avatar())
+    `;
+    await tx`
       insert into public.client_trainer_assignments (
         workspace_id, client_id, trainer_user_id, assigned_by, assigned_at, workspace_membership_id
       ) values (
@@ -191,7 +195,7 @@ async function seedFixture() {
         duration_days, commission_rate_bp, kind, created_by
       ) values (
         ${subId}::uuid, ${wsId}::uuid, ${clientId}::uuid, ${ver.id}::uuid,
-        200000, 'EGP', 60, 500, 'initial', ${wo.userId}::uuid
+        200000, 'EGP', 90, 500, 'initial', ${wo.userId}::uuid
       )
     `;
     await tx`
