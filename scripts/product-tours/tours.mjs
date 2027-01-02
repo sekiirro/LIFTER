@@ -445,7 +445,9 @@ const unnamed = new Map();
 let stale = 0;
 
 const started = Date.now();
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: ['--font-render-hinting=none', '--disable-lcd-text'],
+});
 const queue = [...jobs];
 await Promise.all(
   Array.from(
