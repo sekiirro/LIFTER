@@ -4,7 +4,6 @@ import { s92WlabEn } from './s92-wlab.en';
 import { s93ApprEn } from './s93-appr.en';
 import { s93FormsEn } from './s93-forms.en';
 import { s93ApprwEn } from './s93-apprw.en';
-import { s93InboxEn } from './s93-inbox.en';
 import { s93NlabEn } from './s93-nlab.en';
 import { s93LinksEn } from './s93-links.en';
 import { s93TeamEn } from './s93-team.en';
@@ -1754,7 +1753,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...s93ApprEn,
   ...s93FormsEn,
   ...s93ApprwEn,
-  ...s93InboxEn,
   ...s93NlabEn,
   ...s93LinksEn,
   ...s93TeamEn,
