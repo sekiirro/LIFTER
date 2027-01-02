@@ -38,6 +38,10 @@ async function createAuthUser(tx, email, role, displayName) {
       'email', ${id}, now(), now(), now()
     )
   `;
+  await tx`
+    insert into app_private.account_identifier_claims (auth_user_id, email_key, phone_key)
+    values (${id}::uuid, lower(${email}), null)
+  `;
   if (role) {
     await tx`
       insert into public.staff_profiles (user_id, role, display_name)
