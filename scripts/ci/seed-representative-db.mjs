@@ -184,7 +184,6 @@ async function main() {
       await tx`
         insert into app_private.client_avatars (client_id, preset)
         values (${clientId}::uuid, app_private.any_client_avatar())
-        on conflict (client_id) do nothing
       `;
       await tx`
         insert into public.client_trainer_assignments (
