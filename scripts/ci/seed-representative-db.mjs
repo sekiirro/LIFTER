@@ -28,6 +28,16 @@ async function createAuthUser(tx, email, role, displayName) {
       now(), now()
     )
   `;
+  await tx`
+    insert into auth.identities (
+      id, user_id, identity_data, provider, provider_id,
+      last_sign_in_at, created_at, updated_at
+    ) values (
+      ${randomUUID()}::uuid, ${id}::uuid,
+      ${JSON.stringify({ sub: id, email, email_verified: true, phone_verified: false })}::jsonb,
+      'email', ${id}, now(), now(), now()
+    )
+  `;
   if (role) {
     await tx`
       insert into public.staff_profiles (user_id, role, display_name)
@@ -127,7 +137,7 @@ async function main() {
       `;
       const [o] = await tx`
         insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
-        values (${ws}::uuid, ${p.id}::uuid, 90, 3, true, 1)
+        values (${ws}::uuid, ${p.id}::uuid, null, 3, true, 1)
         returning id
       `;
       const [v] = await tx`
@@ -170,6 +180,11 @@ async function main() {
           ${phone}, ${`seedclient_${i}`},
           ${pending ? 'pending-approval' : 'approved'}, 'active', ${verId}::uuid
         )
+      `;
+      await tx`
+        insert into app_private.client_avatars (client_id, preset)
+        values (${clientId}::uuid, app_private.any_client_avatar())
+        on conflict (client_id) do nothing
       `;
       await tx`
         insert into public.client_trainer_assignments (
