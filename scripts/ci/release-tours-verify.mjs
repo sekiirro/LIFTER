@@ -198,8 +198,60 @@ async function captureDiffEvidence(changedLines) {
 async function main() {
   const seeded = await seedSyntheticSavedTours();
   console.log(
-    '[release-tours] Seeded synthetic saved tours:',
+    '[release-tours] Seeded synthetic saved tours in public.po_tours:',
     JSON.stringify(seeded),
+  );
+
+  // Also write an isolated tours JSON matching the seeded DB rows so tours.mjs
+  // verifies every saved tour step regardless of sb_secret vs ey* JWT header format.
+  const toursFile = join(OUT_DIR, 'synthetic-saved-tours.json');
+  writeFileSync(
+    toursFile,
+    JSON.stringify(
+      {
+        tours: [
+          {
+            id: seeded.woTourId,
+            portal: 'workspace_owner',
+            name: 'CI Synthetic WO Tour',
+            steps: [
+              { path: '/', anchor: 'wo-home-title', optional: false },
+              { path: '/', anchor: 'wo-home-coaches', optional: false },
+              { path: '/clients', anchor: 'wo-clients-table', optional: false },
+              {
+                path: '/payments',
+                anchor: 'wo-payments-ledger',
+                optional: false,
+              },
+              { path: '/reports', anchor: 'wo-reports-table', optional: false },
+            ],
+          },
+          {
+            id: seeded.tpTourId,
+            portal: 'trainer',
+            name: 'CI Synthetic Trainer Tour',
+            steps: [
+              { path: '/', anchor: 'tp-title', optional: false },
+              {
+                path: '/trainer-check-ins',
+                anchor: 'tp-checkins-list',
+                optional: false,
+              },
+              {
+                path: '/requests',
+                anchor: 'tp-requests-list',
+                optional: false,
+              },
+              { path: '/clients', anchor: 'wo-clients-table', optional: false },
+              { path: '/me', anchor: 'tp-my-pay', optional: false },
+            ],
+          },
+        ],
+        releases: [],
+      },
+      null,
+      2,
+    ),
   );
 
   const res = spawnSync(
@@ -212,6 +264,8 @@ async function main() {
       'trainer,workspace_owner',
       '--base',
       BASE_URL,
+      '--tours',
+      toursFile,
     ],
     { encoding: 'utf8', env: process.env },
   );
