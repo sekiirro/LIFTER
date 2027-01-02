@@ -127,35 +127,32 @@ async function phaseAWoTransition() {
 }
 
 async function phaseBUpDownUp() {
-  const candidates = [
-    '20270331021500',
-    '20270331021600',
-    '20270331021800',
-    '20270331021900',
-    '20270331022000',
-    '20270331022100',
-    '20270331022200',
-    '20270331022300',
-  ];
-  const migFiles = readdirSync('supabase/migrations').filter((f) =>
-    f.endsWith('.sql'),
-  );
+  const migFiles = readdirSync('supabase/migrations')
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
   const cleanupFiles = existsSync('supabase/cleanup')
-    ? readdirSync('supabase/cleanup').filter((f) => f.endsWith('_down.sql'))
+    ? readdirSync('supabase/cleanup')
+        .filter((f) => f.endsWith('_down.sql'))
+        .sort()
     : [];
 
-  const installed = candidates
-    .map((ver) => ({
-      ver,
-      up: migFiles.find((f) => f.startsWith(`${ver}_`)),
-      down: cleanupFiles.find((f) => f.startsWith(`${ver}_`)),
-    }))
-    .filter((x) => x.up && x.down);
+  // Dynamically discover all release-stack forward migrations (>= 20270330000000)
+  // that ship a matching reversible undo script in supabase/cleanup/*_down.sql.
+  const installed = cleanupFiles
+    .map((down) => {
+      const m = down.match(/^(\d{14})_/);
+      if (!m || m[1] < '20270330000000') return null;
+      const ver = m[1];
+      const up = migFiles.find((f) => f.startsWith(`${ver}_`));
+      return up ? { ver, up, down } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.ver.localeCompare(b.ver));
 
   if (installed.length === 0) {
     return {
       status: 'PASS',
-      note: 'WO-only PR (#572): no 20270331021500..022300 trainer payroll migrations present',
+      note: 'WO-only PR (#572): no release-stack *_down.sql reversible migrations >= 20270330000000 present',
       testedVersions: [],
     };
   }
@@ -480,11 +477,41 @@ async function phaseC10kBenchmark() {
   const results = [];
   results.push(await measureRpc('wo_client_place', woId));
 
+  const explainPlans = {};
   const [hasCoachPlace] = await db`
     select to_regprocedure('public.coach_client_place(uuid,jsonb,uuid,integer,boolean)')::text as p
   `;
   if (hasCoachPlace?.p) {
     results.push(await measureRpc('coach_client_place', trId));
+    // Capture EXPLAIN (ANALYZE, BUFFERS) on the 10k dataset for the selective search query
+    explainPlans.coach_client_match = await db.begin(async (tx) => {
+      const rows = await tx`
+        explain (analyze, buffers, format text)
+        select * from app_private.coach_client_match(${wsId}::uuid, ${tx.json(queries[0].q.search_tokens)})
+      `;
+      return rows.map((r) => r['QUERY PLAN']);
+    });
+    const [hasForIds] = await db`
+      select to_regprocedure('app_private.po_client_list_for_ids(jsonb,uuid,uuid[])')::text as p
+    `;
+    if (hasForIds?.p) {
+      explainPlans.coach_list_place_for_ids = await db.begin(async (tx) => {
+        const matched = await tx`
+          select id from app_private.coach_client_match(${wsId}::uuid, ${tx.json(queries[0].q.search_tokens)})
+        `;
+        const ids = matched.map((r) => r.id);
+        const qNoTokens = {
+          ...queries[0].q,
+          search_tokens: [],
+          filters: { ...(queries[0].q.filters || {}), workspaceIds: [wsId] },
+        };
+        const rows = await tx`
+          explain (analyze, buffers, format text)
+          select * from app_private.po_client_list_for_ids(${tx.json(qNoTokens)}, ${wsId}::uuid, ${ids}::uuid[])
+        `;
+        return rows.map((r) => r['QUERY PLAN']);
+      });
+    }
   }
 
   const allWithinBudget = results.every((r) => r.withinBudget);
@@ -494,6 +521,7 @@ async function phaseC10kBenchmark() {
     budgetSource:
       'docs/DATA-LOADING-STANDARD.md (Database read, p95 <= 300ms at 10,000 clients)',
     results,
+    explainPlans,
   };
 }
 

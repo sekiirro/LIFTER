@@ -581,8 +581,36 @@ describe('the gym owner’s Team, Follow-ups and Leaderboard', () => {
       const [n] = await tx`
         select (select count(*)::int from public.clients where deletion_state <> 'released') as clients,
           (select count(*)::int from app_private.client_avatars) as drawings,
-          (select count(*)::int from app_private.client_avatars where not preset = any(app_private.client_avatar_defaults()) and chosen_at is null) as odd`;
-      expect(n).toEqual({ clients: n!.clients, drawings: n!.clients, odd: 0 });
+          (select count(*)::int from app_private.client_avatars where not preset = any(app_private.client_avatar_defaults()) and chosen_at is null) as odd,
+          (select count(*)::int from public.clients c left join app_private.client_avatars a on a.workspace_id = c.workspace_id and a.client_id = c.id where c.deletion_state <> 'released' and a.client_id is null) as missing_drawings,
+          (select count(*)::int from app_private.client_avatars a join public.clients c on c.workspace_id = a.workspace_id and c.id = a.client_id where c.deletion_state = 'released') as released_with_drawing`;
+      if (
+        n!.clients !== n!.drawings ||
+        n!.odd !== 0 ||
+        n!.missing_drawings !== 0 ||
+        n!.released_with_drawing !== 0
+      ) {
+        const mismatched = await tx`
+          select c.id, c.workspace_id, c.deletion_state, c.approval_state, c.client_code,
+                 (a.client_id is not null) as has_avatar, a.preset, c.created_at
+          from public.clients c
+          full join app_private.client_avatars a on a.workspace_id = c.workspace_id and a.client_id = c.id
+          where (c.deletion_state <> 'released' and a.client_id is null)
+             or (c.deletion_state = 'released' and a.client_id is not null)
+             or c.id is null
+          order by c.created_at nulls last
+          limit 20`;
+        throw new Error(
+          `client/avatar invariant mismatch: counts=${JSON.stringify(n)} mismatched=${JSON.stringify(mismatched)}`,
+        );
+      }
+      expect(n).toEqual({
+        clients: n!.clients,
+        drawings: n!.clients,
+        odd: 0,
+        missing_drawings: 0,
+        released_with_drawing: 0,
+      });
       /* Drawn at random: a thousand draws reach every one of them. */
       const [d] =
         await tx`select count(distinct app_private.any_client_avatar())::int as n from generate_series(1, 1000)`;
