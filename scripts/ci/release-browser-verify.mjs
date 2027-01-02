@@ -170,7 +170,7 @@ async function seedFixture() {
         email_normalized, phone_e164, username_normalized,
         approval_state, deletion_state, package_version_id
       ) values (
-        ${clientId}::uuid, ${wsId}::uuid, ${clientId}::uuid, ${`REL${tag.slice(0, 5).toUpperCase()}`},
+        ${clientId}::uuid, ${wsId}::uuid, ${clientId}::uuid, 'RENV2345',
         'Release Synthetic Client', ${`rel-cli-${tag}@lifter-ci.invalid`},
         ${`+2019${String(Math.floor(10000000 + Math.random() * 89999999))}`},
         ${`relcli_${tag}`}, 'approved', 'active', ${ver.id}::uuid

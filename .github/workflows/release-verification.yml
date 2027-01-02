@@ -222,14 +222,25 @@ jobs:
       - run: node scripts/wait-storage-ready.mjs
       - name: Install Chromium, Firefox, and WebKit for Playwright
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: Check product tour anchors (WO & Trainer)
-        run: npm run tours:check -- --portal trainer,workspace_owner --tours none
-      - name: Build production Next.js app (LIFTER_SHOWCASE=0)
+      - name: Build production Next.js app
         run: npm run build
-      - name: Start production server and run cross-browser release checks
+      - name: Check product tour anchors (WO & Trainer)
         shell: bash
         run: |
-          nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-start.log" 2>&1 &
+          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
+          TOURS_PID=$!
+          trap 'kill $TOURS_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          npm run tours:check -- --portal trainer,workspace_owner --tours none
+      - name: Start production server (LIFTER_SHOWCASE=0) and run cross-browser release checks
+        shell: bash
+        run: |
+          LIFTER_SHOWCASE=0 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-start.log" 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for attempt in $(seq 1 40); do
