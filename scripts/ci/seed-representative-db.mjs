@@ -182,8 +182,8 @@ async function main() {
         )
       `;
       await tx`
-        insert into app_private.client_avatars (client_id, preset)
-        values (${clientId}::uuid, app_private.any_client_avatar())
+        insert into app_private.client_avatars (workspace_id, client_id, preset)
+        values (${ws}::uuid, ${clientId}::uuid, app_private.any_client_avatar())
       `;
       await tx`
         insert into public.client_trainer_assignments (
