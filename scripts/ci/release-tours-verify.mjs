@@ -32,28 +32,13 @@ mkdirSync(OUT_DIR, { recursive: true });
 const db = postgres(DB_URL, { max: 2 });
 
 async function seedSyntheticSavedTours() {
-  const poId = randomUUID();
   const woTourId = randomUUID();
   const tpTourId = randomUUID();
 
   await db.begin(async (tx) => {
     await tx`set local session_replication_role = replica`;
     await tx`
-      insert into auth.users (
-        instance_id, id, aud, role, email, encrypted_password,
-        email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
-      ) values (
-        '00000000-0000-0000-0000-000000000000'::uuid, ${poId}::uuid,
-        'authenticated', 'authenticated', 'tours-po@lifter-ci.invalid', 'x', now(),
-        '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
-      )
-    `;
-    await tx`
-      insert into public.staff_profiles (user_id, role, display_name)
-      values (${poId}::uuid, 'platform_owner', 'Tours CI PO')
-    `;
-    await tx`
-      insert into public.po_tours (id, portal, content, created_by, updated_by)
+      insert into public.po_tours (id, portal, content)
       values
         (
           ${woTourId}::uuid,
@@ -71,9 +56,7 @@ async function seedSyntheticSavedTours() {
               },
               { path: '/reports', anchor: 'wo-reports-table', optional: false },
             ],
-          })}::jsonb,
-          ${poId}::uuid,
-          ${poId}::uuid
+          })}::jsonb
         ),
         (
           ${tpTourId}::uuid,
@@ -95,9 +78,7 @@ async function seedSyntheticSavedTours() {
               { path: '/clients', anchor: 'wo-clients-table', optional: false },
               { path: '/me', anchor: 'tp-my-pay', optional: false },
             ],
-          })}::jsonb,
-          ${poId}::uuid,
-          ${poId}::uuid
+          })}::jsonb
         )
     `;
   });

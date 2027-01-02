@@ -24,6 +24,7 @@ afterAll(async () => {
   if (fixtureClientId) {
     await db.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
+      await tx`delete from app_private.client_avatars where client_id=${fixtureClientId}::uuid`;
       await tx`delete from public.clients where id=${fixtureClientId}::uuid`;
       await tx`delete from auth.users where id=${fixtureAuthUserId}::uuid`;
       await tx`update public.registration_links set consumed_at=null where id=${f.link}::uuid`;
