@@ -373,13 +373,14 @@ async function phaseC10kBenchmark() {
   await db`analyze public.subscriptions`;
   await db`analyze public.client_trainer_assignments`;
 
+  const defaultSort = { field: 'urgency', direction: 'asc' };
   const queries = [
     {
       label: 'page1-default',
       q: {
         search_tokens: [],
         filters: {},
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
@@ -388,7 +389,7 @@ async function phaseC10kBenchmark() {
       q: {
         search_tokens: ['Omar'],
         filters: {},
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
@@ -397,7 +398,7 @@ async function phaseC10kBenchmark() {
       q: {
         search_tokens: ['أحمد'],
         filters: {},
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
@@ -406,7 +407,7 @@ async function phaseC10kBenchmark() {
       q: {
         search_tokens: ['01800005000'],
         filters: {},
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
@@ -415,7 +416,7 @@ async function phaseC10kBenchmark() {
       q: {
         search_tokens: ['tgbench400'],
         filters: {},
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
@@ -424,7 +425,7 @@ async function phaseC10kBenchmark() {
       q: {
         search_tokens: [],
         filters: { status: ['active'] },
-        sort: {},
+        sort: defaultSort,
         page: { limit: 25, cursor: null },
       },
     },
