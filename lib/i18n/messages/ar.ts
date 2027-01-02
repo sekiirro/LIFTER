@@ -4,7 +4,6 @@ import { s92WlabAr } from './s92-wlab.ar';
 import { s93ApprAr } from './s93-appr.ar';
 import { s93FormsAr } from './s93-forms.ar';
 import { s93ApprwAr } from './s93-apprw.ar';
-import { s93InboxAr } from './s93-inbox.ar';
 import { s93NlabAr } from './s93-nlab.ar';
 import { s93LinksAr } from './s93-links.ar';
 import { s93TeamAr } from './s93-team.ar';
@@ -1700,7 +1699,6 @@ export const ar = {
   ...s93ApprAr,
   ...s93FormsAr,
   ...s93ApprwAr,
-  ...s93InboxAr,
   ...s93NlabAr,
   ...s93LinksAr,
   ...s93TeamAr,
