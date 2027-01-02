@@ -57,13 +57,13 @@ async function main() {
       tx,
       'seed-tr1@lifter-ci.invalid',
       'trainer',
-      'CI Seed Trainer 1',
+      'Seed Trainer One',
     );
     const tr2Id = await createAuthUser(
       tx,
       'seed-tr2@lifter-ci.invalid',
       'trainer',
-      'CI Seed Trainer 2',
+      'Seed Trainer Two',
     );
     const salesId = await createAuthUser(
       tx,
@@ -157,7 +157,7 @@ async function main() {
       const clientId = randomUUID();
       const trainerId = i % 2 === 0 || ws === wsSecond ? tr1Id : tr2Id;
       const phone = `+201599${String(100000 + i).slice(-6)}`;
-      const code = `SD${String(100000 + i).slice(-6)}`;
+      const code = `SD${(i + 1048576).toString(16).toUpperCase().replaceAll('0', 'X').replaceAll('1', 'Y').slice(-6)}`;
       const pending = i % 5 === 0;
       await tx`
         insert into public.clients (
