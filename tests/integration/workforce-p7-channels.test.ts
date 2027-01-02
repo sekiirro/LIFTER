@@ -545,25 +545,43 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
   });
 
   it('9. audit-details-earned-opaque: earned points audit details contains only opaque reference', async () => {
-    // Assert on any earned-point audit event in database
+    /* Every entry, in one order: which five came first was luck. */
     const rows = await db`
-      select details
+      select details, actor_user_id
       from public.audit_events
       where target_table = 'p7_earned_points'
-      limit 5
+      order by id
     `;
-    for (const row of rows) {
-      const keys = Object.keys(row.details || {});
-      expect(keys).toEqual(['reference']);
-      expect(row.details).not.toHaveProperty('amount');
-      expect(row.details).not.toHaveProperty('currency');
-      expect(row.details).not.toHaveProperty('employee_id');
-      expect(row.details).not.toHaveProperty('salary');
-      expect(row.details).not.toHaveProperty('points');
-      expect(row.details).not.toHaveProperty('reason');
-      expect(row.details).not.toHaveProperty('month');
-      expect(row.details).not.toHaveProperty('client_id');
-    }
+    /* One opaque reference and nothing else. The one exception: the half plans that turn 29's backfill recorded, by no
+       person, under one fixed word (20270331000400). */
+    const opaque = (row: Record<string, unknown>) => {
+      const { reference, ...rest } = (row.details ?? {}) as Record<
+        string,
+        unknown
+      >;
+      const more = Object.entries(rest);
+      return (
+        typeof reference === 'string' &&
+        /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(reference) &&
+        (more.length === 0 ||
+          (row.actor_user_id === null &&
+            more.length === 1 &&
+            more[0]![0] === 'migration' &&
+            more[0]![1] === 'r10_half_plan'))
+      );
+    };
+    expect(rows.filter((row) => !opaque(row))).toEqual([]);
+
+    const reference = '00000000-0000-4000-8000-000000000001';
+    for (const [details, actor_user_id] of [
+      [{ reference, migration: 'made_up' }, null],
+      [{ reference, migration: 'r10_half_plan' }, reference],
+      [{ reference, migration: 'r10_half_plan', points: 0.5 }, null],
+      [{ reference, amount: 1 }, null],
+      [{ reference: 'a name' }, null],
+      [{}, null],
+    ])
+      expect(opaque({ details, actor_user_id })).toBe(false);
   });
 
   it('10. audit-details-checkin-opaque & RISK 2: check-in audit transition UUID is not joinable to client data by non-PO', async () => {
@@ -658,7 +676,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'p7_create_payroll_snapshot', 'p7_approve_external_payroll',
           'p7_get_own_compensation', 'p7_get_payroll_month',
           -- 20270306*: platform owner only; tests/integration/points-pay.test.ts checks who is refused.
-          'p7_set_point_value', 'po_points_pay', 'po_team_read', 'po_person_points', 'p7_finalize_month',
+          'p7_set_point_value', 'po_points_pay', 'po_pay_month_preflight', 'po_team_read', 'po_person_points', 'p7_finalize_month',
           'run_p7_checkin_delay_evaluator',
           -- 20270307*: platform owner only; tests/integration/checkin-followup-decisions.test.ts checks who is refused.
           'reject_checkin_followup',
@@ -666,6 +684,10 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'po_finance_year', 'po_finance_people', 'po_finance_pay',
           -- 20270318002000: whoever is signed in, about themselves only; tests/integration/po-finance-completion.test.ts checks it.
           'my_salary_adjustments',
+          -- 20270331021800: the coach's own salary and points, nobody else's.
+          'coach_my_salary', 'coach_my_points',
+          -- 20270331022000: the same coach's own points, counted by month.
+          'coach_points_months',
           -- TP-PO-1 (20270119200100/200200): self-only and assigned-client-only
           'trainer_self_performance', 'trainer_self_payroll',
           'trainer_client_checkin_history',
@@ -675,6 +697,12 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'po_client_directory_v2',
           -- The same for a gym: only whether a check-in was followed up, own gym only; no salary, points or pay.
           'read_priorities_summary', 'wo_home_turns',
+          -- 20270331000300: windowless check-in fallback checks Followed Up existence only; no salary, points or pay.
+          'coach_my_work', 'owner_team_workload_period',
+          -- 20270331010600: whether a check-in was followed up, the coach's own gym only; no salary, points or pay.
+          'coach_work_list', 'coach_checkin_preview',
+          -- 20270331011100: whether one check-in was followed up and by the asker or not; a colleague is never named.
+          'coach_item_state',
           -- The Priorities page: refuses everybody but the platform owner before it reads anything.
           'po_priority_details'
         )

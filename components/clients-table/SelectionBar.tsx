@@ -31,6 +31,7 @@ export function SelectionBar({
   onSelectAll,
   onClear,
   onExport,
+  act,
 }: {
   count: number;
   /** Count already formatted for the locale (Western digits). */
@@ -49,6 +50,8 @@ export function SelectionBar({
   onSelectAll: () => void;
   onClear: () => void;
   onExport: (kind: ExportKind, format: ExportFormat) => void;
+  /** Stands where the export would, for a reader who takes nothing out. */
+  act?: { label: string; run: () => void };
 }) {
   const reduced = Boolean(useReducedMotion());
   /* A short way and no blur: on a slow phone the blur held up the tick that called it. */
@@ -109,24 +112,34 @@ export function SelectionBar({
                   )}
                 </button>
               ) : null}
-              <NestedMenu
-                items={exportKindItems(copy)}
-                portal
-                dir={dir}
-                align="end"
-                dim={false}
-                rootTitle={plansLabel ?? copy.bar.export}
-                triggerLabel={plansLabel ?? copy.bar.export}
-                triggerClassName="ct-bar-btn ct-bar-btn-primary"
-                hideChevron
-                triggerIcon={<Download size={14} aria-hidden="true" />}
-                backLabel={tableCopy.toolbar.back}
-                emptyLabel={tableCopy.toolbar.nothingHere}
-                onSelect={(item) => {
-                  const parsed = parseExportId(item.id);
-                  if (parsed) onExport(parsed.kind, parsed.format);
-                }}
-              />
+              {act ? (
+                <button
+                  type="button"
+                  className="ct-bar-btn ct-bar-btn-primary"
+                  onClick={act.run}
+                >
+                  {act.label}
+                </button>
+              ) : (
+                <NestedMenu
+                  items={exportKindItems(copy)}
+                  portal
+                  dir={dir}
+                  align="end"
+                  dim={false}
+                  rootTitle={plansLabel ?? copy.bar.export}
+                  triggerLabel={plansLabel ?? copy.bar.export}
+                  triggerClassName="ct-bar-btn ct-bar-btn-primary"
+                  hideChevron
+                  triggerIcon={<Download size={14} aria-hidden="true" />}
+                  backLabel={tableCopy.toolbar.back}
+                  emptyLabel={tableCopy.toolbar.nothingHere}
+                  onSelect={(item) => {
+                    const parsed = parseExportId(item.id);
+                    if (parsed) onExport(parsed.kind, parsed.format);
+                  }}
+                />
+              )}
               <button
                 type="button"
                 className="ct-bar-btn ct-bar-clear"

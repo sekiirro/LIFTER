@@ -4,7 +4,6 @@
  */
 import type { PaletteClient } from '../../app/(app)/trainer-actions';
 import type { StaffNotice } from '../progress-coaching/food-replacement/notice-projection';
-import type { TodayData, WorkItem } from './model';
 
 export const SHOWCASE_WORKSPACES = [
   { id: '00000000-0000-4000-8000-0000000000a1', label: 'Nile Strength Club' },
@@ -55,117 +54,6 @@ export function showcaseClients(locale: string): PaletteClient[] {
     name: locale === 'ar' ? ARABIC[key]! : name,
     mine,
   }));
-}
-
-function item(
-  locale: string,
-  key: string,
-  kind: WorkItem['kind'],
-  now: number,
-  dueInHours: number | null,
-  eventAgoHours: number | null,
-  detail?: string,
-): WorkItem {
-  const person = PEOPLE.find(([k]) => k === key)!;
-  return {
-    id: `${kind}:${key}:${dueInHours}`,
-    kind,
-    clientId: idOf(key),
-    clientName: locale === 'ar' ? ARABIC[key]! : person[1],
-    mine: person[2],
-    dueAt:
-      dueInHours === null ? null : new Date(now + dueInHours * H).toISOString(),
-    eventAt:
-      eventAgoHours === null
-        ? null
-        : new Date(now - eventAgoHours * H).toISOString(),
-    href: '#',
-    plan: kind === 'plan' ? { workout: null, nutrition: null } : undefined,
-    detail,
-  };
-}
-
-export type TodayScenario = 'busy' | 'calm' | 'new' | 'partial';
-
-export function showcaseToday(
-  scenario: TodayScenario,
-  locale: string,
-  now = Date.now(),
-): TodayData {
-  const ar = locale === 'ar';
-  const base: TodayData = {
-    workspaceId: WS,
-    trainerName: ar ? 'نادين' : 'Nadine',
-    now: new Date(now).toISOString(),
-    items: [],
-    load: {
-      active: 14,
-      frozen: 2,
-      expiring: 3,
-      waiting: 2,
-      expired: 1,
-      total: 22,
-    },
-    partial: false,
-    hasAssignments: true,
-  };
-  if (scenario === 'new')
-    return {
-      ...base,
-      load: {
-        active: 0,
-        frozen: 0,
-        expiring: 0,
-        waiting: 0,
-        expired: 0,
-        total: 0,
-      },
-      hasAssignments: false,
-    };
-  if (scenario === 'calm')
-    return {
-      ...base,
-      items: [
-        item(locale, 'c09', 'plan', now, 70, null),
-        item(locale, 'c12', 'awaiting', now, null, 5),
-      ],
-    };
-  const items = [
-    item(locale, 'c01', 'followup', now, -5, 29),
-    item(locale, 'c02', 'plan', now, -26, null),
-    item(locale, 'c06', 'followup', now, -2, 26),
-    item(locale, 'c03', 'followup', now, 3, 21),
-    item(locale, 'c04', 'plan', now, 7.5, null),
-    item(
-      locale,
-      'c05',
-      'food',
-      now,
-      null,
-      4,
-      ar
-        ? 'ممكن بديل للشوفان في الفطار؟ معدتي بتتعب منه.'
-        : 'Can I swap the oats at breakfast? They upset my stomach.',
-    ),
-    item(
-      locale,
-      'c08',
-      'food',
-      now,
-      null,
-      20,
-      ar
-        ? 'مش لاقي جبنة قريش هنا.'
-        : 'I can’t find cottage cheese where I live.',
-    ),
-    item(locale, 'c07', 'plan', now, 30, null),
-    item(locale, 'c10', 'plan', now, 54, null),
-    item(locale, 'c11', 'followup', now, 20, 4),
-    item(locale, 'c09', 'plan', now, 100, null),
-    item(locale, 'c12', 'awaiting', now, null, 9),
-    item(locale, 'c03', 'awaiting', now, null, 30),
-  ];
-  return { ...base, items, partial: scenario === 'partial' };
 }
 
 export function showcaseNotices(

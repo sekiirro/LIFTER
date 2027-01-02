@@ -11,7 +11,7 @@ import {
 import { WorkoutLab } from '../workout-lab/WorkoutLab';
 import type { StoredExercise } from '../workout-lab/data/library';
 import { readNames, readTemplates, type SavedTemplate } from './data';
-import type { Rec } from './find/program';
+import { YOU, type Rec } from './find/program';
 import { Templates } from './Templates';
 
 const one = (value: string | string[] | undefined) =>
@@ -26,6 +26,7 @@ export async function TemplatesPage({
   locale,
   template,
   allowAllWorkspaces = false,
+  namesNobody = false,
 }: {
   /** From the URL; null selects the first workspace by name, as the shell does. */
   workspaceId: string | null;
@@ -34,6 +35,8 @@ export async function TemplatesPage({
   locale: 'en' | 'ar';
   template?: string | string[];
   allowAllWorkspaces?: boolean;
+  /** A coach: no name is read. Their own templates say so, and of the others nothing is told. */
+  namesNobody?: boolean;
 }) {
   const m = getMessages(locale);
   if (template !== undefined && template !== 'new' && !isUuid(one(template)))
@@ -67,13 +70,17 @@ export async function TemplatesPage({
           read.saved.templates.map(({ createdBy, updatedAt, ...x }): Rec => ({
             ...x,
             savedAt: updatedAt,
-            by: read.names.get(createdBy) ?? null,
+            by: namesNobody
+              ? createdBy === userId
+                ? YOU
+                : null
+              : (read.names.get(createdBy) ?? null),
           })),
         )
       }
       library={read?.library ?? []}
       unreadable={read?.saved.unreadable ?? 0}
-      me={read?.names.get(userId) ?? null}
+      me={namesNobody ? YOU : (read?.names.get(userId) ?? null)}
       person={userId}
       now={new Date().getTime()}
       locale={locale}
@@ -109,7 +116,12 @@ export async function TemplatesPage({
       workspaceId,
       saved.templates.map((x) => x.document),
     ),
-    readNames(session, [userId, ...saved.templates.map((x) => x.createdBy)]),
+    namesNobody
+      ? new Map<string, string>()
+      : readNames(session, [
+          userId,
+          ...saved.templates.map((x) => x.createdBy),
+        ]),
   ]);
   if (!library) return list(null);
   return list({ saved, library, names });

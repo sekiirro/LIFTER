@@ -62,6 +62,7 @@ import {
 } from '../../lib/client-directory/table-columns';
 import {
   EMPTY_FILTERS,
+  MAX_TOKEN_LENGTH,
   activeFilterCount,
   addSearchToken,
   removeFilter,
@@ -160,6 +161,15 @@ export type ClientsTableProps = {
   picture?: ListLook['picture'];
   face?: ListLook['face'];
   leave?: ListLook['leave'];
+  aside?: ListLook['aside'];
+  pack?: ListLook['pack'];
+  sold?: ListLook['sold'];
+  /** Columns this list does not have, with their filters. */
+  without?: readonly ('trainer' | 'urgency')[];
+  /** Said to a reader who cannot add clients when there are none. */
+  emptyBody?: string;
+  /** Columns that can be narrower in this list than usual, because they say less. */
+  narrowest?: Partial<Record<ClientsColumnId, number>>;
   /** The columns as this look first shows them: what Reset layout goes back to. */
   initialLook?: ClientTablePreferencesShape;
   /** The list as its address described it: search, filters and the page it was left on. `rows` is that page. */
@@ -304,10 +314,13 @@ function ClientCell({
   selected,
   onToggleSelected,
   showWorkspaceSubtext = false,
+  ticks,
 }: {
   row: ClientDirectoryRow;
   copy: ClientsTableCopy;
   preview: boolean;
+  /** Rows can be chosen. */
+  ticks: boolean;
   rowFocused: boolean;
   selected: boolean;
   onToggleSelected: () => void;
@@ -326,14 +339,22 @@ function ClientCell({
       className="ct-cell ct-cell-client"
       {...flip.bind}
     >
-      <span className="ct-select">
-        <RowCheckbox
-          checked={selected}
-          onChange={onToggleSelected}
-          label={fill(copy.grid.selectRow, { name })}
+      {ticks ? (
+        <span className="ct-select">
+          <RowCheckbox
+            checked={selected}
+            onChange={onToggleSelected}
+            label={fill(copy.grid.selectRow, { name })}
+          />
+        </span>
+      ) : null}
+      {look.po ? (
+        <PoFace
+          row={row}
+          name={name}
+          own={rowIsMine(row) ? look.own?.sign : undefined}
         />
-      </span>
-      {look.po ? <PoFace row={row} name={name} /> : null}
+      ) : null}
       <div className="ct-client" data-twin={look.twins.has(name) || undefined}>
         <span className="tw-under">
           {look.many && row.workspaceName && !showWorkspaceSubtext ? (
@@ -415,6 +436,9 @@ function ClientCell({
             <bdi>{name}</bdi>
           </Link>
         )}
+        {look.own && rowIsMine(row) ? (
+          <span className="sr-only">{look.own.sign}</span>
+        ) : null}
         {showWorkspaceSubtext && row.workspaceName ? (
           preview || !row.workspaceId ? (
             <span className="ct-client-ws" title={row.workspaceName}>
@@ -524,7 +548,7 @@ function PackageCell({
   rowFocused: boolean;
 }) {
   const flip = useFlip(rowFocused);
-  const po = useListLook().po;
+  const { po, pack, sold } = useListLook();
   const duration = durationParts(row.purchasedDuration);
   const durationText = duration
     ? countUnit(
@@ -543,8 +567,10 @@ function PackageCell({
     >
       {row.packageName && po ? (
         <span className="tw-two">
-          <PoPackage name={row.packageName} tier={row.packageTierRank} />
-          <small>{durationText}</small>
+          {pack?.(row) ?? (
+            <PoPackage name={row.packageName} tier={row.packageTierRank} />
+          )}
+          <small>{sold ? (sold(row, locale) ?? '—') : durationText}</small>
         </span>
       ) : row.packageName ? (
         <>
@@ -590,7 +616,22 @@ function TrainerCell({
   reassign?: Reassign;
   marker?: TrainerMarker;
 }) {
-  const face = useListLook().face;
+  const { face, own } = useListLook();
+  if (own)
+    return (
+      <div role="cell" data-col="trainer" className="ct-cell">
+        <span
+          className={`ct-trainer${rowIsMine(row) ? '' : ' ct-muted'}`}
+          data-own={rowIsMine(row) || undefined}
+        >
+          {rowIsMine(row)
+            ? own.you
+            : row.hasResponsibleTrainer
+              ? own.another
+              : own.nobody}
+        </span>
+      </div>
+    );
   if (marker)
     return (
       <div role="cell" data-col="trainer" className="ct-cell">
@@ -855,6 +896,7 @@ const Row = memo(function Row({
   selected,
   onToggle,
   showWorkspaceSubtext = false,
+  ticks,
 }: {
   row: ClientDirectoryRow;
   preview: boolean;
@@ -875,6 +917,7 @@ const Row = memo(function Row({
   selected: boolean;
   onToggle: (id: string) => void;
   showWorkspaceSubtext?: boolean;
+  ticks: boolean;
 }) {
   const onToggleSelected = () => onToggle(row.clientId);
   const router = useRouter();
@@ -907,6 +950,7 @@ const Row = memo(function Row({
         selected={selected}
         onToggleSelected={onToggleSelected}
         showWorkspaceSubtext={showWorkspaceSubtext}
+        ticks={ticks}
         key="client"
       />
     ),
@@ -973,7 +1017,7 @@ const Row = memo(function Row({
         data-mine={
           marker && (marker.mineScope || rowIsMine(row)) ? 'true' : undefined
         }
-        aria-selected={selected}
+        aria-selected={ticks ? selected : undefined}
         data-selected={selected ? 'true' : 'false'}
         onClick={(event) => {
           const target = event.target;
@@ -1010,6 +1054,7 @@ const Row = memo(function Row({
             data-col="actions"
             className="ct-cell ct-cell-actions"
           >
+            {look.aside?.(row)}
             {rowAction ? rowAction(row, onMenuOpenChange) : null}
           </div>
         ) : null}
@@ -1034,6 +1079,9 @@ const wordsOf = (i: 0 | 1) => ({
 });
 const WORDS = [wordsOf(0), wordsOf(1)] as const;
 const wordsIn = (ar: boolean) => WORDS[ar ? 1 : 0];
+/** This list goes without that column. */
+const lacks = (without: readonly string[] | undefined, id: string) =>
+  !!without?.includes(id);
 const PHONE_PARTS = ['status', 'urgency', 'expiry'] as const;
 
 const NARROW = '(max-width: 767px)';
@@ -1149,13 +1197,19 @@ export function ClientsTable({
   canAdd = false,
   canReassignTrainer = false,
   expiringHours: askedHours,
-  viewer = null,
+  viewer: given = null,
   initialMine = false,
   preview = false,
   look,
   picture,
   face,
   leave,
+  aside,
+  pack,
+  sold,
+  without,
+  emptyBody,
+  narrowest,
   initialLook,
   start,
   onRows,
@@ -1167,8 +1221,18 @@ export function ClientsTable({
   canExport = false,
 }: ClientsTableProps) {
   const port = useListPort();
+  const router = useRouter();
+  const own = look === 'po' ? port.own : undefined;
+  const exports = port.can.plans !== false;
+  const ticks = exports || !!port.chosen;
+  const ownId = own?.id;
+  const viewer = useMemo(
+    () => (ownId ? { role: 'trainer' as const, userId: ownId } : given),
+    [given, ownId],
+  );
   const baseCopy = clientsTableCopy(locale);
-  const trainerViewCopy = viewer ? clientsTrainerViewCopy(locale) : null;
+  const trainerViewCopy =
+    own?.words ?? (viewer ? clientsTrainerViewCopy(locale) : null);
   const copy = useMemo<ClientsTableCopy>(
     () =>
       trainerViewCopy
@@ -1260,16 +1324,27 @@ export function ClientsTable({
   const land = useRef<'first' | 'last' | null>(null);
   const landAt = useRef<number | null>(null);
   const [sort, setSort] = useState<Sort>(initialSort);
+  /* Chosen by hand: it holds, also over how well somebody fits the words. */
+  const [picked, setPicked] = useState(port.ranks && start?.picked === true);
   const [chips, setChips] = useState<string[]>(start?.tokens ?? []);
   /* What is being typed counts as a word after a short rest. */
   const [typed, setTyped] = useState('');
-  const tokens = useMemo(() => addSearchToken(chips, typed), [chips, typed]);
+  const { blank } = port;
+  const tokens = useMemo(
+    () => addSearchToken(chips, blank?.(typed) ? '' : typed),
+    [blank, chips, typed],
+  );
   const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const setTokens = useCallback((next: string[]) => {
-    if (rest.current) clearTimeout(rest.current);
-    setTyped('');
-    setChips(next);
-  }, []);
+  const setTokens = useCallback(
+    (next: string[]) => {
+      if (rest.current) clearTimeout(rest.current);
+      setTyped('');
+      setChips(blank ? next.filter((word) => !blank(word)) : next);
+    },
+    [blank],
+  );
+  /* No order was chosen: whoever fits the words best stands first. */
+  const best = !!port.ranks && !picked && tokens.length > 0;
   const onType = useCallback((text: string) => {
     if (rest.current) clearTimeout(rest.current);
     rest.current = setTimeout(() => setTyped(text.trim()), 250);
@@ -1295,6 +1370,7 @@ export function ClientsTable({
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => {
     if (
       look !== 'po' ||
+      !ticks ||
       typeof window === 'undefined' ||
       !sessionStorage.getItem('clients:last')
     )
@@ -1310,9 +1386,9 @@ export function ClientsTable({
     }
   });
   useEffect(() => {
-    if (look === 'po')
+    if (look === 'po' && ticks)
       sessionStorage.setItem('clients:ticked', JSON.stringify([...selected]));
-  }, [look, selected]);
+  }, [look, selected, ticks]);
   const [options, setOptions] = useState(initialFilterOptions);
   const [trainerState, setTrainerState] = useState<{
     status: 'loading' | 'ok' | 'unavailable';
@@ -1429,6 +1505,7 @@ export function ClientsTable({
           : {}),
       },
       sort,
+      ...(port.ranks ? { ranked: !picked } : {}),
       page: { limit: CLIENTS_PAGE_SIZE, cursor: cursorValue },
     }),
     [
@@ -1436,6 +1513,7 @@ export function ClientsTable({
       filters,
       look,
       packageGroups,
+      picked,
       port,
       sort,
       tokens,
@@ -1735,6 +1813,16 @@ export function ClientsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* Everybody seen on this visit, and where they stood in the list. */
+  const met = useRef(new Map<string, { row: ClientDirectoryRow; n: number }>());
+  useEffect(() => {
+    rows.forEach((row, i) =>
+      met.current.set(row.clientId, {
+        row,
+        n: pageIndex * CLIENTS_PAGE_SIZE + i,
+      }),
+    );
+  }, [pageIndex, rows]);
   /* Select every client that matches the current search + filters, across pages (capped), keeping what is already selected. */
   const selectAllMatching = useCallback(async () => {
     if (preview) return;
@@ -1755,7 +1843,10 @@ export function ClientsTable({
           partial = true;
           break;
         }
-        for (const row of result.rows) ids.add(row.clientId);
+        for (const row of result.rows) {
+          ids.add(row.clientId);
+          met.current.set(row.clientId, { row, n: ids.size });
+        }
         next = result.nextCursor;
         if (!next) break;
         if (page === MAX_PAGES - 1 && next) capped = true;
@@ -1832,11 +1923,15 @@ export function ClientsTable({
           dir={dir}
           copy={actionsCopy}
           tableCopy={copy}
-          onExport={(id, kind, format) => void runExport([id], kind, format)}
+          onExport={
+            exports
+              ? (id, kind, format) => void runExport([id], kind, format)
+              : undefined
+          }
           onOpenChange={onOpenChange}
         />
       ),
-    [actionsCopy, copy, dir, locale, preview, runExport],
+    [actionsCopy, copy, dir, exports, locale, preview, runExport],
   );
 
   const toggleRow = useCallback(
@@ -1858,8 +1953,11 @@ export function ClientsTable({
 
   const onSort = useCallback(
     (field: DirectorySort) => {
+      if (port.ranks) setPicked(true);
       setSort((current) => {
-        const next = nextSort(current, field);
+        const next = best
+          ? { field, direction: 'asc' as const }
+          : nextSort(current, field);
         if (!preview) {
           if (look === 'po') return next;
           const params = new URLSearchParams(window.location.search);
@@ -1874,17 +1972,28 @@ export function ClientsTable({
         return next;
       });
     },
-    [look, preview],
+    [best, look, port.ranks, preview],
   );
 
   const fits = look === 'po' && !!initialLook;
   const renderedColumns = useMemo(() => {
+    const here = without
+      ? layout.columns.filter((column) => !lacks(without, column.id))
+      : layout.columns;
     const columns =
       narrow && platformMode
-        ? layout.columns.filter((column) => column.id !== 'workspace')
-        : layout.columns;
-    return fits ? fitColumns(columns, initialLook!) : columns;
-  }, [fits, initialLook, layout.columns, narrow, platformMode]);
+        ? here.filter((column) => column.id !== 'workspace')
+        : here;
+    return fits ? fitColumns(columns, initialLook!, narrowest) : columns;
+  }, [
+    fits,
+    initialLook,
+    layout.columns,
+    narrow,
+    narrowest,
+    platformMode,
+    without,
+  ]);
   const columnIds = useMemo(
     () => renderedColumns.map((column) => column.id),
     [renderedColumns],
@@ -1904,6 +2013,19 @@ export function ClientsTable({
   const rowIds = useMemo(() => rows.map((row) => row.clientId), [rows]);
   const allState = selectAllState(selected, rowIds);
   const filtered = tokens.length > 0 || activeFilterCount(filters) > 0;
+  /* Nothing is asked but "mine". */
+  const onlyMine =
+    !!own &&
+    !tokens.length &&
+    filters.trainerIds.length > 0 &&
+    activeFilterCount(filters) === filters.trainerIds.length;
+  const hidden = useMemo<readonly FilterCategory[]>(
+    () => [
+      ...(own || lacks(without, 'trainer') ? (['trainerIds'] as const) : []),
+      ...(lacks(without, 'urgency') ? (['urgency'] as const) : []),
+    ],
+    [own, without],
+  );
   const busy = phase === 'loading';
   useEffect(() => {
     if (!busy) return;
@@ -1925,15 +2047,32 @@ export function ClientsTable({
   );
   const displayTotal = Math.max(knownTotal, rangeEnd);
 
+  /* Whose clients these are is not a filter somebody clears by the way. */
+  const clearFilters = useCallback(
+    () =>
+      setFilters((current) =>
+        own
+          ? { ...EMPTY_FILTERS, trainerIds: current.trainerIds }
+          : EMPTY_FILTERS,
+      ),
+    [own],
+  );
   const clearAll = useCallback(() => {
     setTokens([]);
-    setFilters(EMPTY_FILTERS);
-  }, [setTokens]);
+    clearFilters();
+  }, [clearFilters, setTokens]);
 
   /* TP-PO-1 R1: trainer mode — "My clients" is the self-only Assignment filter, also exposed as a scope switch. */
   const address = useMemo(
-    () => ({ tokens, filters, sort, page: pageIndex, within: expiringHours }),
-    [expiringHours, filters, pageIndex, sort, tokens],
+    () => ({
+      tokens,
+      filters,
+      sort,
+      page: pageIndex,
+      within: expiringHours,
+      ...(picked ? { picked: true as const } : {}),
+    }),
+    [expiringHours, filters, pageIndex, picked, sort, tokens],
   );
   useEffect(() => {
     if (look !== 'po' || preview || hold) return;
@@ -1986,6 +2125,11 @@ export function ClientsTable({
       picture,
       face,
       leave,
+      ...(aside ? { aside } : {}),
+      ...(pack ? { pack } : {}),
+      ...(sold ? { sold } : {}),
+      ...(port.airy ? { airy: true } : {}),
+      ...(own ? { own: own.words } : {}),
       twins: new Set(names.filter((n, i) => names.indexOf(n) !== i)),
       client: (id, ws, target = 'overview') => {
         const q = new URLSearchParams();
@@ -2004,7 +2148,21 @@ export function ClientsTable({
         return `/clients?${q}`;
       },
     };
-  }, [address, face, filters, leave, look, picture, rows, workspaceId]);
+  }, [
+    address,
+    aside,
+    face,
+    filters,
+    leave,
+    look,
+    own,
+    pack,
+    picture,
+    port.airy,
+    rows,
+    sold,
+    workspaceId,
+  ]);
   useEffect(() => {
     if (rows.length) onRows?.(rows.map((row) => row.clientId));
   }, [onRows, rows]);
@@ -2042,6 +2200,8 @@ export function ClientsTable({
         ...current,
         trainerIds: mine ? [viewer.userId] : [],
       }));
+      /* The owners' look writes the whole address by itself. */
+      if (look === 'po') return;
       const params = new URLSearchParams(window.location.search);
       if (mine) params.delete('scope');
       else params.set('scope', 'all');
@@ -2051,8 +2211,29 @@ export function ClientsTable({
         `${window.location.pathname}?${params.toString()}`,
       );
     },
-    [preview, viewer],
+    [look, preview, viewer],
   );
+  const openChosen = useCallback(() => {
+    const at = (id: string) => met.current.get(id)?.n ?? Infinity;
+    /* In the order of the list, not of ticking. */
+    const who = [...selected]
+      .sort((a, b) => at(a) - at(b) || 0)
+      .map((id) => {
+        const row = met.current.get(id)?.row;
+        return {
+          id,
+          name: row ? displayName(row) : '',
+          ws: row?.workspaceId ?? workspaceId,
+        };
+      });
+    if (!who[0] || !port.chosen || preview) return;
+    const [path, query] = links.client(who[0].id, who[0].ws).split('?'),
+      q = new URLSearchParams(query);
+    q.set('list', `${q.get('list') ?? ''}&${port.chosen.keep(who)}`);
+    leaving = Date.now();
+    sessionStorage.setItem('clients:last', who[0].id);
+    router.push(`${path}?${q}`);
+  }, [links, port, preview, router, selected, workspaceId]);
   /* The filters in the words of their own chips, for the export's description. */
   const filterLabels = useMemo(
     () => [
@@ -2104,7 +2285,11 @@ export function ClientsTable({
   return (
     <ListLookContext.Provider value={links}>
       <Tooltip.Provider delayDuration={120} skipDelayDuration={300}>
-        <div className={look === 'po' ? 'ct-po' : 'contents'} ref={top}>
+        <div
+          className={look === 'po' ? 'ct-po' : 'contents'}
+          data-own={own ? '' : undefined}
+          ref={top}
+        >
           <ClientsToolbar
             copy={copy}
             locale={locale}
@@ -2125,7 +2310,12 @@ export function ClientsTable({
                           if (land.current && !loading.current) step();
                         }, 0);
                       }}
-                      hint={ar ? 'اسم أو يوزر' : 'Name or username'}
+                      hint={
+                        own?.words.hint ??
+                        (ar ? 'اسم أو يوزر' : 'Name or username')
+                      }
+                      most={own ? MAX_TOKEN_LENGTH : undefined}
+                      composed={!!own}
                       copy={copy}
                     />
                   ),
@@ -2135,8 +2325,13 @@ export function ClientsTable({
                     <PhoneTools
                       locale={locale}
                       sort={sort}
+                      best={best}
                       onSort={onSort}
-                      parts={PHONE_PARTS}
+                      parts={
+                        without
+                          ? PHONE_PARTS.filter((id) => !lacks(without, id))
+                          : PHONE_PARTS
+                      }
                       labels={columnLabels}
                       isVisible={layout.isVisible}
                       onToggle={layout.toggleVisible}
@@ -2160,14 +2355,16 @@ export function ClientsTable({
                   ),
                 }
               : {})}
-            filters={filters}
+            scope={own ? scopeSwitch : undefined}
+            without={hidden}
+            filters={own ? { ...filters, trainerIds: [] } : filters}
             onToggleFilter={(category: FilterCategory, value: string) =>
               setFilters((current) => toggleFilter(current, category, value))
             }
             onRemoveFilter={(category: FilterCategory, value: string) =>
               setFilters((current) => removeFilter(current, category, value))
             }
-            onClearFilters={() => setFilters(EMPTY_FILTERS)}
+            onClearFilters={clearFilters}
             packages={options?.packages ?? []}
             trainers={trainerState.trainers}
             trainerUnassignedCount={trainerState.unassignedCount}
@@ -2176,11 +2373,13 @@ export function ClientsTable({
             columnIds={
               platformMode
                 ? COLUMN_IDS
-                : COLUMN_IDS.filter((id) => id !== 'workspace')
+                : COLUMN_IDS.filter(
+                    (id) => id !== 'workspace' && !lacks(without, id),
+                  )
             }
             layout={layout}
             actionsExtra={
-              scopeSwitch ?? (
+              (own ? null : scopeSwitch) ?? (
                 <>
                   {canAdd && adding && Boolean(workspaceId) && !preview ? (
                     <button
@@ -2249,7 +2448,7 @@ export function ClientsTable({
                 <div role="row" className="ct-row ct-head">
                   {renderedColumns.map((column, index) => {
                     const label = columnLabels[column.id];
-                    const active = column.sort === sort.field;
+                    const active = !best && column.sort === sort.field;
                     const pinned = column.id === PINNED_COLUMN;
                     const dragging = layout.dragId === column.id;
                     const dropBefore =
@@ -2281,7 +2480,7 @@ export function ClientsTable({
                         }
                         className={`ct-cell ct-hcell${pinned ? ' ct-cell-client' : ''}`}
                       >
-                        {pinned ? (
+                        {pinned && !ticks ? null : pinned ? (
                           <span className="ct-select">
                             <RowCheckbox
                               checked={allState === 'all'}
@@ -2405,6 +2604,7 @@ export function ClientsTable({
                       showWorkspaceSubtext={narrow && platformMode}
                       selected={selected.has(row.clientId)}
                       onToggle={toggleRow}
+                      ticks={ticks}
                     />
                   </Fragment>
                 ))}
@@ -2433,7 +2633,24 @@ export function ClientsTable({
                 locale={locale}
                 workspaceId={workspaceId ?? ''}
                 canAdd={canAdd && Boolean(workspaceId)}
+                body={emptyBody}
               />
+            ) : rows.length === 0 && phase === 'idle' && onlyMine ? (
+              <div
+                className="ct-state"
+                role="status"
+                data-testid="table-no-own"
+              >
+                <p className="ct-state-title">{own!.words.none.title}</p>
+                <p className="ct-state-body">{own!.words.none.body}</p>
+                <button
+                  type="button"
+                  className="ct-more"
+                  onClick={() => setMineScope(false)}
+                >
+                  {own!.words.none.all}
+                </button>
+              </div>
             ) : rows.length === 0 && phase === 'idle' ? (
               <div
                 className="ct-state"
@@ -2446,7 +2663,8 @@ export function ClientsTable({
                   <button type="button" className="ct-more" onClick={clearAll}>
                     {look !== 'po' || !tokens.length
                       ? copy.toolbar.clearFilters
-                      : activeFilterCount(filters)
+                      : activeFilterCount(filters) >
+                          (own ? filters.trainerIds.length : 0)
                         ? ar
                           ? 'امسح البحث والفلاتر'
                           : 'Clear search and filters'
@@ -2555,34 +2773,44 @@ export function ClientsTable({
             fmt={fmt}
             onDismiss={exporter.dismiss}
           />
-          <SelectionBar
-            wide={look === 'po'}
-            allLabel={fmt(displayTotal)}
-            plansLabel={
-              look === 'po'
-                ? locale === 'ar'
-                  ? 'تصدير الخطط'
-                  : 'Export plans'
-                : undefined
-            }
-            count={selected.size}
-            countLabel={fmt(selected.size)}
-            dir={dir}
-            copy={actionsCopy}
-            tableCopy={copy}
-            canSelectAll={
-              !busy && phase !== 'error' && (totalPages > 1 || hasMoreBeyond)
-            }
-            selectingAll={selectingAll}
-            onSelectAll={() => void selectAllMatching()}
-            onClear={() => {
-              setSelected(new Set());
-              setSelectAllNotice(null);
-            }}
-            onExport={(kind, format) => {
-              if (!preview) void exporter.run([...selected], kind, format);
-            }}
-          />
+          {ticks ? (
+            <SelectionBar
+              wide={look === 'po'}
+              allLabel={fmt(displayTotal)}
+              plansLabel={
+                look === 'po'
+                  ? locale === 'ar'
+                    ? 'تصدير الخطط'
+                    : 'Export plans'
+                  : undefined
+              }
+              count={selected.size}
+              countLabel={fmt(selected.size)}
+              dir={dir}
+              copy={actionsCopy}
+              tableCopy={copy}
+              canSelectAll={
+                !busy && phase !== 'error' && (totalPages > 1 || hasMoreBeyond)
+              }
+              selectingAll={selectingAll}
+              onSelectAll={() => void selectAllMatching()}
+              onClear={() => {
+                setSelected(new Set());
+                setSelectAllNotice(null);
+              }}
+              onExport={(kind, format) => {
+                if (!preview) void exporter.run([...selected], kind, format);
+              }}
+              act={
+                port.chosen && !exports
+                  ? {
+                      label: port.chosen.label(selected.size),
+                      run: openChosen,
+                    }
+                  : undefined
+              }
+            />
+          ) : null}
           <div className="sr-only" role="status" aria-live="polite">
             {busy ? copy.updating : announce} {layout.message}
             {layout.saveState === 'error' ? copy.toolbar.layoutSaveError : ''}

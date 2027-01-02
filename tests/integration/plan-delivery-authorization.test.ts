@@ -125,27 +125,22 @@ describe('F22 Ready & Publish authorization (T008)', () => {
       publishArgs(workout),
     );
     expect(first.data).toMatchObject({ status: 'ok' });
-    for (const actor of [p.fixture.woA, p.fixture.po]) {
-      const refused = await actor.client.rpc(
-        p.publishRpc(nutrition),
-        publishArgs(nutrition),
-      );
-      expect(refused.data).toEqual({ status: 'not_permitted' });
-    }
-    expect(await deliveryCount(nutrition)).toBe(0);
-    expect(await activationCount(client)).toEqual({
-      activations: 0,
-      units: 0,
-    });
-    const completed = await p.fixture.trainerA.client.rpc(
+    // Condition 14 & R2: an unassigned owner (WO/PO) may complete the first plan pair and activate
+    // the client cleanly with 0 points (no legacy productivity_units).
+    const completedByWo = await p.fixture.woA.client.rpc(
       p.publishRpc(nutrition),
       publishArgs(nutrition),
     );
-    expect(completed.data).toMatchObject({ status: 'ok' });
+    expect(completedByWo.data).toMatchObject({ status: 'ok' });
+    expect(await deliveryCount(nutrition)).toBe(1);
     expect(await activationCount(client)).toEqual({
       activations: 1,
-      units: 1,
+      units: 0,
     });
+    const [woPoints] = await p.db`
+      select count(*)::int as n from public.p7_earned_points
+      where workspace_id=${p.fixture.wsA.id} and staff_user_id=${p.fixture.woA.userId}`;
+    expect(woPoints!.n).toBe(0);
   });
 
   it('returns the original receipt for an exact retry and writes no second delivery', async () => {

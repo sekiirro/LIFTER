@@ -1,39 +1,59 @@
 import 'server-only';
-/* My work server entry (T10-1): same workspace resolution as Today. */
+/** My work: whose gym, then points, salary and that gym's work in one go. Each may fail alone, and then says so. */
 import type { Actor } from '../../../lib/auth/authorize';
-import { createSessionClient } from '../../../lib/supabase/server';
-import { loadTrainerMe } from '../../../lib/trainer-portal/me-load';
+import {
+  readCoachSalary,
+  readMyGymWork,
+  readPointsMonths,
+} from '../../../lib/trainer-portal/coach-reads.server';
+import { cairoDateAt } from '../../../lib/time/cairo-calendar';
+import { shiftMonth } from '../../../lib/trainer-portal/me-load';
+import { resolveTrainerWorkspace } from '../../../lib/trainer-portal/workspace';
 import { TodayUnavailable } from '../today/TodayStates';
-import { MeView } from './MeView';
+import { LiveMe } from './finance/LiveMe';
 
 export async function TrainerMe({
   actor,
-  requestedWorkspace,
-  month,
+  workspace,
 }: {
   actor: Actor;
-  requestedWorkspace?: string;
-  month: string;
+  workspace: string | string[] | undefined;
 }) {
-  const client = await createSessionClient();
-  if (!client || actor.activeWorkspaceIds.length === 0)
+  if (!actor.activeWorkspaceIds.length)
     return <TodayUnavailable reason="noWorkspace" />;
-  if (
-    requestedWorkspace &&
-    !actor.activeWorkspaceIds.includes(requestedWorkspace)
-  )
-    return <TodayUnavailable reason="revoked" />;
-  const listed = await client
-    .from('workspaces')
-    .select('id,name')
-    .in('id', actor.activeWorkspaceIds)
-    .order('name');
-  const first = ((listed.data ?? []) as { id: string }[])
-    .map((row) => row.id)
-    .find((id) => actor.activeWorkspaceIds.includes(id));
-  const workspaceId =
-    requestedWorkspace ?? first ?? actor.activeWorkspaceIds[0]!;
-  const data = await loadTrainerMe(actor, workspaceId, month);
-  if (!data) return <TodayUnavailable reason="error" />;
-  return <MeView data={data} workspaceId={workspaceId} />;
+  const ws = await resolveTrainerWorkspace(actor, workspace);
+  if (!ws)
+    return (
+      <TodayUnavailable
+        reason={typeof workspace === 'string' ? 'revoked' : 'error'}
+      />
+    );
+  const at = new Date().getTime();
+  const now = cairoDateAt(new Date(at));
+  const to = `${now.slice(0, 7)}-01`;
+  const from = shiftMonth(to, -11);
+  const [points, pay, work] = await Promise.all([
+    readPointsMonths(from, to),
+    readCoachSalary(from, to),
+    readMyGymWork(ws, to),
+  ]);
+  const got = <T,>(x: T | 'denied' | 'signed_out' | null) =>
+    typeof x === 'string' ? null : x;
+  return (
+    <LiveMe
+      /* Another person, or another Cairo day, is another page. */
+      key={`${actor.userId} ${now}`}
+      first={{
+        who: actor.userId,
+        ws,
+        at,
+        now,
+        from: from.slice(0, 7),
+        to: to.slice(0, 7),
+        points: got(points)?.months ?? null,
+        pay: got(pay),
+        work: work === 'denied' ? 'none' : got(work),
+      }}
+    />
+  );
 }

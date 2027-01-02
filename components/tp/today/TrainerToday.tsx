@@ -1,48 +1,39 @@
 import 'server-only';
-/* Today server entry (T4-1): resolves the workspace like the shell (name order), loads, renders. */
+/** A coach's Today: whose gym, then the first screen in one read. The database decides again who may read it. */
 import type { Actor } from '../../../lib/auth/authorize';
-import { createSessionClient } from '../../../lib/supabase/server';
-import { readStaffDisplayNames } from '../../../lib/staff/display-names';
-import { loadTrainerToday } from '../../../lib/trainer-portal/today-load';
-import { TodayView } from './TodayView';
+import { readCoachToday } from '../../../lib/trainer-portal/coach-today.server';
+import { resolveTrainerWorkspace } from '../../../lib/trainer-portal/workspace';
+import { LiveToday } from './LiveToday';
 import { TodayUnavailable } from './TodayStates';
 
 export async function TrainerToday({
   actor,
-  requestedWorkspace,
+  query,
 }: {
   actor: Actor;
-  requestedWorkspace?: string;
+  query: Record<string, string | string[] | undefined>;
 }) {
-  const client = await createSessionClient();
-  if (!client || actor.activeWorkspaceIds.length === 0)
+  if (!actor.activeWorkspaceIds.length)
     return <TodayUnavailable reason="noWorkspace" />;
-  const [listed, names] = await Promise.all([
-    client
-      .from('workspaces')
-      .select('id,name')
-      .in('id', actor.activeWorkspaceIds)
-      .order('name'),
-    readStaffDisplayNames(client, [actor.userId]),
-  ]);
-  const ordered = [
-    ...((listed.data ?? []) as { id: string }[]).map((row) => row.id),
-    ...actor.activeWorkspaceIds,
-  ].filter(
-    (id, index, all) =>
-      all.indexOf(id) === index && actor.activeWorkspaceIds.includes(id),
+  const ws = await resolveTrainerWorkspace(actor, query.workspace);
+  if (!ws)
+    return (
+      <TodayUnavailable
+        reason={typeof query.workspace === 'string' ? 'revoked' : 'error'}
+      />
+    );
+  const first = await readCoachToday(ws, {
+    people: 30,
+    marks: 40,
+    sources: null,
+  });
+  if (first === 'denied') return <TodayUnavailable reason="revoked" />;
+  /* A read that failed arrives as null and says so; it is never an empty day. */
+  return (
+    <LiveToday
+      key={ws}
+      ws={ws}
+      first={typeof first === 'string' ? null : first}
+    />
   );
-  if (
-    requestedWorkspace &&
-    !actor.activeWorkspaceIds.includes(requestedWorkspace)
-  )
-    return <TodayUnavailable reason="revoked" />;
-  const workspaceId = requestedWorkspace ?? ordered[0]!;
-  const data = await loadTrainerToday(
-    actor,
-    workspaceId,
-    names?.[actor.userId]?.trim() ?? '',
-  );
-  if (!data) return <TodayUnavailable reason="error" />;
-  return <TodayView data={data} userId={actor.userId} />;
 }

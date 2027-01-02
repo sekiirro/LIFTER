@@ -135,16 +135,8 @@ describe('the lab inside the three shells', () => {
       ['.dk-ph-top', 'components/po/deck/DeckView.tsx', 'dk-ph-top'],
       ['.dk-ph-bottom', 'components/po/deck/DeckView.tsx', 'dk-ph-bottom'],
       ['.dk-sel', 'components/po/deck/wallet.tsx', 'dk-sel'],
-      [
-        '[data-mobile-nav-mount]',
-        'components/tp/shell/TrainerShell.tsx',
-        'data-mobile-nav-mount',
-      ],
-      [
-        '[data-tp-topbar]',
-        'components/tp/shell/TrainerShell.tsx',
-        'data-tp-topbar',
-      ],
+      /* A coach's frame is the same Deck (T02-C-frame): its bars are the ones above. */
+      ['.dk-side', 'components/tp/shell/TrainerPortal.tsx', 'OwnerDeck'],
     ];
     /* Its line beside the sidebar is painted on the page, above the lab. */
     expect(css).toMatch(/\.dk-stage::before \{\s*display: none;/);

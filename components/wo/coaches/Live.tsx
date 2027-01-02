@@ -1,23 +1,23 @@
 'use client';
 
 /** The three pages on the gym's own data. */
-import { use, useCallback, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { use, useCallback, useMemo } from 'react';
 import { confirmTrainerFollowupAction } from '../../../app/(app)/workforce/check-ins/actions';
 import { loadCheckinDetailAction } from '../../../app/(app)/workforce/check-ins/detail-actions';
 import type { Read } from '../../../lib/leaderboard/month';
 import { invalidatePriorities } from '../../../lib/priorities/invalidate';
 import type { Item, Reviewed, Work } from '../../../lib/team/work';
-import { Arena } from './board/Arena';
+import { Board } from './board/Board';
 import type { MonthPort } from './board/pick';
-import { Vacant } from './board/Vacant';
 import { Lanes } from './follow/Lanes';
-import { Failed, Head, Refused, useWords } from './kit';
+import { Refused, useWords } from './kit';
 import { WorkDesk, type WorkPort } from './store';
 import { LineUp } from './team/LineUp';
 import { BOARD_MARK, FOLLOW_MARK, TEAM_MARK } from './marks';
 import './base.css';
 import './board/board.css';
+
+export { Board };
 
 /** What the page came with. null: it did not arrive. */
 type First<T> = T | 'denied' | null;
@@ -158,61 +158,6 @@ export function LiveBoard({
       at={(q) =>
         `/workspace-leaderboard?${new URLSearchParams({ workspace: ws, ...q })}`
       }
-    />
-  );
-}
-export function Board({
-  first,
-  port,
-  again,
-  at,
-}: {
-  first: Read | null;
-  port: MonthPort;
-  again: () => Promise<Read | null>;
-  at: (q: Record<string, string>) => string;
-}) {
-  const { t } = useWords();
-  const q = useSearchParams();
-  const [got, setGot] = useState(first);
-  const [busy, setBusy] = useState(false);
-  if (got?.status === 'ok')
-    return (
-      <main className="gec">
-        <Arena
-          first={got.month}
-          port={port}
-          place={Number(q.get('place')) || null}
-          note={(month, place) =>
-            history.replaceState(
-              null,
-              '',
-              at({ month, ...(place ? { place: `${place}` } : {}) }),
-            )
-          }
-        />
-      </main>
-    );
-  if (got && got.status !== 'no_month')
-    return (
-      <main className="gec">
-        <Head mark={BOARD_MARK} title={t.board} />
-        <Vacant off={got.status === 'off'} />
-      </main>
-    );
-  return (
-    <Failed
-      mark={BOARD_MARK}
-      title={t.board}
-      why={t.boardWhy}
-      busy={busy}
-      onAgain={() => {
-        setBusy(true);
-        void again().then((x) => {
-          setBusy(false);
-          if (x) setGot(x);
-        });
-      }}
     />
   );
 }

@@ -28,6 +28,9 @@ export type DeckKey =
   | 'books'
   | 'workforce'
   | 'followups'
+  /* A coach's own pages (Trainer Portal): food requests and My work. */
+  | 'requests'
+  | 'me'
   | 'settings'
   | 'none';
 export type DeckWorkspace = {
@@ -92,6 +95,8 @@ const ALTITUDE: Record<DeckKey, Altitude> = {
   leaderboard: 'may',
   workforce: 'needs',
   followups: 'needs',
+  requests: 'needs',
+  me: 'needs',
   settings: 'may',
   none: 'may',
 };
@@ -137,6 +142,8 @@ export function pageLabel(key: DeckKey, locale: Locale): string {
   if (key === 'books') return c.books;
   if (key === 'settings') return c.settings;
   if (key === 'none') return c.platform;
+  /* Only a coach has these; the coach's plan names them. */
+  if (key === 'requests' || key === 'me') return '';
   return poCopy(locale)[
     key === 'workforce' || key === 'followups' ? 'people' : key
   ];
@@ -180,7 +187,7 @@ export function hrefOf(to: Place, base = ''): string {
     return `${base}/workspaces/${encodeURIComponent(scoped)}?section=${section}${to.keep ? `&${to.keep}` : ''}`;
   }
   let href: string;
-  if (to.key === 'none') href = '/';
+  if (to.key === 'none' || to.key === 'requests' || to.key === 'me') href = '/';
   else if (
     to.key === 'settings' ||
     to.key === 'workforce' ||
@@ -255,8 +262,8 @@ export function decisionPlace(d: PoPriority): Place {
   }[d.kind] as DeckKey;
   return { key, ws };
 }
-/** `why` is missing where only the number is known. */
-export type Waiting = { n: number; why?: PoPriority };
+/** `why` is missing where only the number is known. `more`: a part could not be read, so there are at least `n`. */
+export type Waiting = { n: number; why?: PoPriority; more?: boolean };
 /** Everything waiting, per workspace, with the latest reason. Read once, looked up by every card and row. */
 export function waitingByWorkspace(decisions: readonly PoPriority[]) {
   const all = new Map<string, Waiting>();

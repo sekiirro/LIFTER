@@ -141,7 +141,7 @@ export function PhonePerson({ s }: { s: TeamState }) {
   const word = (g: { id: string; n: number }) =>
     g.id.startsWith('old:')
       ? put(x.kinds.old, { m: mName(g.id.slice(4)) })
-      : `${['results', 'hand', 'given'].includes(g.id) ? '' : `${g.n} `}${kindOf(locale, g.id, g.n)}`;
+      : `${['results', 'hand', 'given', 'coverRestore'].includes(g.id) ? '' : `${g.n} `}${kindOf(locale, g.id, g.n)}`;
   return (
     <section className="sx-list sx-made">
       <ul>

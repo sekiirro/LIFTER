@@ -239,6 +239,11 @@ const f23Private = [
   'f23_is_own_client',
   'f23_nutrition_item_path',
   'f23_reconcile_food_requests',
+  // T02-F: changing the main food for a client's request.
+  'f23_guard_main_change',
+  'f23_main_change_audit',
+  'f23_main_change_met',
+  'f23_skip_replaced_choice',
 ];
 // Spec 024 private helpers (all revoked from every API role).
 const f24Private = [
@@ -505,6 +510,46 @@ const ownerCoachesPrivate = [
   'wo_team_allowed',
   'wo_team_waits',
 ];
+/** 20270331010100-011100 and 021000: what the coach's reads are made of. Nobody runs them directly. */
+const coachReadsPrivate = [
+  'client_entitlements_for_clients',
+  'coach_authors',
+  'coach_band',
+  'coach_by_client',
+  'coach_checkin_gym',
+  'coach_checkin_items',
+  'coach_client_match',
+  'coach_day',
+  'coach_done_items',
+  'po_client_list_for_ids',
+  'sync_client_name_search_v2',
+  'coach_done_json',
+  'coach_food_items',
+  'coach_food_day',
+  'coach_food_draft',
+  'coach_food_item_map',
+  'coach_food_json',
+  'coach_food_latest',
+  'coach_food_published',
+  'coach_food_search',
+  'coach_item_json',
+  'coach_keys',
+  'coach_list_place',
+  'coach_names',
+  'coach_own_clients',
+  'coach_people_json',
+  'coach_plan_items',
+  'coach_point_facts',
+  'coach_reads_clients',
+  'coach_search_entries',
+  'coach_summary_gym',
+  'coach_term',
+  'coach_weeks',
+  'coach_work_items',
+  'leaderboard_month',
+  'only_keys',
+  'reading_authors',
+];
 const releasesPrivate = [
   'can_read_release_media',
   'my_release_places',
@@ -583,6 +628,7 @@ describe('recovery security catalog', () => {
 
 // 20270306*: points history, overdue check-ins, points and pay, the Team page. All private: no role but postgres may run them.
 const p7PointsDefiner = [
+  'p7_close_trainer_month',
   'p7_evaluate_checkins',
   'p7_guard_paid_quality_month',
   'p7_guard_point_moved_once',
@@ -590,18 +636,25 @@ const p7PointsDefiner = [
   'staff_is_leaving',
 ];
 const p7PointsInvoker = [
+  'p7_approval_source_month',
   'p7_checkin_answered_in_time',
   // A procedure that commits after each workspace, so PostgreSQL allows it neither SECURITY DEFINER nor SET.
   'p7_checkin_delay_run',
+  'p7_close_trainer_due_months_run',
+  'p7_pay_month_preflight_rows',
   'p7_payable_total',
   'p7_payroll_rows',
   'p7_points_are_paid',
+  'p7_points_month_of',
   'p7_points_pay',
+  'p7_points_pay_for_salary',
   'p7_points_pay_json',
   'p7_points_pay_lock',
   'p7_salary_blocked',
   'p7_salary_currency',
+  'p7_salary_month_of',
   'p7_salary_sum',
+  'p7_trainer_same_month_start',
 ];
 
 // 20270320*: what a workout plan may carry to another client, and what may be published.
@@ -765,6 +818,20 @@ describe('tenancy security catalog (T007)', () => {
           'guard_registration_link_room',
           'workspace_seat_states',
           'workspace_look_visible',
+          // 20270331000100..000300: responsibility windows, half-point plans, coverage & readers.
+          'uuid_from_md5',
+          'f15_cairo_plan_deadline',
+          'is_active_coach_in',
+          'read_form_answer_internal',
+          'rw_record_checkin_window_deduction',
+          'rw_book_checkin_window_penalty',
+          'rw_book_plan_window_breach',
+          'rw_open_initial_plan_window_trg',
+          'rw_close_checkin_on_followed_up_trg',
+          'rw_handle_client_assigned',
+          'rw_handle_trainer_unavailable',
+          'confirm_trainer_checkin_followup_locked',
+          'wo_priorities_work_core',
           // Team, Performance: every answered check-in of a month, for the platform owner's reading.
           'po_checkin_marks',
           // The Platform Owner's Registration links page.
@@ -847,6 +914,7 @@ describe('tenancy security catalog (T007)', () => {
           ...poSharingPrivate,
           ...poFinancePrivate,
           ...ownerMoneyPrivate,
+          ...coachReadsPrivate,
           ...planBooksPrivate,
           ...foodLibraryPrivate,
           'f17_has_authoritative_submitted_intake',
@@ -1169,6 +1237,15 @@ describe('tenancy security catalog (T007)', () => {
         'client_note_trim_whitespace',
         'staff_display_name_is_valid',
         'staff_display_name_is_white_space',
+        'coach_band',
+        'coach_by_client',
+        'coach_food_day',
+        'coach_food_item_map',
+        'coach_keys',
+        'coach_names',
+        'coach_term',
+        'only_keys',
+        'reading_authors',
         'reject_catalog_provenance_change',
         'reject_catalog_version_mutation',
         'validate_food_request',
@@ -1206,6 +1283,9 @@ describe('tenancy security catalog (T007)', () => {
         'f23_checkin_deadline_notices_run',
         'f23_guard_food_replacement_request',
         'f23_nutrition_item_path',
+        'f23_guard_main_change',
+        'f23_main_change_met',
+        'f23_skip_replaced_choice',
         ...f24Invoker,
         'f17_client_safe_reference',
         'f17_client_safe_set',
@@ -1241,6 +1321,7 @@ describe('tenancy security catalog (T007)', () => {
         'client_avatar_choices',
         'client_avatar_defaults',
         // Run only inside their definer callers, which decide who is asking.
+        'coach_point_facts',
         'po_registration_link_rows',
         'po_registration_link_items',
         'registration_link_message_ok',
@@ -1259,6 +1340,7 @@ describe('tenancy security catalog (T007)', () => {
       if (
         ![
           'p7_checkin_delay_run',
+          'p7_close_trainer_due_months_run',
           'f23_subscription_expiry_notices_drain_proc',
           'f23_subscription_expiry_schedule_drain',
         ].includes(row.proname)
@@ -1478,6 +1560,7 @@ describe('tenancy security catalog (T007)', () => {
             !registrationPrivate.includes(row.proname) &&
             !assignmentPrivate.includes(row.proname) &&
             !deletionPrivate.includes(row.proname) &&
+            !coachReadsPrivate.includes(row.proname) &&
             ![
               'registration_approval_story',
               'registration_name_key',
@@ -1487,6 +1570,20 @@ describe('tenancy security catalog (T007)', () => {
               'guard_registration_link_room',
               'workspace_seat_states',
               'workspace_look_visible',
+              // 20270331000100..000300: responsibility windows, half-point plans, coverage & readers.
+              'uuid_from_md5',
+              'f15_cairo_plan_deadline',
+              'is_active_coach_in',
+              'read_form_answer_internal',
+              'rw_record_checkin_window_deduction',
+              'rw_book_checkin_window_penalty',
+              'rw_book_plan_window_breach',
+              'rw_open_initial_plan_window_trg',
+              'rw_close_checkin_on_followed_up_trg',
+              'rw_handle_client_assigned',
+              'rw_handle_trainer_unavailable',
+              'confirm_trainer_checkin_followup_locked',
+              'wo_priorities_work_core',
               'po_checkin_marks',
               'po_registration_link_rows',
               'po_registration_link_items',
@@ -4661,6 +4758,13 @@ describe('P7 T002/T004 check-in transition security catalog', () => {
         tgtype: 5,
         tgenabled: 'O',
       },
+      // 20270331000200: keeps responsibility_windows closed when Followed Up is inserted directly.
+      {
+        tgname: 'workforce_checkin_followed_up_closes_window',
+        proname: 'rw_close_checkin_on_followed_up_trg',
+        tgtype: 5,
+        tgenabled: 'O',
+      },
       {
         tgname: 'workforce_checkin_transitions_append_only',
         proname: 'guard_workforce_checkin_transition',
@@ -4727,7 +4831,8 @@ describe('P7 T036 follow-up dispute security catalog', () => {
 
   it('exposes dispute RPCs only to authenticated callers through hardened definer functions', async () => {
     for (const signature of [
-      'public.open_workforce_checkin_dispute(uuid,uuid,text,uuid)',
+      // U2 / Case 42: optional p_penalty_entry_id supports per-deduction disputes.
+      'public.open_workforce_checkin_dispute(uuid,uuid,text,uuid,uuid)',
       'public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid,text)',
       'public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid)',
     ]) {

@@ -1,15 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { JSDOM } from 'jsdom';
 import Page from '../../../app/(app)/(gated)/clients/page';
 
 const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   cookies: vi.fn(),
   session: vi.fn(),
-  directory: vi.fn(),
-  directoryV2: vi.fn(),
-  table: vi.fn(),
+  coachPlace: vi.fn(),
+  coach: vi.fn(),
   facets: vi.fn(),
   place: vi.fn(),
   gym: vi.fn(),
@@ -20,9 +18,15 @@ vi.mock('../../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
 vi.mock('../../../lib/supabase/server', () => ({
   createSessionClient: mocks.session,
 }));
-vi.mock('../../../lib/client-directory/service', () => ({
-  loadClientDirectory: mocks.directory,
-  loadClientDirectoryV2: mocks.directoryV2,
+vi.mock('../../../lib/client-file/coach-read.server', () => ({
+  readCoachPlace: mocks.coachPlace,
+  readCoachRows: vi.fn(async () => null),
+}));
+vi.mock('../../../components/tp/clients/CoachDirectory', () => ({
+  CoachDirectory: (props: Record<string, unknown>) => {
+    mocks.coach(props);
+    return null;
+  },
 }));
 vi.mock('../../../lib/client-directory/owner-list.server', () => ({
   readListPlace: mocks.place,
@@ -44,25 +48,11 @@ vi.mock('../../../lib/client-directory/preferences', () => ({
   })),
 }));
 vi.mock('../../../lib/client-directory/filter-options', () => ({
-  loadClientFilterOptions: vi.fn(async () => ({
-    status: 'ok',
-    packages: [],
-    trainers: [],
-  })),
   groupPackageVersions: () => [],
   packageOptions: vi.fn(async () => []),
 }));
 vi.mock('../../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.facets,
-}));
-vi.mock('../../../components/clients-table/ClientsTable', () => ({
-  ClientsTable: (props: Record<string, unknown>) => {
-    mocks.table(props);
-    return null;
-  },
-}));
-vi.mock('../../../components/clients-table/ClientsEmptyState', () => ({
-  ClientsEmptyState: () => 'EMPTY',
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('next/navigation', () => ({
@@ -95,12 +85,24 @@ function queryResult(data: unknown, error: unknown = null) {
   return query;
 }
 
-type Loaded = { status: string; rows: unknown[]; nextCursor: null };
-async function render(
-  role: string,
-  params: Record<string, string> = {},
-  loads: Loaded[] = [{ status: 'ok', rows: [someRow], nextCursor: null }],
-) {
+const page = {
+  total: 1,
+  position: null,
+  me: null,
+  prev: null,
+  next: null,
+  cursors: [],
+  opened: {
+    page: 0,
+    start: null,
+    after: null,
+    rows: [someRow],
+    phones: { [someRow.clientId]: '+201000000000' },
+    months: {},
+  },
+};
+/** The route picks a page for the reader; the page then reads. Both are run, as the server does. */
+async function render(role: string, params: Record<string, string> = {}) {
   mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
   mocks.actor.mockResolvedValue({
     userId: SELF,
@@ -110,74 +112,93 @@ async function render(
   mocks.session.mockResolvedValue({
     from: vi.fn(() => queryResult([workspaceRow])),
   });
-  mocks.facets.mockResolvedValue({
-    status: 'ok',
-    trainers: [{ id: OTHER_TRAINER, displayName: 'Other Coach' }],
-    unassignedCount: 0,
-  });
-  for (const load of loads) mocks.directoryV2.mockResolvedValueOnce(load);
-  const element = await Page({ searchParams: Promise.resolve(params) });
-  return new JSDOM(renderToStaticMarkup(element)).window.document;
+  const element = (await Page({
+    searchParams: Promise.resolve(params),
+  })) as unknown as {
+    type: (p: unknown) => Promise<React.ReactElement>;
+    props: unknown;
+  };
+  renderToStaticMarkup(await element.type(element.props));
+  return mocks.coach.mock.calls.at(-1)![0] as Record<string, unknown>;
 }
-const tableProps = () =>
-  mocks.table.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-const v2Filters = (call: number) =>
-  (mocks.directoryV2.mock.calls[call]?.[2] as { filters: unknown }).filters;
+const asked = () => mocks.coachPlace.mock.calls.at(-1)! as unknown[];
 
-describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
+describe('Clients for a coach: the owners’ list behind a coach’s own door', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.directoryV2.mockReset();
+    mocks.coachPlace.mockResolvedValue(page);
   });
 
-  it('renders the shared ClientsTable in trainer mode, opening on My clients', async () => {
-    await render('trainer');
-    expect(mocks.directory).not.toHaveBeenCalled();
-    expect(v2Filters(0)).toEqual({ trainerIds: [SELF] });
-    expect(tableProps()).toMatchObject({
-      viewer: { role: 'trainer', userId: SELF },
-      initialMine: true,
+  it('opens on everybody in the gym, asked in one question', async () => {
+    const shown = await render('trainer');
+    expect(mocks.coachPlace).toHaveBeenCalledTimes(1);
+    expect(asked()).toEqual([
       workspaceId,
+      expect.objectContaining({ search_tokens: [], filters: {} }),
+      null,
+      0,
+      true,
+    ]);
+    expect(shown).toMatchObject({
+      me: SELF,
+      ws: workspaceRow,
+      start: { total: 1, rows: [{ ...someRow, phone: '+201000000000' }] },
+      options: { trainers: [], unassigned: 0 },
     });
   });
 
-  it('falls back to all workspace clients when nothing is assigned yet (Decision A)', async () => {
-    await render('trainer', {}, [
-      { status: 'ok', rows: [], nextCursor: null },
-      { status: 'ok', rows: [someRow], nextCursor: null },
-    ]);
-    expect(v2Filters(0)).toEqual({ trainerIds: [SELF] });
-    expect(v2Filters(1)).toEqual({});
-    expect(tableProps()).toMatchObject({ initialMine: false });
+  it('asks for their own when the address says so, and keeps the rest of it', async () => {
+    const shown = await render('trainer', { by: SELF, q: 'nada', page: '3' });
+    expect(asked()[1]).toMatchObject({
+      search_tokens: ['nada'],
+      filters: { trainerIds: [SELF] },
+    });
+    expect(asked()[3]).toBe(2);
+    expect(shown).toMatchObject({
+      address: { filters: { trainerIds: [SELF] } },
+    });
   });
 
-  it('honours ?scope=all and ignores a Team Overview ?trainer= deep link for trainers', async () => {
-    await render('trainer', { scope: 'all', trainer: OTHER_TRAINER });
-    expect(v2Filters(0)).toEqual({});
-    expect(tableProps()).toMatchObject({ initialMine: false });
-    expect(JSON.stringify(tableProps())).not.toContain(OTHER_TRAINER);
+  it.each([
+    ['a colleague', { by: OTHER_TRAINER }],
+    ['a link from Team', { trainer: OTHER_TRAINER }],
+    ['nobody', { coach: 'none' }],
+    ['another gym', { in: foreignId }],
+    ['the old address', { scope: 'all' }],
+  ])('never asks for %s: the list opens on everybody', async (_, params) => {
+    const shown = await render('trainer', params as Record<string, string>);
+    expect(asked()[1]).toMatchObject({ filters: {} });
+    expect(JSON.stringify([asked(), shown])).not.toContain(OTHER_TRAINER);
+    expect(JSON.stringify([asked(), shown])).not.toContain(foreignId);
   });
 
-  it('never loads or passes other trainers’ identities to a trainer', async () => {
+  it('asks nothing of the owners, and loads no list of coaches', async () => {
     await render('trainer');
+    expect(mocks.place).not.toHaveBeenCalled();
     expect(mocks.facets).not.toHaveBeenCalled();
-    expect(tableProps().canAdd ?? false).toBe(false);
-    expect(tableProps().initialTrainerFacets ?? null).toBeNull();
-    expect(JSON.stringify(tableProps())).not.toContain('Other Coach');
+    expect(mocks.gym).not.toHaveBeenCalled();
   });
 
-  it('never offers Add client to a trainer', async () => {
-    const doc = await render('trainer');
-    expect(
-      doc.querySelector(`a[href="/clients/add?workspace=${workspaceId}"]`),
-    ).toBeNull();
-  });
+  it.each([[null], ['denied'], ['invalid_input']])(
+    'says the list could not be read when the answer is %s, never that nobody is there',
+    async (answer) => {
+      mocks.coachPlace.mockResolvedValue(answer);
+      expect(await render('trainer')).toMatchObject({ start: null });
+    },
+  );
 
-  it('refuses a workspace outside the trainer’s active workspaces', async () => {
+  it('refuses a gym the coach is not in', async () => {
     await expect(render('trainer', { workspace: foreignId })).rejects.toThrow(
       'notFound',
     );
-    expect(mocks.directoryV2).not.toHaveBeenCalled();
+    expect(mocks.coachPlace).not.toHaveBeenCalled();
+  });
+
+  /* A client has no staff role. */
+  it.each(['sales', ''])('is not there for “%s”', async (role) => {
+    await expect(render(role)).rejects.toThrow('notFound');
+    expect(mocks.coachPlace).not.toHaveBeenCalled();
+    expect(mocks.place).not.toHaveBeenCalled();
   });
 
   it('gives a gym owner the owners’ list of their own gym, and never the trainer’s', async () => {
@@ -222,7 +243,7 @@ describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
         unassigned: 2,
       },
     });
-    expect(mocks.directoryV2).not.toHaveBeenCalled();
+    expect(mocks.coachPlace).not.toHaveBeenCalled();
     expect(mocks.place.mock.calls[0]![2]).toBe(workspaceId);
     /* Team's links keep their meaning. */
     await owner({ trainer: OTHER_TRAINER });
@@ -234,14 +255,5 @@ describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
       filters: { includeUnassigned: true },
     });
     await expect(owner({ workspace: foreignId })).rejects.toThrow('notFound');
-  });
-
-  it('shows the empty directory state only when the whole workspace is empty', async () => {
-    const doc = await render('trainer', {}, [
-      { status: 'ok', rows: [], nextCursor: null },
-      { status: 'ok', rows: [], nextCursor: null },
-    ]);
-    expect(doc.body.textContent).toContain('EMPTY');
-    expect(mocks.table).not.toHaveBeenCalled();
   });
 });

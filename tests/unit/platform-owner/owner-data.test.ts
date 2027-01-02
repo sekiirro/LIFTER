@@ -28,7 +28,16 @@ beforeEach(() => vi.clearAllMocks());
 describe("an owner's workspaces", () => {
   it('never asks the database about one that is not theirs now', async () => {
     expect(await resolveOwnWorkspace(owner, 'c', 'x')).toBe('missing');
-    for (const role of ['trainer', 'sales', 'platform_owner', null]) {
+    /* A coach's own gyms come through belongs() (tp-deck-workspaces.test.ts); a gym's counts never do. */
+    expect(
+      (
+        await loadOwnFacts({ ...owner, role: 'trainer' } as Actor, [
+          { id: 'a' },
+          { id: 'b' },
+        ])
+      ).tally,
+    ).toEqual({});
+    for (const role of ['sales', 'platform_owner', null]) {
       const other = { ...owner, role } as Actor;
       expect(await resolveOwnWorkspace(other, 'a', 'x')).toBe('missing');
       expect(await findOwnWorkspaces(other, 'a', 'x')).toEqual([]);

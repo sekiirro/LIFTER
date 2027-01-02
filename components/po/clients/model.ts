@@ -70,6 +70,8 @@ export type Checkin = {
   why: string | null;
   /** Somebody objected, and it is not settled. */
   open: boolean;
+  /** Sent, and nobody has to review it now: it waits, and is never late. Only a coach's reader is told. */
+  idle?: true;
 };
 export type Term = {
   id: string;
@@ -84,9 +86,10 @@ export type Term = {
   end: string | null;
   /** The first day after it as it was bought, without any freeze. */
   contract: string | null;
-  minor: number;
-  cur: string;
-  payments: Payment[];
+  /** What was agreed and paid. Absent for a reader who is not told; then nothing about money is drawn. */
+  minor?: number;
+  cur?: string;
+  payments?: Payment[];
   freezes: Freeze[];
   /** Worked out once, by settle(). */
   cells: Cell[];
@@ -153,7 +156,8 @@ export type Plan = {
 export type Person = {
   id: string;
   name: string;
-  role: string;
+  /** Absent for a reader who is only told who wrote something. */
+  role?: string;
   look: Look | null;
   /** Coaches in this workspace now. */
   here: boolean;
@@ -207,7 +211,13 @@ export type Client = {
   closed: boolean;
   me: string;
   coach: string | null;
+  /** Somebody coaches this client, also when this reader is not told who. Absent: `coach` says it all. */
+  assigned?: boolean;
+  /** Where the reader may call them. Absent: this reader is not given it. */
+  phone?: string | null;
   people: Record<string, Person>;
+  /** Who wrote the older readings that were opened, where they come without the rest of the team. */
+  authors?: Record<string, Person>;
   goal: 'fat_loss' | 'muscle_gain' | 'maintenance' | null;
   near: string | null;
   /** The day the weekly count starts from. */
@@ -232,8 +242,10 @@ export type Client = {
     failed: boolean;
   };
   events: Event[];
+  /** What happened so far could not be read. */
+  eventsFailed?: boolean;
   twins: { id: string; ws: string; wsName: string; username: string | null }[];
-  refund: { on: string; minor: number; cur: string } | null;
+  refund: { on: string; minor?: number; cur?: string } | null;
   past: Past;
   sub: {
     id: string;
@@ -246,25 +258,42 @@ export type Client = {
       offer: string;
       name: string;
       minor: number;
-      /** The price when it was chosen. */ seen: number;
+      /** The price when it was chosen. */ seen?: number;
       cur: string;
       state: 'ready' | 'price' | 'higher' | 'gone' | 'due' | 'blocked';
       on: string | null;
-      why: Block | null;
-      left: number;
       days: number;
+      /* From here on: what goes back, for the one reader who arranges it. */
+      why?: Block | null;
+      left?: number;
       /** What the rule gives back today, and gave when it was agreed. */
-      suggested: number | null;
-      agreed: number | null;
+      suggested?: number | null;
+      agreed?: number | null;
       /** Another amount, when the owner wrote one, and why. */
-      give: number | null;
-      reason: string | null;
-      paid: number;
-      share: number;
+      give?: number | null;
+      reason?: string | null;
+      paid?: number;
+      share?: number;
     } | null;
     /** false: how it stands could not be read, so nothing can be recorded. */
     known: boolean;
   } | null;
+};
+/** The same file with everything in it, as the readers of a gym's owner and of the Platform Owner give it. */
+export type OwnerTerm = Term &
+  Required<Pick<Term, 'minor' | 'cur' | 'payments'>>;
+type Sub = NonNullable<Client['sub']>;
+export type OwnerClient = Omit<
+  Client,
+  'terms' | 'past' | 'refund' | 'people' | 'sub'
+> & {
+  terms: OwnerTerm[];
+  past: Required<Past>;
+  refund: Required<NonNullable<Client['refund']>> | null;
+  people: Record<string, Required<Person>>;
+  sub:
+    | (Omit<Sub, 'next'> & { next: Required<NonNullable<Sub['next']>> | null })
+    | null;
 };
 
 /**
@@ -278,9 +307,9 @@ export type Past = {
   count: number;
   since: string | null;
   /** Received and not given back, over every subscription. A client who paid in two currencies has two. */
-  money: { cur: string; minor: number }[];
+  money?: { cur: string; minor: number }[];
   /** Still open in what is not here. */
-  pays: number;
+  pays?: number;
   reviews: number;
   /** The frozen days of older subscriptions: the weekly count needs them. */
   ice: [on: string, days: number][];
@@ -297,6 +326,11 @@ export type TermPage = {
 export type ReadingPage = {
   points: Record<string, Reading[]>;
   from: string | null;
+  /** Who wrote these, where that is not known from the file. */
+  people?: Record<string, Person>;
+};
+export type OwnerTermPage = Omit<TermPage, 'terms'> & {
+  terms: Omit<OwnerTerm, 'cells' | 'checkins'>[];
 };
 
 export type WeekState = 'answered' | 'waiting' | 'late' | 'missed';
@@ -315,6 +349,17 @@ export type Cell =
     }
   | { type: 'ice'; k: number; from: string; to: string; len: number };
 
+/** How a week is drawn. */
+export type DiscState =
+  | WeekState
+  /** Sent, and nobody has to review it now. */
+  | 'sent'
+  | 'now'
+  | 'ahead'
+  | 'unasked'
+  | 'ice';
+export const stateOf = (c: Cell): DiscState =>
+  c.type === 'ice' ? 'ice' : c.x?.idle ? 'sent' : c.state;
 /** When the review of one that was sent is due. */
 export const dueOf = (x: Pick<Checkin, 'sent' | 'due'>) =>
   x.due ? Date.parse(x.due) : Date.parse(x.sent!) + DAY;
@@ -325,11 +370,13 @@ export const spentOf = (x: Pick<Checkin, 'sent' | 'due'>, now: number) =>
 export function weekState(x: Checkin, now: number): WeekState | 'now' {
   if (!x.sent) return x.until && Date.parse(x.until) > now ? 'now' : 'missed';
   if (x.seen && x.mark !== 'rejected') return 'answered';
-  return now > dueOf(x) ? 'late' : 'waiting';
+  return !x.idle && now > dueOf(x) ? 'late' : 'waiting';
 }
 /** Somebody still has to review it. One the Platform Owner has judged as not reviewed is settled: it stays red, and asks for nothing. */
 export const isOwed = (x: Checkin, now: number) =>
-  x.mark !== 'rejected' && ['waiting', 'late'].includes(weekState(x, now));
+  x.mark !== 'rejected' &&
+  !x.idle &&
+  ['waiting', 'late'].includes(weekState(x, now));
 /** Every day the count stands still, over the whole file. */
 type Ice = [on: string, days: number][];
 /**
@@ -500,9 +547,12 @@ export function weeksOfTerm(
 export const iceOf = (terms: Pick<Term, 'freezes'>[]): Ice =>
   terms.flatMap((t) => t.freezes.map((f): [string, number] => [f.on, f.held]));
 /** Puts every check-in into its week. Called whenever the facts are new. */
-export function settle(
-  c: Omit<Client, 'terms'> & { terms: Omit<Term, 'cells' | 'checkins'>[] },
-): Client {
+export function settle<
+  T extends Omit<Term, 'cells' | 'checkins'>,
+  C extends Omit<Client, 'terms'> & { terms: T[] },
+>(
+  c: C & { terms: T[] },
+): Omit<C, 'terms'> & { terms: (T & Pick<Term, 'cells' | 'checkins'>)[] } {
   const ice = [...c.past.ice, ...iceOf(c.terms)],
     terms = c.terms.map((t) => ({
       ...t,
@@ -544,6 +594,7 @@ export function withReadings(c: Client, page: ReadingPage): Client {
       points: together(page.points[m.type] ?? [], m.points),
     })),
     past: { ...c.past, readings: page.from },
+    ...(page.people ? { authors: { ...c.authors, ...page.people } } : {}),
   };
 }
 /** The file as it was read now, with the older pieces that were opened before. What the new reading brings always wins. */
@@ -570,6 +621,7 @@ export function joined(fresh: Client, was: Client): Client {
         was.metrics.map((m) => [m.type, m.points.filter((p) => p.on < from)]),
       ),
       from: was.past.readings,
+      ...(was.authors ? { people: was.authors } : {}),
     });
   return c;
 }
@@ -657,7 +709,7 @@ export function scaleOf(key: string, values: number[]): [number, number] {
   return [lo - more, hi + more];
 }
 export const faceOf = (c: Client, id: string | null): Person | null =>
-  id ? (c.people[id] ?? null) : null;
+  id ? (c.people[id] ?? c.authors?.[id] ?? null) : null;
 export const coachOf = (c: Client) => faceOf(c, c.coach);
 /** Overdue as LIFTER counts it: its day has gone by and nothing was received. */
 export const isLate = (c: Client, p: Payment) =>

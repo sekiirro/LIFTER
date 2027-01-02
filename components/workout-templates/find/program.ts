@@ -7,13 +7,18 @@ import type { WorkoutDocumentV1 } from '../../../lib/workout-planner/document';
 import { EXERCISES, EXERCISE_BY_ID } from '../../workout-lab/data/library';
 import { MUSCLE, rangeText, rirText } from '../../workout-lab/words';
 
+/**
+ * Saved by the reader, where nobody is named. It is no name and no word: names are trimmed, and a search has nothing in it to
+ * find, so "you" in a sentence asks for nothing.
+ */
+export const YOU = '\n';
 export type Locale = 'ar' | 'en';
 export type Rec = {
   id: string;
   version: number;
   title: string;
   savedAt: string;
-  /** Who saved this version (`created_by`). null: the name could not be read. */
+  /** Who saved this version (`created_by`), or YOU. null: the name could not be read, or is not told to this reader. */
   by: string | null;
   document: WorkoutDocumentV1;
 };

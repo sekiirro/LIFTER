@@ -810,7 +810,7 @@ export function sample(state: SampleState): Book {
     reviews: Book['reviews'] = {};
   for (const s of d.staff)
     for (const m of Object.keys(s.pay)) {
-      const p = pointsOf({ ...d, ledger }, s, pointsMonthOf(m));
+      const p = pointsOf({ ...d, ledger }, s, pointsMonthOf(m, s));
       if (p) points[pointsKey(s.id, m)] = p;
     }
   for (const e of ledger.events)

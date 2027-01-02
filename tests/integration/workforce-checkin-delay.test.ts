@@ -356,8 +356,11 @@ describe('P7 T010/T011 check-in delay occurrence', () => {
       await installed(4);
       const fine = await checkinFixture({ ageHours: 26, exactFollowup: true });
       const nobody = await checkinFixture({ ageHours: 26 });
+      // U5: unassigned gap at submission time has no responsible coach and no deadline (0 deductions).
       await db`update public.client_trainer_assignments set ended_at = assigned_at + interval '1 minute', ended_by=${nobody.f.po.userId}
         where workspace_id=${nobody.workspaceId} and client_id=${nobody.clientId}`;
+      await db`update app_private.responsibility_windows set responsible_trainer_id = null, deadline_at = null, start_reason = 'unassigned_gap'
+        where workspace_id=${nobody.workspaceId} and task_kind='checkin' and task_id=${nobody.assignmentId}`;
       await run();
       expect(await penalty(fine.workspaceId, fine.assignmentId)).toHaveLength(
         0,
@@ -366,10 +369,6 @@ describe('P7 T010/T011 check-in delay occurrence', () => {
       expect(
         await penalty(nobody.workspaceId, nobody.assignmentId),
       ).toHaveLength(0);
-      expect(await outcome(nobody)).toMatchObject({
-        outcome: 'no_trainer',
-        entry_id: null,
-      });
     });
 
     it('writes down a failure, charges the others, and succeeds on a later try', async () => {

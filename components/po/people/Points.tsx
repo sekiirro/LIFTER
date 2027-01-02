@@ -33,26 +33,37 @@ import { Peep } from './Peep';
 import { Unfold } from './Unfold';
 import { ValueOfPoint } from './Value';
 import { bare, moreFor, monthName, pts, signed, tell, whyText } from './words';
+import { waitingFollowupsHref } from '../../../lib/workforce/waiting-followups';
 
 type Kind = PointKind;
 /** One month as the card shows it: what the database counted, and the points that made it. */
 type Month = PointMonth & { events: PointEvent[] };
 const ORDER: Kind[] = [
   'activation',
+  'plan_nutrition',
+  'plan_workout',
+  'checkin_coverage',
   'acquisition',
   'results',
   'manual',
   'dispute',
+  'coverage_restore',
   'plan_delay',
   'checkin_delay',
+  'coverage_clawback',
   'refund',
 ];
 const GLYPH: Record<Kind, GlyphName> = {
   activation: 'start',
+  plan_nutrition: 'start',
+  plan_workout: 'start',
+  checkin_coverage: 'checkin',
   acquisition: 'start',
   results: 'results',
   plan_delay: 'plan',
   checkin_delay: 'checkin',
+  coverage_clawback: 'checkin',
+  coverage_restore: 'back',
   refund: 'refund',
   manual: 'hand',
   dispute: 'back',
@@ -149,7 +160,8 @@ function Card({
     each = value ? moneyText(value.minor, value.currency, locale) : null;
   const id = useId();
   const month = months.find((x) => x.month === at) ?? months.at(-1)!;
-  const none = months.every((x) => !x.events.length);
+  const none =
+    months.every((x) => !x.events.length) && !data.heldCovers?.length;
   const glance = (el: Element) =>
     el
       .closest('.ptr-pp-stage')
@@ -549,17 +561,35 @@ function PayLine({
 }) {
   const { locale, wsOf } = useTeam();
   const m = moreFor(locale);
-  /* An open month has no amount yet, so it speaks for the last one. */
-  const month =
-    at === now
-      ? (months.at(-2) ?? months.at(-1)!)
-      : months.find((x) => x.month === at)!;
+  /* An open month has no amount yet. Where it is paid with the next salary it speaks for the last one; where it is in its
+     own month's salary it speaks for itself. */
+  const running = months.at(-1)!,
+    month =
+      at !== now
+        ? months.find((x) => x.month === at)!
+        : running.pay.salary === running.month
+          ? running
+          : (months.at(-2) ?? running);
   const { pay } = month,
     M = monthName(month.month, locale),
-    S = monthName(pay.salary, locale),
+    S = pay.salary ? monthName(pay.salary, locale) : '',
     sum = moneyText(pay.minor, pay.currency ?? '', locale),
     n = pts(month.net, locale);
-  if (pay.status === 'open') return <span />;
+  /* A month that was approved past, or left behind when the rule changed. */
+  if (!pay.salary)
+    return (
+      <p className="ptr-po-pay">
+        <span>{put(m.payNone, { m: M })}</span>
+      </p>
+    );
+  if (pay.status === 'open')
+    return pay.salary === month.month ? (
+      <p className="ptr-po-pay">
+        <span>{put(m.payRuns, { m: M })}</span>
+      </p>
+    ) : (
+      <span />
+    );
   /* Nothing to pay without a value, so the line is where it is given. */
   if (pay.status === 'no_value')
     return (
@@ -646,7 +676,7 @@ function Reasons({
   grounds,
   onLit,
 }: Shared & { onLit: (k: string | null) => void }) {
-  const { locale, now, me, personOf, gone } = useTeam();
+  const { locale, now, me, personOf, gone, wsOf } = useTeam();
   const m = moreFor(locale),
     M = monthName(month.month, locale),
     and = locale === 'ar' ? '، ' : ', ';
@@ -656,10 +686,17 @@ function Reasons({
       .sort((a, b) => a.at.localeCompare(b.at));
   const sum = (l: PointEvent[]) => l.reduce((n, e) => n + e.c, 0);
   const first = of(p.role === 'sales' ? 'acquisition' : 'activation'),
+    planNutrition = of('plan_nutrition'),
+    planWorkout = of('plan_workout'),
+    covers = of('checkin_coverage'),
+    coverBack = of('coverage_clawback'),
     results = of('results').filter((e) => e.results!.good || e.results!.bad),
     plans = of('plan_delay').filter((e) => e.c < 0),
     late = of('checkin_delay'),
-    back = of('refund');
+    back = of('refund'),
+    held = (data.heldCovers ?? []).filter((h) => h.month === month.month);
+  const heldByWs = new Map<string, typeof held>();
+  for (const h of held) heldByWs.set(h.ws, [...(heldByWs.get(h.ws) ?? []), h]);
   const seen = results.filter((e) => e.results),
     n = (k: 'good' | 'bad', o: string) =>
       seen
@@ -685,6 +722,8 @@ function Reasons({
   const written = (e: PointEvent): ReactNode =>
     e.kind === 'dispute' ? (
       m.pBack
+    ) : e.kind === 'coverage_restore' ? (
+      m.pCoverBack
     ) : e.kind === 'plan_delay' ? (
       m.planMoved
     ) : e.op === 'reattribute' && e.other ? (
@@ -713,6 +752,7 @@ function Reasons({
     text: ReactNode;
     sub?: string;
     c: number;
+    href?: string;
     inside?: ReactNode;
   }[] = [
     ...(first.length
@@ -736,6 +776,59 @@ function Reasons({
           },
         ]
       : []),
+    ...(planNutrition.length
+      ? [
+          {
+            key: 'plan_nutrition',
+            kind: 'plan_nutrition' as Kind,
+            text: tell('planNutrition', planNutrition.length, locale),
+            c: sum(planNutrition),
+            inside: (
+              <Days
+                events={planNutrition}
+                {...{ p, data, figure, grounds }}
+                movable={p.role === 'coach'}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(planWorkout.length
+      ? [
+          {
+            key: 'plan_workout',
+            kind: 'plan_workout' as Kind,
+            text: tell('planWorkout', planWorkout.length, locale),
+            c: sum(planWorkout),
+            inside: (
+              <Days
+                events={planWorkout}
+                {...{ p, data, figure, grounds }}
+                movable={p.role === 'coach'}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(covers.length
+      ? [
+          {
+            key: 'checkin_coverage',
+            kind: 'checkin_coverage' as Kind,
+            text: tell('cover', covers.length, locale),
+            c: sum(covers),
+            inside: <Days events={covers} {...{ p, data, figure, grounds }} />,
+          },
+        ]
+      : []),
+    ...[...heldByWs].map(([ws, list]) => ({
+      key: `held:${ws}`,
+      kind: 'checkin_coverage' as Kind,
+      text: tell('heldCover', list.length, locale),
+      sub: heldByWs.size > 1 ? wsOf(ws).name : undefined,
+      c: 0,
+      href: waitingFollowupsHref(ws, month.month),
+    })),
     ...(results.length || canWrite
       ? [
           {
@@ -751,6 +844,7 @@ function Reasons({
     ...[
       ...of('manual'),
       ...of('dispute'),
+      ...of('coverage_restore'),
       ...of('plan_delay').filter((e) => e.c > 0),
     ].map((e) => ({
       key: e.id,
@@ -806,6 +900,19 @@ function Reasons({
           },
         ]
       : []),
+    ...(coverBack.length
+      ? [
+          {
+            key: 'coverage_clawback',
+            kind: 'coverage_clawback' as Kind,
+            text: tell('coverBack', coverBack.length, locale),
+            c: sum(coverBack),
+            inside: (
+              <Days events={coverBack} {...{ p, data, figure, grounds }} />
+            ),
+          },
+        ]
+      : []),
     ...(back.length
       ? [
           {
@@ -818,7 +925,7 @@ function Reasons({
         ]
       : []),
   ];
-  if (!month.events.length && !canWrite)
+  if (!month.events.length && !held.length && !canWrite)
     return (
       <p className="ptr-po-quiet">
         {put(month.month === data.now ? m.emptyNow : m.emptyMonth, { m: M })}
@@ -837,6 +944,7 @@ function Reason({
   text,
   sub,
   c,
+  href,
   inside,
   i,
   onLit,
@@ -845,6 +953,7 @@ function Reason({
   text: ReactNode;
   sub?: string;
   c: number;
+  href?: string;
   inside?: ReactNode;
   i: number;
   onLit: (k: string | null) => void;
@@ -870,7 +979,12 @@ function Reason({
       onFocus={() => onLit(kind)}
       onBlur={() => onLit(null)}
     >
-      {inside ? (
+      {href ? (
+        <Link className="ptr-po-row" href={href}>
+          {face}
+          <ChevronRight size={15} className="ptr-pp-flip" aria-hidden />
+        </Link>
+      ) : inside ? (
         <button
           type="button"
           className="ptr-po-row"
@@ -1502,25 +1616,26 @@ function Results({
 function How({ sales }: { sales: boolean }) {
   const { locale } = useTeam();
   const m = moreFor(locale);
-  const rows: [GlyphName, string, string][] = sales
+  const rows: [string, GlyphName, string, string][] = sales
     ? [
-        ['start', signed(100), m.hSale],
-        ['refund', signed(-100), m.hRefund],
-        ['hand', '±', m.hHand],
+        ['sale', 'start', signed(100), m.hSale],
+        ['refund', 'refund', signed(-100), m.hRefund],
+        ['hand', 'hand', '±', m.hHand],
       ]
     : [
-        ['start', signed(100), m.hStart],
-        ['plan', signed(-100), m.hPlan],
-        ['checkin', signed(-50), m.hCheck],
-        ['results', '±', m.hResults],
-        ['hand', '±', m.hHand],
+        ['start', 'start', signed(50), m.hStart],
+        ['cover', 'checkin', signed(50), m.hCover],
+        ['plan', 'plan', signed(-100), m.hPlan],
+        ['checkin', 'checkin', signed(-50), m.hCheck],
+        ['results', 'results', '±', m.hResults],
+        ['hand', 'hand', '±', m.hHand],
       ];
   return (
     <div className="ptr-po-how">
       <h2>{m.how}</h2>
       <ul>
-        {rows.map(([g, n, text]) => (
-          <li key={g}>
+        {rows.map(([k, g, n, text]) => (
+          <li key={k}>
             <Glyph is={g} size={22} />
             <span>{text}</span>
             <b>{n}</b>

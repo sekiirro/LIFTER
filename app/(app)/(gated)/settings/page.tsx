@@ -5,16 +5,10 @@ import { LiveOwnSettings } from '../../../../components/settings/LiveOwnSettings
 import { readOwnLook } from '../../../../lib/platform-owner/own-look.server';
 import { LiveSettings } from '../../../../components/po/settings/LiveSettings';
 import { requireActor } from '../../../../lib/auth/actor';
-import {
-  LOCALE_COOKIE,
-  THEME_COOKIE,
-  parseLocale,
-  parseTheme,
-} from '../../../../lib/design/preferences';
+import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n/index';
 import { createSessionClient } from '../../../../lib/supabase/server';
-import { TrainerSettings } from '../../../../components/tp/settings/TrainerSettings';
-import { readStaffDisplayNames } from '../../../../lib/staff/display-names';
+import { CoachSettings } from '../../../../components/tp/settings/CoachSettings';
 import type { Actor } from '../../../../lib/auth/authorize';
 
 export default async function SettingsPage({
@@ -69,47 +63,18 @@ export default async function SettingsPage({
 }
 
 /**
- * TP-PO-1 R6: Trainer Settings — profile, workspaces, preferences, shortcuts, password & session.
- * Workspaces = the trainer's active memberships only; a foreign ?workspace= is a 404.
+ * A coach's Settings: theme, language, password, keys and signing out, on the owners' shared page (T02-C-frame). Gyms are
+ * in the frame's own list. A gym in the address that is not one of the coach's live ones is a 404, as before.
  */
 async function renderTrainerSettings(
   actor: Actor,
   searchParams: Promise<{ workspace?: string | string[] }>,
 ) {
-  const store = await cookies();
-  const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
-  const theme = parseTheme(store.get(THEME_COOKIE)?.value);
-  const client = await createSessionClient();
-  if (!client) notFound();
-  const [workspaceResult, accountResult, names] = await Promise.all([
-    actor.activeWorkspaceIds.length
-      ? client
-          .from('workspaces')
-          .select('id,name')
-          .in('id', actor.activeWorkspaceIds)
-          .order('name')
-      : Promise.resolve({ data: [], error: null }),
-    client.auth.getUser(),
-    readStaffDisplayNames(client, [actor.userId]),
-  ]);
-  if (workspaceResult.error) throw new Error('settings_workspaces_read_failed');
-  const workspaces = (
-    (workspaceResult.data ?? []) as { id: string; name: string }[]
-  ).filter((w) => actor.activeWorkspaceIds.includes(w.id));
-  const query = await searchParams;
-  const requested =
-    typeof query.workspace === 'string' ? query.workspace : undefined;
-  if (requested && !workspaces.some((w) => w.id === requested)) notFound();
-  return (
-    <TrainerSettings
-      locale={locale}
-      theme={theme}
-      name={
-        names?.[actor.userId]?.trim() || (locale === 'ar' ? 'مدرّب' : 'Trainer')
-      }
-      email={accountResult.data.user?.email ?? null}
-      workspaces={workspaces}
-      currentWorkspaceId={requested ?? workspaces[0]?.id ?? null}
-    />
-  );
+  const { workspace } = await searchParams;
+  if (
+    typeof workspace === 'string' &&
+    !actor.activeWorkspaceIds.includes(workspace)
+  )
+    notFound();
+  return <CoachSettings />;
 }

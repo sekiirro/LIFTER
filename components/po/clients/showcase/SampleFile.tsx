@@ -5,6 +5,8 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef } from 'react';
 import type { PlaceInList } from '../../../../lib/client-directory/owner-list.server';
+import { useChosenPlace } from '../../../tp/clients/chosen';
+import { CoachContact, coachPowers } from '../../../tp/client-file/parts';
 import { useShellCopy } from '../../../shell/wo/hooks';
 import { ClientFile } from '../ClientFile';
 import { LabHead } from '../LabHead';
@@ -100,14 +102,18 @@ export function samplePort(
                 return 'ok';
               }),
           }
-        : {
-            /* Stands for the shared upgrade, which is W02-D-money's. */
-            upgrade: () => {
-              log.push('upgrade');
-              window.dispatchEvent(new Event('sample:upgrade'));
-            },
-            mayEdit: (x: Client['notes'][number]) => x.by === ME.owner,
-          }),
+        : k.eye === 'coach'
+          ? { ...coachPowers, open: async () => ({ ok: true as const }) }
+          : {
+              /* Stands for the shared upgrade, which is W02-D-money's. */
+              upgrade: () => {
+                log.push('upgrade');
+                window.dispatchEvent(new Event('sample:upgrade'));
+              },
+            }),
+      ...(k.eye === 'po'
+        ? {}
+        : { mayEdit: (x: Client['notes'][number]) => x.by === ME[k.eye] }),
       addReading: (t, v, on) => run('reading', () => db.reading(k, t, v, on)),
       correct: (x, v, s) => run('correct', () => db.correct(k, x, v, s)),
       reviewed: (x) => run('review', () => db.review(k, x)),
@@ -170,6 +176,7 @@ export function SampleFile({
       () => samplePort({ ...kept }, scene, locale === 'ar', first.id),
       [first.id, kept, locale, scene],
     );
+  const at = useChosenPlace(list, first.id, place) as PlaceInList;
   if (tab === 'nutrition' || tab === 'workout')
     return (
       <main data-client-record={first.id}>
@@ -181,7 +188,7 @@ export function SampleFile({
           tab={tab}
           list={list}
           from={null}
-          place={place}
+          place={at}
         />
         <p style={{ padding: 40, color: 'var(--label-2-solid)' }}>
           {locale === 'ar' ? 'هنا المعمل نفسه.' : 'The Lab itself stands here.'}
@@ -194,8 +201,9 @@ export function SampleFile({
         make={make}
         first={first}
         said={{}}
-        place={place}
+        place={at}
         list={list}
+        contact={kept.eye === 'coach' ? <CoachContact c={first} /> : undefined}
       />
       <UpgradeStand ar={locale === 'ar'} />
     </>

@@ -6,6 +6,7 @@ import {
   LiveLeaderboard,
   LiveLeaderboards,
 } from '../../../../components/po/leaderboard/Live';
+import { CoachBoard } from '../../../../components/tp/board/CoachBoard';
 import { LiveBoard } from '../../../../components/wo/coaches/Live';
 import { Opening } from '../../../../components/wo/coaches/Opening';
 import { EmptyState } from '../../../../components/ui/States';
@@ -23,6 +24,7 @@ import { isMonth } from '../../../../lib/leaderboard/month';
 import { ownerContext } from '../../../../lib/owner-operations/read';
 import { readMonth } from '../../../../lib/team/work.server';
 import { isUuid } from '../../../../lib/registration-links/validation';
+import { readCoachRanking } from '../../../../lib/trainer-portal/coach-reads.server';
 import {
   loadViewableWorkspaces,
   selectWorkspace,
@@ -95,6 +97,23 @@ export default async function WorkspaceLeaderboardPage({
   const workspace = selectWorkspace(workspaces, requested);
   if (!workspace || !canViewWorkspaceLeaderboard(actor, workspace.id))
     notFound();
+  // A coach reads the same published months through T02-B's door, which sends the places with a name and nothing else.
+  if (actor.role === 'trainer') {
+    const ws = workspace.id;
+    const read = (month: string | null) =>
+      readCoachRanking(ws, { month, after: 0, limit: 60 });
+    const first = read(isMonth(asked) ? asked : null)
+      /* A month nobody published: the newest one instead. */
+      .then((r) =>
+        r && typeof r === 'object' && r.status === 'no_month' ? read(null) : r,
+      )
+      .then((r) => (r === 'signed_out' ? null : r));
+    return (
+      <Suspense key={ws} fallback={<Opening page="board" />}>
+        <CoachBoard ws={ws} first={first} />
+      </Suspense>
+    );
+  }
   const { view, fullAccess } = await readStaffFullWorkspaceLeaderboard(
     actor,
     workspace.id,

@@ -25,29 +25,8 @@ const REASON_CODES = [
 async function seedOverdueInitial() {
   const context = await clientContext();
   const ids = await db.begin((tx) => graph(tx, context));
-  const deadlineAt = new Date(Date.now() + 5_000);
-  const assignmentId = await db.begin(async (tx) => {
-    const assignment = await seedSubmittedIntake(
-      tx,
-      context.wsA.id,
-      ids.client,
-      {
-        subscriptionId: ids.subscription,
-        authoritative: true,
-        configuredBy: context.po.userId,
-        deadlineAt,
-      },
-    );
-    await tx`
-      insert into app_private.form_submission_slas(
-        workspace_id,assignment_id,rule_id,start_date,day_five_date,deadline_at
-      ) values (
-        ${context.wsA.id},${assignment},'cairo-d03-v1','2026-11-20','2026-11-26',
-        ${deadlineAt.toISOString()}::timestamptz
-      )
-    `;
-    return assignment;
-  });
+  // U4/U5/R6: assign trainerA BEFORE intake SLA so Window #1 belongs to trainerA with deadlineAt
+  // (assigning after an unassigned gap opens a fresh 5-working-day Cairo window).
   const assignment = await context.po.client.rpc(
     'assign_client_responsible_trainer',
     {
@@ -57,6 +36,24 @@ async function seedOverdueInitial() {
     },
   );
   if (assignment.error) throw new Error(assignment.error.message);
+  const deadlineAt = new Date(Date.now() + 5_000);
+  const assignmentId = await db.begin(async (tx) => {
+    const asgn = await seedSubmittedIntake(tx, context.wsA.id, ids.client, {
+      subscriptionId: ids.subscription,
+      authoritative: true,
+      configuredBy: context.po.userId,
+      deadlineAt,
+    });
+    await tx`
+      insert into app_private.form_submission_slas(
+        workspace_id,assignment_id,rule_id,start_date,day_five_date,deadline_at
+      ) values (
+        ${context.wsA.id},${asgn},'cairo-d03-v1','2026-11-20','2026-11-26',
+        ${deadlineAt.toISOString()}::timestamptz
+      )
+    `;
+    return asgn;
+  });
   const [sla] = await db`
     select deadline_at from app_private.form_submission_slas
     where workspace_id=${context.wsA.id} and assignment_id=${assignmentId}
@@ -298,8 +295,10 @@ it('uses the exact deadline boundary and ignores renewal subscriptions', async (
       );
     }
   });
-  expect(await recordDueAt(fixture.deadlineAt)).toBe(1);
-  expect(await recordDueAt(new Date(fixture.deadlineAt.getTime() + 1))).toBe(0);
+  // ACCEPTANCE.md Case 12 (strict < boundary): exactly at the deadline is in time (0), +1 ms is late (1).
+  expect(await recordDueAt(fixture.deadlineAt)).toBe(0);
+  expect(await recordDueAt(new Date(fixture.deadlineAt.getTime() + 1))).toBe(1);
+  expect(await recordDueAt(new Date(fixture.deadlineAt.getTime() + 2))).toBe(0);
 });
 
 it('does not use an unrelated initial form deadline instead of the consumed assignment', async () => {
@@ -317,7 +316,8 @@ it('does not use an unrelated initial form deadline instead of the consumed assi
     )
   `;
   expect(await recordDueAt(unrelatedDeadline)).toBe(0);
-  expect(await recordDueAt(fixture.deadlineAt)).toBe(1);
+  // ACCEPTANCE.md Case 12 (strict < boundary): +1 ms past the consumed deadline triggers the strike.
+  expect(await recordDueAt(new Date(fixture.deadlineAt.getTime() + 1))).toBe(1);
   const [event] = await db`
     select breach_at from public.workforce_strike_events
     where workspace_id=${fixture.context.wsA.id}
@@ -337,7 +337,8 @@ it('does not let an on-time PO override without a plan pair suppress the strike'
       ${fixture.deadlineAt.toISOString()}::timestamptz,${randomUUID()},'po_override'
     )
   `;
-  expect(await recordDueAt(fixture.deadlineAt)).toBe(1);
+  // ACCEPTANCE.md Case 12 (strict < boundary): +1 ms past deadline triggers strike even after PO override.
+  expect(await recordDueAt(new Date(fixture.deadlineAt.getTime() + 1))).toBe(1);
 });
 
 it('suppresses the strike only when the first plan pair is delivered on or before the deadline', async () => {

@@ -117,7 +117,10 @@ export function Notes({ c }: { c: Client }) {
       );
   }, [every, by, word, found]);
   const role = (who: string) => {
-    const r = c.people[who]?.role;
+    const p = c.people[who],
+      r = p?.role;
+    /* Known by name only: what they are here isn't said, and isn't guessed. */
+    if (p && !r) return null;
     return r === 'platform_owner'
       ? t('Platform Owner', 'مالك المنصة')
       : r === 'workspace_owner'
@@ -329,7 +332,7 @@ export function Notes({ c }: { c: Client }) {
                       </small>
                     </span>
                     <span className="nw-card" aria-hidden>
-                      <b>{role(name)}</b>
+                      {role(name) && <b>{role(name)}</b>}
                       {t(
                         `Last wrote ${date(p.last, 'long')}`,
                         `آخر كتابة ${date(p.last, 'long')}`,
@@ -381,8 +384,12 @@ export function Notes({ c }: { c: Client }) {
         ) : every.length === 0 ? (
           <div className="nw-none">
             <span aria-hidden>
+              {/* A coach's own client: the coach and the reader are one person. */}
               {[coachOf(c), me]
                 .filter((x) => x !== null)
+                .filter(
+                  (x, i, all) => all.findIndex((y) => y.id === x.id) === i,
+                )
                 .map((x) => (
                   <Face key={x.id} who={x} />
                 ))}
@@ -539,7 +546,7 @@ function Reader({
   c: Client;
   close: () => void;
   call: (n: string) => string;
-  role: (n: string) => string;
+  role: (n: string) => string | null;
 }) {
   const { t, date, time, ar, lang, why } = useSay(),
     { port, act, look } = useFile(),
@@ -649,7 +656,7 @@ function Reader({
                         <bdi>{call(x.by)}</bdi>
                       </Dialog.Title>
                       <p>
-                        {role(x.by)} ·{' '}
+                        {role(x.by) && <>{role(x.by)} · </>}
                         <time dateTime={x.on}>
                           {date(x.on, 'long')}
                           {t(', ', '، ')}

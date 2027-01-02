@@ -172,6 +172,11 @@ export const onlyOwnerOf = (p: Person, people: readonly Person[]) =>
 
 export type PointKind =
   | 'activation'
+  | 'plan_nutrition'
+  | 'plan_workout'
+  | 'checkin_coverage'
+  | 'coverage_clawback'
+  | 'coverage_restore'
   | 'acquisition'
   | 'results'
   | 'manual'
@@ -246,7 +251,8 @@ export type PointMonth = {
     currency: string | null;
     value: number | null;
     /** The month of the salary they go with. */
-    salary: string;
+    /** The salary these points are in; null: none takes them by itself. */
+    salary: string | null;
   };
   checkins: number;
   plans: number;
@@ -257,6 +263,14 @@ export type PointValue = {
   revision: number;
   minor: number;
   currency: string;
+};
+export type HeldCover = {
+  id: string;
+  ws: string;
+  assignmentId: string;
+  month: string;
+  reason: string | null;
+  at: string;
 };
 export type PersonPoints = {
   now: string;
@@ -272,6 +286,7 @@ export type PersonPoints = {
     minus: number;
   }[];
   currency: string | null;
+  heldCovers?: HeldCover[];
 };
 export const shiftMonth = (month: string, by: number) => {
   const [y, m] = month.split('-').map(Number) as [number, number];

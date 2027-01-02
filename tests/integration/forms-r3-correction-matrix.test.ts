@@ -281,8 +281,9 @@ it('T014 enforces correction and audited history access for Client, Trainer, WO,
       expect(foreignWrite?.result).toEqual({ status: 'not_permitted' });
       await tx`reset role`;
 
+      // W1 / Safeguard 5 / T01 Item 6: public.read_form_answer delegates to app_private.read_form_answer_internal(..., false).
       const [readerDefinition] = await tx`
-        select pg_get_functiondef('public.read_form_answer(uuid,uuid,text)'::regprocedure) as definition
+        select pg_get_functiondef('app_private.read_form_answer_internal(uuid,uuid,text,boolean)'::regprocedure) as definition
       `;
       const crossTenantMutant = String(readerDefinition!.definition).replace(
         "or not app_private.has_workspace_access(p_workspace_id, 'read_form_answers')",

@@ -10,6 +10,7 @@ import {
   type LabRequest,
 } from '../../../../../lib/progress-coaching/food-replacement/lab-request';
 import { useLab, useLabStore } from '../store';
+import { fromOf, MainFoodRequest } from './MainFoodRequest';
 import { findRequestItem, RequestBanner } from './RequestBanner';
 
 /** A client's request to change a food opens the lab on that food, with the same approval as before. */
@@ -20,10 +21,20 @@ export function Request() {
   const doc = useLab((s) => s.history.present);
   const save = useLab((s) => s.save);
   const [request, setRequest] = useState<LabRequest | null>(null);
+  /* Set only by a coach's own requests page. */
+  const [own, setOwn] = useState<{
+    id: string;
+    from: NonNullable<ReturnType<typeof fromOf>>;
+  } | null>(null);
   const [extra, setExtra] = useState<NutritionSnapshotEntry[]>([]);
   useEffect(() => {
     const requestId = parseLabRequestId(window.location.search);
     if (!requestId || !planId || lab.get().template) return;
+    const from = fromOf(window.location.search);
+    if (from) {
+      queueMicrotask(() => setOwn({ id: requestId, from }));
+      return;
+    }
     let live = true;
     void loadLabRequestAction({ workspaceId, planId, requestId })
       .then((loaded) => {
@@ -42,6 +53,7 @@ export function Request() {
       live = false;
     };
   }, [lab, planId, workspaceId]);
+  if (own && planId) return <MainFoodRequest key={own.id} {...own} />;
   if (!request || !planId) return null;
   return (
     <RequestBanner

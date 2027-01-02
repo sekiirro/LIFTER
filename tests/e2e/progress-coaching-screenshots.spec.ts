@@ -297,30 +297,21 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     await installSession(context, fixture.trainer);
     for (const variant of variants) {
       await applyVariant(page, context, variant);
-      const messages = getMessages(variant.locale);
+      const ar = variant.locale === 'ar';
       await page.goto(`/clients/${fixture.clientId}/progress`);
-      await expect(
-        page.getByRole('link', {
-          name: messages['nav.progress'],
-          exact: true,
-        }),
-      ).toBeVisible();
+      const progressTab = page.locator(
+        'nav.cx-tabs [data-tour="client-tab-progress"]',
+      );
+      await expect(progressTab).toBeVisible();
+      await expect(progressTab).toHaveAttribute('aria-current', 'page');
       await expect(
         page.getByRole('heading', {
-          name: messages['progress.measurements.title'],
+          name: ar ? /القراءات/ : /Readings/,
         }),
       ).toBeVisible();
-      await expect(
-        page.getByRole('heading', { name: messages['timeline.title'] }),
-      ).toBeVisible();
-      await expect(
-        page
-          .getByRole('region', { name: messages['timeline.title'] })
-          .getByText(messages['timeline.event.registration'], { exact: true }),
-      ).toBeVisible();
-      const edits = page.getByTestId('progress-measurement-edit');
+      const edits = page.locator('.pg-rows ol li button');
       await expect(edits).toHaveCount(2);
-      // No correction-history surface (FR-013) and no photo upload (FR-017).
+      // No photo upload (FR-017).
       await expect(page.locator('main input[type="file"]')).toHaveCount(0);
       await expectNoHorizontalScroll(page);
       await expectAxeClean(page);
@@ -331,45 +322,45 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
       });
 
       await edits.first().click();
-      const dialog = page.getByRole('alertdialog', {
-        name: messages['progress.measurement.edit'],
+      const form = page.getByRole('form', {
+        name: ar ? 'صحّح القراءة' : 'Correct the reading',
       });
-      await expect(dialog).toBeVisible();
-      const label =
-        variant.locale === 'en' ? 'Body weight (kg)' : 'الوزن (كجم)';
-      await expect(dialog.getByLabel(label)).toHaveValue('92.5');
+      await expect(form).toBeVisible();
+      await expect(form.locator('input[inputmode="decimal"]')).toHaveValue(
+        '92.5',
+      );
       await expectAxeClean(page);
       await page.screenshot({
         path: join(screenshotDir, `${name}-edit-dialog.png`),
         fullPage: true,
       });
-      await dialog
-        .getByRole('button', { name: messages['dialog.cancel'] })
+      await form
+        .getByRole('button', { name: ar ? 'اقفل' : 'Close', exact: true })
         .click();
-      await expect(dialog).toBeHidden();
+      await expect(form).toBeHidden();
     }
   });
 
   test('a staff correction persists in place', async ({ page, context }) => {
     await installSession(context, fixture.trainer);
     await applyVariant(page, context, variants[1]!);
-    const messages = getMessages('en');
     await page.goto(`/clients/${fixture.clientId}/progress`);
-    await page.getByTestId('progress-measurement-edit').first().click();
-    const dialog = page.getByRole('alertdialog', {
-      name: messages['progress.measurement.edit'],
-    });
-    await dialog.getByLabel('Body weight (kg)').fill('91.8');
-    await dialog
-      .getByRole('button', { name: messages['dialog.confirm'] })
-      .click();
-    await expect(page.getByText(messages['toast.success'])).toBeVisible();
+    await page.locator('.pg-rows ol li button').first().click();
+    const form = page.getByRole('form', { name: 'Correct the reading' });
+    await expect(form).toBeVisible();
+    await form.locator('input[inputmode="decimal"]').fill('91.8');
+    await form.getByRole('button', { name: 'Save correction' }).click();
+    await expect(form).toBeHidden();
+    await expect(
+      page.locator('.pg-rows ol li > span:first-child b').first(),
+    ).toContainText('91.8');
     await page.reload();
-    const correctedMeasurement = page
-      .getByRole('table', { name: 'Body weight over time' })
-      .getByRole('cell', { name: '91.8', exact: true });
-    await expect(correctedMeasurement).toBeVisible();
-    await expect(page.getByText('92.5', { exact: true })).toHaveCount(0);
+    await expect(
+      page.locator('.pg-rows ol li > span:first-child b').first(),
+    ).toContainText('91.8');
+    await expect(
+      page.locator('.pg-rows ol li > span:first-child b', { hasText: '92.5' }),
+    ).toHaveCount(0);
   });
 
   test('client progress page across the matrix', async ({ page, context }) => {

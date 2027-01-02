@@ -202,7 +202,7 @@ describe('when a subscription ends', () => {
     const end = accessEnd(over, now)!;
     const exclusive = cairoDateAt(over);
     expect(cairoDateAt(end.lastDay)).toBe('2027-02-07');
-    // What SubscriptionPanel does with the same facts.
+    // What the client file does with the same facts.
     expect(cairoDateAt(end.lastDay)).toBe(addCairoDays(exclusive, -1));
     expect(end.left).toBe(daysBetweenCairoDates(cairoDateAt(now), exclusive));
     expect(end.left).toBe(40);

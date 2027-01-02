@@ -21,6 +21,10 @@ export type SearchWordsProps = {
   onType: (text: string) => void;
   onDone: () => void;
   hint: string;
+  /** Asks only once a letter that is being put together is whole. */
+  composed?: boolean;
+  /** The longest word the answer can take. */
+  most?: number;
   copy: ClientsTableCopy;
 };
 export function SearchWords({
@@ -29,13 +33,17 @@ export function SearchWords({
   onType,
   onDone,
   hint,
+  most,
+  composed = false,
   copy,
 }: SearchWordsProps) {
   const [text, setText] = useState(''),
-    field = useRef<HTMLInputElement>(null);
+    field = useRef<HTMLInputElement>(null),
+    composing = useRef(false);
   const write = (value: string) => {
     setText(value);
-    onType(value);
+    /* A letter still being put together is not a question yet. */
+    if (!composing.current) onType(value);
   };
   return (
     <div
@@ -73,12 +81,28 @@ export function SearchWords({
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
+        maxLength={most}
         /* Empty, it reads like the page; with a name in it, like the name. */
         dir={text ? 'auto' : undefined}
         aria-label={copy.toolbar.searchLabel}
         placeholder={words.length ? undefined : hint}
         value={text}
         onChange={(event) => write(event.target.value)}
+        onCompositionStart={
+          composed
+            ? () => {
+                composing.current = true;
+              }
+            : undefined
+        }
+        onCompositionEnd={
+          composed
+            ? (event) => {
+                composing.current = false;
+                onType(event.currentTarget.value);
+              }
+            : undefined
+        }
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === 'Enter') {

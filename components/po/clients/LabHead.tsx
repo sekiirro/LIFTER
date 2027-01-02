@@ -1,16 +1,18 @@
 'use client';
 
 /** In a Lab the client's own header folds into the bar above it. Nothing of this page's styles reaches the Labs. */
-import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { CompactClientHeader } from '../../client-record/CompactClientHeader';
 import { StatusPill, type StatusKey } from '../../ds/StatusPill';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { sayIn } from './kit';
 import { LabBar } from './LabBar';
 import type { Life } from './model';
+import type { Place } from './port';
 import {
   fileHref,
+  fromName,
   lifeWords,
+  placeWords,
   sectionNames,
   TABS,
   wayBack,
@@ -41,13 +43,13 @@ export function LabHead({
   tab: 'nutrition' | 'workout';
   list: string;
   from: From;
-  place: PlaceInList | null;
+  place: Place | null;
 }) {
   const { locale } = useShellCopy(),
-    { t, n } = sayIn(locale),
+    { t } = sayIn(locale),
     names = sectionNames(t),
     word = lifeWords(sayIn(locale))[life];
-  const step = (x: PlaceInList['prev'] | undefined, l: string) =>
+  const step = (x: Place['prev'] | undefined, l: string) =>
     x
       ? {
           href: fileHref(x.id, x.ws, tab, list, from),
@@ -56,10 +58,7 @@ export function LabHead({
       : null;
   const back = {
       href: wayBack(list, ws, id, from),
-      label:
-        from === 'priority'
-          ? t('Priorities', 'الأولويات')
-          : t('Clients', 'العملاء'),
+      label: fromName(from, t) ?? t('Clients', 'العملاء'),
     },
     tabs = TABS.map((x) => ({
       id: x,
@@ -94,15 +93,12 @@ export function LabHead({
         tabsLabel={t('Sections', 'الأقسام')}
         prev={prev}
         next={next}
-        position={
-          place?.position
-            ? t(
-                `${n(place.position)} of ${n(place.total)}`,
-                `${n(place.position)} من ${n(place.total)}`,
-              )
-            : null
+        position={place?.position ? placeWords(place, sayIn(locale)) : null}
+        orderLabel={
+          place?.chosen
+            ? t('Selected clients', 'العملاء المختارين')
+            : t('Clients in this list', 'العملاء اللي في القايمة')
         }
-        orderLabel={t('Clients in this list', 'العملاء اللي في القايمة')}
       />
     </>
   );

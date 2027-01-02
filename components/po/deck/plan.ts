@@ -4,6 +4,7 @@
  * inside the drawing.
  */
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import {
   mapPoPrioritiesToRows,
@@ -81,7 +82,7 @@ export type DeckPlan = {
     waiting: Waiting | undefined,
     c: DeckCopy,
     locale: Locale,
-  ) => string;
+  ) => ReactNode;
   bell: {
     /** How the button says that something is new: how many, or only that there is. */
     badge: 'count' | 'dot';
@@ -89,6 +90,14 @@ export type DeckPlan = {
     of: (items: readonly PoPriority[], ws?: string) => readonly PoPriority[];
     rows: (items: readonly PoPriority[], locale: Locale) => PriorityRow[];
     copy: (locale: Locale) => PriorityCopy;
+    /** An item leads straight to its own place (`itemPlace`) instead of the page that lists them all. */
+    direct?: boolean;
+    /** The page that holds them all. Left out, Priorities. */
+    all?: Place;
+    /** The address's `view` that opens the bell on arrival (once, not after a reload or a step back). Left out, none. */
+    opensOn?: string;
+    /** The page that hands over the work summary of its own answer: arriving there, the frame waits for it. */
+    handsOver?: DeckKey;
   };
 };
 

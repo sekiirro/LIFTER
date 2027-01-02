@@ -111,12 +111,14 @@ const en = {
   notClosed: 'Not closed yet',
   pResults: 'Transformations and what clients said',
   pBack: 'Given back after you looked into it',
+  pCoverBack: 'Cover reward given back after a check',
   byYou: 'By you, {d}',
   belongs: 'belongs to {m}',
   movedTo: 'Moved to {name}',
   movedFrom: 'Came from {name}',
   empty: 'No points yet',
-  emptyCoach: 'The first one comes when a new client gets both first plans.',
+  emptyCoach:
+    'Points come with a new client’s first plans, and with covering a colleague’s check-in.',
   emptySales: 'The first one comes when a client from their link is approved.',
   emptyMonth: 'Nothing was counted in {m}.',
   emptyNow: 'Nothing counted in {m} yet.',
@@ -166,10 +168,11 @@ const en = {
   save: 'Save',
   how: 'How points work',
   hStart:
-    'A new client starts: both first plans are delivered. Once per client.',
+    'A new client’s first nutrition plan (+0.5) and first workout plan (+0.5), each to the coach who delivers it.',
+  hCover: 'Another coach’s waiting check-in, covered.',
   hSale: 'A client from their link is approved. Once per client.',
   hPlan: 'Those first plans came after the deadline.',
-  hCheck: 'A check-in waited more than 24 hours.',
+  hCheck: 'A check-in passed the coach’s 24 hours, or its review was refused.',
   hRefund: 'That first purchase was refunded.',
   hResults: 'What you write each month about results and feedback.',
   hHand: 'What you add or take off, always with a reason.',
@@ -209,6 +212,10 @@ const en = {
   valueFrom: 'From the points of',
   valueHelp:
     'They go with the salary of the month after, once the month is closed. Points below zero never take anything off.',
+  valueHelpSame:
+    'They go with the same month’s salary, once the month is closed. Points below zero never take anything off.',
+  payRuns: '{m} is still running. It goes with {m}’s salary.',
+  payNone: '{m}’s points are in no salary yet.',
   valueStays: 'Months that are paid keep the value they had.',
   valueSave: 'Save value',
   valueNone: 'No value',
@@ -322,12 +329,13 @@ const ar: typeof en = {
   notClosed: 'لسه ما اتقفلش',
   pResults: 'التحوّلات وآراء العملاء',
   pBack: 'رجعت بعد ما بصّيت عليها',
+  pCoverBack: 'مكافأة التغطية رجعت بعد المراجعة',
   byYou: 'منك، {d}',
   belongs: 'تخص {m}',
   movedTo: 'اتنقلت لـ {name}',
   movedFrom: 'جت من {name}',
   empty: 'لسه مفيش نقط',
-  emptyCoach: 'أول نقطة بتيجي لما عميل جديد ياخد أول خطتين.',
+  emptyCoach: 'النقط بتيجي من أول خطط لعميل جديد، ومن تغطية متابعة زميل.',
   emptySales: 'أول نقطة بتيجي لما عميل من اللينك يتقبل.',
   emptyMonth: 'مفيش حاجة اتحسبت في {m}.',
   emptyNow: 'لسه مفيش حاجة اتحسبت في {m}.',
@@ -376,10 +384,12 @@ const ar: typeof en = {
   savedResults: 'نتايج {m} اتحفظت',
   save: 'احفظ',
   how: 'النقط بتتحسب إزاي',
-  hStart: 'عميل جديد بدأ: أول خطتين وصلوا. مرة واحدة لكل عميل.',
+  hStart:
+    'أول خطة تغذية (+0.5) وأول خطة تمرين (+0.5) لعميل جديد، كل واحدة للمدرب اللي بيسلّمها.',
+  hCover: 'تغطية متابعة مستنية عند مدرب تاني.',
   hSale: 'عميل من اللينك اتقبل. مرة واحدة لكل عميل.',
   hPlan: 'أول خطتين وصلوا بعد المعاد.',
-  hCheck: 'متابعة استنّت أكتر من 24 ساعة.',
+  hCheck: 'متابعة عدّت الـ 24 ساعة بتاعة المدرب، أو مراجعتها اترفضت.',
   hRefund: 'أول شراء رجع.',
   hResults: 'اللي بتكتبه كل شهر عن النتايج وآراء العملاء.',
   hHand: 'اللي بتزوّده أو تخصمه، ودايمًا معاه سبب.',
@@ -414,6 +424,10 @@ const ar: typeof en = {
   valueFrom: 'من نقط شهر',
   valueHelp:
     'بتتضاف لمرتب الشهر اللي بعده، بعد ما الشهر يتقفل. ولو النقط تحت الصفر، مفيش حاجة بتتخصم.',
+  valueHelpSame:
+    'بتتضاف لمرتب نفس الشهر، بعد ما الشهر يتقفل. ولو النقط تحت الصفر، مفيش حاجة بتتخصم.',
+  payRuns: 'شهر {m} لسه شغال. نقطه مع مرتب {m}.',
+  payNone: 'نقط {m} لسه مش في أي مرتب.',
   valueStays: 'الشهور اللي اتدفعت بتفضل بقيمتها.',
   valueSave: 'احفظ القيمة',
   valueNone: 'من غير قيمة',
@@ -508,7 +522,19 @@ export function tenure(iso: string, now: number, l: Locale) {
 /** Sentences that count something. Arabic counts one, two, a few and many differently. */
 export function tell(
   kind:
-    'start' | 'sale' | 'plan' | 'check' | 'refund' | 'change' | 'good' | 'bad',
+    | 'start'
+    | 'planNutrition'
+    | 'planWorkout'
+    | 'cover'
+    | 'coverBack'
+    | 'heldCover'
+    | 'sale'
+    | 'plan'
+    | 'check'
+    | 'refund'
+    | 'change'
+    | 'good'
+    | 'bad',
   n: number,
   l: Locale,
   of = n,
@@ -516,9 +542,14 @@ export function tell(
   if (l === 'en')
     return {
       start: `${n} new client${n === 1 ? '' : 's'} started`,
+      planNutrition: `${n} first nutrition plan${n === 1 ? '' : 's'}`,
+      planWorkout: `${n} first workout plan${n === 1 ? '' : 's'}`,
+      cover: `${n} check-in${n === 1 ? '' : 's'} covered for a colleague`,
+      coverBack: `${n} cover reward${n === 1 ? '' : 's'} taken back`,
+      heldCover: `${n} covered check-in${n === 1 ? '' : 's'} waiting for your check`,
       sale: `${n} new client${n === 1 ? '' : 's'} approved`,
       plan: `${n} of ${of} first plan${of === 1 ? '' : 's'} came late`,
-      check: `${n} of ${of} check-in${of === 1 ? '' : 's'} waited over a day`,
+      check: `${n} of ${of} check-in${of === 1 ? '' : 's'} late or refused`,
       refund: `${n} first purchase${n === 1 ? '' : 's'} refunded`,
       change: `${n} transformation${n === 1 ? '' : 's'}`,
       good: `${n} happy`,
@@ -535,9 +566,49 @@ export function tell(
           : `${n} عميل جديد`;
   return {
     start: `${client} ${n === 1 ? 'بدأ' : 'بدأوا'}`,
+    planNutrition:
+      n === 1
+        ? 'أول خطة تغذية لعميل واحد'
+        : n === 2
+          ? 'أول خطة تغذية لعميلين'
+          : few(n)
+            ? `أول خطة تغذية لـ ${n} عملاء`
+            : `أول خطة تغذية لـ ${n} عميل`,
+    planWorkout:
+      n === 1
+        ? 'أول خطة تمرين لعميل واحد'
+        : n === 2
+          ? 'أول خطة تمرين لعميلين'
+          : few(n)
+            ? `أول خطة تمرين لـ ${n} عملاء`
+            : `أول خطة تمرين لـ ${n} عميل`,
+    cover:
+      n === 1
+        ? 'متابعة واحدة اتغطّت لزميل'
+        : n === 2
+          ? 'متابعتين اتغطّوا لزميل'
+          : few(n)
+            ? `${n} متابعات اتغطّت لزميل`
+            : `${n} متابعة اتغطّت لزميل`,
+    coverBack:
+      n === 1
+        ? 'مكافأة تغطية واحدة اتسحبت'
+        : n === 2
+          ? 'مكافأتين تغطية اتسحبوا'
+          : few(n)
+            ? `${n} مكافآت تغطية اتسحبت`
+            : `${n} مكافأة تغطية اتسحبت`,
+    heldCover:
+      n === 1
+        ? 'متابعة تغطية واحدة مستنية مراجعتك'
+        : n === 2
+          ? 'متابعتين تغطية مستنيين مراجعتك'
+          : few(n)
+            ? `${n} متابعات تغطية مستنية مراجعتك`
+            : `${n} متابعة تغطية مستنية مراجعتك`,
     sale: `${client} ${n === 1 ? 'اتقبل' : 'اتقبلوا'}`,
     plan: `${n} من ${of} ${few(of) ? 'خطط أولى' : 'خطة أولى'} وصلت متأخر`,
-    check: `${n} من ${of} ${few(of) ? 'متابعات' : 'متابعة'} استنّت أكتر من يوم`,
+    check: `${n} من ${of} ${few(of) ? 'متابعات' : 'متابعة'} اتأخرت أو اترفضت`,
     refund:
       n === 1
         ? 'أول شراء رجع مرة'

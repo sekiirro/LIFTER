@@ -1,0 +1,2117 @@
+/* My work, points and salary (T02-G). Prototype.
+   Type: roles looked up with design:value (RC2 candidates, approved for assigned work); figures above 38 px are
+   experimental, prototype only. Colour: graphite everywhere, the gym's light only where points are drawn or an action
+   waits, coral for what was taken off, plain label for money. Time runs left to right in both languages. */
+.fin {
+  --t-title: 700 28px/36px var(--font-sans);
+  --t-h2: 650 18px/26px var(--font-sans);
+  --t-strong: 600 15px/22px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-small: 400 13px/19px var(--font-sans);
+  --ink-2: color-mix(in srgb, var(--label) 72%, var(--card));
+  --ink-3: color-mix(in srgb, var(--label) 60%, var(--card));
+  --hair: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.085));
+  --well: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.065));
+  --well-2: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.12));
+  --card: light-dark(#fff, #19191b);
+  --fall: light-dark(#7a1230, #ff8f7d);
+  --off: light-dark(#c2402f, #ff8f7d);
+  --fin-lit: light-dark(var(--gym-mid), var(--gym-lit));
+  --fin-mid: var(--gym-mid);
+  --lit-text: var(--gym-text);
+  --fill-top: 0.74;
+  --fill-mid: 0.36;
+  /* Arrivals ease out; what travels from place to place eases in and out. Nothing overshoots: these are amounts. */
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --travel: cubic-bezier(0.5, 0, 0.12, 1);
+  --go: 420ms;
+  --pad: 24px;
+  --gap: 20px;
+  container: fin / inline-size;
+  inline-size: 100%;
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 0 var(--space-8) var(--space-8);
+  color: var(--label);
+  font: var(--t-body);
+  display: grid;
+  grid-template-columns: minmax(0, 2.02fr) minmax(400px, 1fr);
+  gap: var(--gap);
+}
+.fin:lang(ar) {
+  --t-title: 700 32px/44px var(--font-sans);
+  --t-h2: 650 20px/30px var(--font-sans);
+  --t-strong: 600 16px/25px var(--font-sans);
+  --t-body: 400 16px/25px var(--font-sans);
+  --t-small: 400 14px/22px var(--font-sans);
+}
+[data-theme='light'] .fin,
+.light .fin {
+  --fill-top: 0.4;
+  --fill-mid: 0.14;
+}
+:where(.fin) :where(h1, h2, h3, p, ul, ol, li, dl, dd, dt) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.fin) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.fin) :where(button:disabled) {
+  cursor: default;
+}
+.fin a {
+  color: inherit;
+  text-decoration: none;
+}
+.fin :is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--lit-text);
+  outline-offset: 3px;
+}
+.fin svg {
+  flex: none;
+}
+.fin .fin-num {
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.fin .fin-own[data-ar] {
+  font-family: var(--font-arabic);
+}
+.fin h1 {
+  grid-column: 1 / -1;
+  font: var(--t-title);
+  margin-block-end: -6px;
+}
+:where(.fin) h2 {
+  font: var(--t-h2);
+}
+.fin small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.fin-card {
+  position: relative;
+  min-inline-size: 0;
+  padding: var(--pad);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    light-dark(0 1px 2px rgb(0 0 0 / 0.04), 0 0 #0000);
+}
+/* NumberFlow keeps room above and below for its rolling digits: taken back here, so figures sit where they are set. */
+.fin number-flow-react {
+  --number-flow-mask-height: 0.08em;
+  margin-block: -0.08em;
+}
+.fin-figure {
+  font: 700 76px/80px var(--font-latin);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.fin-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 11px;
+  background: var(--well-2);
+  font: 700 13px/1 var(--font-latin);
+  font-style: normal;
+  flex: none;
+}
+.fin-mark[data-left] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--well-2);
+  color: var(--ink-3);
+}
+
+/* An action that reads at rest. */
+.fin-go {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-strong);
+}
+.fin-go svg {
+  inline-size: 17px;
+  block-size: 17px;
+  transition: translate 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+:is(button, a):hover > .fin-go svg {
+  translate: 4px 0;
+}
+.fin:dir(rtl) :is(button, a):hover > .fin-go svg {
+  translate: -4px 0;
+}
+
+/* What is chosen lies on one surface, and the surface travels. */
+.fin-glides {
+  position: relative;
+}
+.fin-glide {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  inline-size: var(--gw);
+  block-size: var(--gh);
+  translate: var(--gx) var(--gy);
+  pointer-events: none;
+}
+.fin-glides[data-none] > .fin-glide {
+  opacity: 0;
+}
+.fin-glides[data-glides] > .fin-glide {
+  transition:
+    translate var(--go) var(--travel),
+    inline-size var(--go) var(--travel),
+    block-size var(--go) var(--travel),
+    opacity 160ms ease;
+}
+.fin-text,
+.fin-chip {
+  position: relative;
+  color: var(--lit-text) !important;
+}
+/* A small action still gives the finger its room. */
+.fin-text::after,
+.fin-chip::after {
+  content: '';
+  position: absolute;
+  inset: -11px -8px;
+}
+.fin .fin-chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  background: var(--well);
+}
+.fin-chip .fin-go,
+.fin-text .fin-go {
+  gap: 6px;
+  font-size: 14px;
+}
+.fin .fin-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background: var(--well);
+  font: var(--t-strong);
+  font-size: 14px;
+  transition: background-color 140ms ease;
+}
+.fin-soft svg {
+  inline-size: 16px;
+}
+.fin-soft svg[data-busy] {
+  animation: fin-turn 900ms linear infinite;
+}
+.fin-hint {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+/* Not known yet: a quiet place of the same size, never an old number. */
+.fin-wait {
+  display: inline-block;
+  block-size: 0.7em;
+  border-radius: 6px;
+  background: var(--well-2);
+}
+.fin
+  :is(
+    .fin-cta,
+    button.fin-last,
+    .fin-chip,
+    .fin-soft,
+    .fin-steps button,
+    .fin-x
+  ) {
+  transition:
+    scale 140ms var(--out),
+    background-color 140ms ease,
+    box-shadow 240ms ease;
+}
+.fin :is(.fin-cta, button.fin-last, .fin-chip, .fin-soft):active {
+  scale: 0.98;
+}
+.fin :is(.fin-steps button, .fin-x):active {
+  scale: 0.9;
+}
+@media (hover: hover) {
+  .fin :is(.fin-soft, .fin-chip, .fin-x):hover {
+    background: var(--well-2);
+  }
+  .fin-steps button:not(:disabled):hover {
+    background: var(--well);
+    color: var(--label);
+  }
+}
+/* What is new appears in its place. Words under a moving hand change at once. What is only carried over from the last
+   gym (data-still), or is there as the page opens, does not appear again. */
+.fin
+  :is(
+    .fin-view,
+    .fin-chip,
+    .fin-said,
+    .fin-lines li,
+    .fin-fall,
+    .fin-reader,
+    .fin-why h3,
+    .fin-why ol,
+    .fin-swap,
+    .fin-work .fin-mark
+  ) {
+  @starting-style {
+    opacity: 0;
+  }
+}
+.fin :is(.fin-view, .fin-said, .fin-lines li, .fin-swap, .fin-mark) {
+  transition: opacity 220ms ease-out;
+}
+.fin .fin-fall {
+  transition: opacity 240ms 300ms ease-out;
+}
+.fin .fin-why h3 {
+  transition: opacity 240ms ease-out;
+}
+.fin .fin-why ol {
+  transition:
+    opacity 240ms ease-out,
+    translate 240ms var(--out),
+    --fin-fade-up 180ms ease,
+    --fin-fade-down 180ms ease;
+  @starting-style {
+    translate: 0 6px;
+  }
+}
+.fin .fin-chip {
+  transition:
+    opacity 200ms ease-out,
+    scale 140ms var(--out),
+    background-color 140ms ease;
+}
+.fin .fin-reader {
+  transition:
+    opacity 120ms ease-out,
+    translate 200ms var(--out),
+    inset-block-end 160ms var(--out);
+}
+.fin:is([data-still], [data-arrive])
+  :is(.fin-view, .fin-chip, .fin-said, .fin-lines li, .fin-fall, .fin-reader) {
+  transition: none;
+}
+@keyframes fin-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fin-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes fin-draw {
+  from {
+    clip-path: inset(-40px 100% -2px 0);
+  }
+}
+
+/* ── 1 points ─────────────────────────────────────────── */
+.fin-points {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 466px;
+  isolation: isolate;
+}
+/* The light stands behind the end of the line, where the month is now. */
+.fin-points::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    58% 78% at calc(var(--end, 1) * 92%) 62%,
+    color-mix(in oklab, var(--fin-mid) 27%, transparent),
+    transparent 72%
+  );
+  pointer-events: none;
+}
+/* The same thin light on a salary's points line and on what earned them. */
+.fin-points::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--fin-lit);
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+.fin-points[data-trace]::after {
+  opacity: 0.5;
+}
+.fin-scope {
+  white-space: nowrap;
+}
+.fin-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.fin-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+}
+.fin-steps {
+  display: inline-flex;
+  gap: 2px;
+}
+.fin-steps button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  color: var(--ink-2);
+}
+.fin-steps button:disabled {
+  opacity: 0.3;
+}
+.fin:dir(ltr) .fin-steps svg {
+  rotate: 180deg;
+}
+.fin-steps svg {
+  inline-size: 18px;
+}
+/* The answer, and the sum that makes it, side by side. */
+.fin-sum {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-block-size: 88px;
+  margin-block-start: 4px;
+}
+.fin-sum .fin-figure {
+  min-inline-size: 152px;
+}
+.fin-ledger {
+  position: relative;
+  display: grid;
+  min-inline-size: 226px;
+  white-space: nowrap;
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid var(--hair);
+}
+.fin-ledger button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 62px 14px;
+  column-gap: 5px;
+  align-items: baseline;
+  inline-size: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 2px 10px;
+  border-radius: 9px;
+  transition: background-color 140ms ease;
+}
+.fin-ledger button > span {
+  color: var(--ink-2);
+  transition: color 140ms ease;
+}
+.fin-ledger b {
+  font: 650 19px/27px var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.fin-ledger [data-off] b {
+  color: var(--off);
+}
+.fin-ledger button[aria-pressed='true'] {
+  background: var(--well-2);
+}
+/* Chosen, not hovered: the same mark as a chosen row. */
+.fin-ledger button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--fin-lit);
+}
+.fin-ledger button[aria-pressed='true'] > span {
+  color: var(--label);
+}
+@media (hover: hover) {
+  .fin-ledger button:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--well);
+  }
+  .fin-ledger button:not(:disabled):hover > span {
+    color: var(--label);
+  }
+}
+.fin-held {
+  position: relative;
+}
+.fin-held button > span,
+.fin-held b {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.fin-held b {
+  font-family: var(--font-latin);
+  font-weight: 600;
+}
+.fin-ledger button > svg {
+  align-self: center;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--ink-3);
+  transition:
+    translate 200ms var(--out),
+    rotate 200ms var(--out);
+}
+.fin:dir(ltr) .fin-ledger > button > svg {
+  rotate: 180deg;
+}
+.fin-ledger button:disabled > svg {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .fin:dir(rtl) .fin-ledger > button:hover > svg {
+    translate: -2px 0;
+  }
+  .fin:dir(ltr) .fin-ledger > button:hover > svg {
+    translate: 2px 0;
+  }
+}
+.fin-held i {
+  font-style: normal;
+}
+.fin-held [aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.fin-held-pop {
+  white-space: normal;
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: -10px;
+  inline-size: 300px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: light-dark(#fff, #262629);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    0 16px 40px -12px rgb(0 0 0 / 0.5);
+  font: var(--t-small);
+  color: var(--ink-2);
+  transform-origin: 85% 0;
+  opacity: 0;
+  scale: 0.97;
+  visibility: hidden;
+  transition:
+    opacity 130ms ease,
+    scale 130ms ease,
+    visibility 0s 130ms;
+}
+.fin-held-pop[data-open] {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition:
+    opacity 180ms var(--out),
+    scale 180ms var(--out);
+}
+.fin-held-pop strong {
+  font: var(--t-strong);
+  color: var(--label);
+}
+.fin-held-pop li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--hair);
+  color: var(--label);
+}
+.fin-held-pop small {
+  display: flex;
+  gap: 10px;
+}
+.fin-peek {
+  display: none;
+}
+.fin-tabs {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--well);
+}
+.fin-tabs > .fin-glide {
+  border-radius: 999px;
+  background: light-dark(#fff, rgb(255 255 255 / 0.15));
+  box-shadow: light-dark(0 1px 3px rgb(0 0 0 / 0.14), 0 0 #0000);
+}
+.fin-tabs button {
+  position: relative;
+  min-block-size: 36px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font: var(--t-strong);
+  color: var(--ink-2);
+  transition: color 200ms ease;
+}
+.fin-tabs button[aria-pressed='true'] {
+  color: var(--label);
+}
+@media (hover: hover) {
+  .fin-tabs button:hover {
+    color: var(--label);
+  }
+}
+/* One view gives way to the next in the same place. */
+.fin-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.fin-balance {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 14px calc(var(--pad) * -1) calc(var(--pad) * -1);
+}
+.fin-plot {
+  position: relative;
+  flex: 1;
+  min-block-size: 210px;
+  margin-inline: 0 44px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.fin .fin-plot:focus-visible {
+  outline: 0;
+}
+.fin-plot:focus-visible + .fin-axis {
+  box-shadow: inset 0 2px var(--lit-text);
+}
+.fin-plot > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  clip-path: inset(-40px -44px -2px 0);
+}
+/* Drawn once, as the page opens. Never again for a tab, a month or a gym. */
+.fin[data-arrive] .fin-plot > svg {
+  animation: fin-draw 900ms var(--out);
+}
+.fin-plot path {
+  vector-effect: non-scaling-stroke;
+  transition: d var(--go) var(--travel);
+}
+.fin-line,
+.fin-halo,
+.fin-fall {
+  fill: none;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fin-halo {
+  stroke: var(--fin-lit);
+  stroke-width: 9;
+  opacity: 0.32;
+  filter: blur(9px);
+}
+.fin-fall {
+  stroke: var(--fall);
+}
+.fin-level {
+  position: absolute;
+  inset-inline: 0 -44px;
+  border-block-start: 1px solid var(--hair);
+  transition: top var(--go) var(--travel);
+}
+.fin-dot {
+  position: absolute;
+  inline-size: 11px;
+  block-size: 11px;
+  margin: -5.5px;
+  border-radius: 50%;
+  background: var(--fin-lit);
+  box-shadow: 0 0 0 3px var(--card);
+  pointer-events: none;
+}
+.fin-dot[data-end] {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--fin-lit) 26%, transparent);
+  transition:
+    left var(--go) var(--travel),
+    top var(--go) var(--travel);
+}
+.fin[data-arrive] .fin-dot[data-end] {
+  animation: fin-in 260ms 620ms ease-out backwards;
+}
+.fin-dot[data-off] {
+  background: var(--off);
+}
+.fin-cursor {
+  position: absolute;
+  inset-block: -8px 0;
+  inline-size: 1px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--label) 70%, transparent) 12%
+  );
+  pointer-events: none;
+}
+.fin-cursor[data-off] {
+  opacity: 0;
+}
+.fin-axis {
+  position: relative;
+  block-size: 34px;
+  margin-inline-end: 44px;
+  font: 500 13px/34px var(--font-latin);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.fin-axis li {
+  position: absolute;
+  translate: -50% 0;
+}
+.fin-axis li:first-child {
+  translate: 0 0;
+}
+/* It stays beside the cursor and crosses to its other side before it would leave the card. */
+.fin-reader {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: calc((100% - 44px) * var(--x));
+  inset-block-end: calc(34px + (100% - 34px) * var(--top) + 14px);
+  inline-size: 320px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: light-dark(rgb(255 255 255 / 0.97), rgb(38 38 41 / 0.97));
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    0 12px 32px -10px rgb(0 0 0 / 0.45);
+  font: var(--t-small);
+  color: var(--ink-2);
+  pointer-events: none;
+  translate: 22px 0;
+  transition:
+    translate 200ms var(--out),
+    inset-block-end 160ms var(--out);
+}
+.fin-reader[data-side='before'] {
+  translate: calc(-100% - 22px) 0;
+}
+.fin-reader[data-pinned] {
+  pointer-events: auto;
+}
+.fin-reader[data-under] {
+  inset-block-end: 46px;
+}
+
+.fin-reader header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fin-reader time {
+  font: var(--t-strong);
+  color: var(--label);
+  margin-inline-end: auto;
+}
+.fin-reader header b {
+  font: 650 15px/22px var(--font-latin);
+  color: var(--label);
+}
+.fin .fin-x {
+  min-block-size: 0;
+  min-inline-size: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--well-2);
+  color: var(--label);
+}
+.fin-x::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.fin-x svg {
+  inline-size: 15px;
+}
+.fin-reader p {
+  margin-block-start: 4px;
+}
+.fin-reader li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 8px;
+  margin-block-start: 10px;
+  align-items: baseline;
+}
+.fin-reader li > b {
+  font: 700 18px/24px var(--font-latin);
+  color: var(--lit-text);
+}
+.fin-reader li[data-off] > b {
+  color: var(--off);
+}
+.fin-reader li strong {
+  display: block;
+  font: var(--t-strong);
+  color: var(--label);
+}
+.fin-reader li small {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+.fin-reader footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-block-start: 12px;
+}
+
+/* Back points the way the language reads back. */
+.fin:dir(rtl) .lucide-undo-2 {
+  scale: -1 1;
+}
+
+/* by gym, by reason */
+.fin-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr);
+  gap: var(--space-6);
+  margin-block-start: 14px;
+  min-block-size: 0;
+}
+.fin-rows-box {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.fin-rows-box > .fin-hint {
+  margin-block-start: auto;
+  padding-block-start: 10px;
+}
+.fin-rows {
+  flex: 1 1 0;
+  max-block-size: calc(var(--rows) * 44px);
+  display: grid;
+  grid-auto-rows: minmax(33px, 1fr);
+  margin-inline: -12px 0;
+}
+.fin-split[data-wide] .fin-rows {
+  flex: none;
+  max-block-size: none;
+  grid-auto-rows: 70px;
+}
+.fin-rows > .fin-glide {
+  border-radius: 12px;
+  background: var(--well-2);
+}
+/* The press answers before anything else happens. */
+.fin-rows button:active,
+.fin .fin-line-top:active {
+  background: var(--well-2);
+}
+/* The mark at the reading edge says "this one" without any colour. */
+.fin-rows > .fin-glide::before {
+  content: '';
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--fin-lit);
+}
+.fin-rows button {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  grid-template-columns: 20px 172px 1fr 60px;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 14px 14px;
+  border-radius: 12px;
+}
+.fin-split[data-wide] .fin-rows button {
+  grid-template-columns: 36px 156px 1fr 60px;
+}
+.fin-rows button > svg {
+  inline-size: 19px;
+  color: var(--ink-2);
+  transition: color 140ms ease;
+}
+.fin-row-name {
+  font: var(--t-strong);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-2);
+  transition: color 140ms ease;
+}
+.fin-row-name small {
+  display: block;
+}
+.fin-rows b {
+  font: 650 18px/26px var(--font-latin);
+  text-align: end;
+}
+.fin-rows b[data-off] {
+  color: var(--off);
+}
+.fin-rows [data-on] .fin-row-name {
+  font-weight: 700;
+}
+.fin-rows [data-on] :is(.fin-row-name, svg) {
+  color: var(--label);
+}
+.fin-rows [data-aside] {
+  opacity: 0.6;
+}
+.fin-rows li {
+  transition: opacity 200ms ease;
+}
+.fin-track {
+  position: relative;
+  block-size: 12px;
+}
+.fin-split[data-wide] .fin-track {
+  block-size: 20px;
+}
+.fin-track::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--zero) * 100%);
+  inset-block: -7px;
+  inline-size: 1px;
+  background: var(--ink-3);
+  opacity: 0.5;
+  transition: inset-inline-start var(--go) var(--travel);
+}
+.fin-track i {
+  --lead: var(--fin-lit);
+  position: absolute;
+  block-size: 100%;
+  inset-inline-start: calc(var(--zero) * 100% + 2px);
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(
+    90deg,
+    var(--fin-mid),
+    color-mix(in oklab, var(--fin-lit) 60%, var(--fin-mid))
+  );
+  transition:
+    inline-size var(--go) var(--travel),
+    inset-inline-start var(--go) var(--travel),
+    inset-inline-end var(--go) var(--travel);
+}
+.fin-track i[data-off] {
+  --lead: light-dark(#e98676, #ff9d8c);
+  inset-inline-start: auto;
+  inset-inline-end: calc((1 - var(--zero)) * 100% + 1px);
+  border-radius: 6px 2px 2px 6px;
+  background: light-dark(#d9604f, #c25646);
+}
+.fin-track i[data-none] {
+  opacity: 0;
+}
+/* Under the hand only the leading edge of what is already there brightens. */
+.fin-track i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent 40%, var(--lead));
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.fin-track i[data-off]::after {
+  background: linear-gradient(270deg, transparent 40%, var(--lead));
+}
+.fin-rows [data-on] .fin-track i::after {
+  opacity: 0.6;
+}
+.fin-rows button:focus-visible .fin-track i::after {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .fin-rows button:hover .fin-track i::after {
+    opacity: 1;
+  }
+  .fin-rows button:hover :is(.fin-row-name, svg) {
+    color: var(--label);
+  }
+}
+.fin-why {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  border-inline-start: 1px solid var(--hair);
+  padding-inline-start: var(--space-5);
+}
+.fin-why h3 {
+  font: var(--t-strong);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  /* The heading's count ends where the amounts below end. */
+  padding-inline-end: 26px;
+}
+.fin-scroll {
+  position: relative;
+  flex: 1 1 0;
+  min-block-size: 200px;
+  margin-block-start: 2px;
+}
+/* The bar has its own lane and the figures end 14 px before it, on whichever side it stands and even when it floats. */
+.fin-why ol {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--well-2) transparent;
+  padding-inline-end: 14px;
+}
+/* Only where the list goes on, its own edge gives way; the bar's lane never does. */
+@property --fin-fade-up {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fin-fade-down {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.fin-why ol {
+  --lane: left;
+  mask:
+    linear-gradient(
+      transparent,
+      #000 var(--fin-fade-up),
+      #000 calc(100% - var(--fin-fade-down)),
+      transparent
+    ),
+    linear-gradient(#000 0 0) var(--lane) / 13px 100% no-repeat;
+}
+.fin:dir(ltr) .fin-why ol {
+  --lane: right;
+}
+.fin-scroll[data-up] ol {
+  --fin-fade-up: 26px;
+}
+.fin-scroll[data-down] ol {
+  --fin-fade-down: 26px;
+}
+.fin-why li {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  padding-block: 7px;
+  align-items: baseline;
+}
+.fin-why li > .fin-wait {
+  inline-size: 70%;
+  margin-block: 6px;
+}
+.fin-why time {
+  font: 500 14px/22px var(--font-latin);
+  color: var(--ink-3);
+}
+.fin-why li strong {
+  display: block;
+  font: var(--t-strong);
+}
+.fin-why li small {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.fin-why li b {
+  font: 650 16px/24px var(--font-latin);
+}
+.fin-why li[data-off] b {
+  color: var(--off);
+}
+.fin-why .fin-rest {
+  display: block;
+}
+.fin .fin-every {
+  display: none;
+}
+
+/* ── 2 the chosen month ───────────────────────────────── */
+.fin-pay {
+  display: flex;
+  flex-direction: column;
+}
+.fin .fin-pay:focus {
+  outline: 0;
+}
+.fin-pay > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+}
+.fin-state {
+  margin-inline-start: auto;
+  font: var(--t-small);
+  font-weight: 600;
+  color: var(--sys-yellow-text);
+  transition: color 200ms ease;
+}
+.fin-pay[data-ok] .fin-state {
+  color: var(--sys-green-text);
+}
+/* The amount and the points line keep their places from month to month; the lines between them come and go. */
+.fin-amount {
+  margin-block: 20px 16px;
+  container-type: inline-size;
+}
+/* What room there is goes above the amount first, so it does not hang from the title over an empty card. */
+@media (min-width: 900px) {
+  .fin-amount {
+    flex: 0 1 146px;
+    min-block-size: min-content;
+    margin-block-start: 12px;
+    display: grid;
+    align-content: end;
+  }
+}
+.fin-money {
+  --big: 64px;
+  /* However long the amount, it stays on its line with its currency. */
+  font-size: min(var(--big), calc((100cqi - 58px) / (var(--len) * 0.58)));
+  line-height: 1.1;
+}
+.fin-money bdi {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.fin-money small {
+  font: 600 18px/26px var(--font-latin);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.fin-said {
+  color: var(--ink-2);
+}
+/* One slip: labels on one edge, money on the other, the points as its last line. */
+.fin-payslip {
+  margin: 0 calc(var(--pad) * -1 + 8px) calc(var(--pad) * -1 + 8px);
+  margin-block-start: auto;
+  position: relative;
+  isolation: isolate;
+}
+.fin-payslip > i {
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  block-size: var(--h, 100%);
+  border-radius: 17px;
+  background: var(--well);
+}
+.fin-payslip[data-ready] > i {
+  transition: block-size var(--go) var(--travel);
+}
+.fin-lines {
+  padding: 8px 16px 7px;
+}
+.fin-lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 20px;
+  align-items: baseline;
+  padding-block: 6px;
+}
+.fin-lines li > span {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.fin-lines b,
+.fin-last b {
+  font: 600 17px/25px var(--font-latin);
+}
+.fin-lines [data-off] b {
+  color: var(--off);
+}
+.fin .fin-last {
+  position: relative;
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 20px;
+  row-gap: 1px;
+  align-items: baseline;
+  padding: 11px 16px 12px;
+  border-radius: 0 0 17px 17px;
+  background: color-mix(in oklab, var(--fin-mid) 8%, transparent);
+  box-shadow: inset 0 1px var(--hair);
+}
+.fin-last::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 5px 5px 17px 17px;
+  background: color-mix(in oklab, var(--fin-mid) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--fin-lit);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+.fin-payslip[data-traced] .fin-last::after {
+  opacity: 0.8;
+}
+.fin .fin-last:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .fin button.fin-last:hover {
+    background: color-mix(in oklab, var(--fin-mid) 16%, transparent);
+  }
+}
+.fin-last > :is(b, .fin-go) {
+  justify-self: end;
+}
+.fin-last > span:first-child {
+  white-space: nowrap;
+  font: var(--t-strong);
+}
+.fin-last em {
+  font: 700 17px/25px var(--font-latin);
+  color: var(--lit-text);
+  margin-inline-start: 4px;
+}
+.fin-last b[data-state='wait'],
+.fin-last b[data-state='zero'] {
+  color: var(--ink-2);
+}
+/* Words in a column of figures are said as words. */
+.fin-last b:not(:has(.fin-num)),
+.fin-got:not(:has(.fin-num)) {
+  font: var(--t-small);
+}
+.fin-last .fin-go {
+  justify-self: end;
+  gap: 6px;
+  color: var(--lit-text);
+  font-size: 14px;
+}
+
+/* ── 3 six months ─────────────────────────────────────── */
+.fin-hist {
+  --row: 39px;
+  --more: 0px;
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 12px;
+}
+.fin-hist h2 small {
+  display: none;
+  font: var(--t-small);
+  color: var(--ink-3);
+}
+.fin-hist > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-block-size: 32px;
+}
+.fin-cols,
+.fin-line-top {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr 1fr 1fr 124px;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 16px;
+}
+.fin-cols {
+  white-space: nowrap;
+  margin-inline: -16px;
+  block-size: 28px;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.fin-sheet ol {
+  position: relative;
+  margin-inline: -16px;
+}
+/* The chosen month is a slip lying on the sheet: lighter, edged in the gym's light, and it slides to the next one. */
+.fin-sheet-on {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: calc(var(--row) + var(--more));
+  translate: 0 calc(var(--row) * var(--at));
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--fin-mid) 13%, var(--card));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--fin-lit) 45%, transparent);
+  transition:
+    translate var(--go) var(--travel),
+    block-size var(--go) var(--travel);
+}
+.fin-sheet-on[data-none] {
+  opacity: 0;
+}
+.fin-sheet li {
+  position: relative;
+}
+.fin .fin-line-top {
+  inline-size: 100%;
+  block-size: var(--row);
+  border-radius: 13px;
+}
+.fin-line-top strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--t-strong);
+  font-weight: 500;
+  transition: color 160ms ease;
+}
+.fin-line-top strong svg {
+  display: none;
+}
+.fin-line-top b {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 650 18px/26px var(--font-latin);
+}
+.fin-line-top b > .fin-num {
+  min-inline-size: 66px;
+  text-align: end;
+}
+.fin-line-top small,
+.fin-when,
+.fin-extra,
+.fin-got {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.fin :is(.fin-got, .fin-extra) .fin-num {
+  display: inline-block;
+  min-inline-size: 42px;
+  text-align: end;
+  font: 600 16px/24px var(--font-latin);
+}
+.fin-got[data-state='in'],
+.fin-extra:not([data-zero], [data-off]) .fin-num {
+  color: var(--label);
+}
+.fin-extra[data-off] .fin-num {
+  color: var(--off);
+}
+.fin-sheet [data-on] .fin-line-top strong {
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .fin-sheet li:not([data-on]) .fin-line-top:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+}
+.fin-cant {
+  grid-column: 2 / -1;
+  font: var(--t-small);
+  color: var(--off);
+}
+.fin .fin-src {
+  position: absolute;
+  inset-inline-end: 16px;
+  inset-block-start: 0;
+  block-size: var(--row);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 0s 120ms;
+}
+.fin-src::after {
+  inset: 0 -8px;
+}
+.fin [data-on] > .fin-src {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms 160ms ease;
+}
+.fin-when i,
+.fin-got i,
+.fin-extra i {
+  font-style: normal;
+}
+/* On a wide sheet the column says it once; the words stay for whoever listens. */
+@media (min-width: 900px) {
+  .fin :is(.fin-when, .fin-got, .fin-extra) i {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .fin-open {
+    display: none;
+  }
+}
+
+/* ── 4 work in the gym that is open ───────────────────── */
+.fin-work {
+  display: flex;
+  flex-direction: column;
+}
+.fin-work header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+}
+.fin-work .fin-mark {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+}
+.fin-swap {
+  display: inline-block;
+}
+.fin-todo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr minmax(168px, 0.8fr);
+  gap: 20px;
+  align-items: center;
+  margin-block-start: 6px;
+}
+.fin-lead {
+  min-block-size: 50px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: var(--t-h2);
+}
+.fin-lead b {
+  font: 700 44px/50px var(--font-latin);
+  letter-spacing: -0.03em;
+}
+.fin-lead[data-late] {
+  color: var(--off);
+}
+.fin-lead > .fin-wait {
+  align-self: center;
+  block-size: 22px;
+}
+.fin-of {
+  color: var(--ink-2);
+}
+.fin-todo li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding-block: 7px;
+  color: var(--ink-2);
+}
+.fin-todo li + li {
+  border-block-start: 1px solid var(--hair);
+}
+.fin-todo li svg {
+  inline-size: 18px;
+}
+.fin-todo li b {
+  font: 650 18px/25px var(--font-latin);
+  color: var(--label);
+}
+.fin-todo li[data-zero] :is(b, svg) {
+  color: var(--ink-3);
+}
+.fin .fin-cta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 10px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  background: var(--gym-mid);
+  color: var(--gym-ink);
+}
+.fin .fin-cta[data-quiet] {
+  background: var(--well-2);
+  color: var(--label);
+}
+.fin-done {
+  margin-block-start: auto;
+  padding-block-start: 12px;
+}
+.fin-done p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  min-block-size: 25px;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.fin-done b {
+  font: 650 17px/25px var(--font-latin);
+  color: var(--label);
+}
+.fin-flux {
+  position: relative;
+  block-size: 14px;
+  margin-block-start: 7px;
+  border-radius: 14px;
+  background: var(--well);
+  box-shadow: light-dark(
+    inset 0 1px 2px rgb(0 0 0 / 0.1),
+    inset 0 1.5px 2px rgb(0 0 0 / 0.5)
+  );
+}
+.fin-flux > i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--v) * 100%);
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(
+    to left,
+    var(--fin-lit),
+    color-mix(in oklab, var(--fin-lit), var(--fin-mid)) 30%,
+    var(--fin-mid)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 0 12px color-mix(in oklab, var(--fin-mid) 26%, transparent);
+  transition: inline-size 420ms var(--travel);
+}
+.fin:dir(ltr) .fin-flux > i {
+  background: linear-gradient(
+    to right,
+    var(--fin-mid),
+    color-mix(in oklab, var(--fin-lit), var(--fin-mid)) 70%,
+    var(--fin-lit)
+  );
+}
+.fin-flux[data-none] > i {
+  opacity: 0;
+}
+.fin[data-arrive] .fin-flux > i {
+  animation: fin-fill 900ms var(--out);
+}
+@keyframes fin-fill {
+  from {
+    inline-size: 0;
+  }
+}
+/* One glint, inside what is filled, when a hand or the focus arrives. It goes back unseen. */
+.fin-flux > i::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.5),
+    transparent
+  );
+  translate: 110% 0;
+}
+.fin:dir(ltr) .fin-flux > i::after {
+  translate: -110% 0;
+}
+.fin-work:has(.fin-done:hover, .fin-cta:focus-visible) .fin-flux > i::after {
+  translate: -260% 0;
+  transition: translate 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fin:dir(ltr)
+  .fin-work:has(.fin-done:hover, .fin-cta:focus-visible)
+  .fin-flux
+  > i::after {
+  translate: 260% 0;
+}
+.fin-none {
+  margin-block: auto;
+  padding-block: 14px;
+  max-inline-size: 46ch;
+  color: var(--ink-2);
+}
+.fin-none strong {
+  display: block;
+  font: var(--t-h2);
+  color: var(--label);
+}
+.fin-none .fin-soft {
+  margin-block-start: 12px;
+}
+
+/* ── laptops ──────────────────────────────────────────── */
+.fin :is(h2, .fin-tabs button, .fin-chip, .fin-text, .fin-line-top > *) {
+  white-space: nowrap;
+}
+@media (max-width: 1499px) {
+  .fin {
+    --pad: 20px;
+    --gap: 16px;
+    grid-template-columns: minmax(0, 1.62fr) minmax(336px, 1fr);
+    padding-inline: var(--space-5);
+  }
+  .fin-sum {
+    gap: 18px;
+  }
+  .fin-sum .fin-figure {
+    font-size: 64px;
+    line-height: 70px;
+    min-inline-size: 128px;
+  }
+  .fin-top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .fin-tabs button {
+    padding-inline: 13px;
+  }
+  .fin-split {
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 1fr);
+    gap: 16px;
+  }
+  .fin-rows button {
+    grid-template-columns: 20px 150px 1fr 48px;
+    gap: 8px;
+  }
+  .fin-split[data-wide] .fin-rows button {
+    grid-template-columns: 36px 96px 1fr 48px;
+  }
+  .fin-why {
+    padding-inline-start: 14px;
+  }
+  .fin-todo {
+    grid-template-columns: 1fr minmax(150px, 0.8fr);
+    gap: 12px;
+  }
+}
+
+/* Narrower beside the salary card: the way to the points stands there, a glance away. */
+@media (min-width: 1400px) and (max-width: 1499px) {
+  .fin-cols,
+  .fin-line-top {
+    grid-template-columns: 84px 1fr 112px 96px 98px;
+    gap: 10px;
+  }
+  .fin .fin-src {
+    display: none;
+  }
+}
+/* Between a tablet and a laptop the points take the whole width; salary and work stand side by side under them. */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .fin {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .fin-points,
+  .fin-hist {
+    grid-column: 1 / -1;
+  }
+  .fin-hist {
+    order: 1;
+  }
+  .fin-split {
+    grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr);
+  }
+  .fin-todo {
+    grid-template-columns: 1fr minmax(136px, 0.8fr);
+  }
+}
+.fin:not(:has(.fin-hist)) .fin-work {
+  grid-column: 1 / -1;
+}
+
+/* ── phone and small tablets ──────────────────────────── */
+@media (max-width: 899px) {
+  .fin {
+    --pad: 18px;
+    --gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--space-4) var(--space-8);
+  }
+  .fin-work {
+    order: 1;
+  }
+  .fin-hist {
+    order: 2;
+  }
+  .fin-points,
+  .fin-pay {
+    min-block-size: 0;
+    scroll-margin-block-start: 58px;
+  }
+  .fin-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 8px;
+  }
+  .fin-net {
+    display: contents;
+  }
+  .fin-title {
+    grid-column: 1;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0;
+    align-self: start;
+  }
+  .fin-title h2 {
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  .fin-points {
+    z-index: 2;
+  }
+  .fin .fin-chip {
+    min-block-size: 44px;
+    margin-block-start: 4px;
+  }
+  /* While a source is read, the way back has a bar of its own above the menu; the page keeps that room free. */
+  .fin .fin-points[data-trace] .fin-chip {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    inset-block-end: calc(var(--menu, 61px) + env(safe-area-inset-bottom));
+    justify-content: center;
+    min-block-size: 50px;
+    margin: 0;
+    border-radius: 0;
+    background: light-dark(#f4f4f6, #232326);
+    box-shadow: 0 -1px var(--hair);
+  }
+  .fin:has(.fin-points[data-trace]) {
+    padding-block-end: 84px;
+  }
+  .fin-title .fin-scope {
+    margin-block: -5px 7px;
+  }
+  .fin-steps {
+    gap: 0;
+  }
+  .fin-steps button {
+    inline-size: 28px;
+    block-size: 44px;
+    margin-block: -7px;
+  }
+  .fin-sum {
+    display: contents;
+  }
+  .fin-sum .fin-figure {
+    grid-column: 1;
+    margin-block-start: -12px;
+    font-size: 60px;
+    line-height: 64px;
+  }
+  .fin-peek {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    align-content: start;
+    white-space: nowrap;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--hair);
+  }
+  .fin-peek span {
+    font: var(--t-small);
+    line-height: 32px;
+    color: var(--ink-2);
+  }
+  .fin-peek b {
+    font: 700 24px/40px var(--font-latin);
+  }
+  .fin-peek b small {
+    font: 600 11px/20px var(--font-latin);
+  }
+  .fin-peek em {
+    font: var(--t-small);
+    font-style: normal;
+    color: var(--ink-2);
+  }
+  /* One line on a phone, so the chosen day is read above the menu. */
+  .fin-ledger {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    align-items: baseline;
+    inline-size: auto;
+    padding: 8px 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--hair);
+  }
+  .fin-ledger button,
+  .fin-ledger .fin-held button {
+    display: flex;
+    align-items: baseline;
+    justify-content: start;
+    gap: 5px;
+    min-block-size: 44px;
+    inline-size: auto;
+    margin-inline: 0;
+    padding: 10px 6px;
+  }
+  .fin-ledger button > span {
+    font: var(--t-small);
+  }
+  .fin-ledger > button b {
+    font-size: 18px;
+  }
+  .fin-ledger > button:first-child {
+    margin-inline-start: -6px;
+  }
+  .fin-ledger .fin-held button {
+    margin-inline-end: -6px;
+  }
+  .fin-held {
+    position: static;
+  }
+  .fin-held i {
+    display: none;
+  }
+  .fin-held-pop {
+    inset-inline: 0;
+    inline-size: auto;
+  }
+  .fin-net > .fin-hint,
+  .fin-tabs {
+    grid-column: 1 / -1;
+  }
+  .fin-tabs button {
+    flex: 1;
+    text-align: center;
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+  .fin-plot {
+    flex: none;
+    block-size: 230px;
+    margin-inline-end: 20px;
+  }
+  .fin-plot > svg {
+    clip-path: inset(-40px -20px -2px 0);
+  }
+  .fin-axis {
+    margin-inline-end: 20px;
+  }
+  .fin-level {
+    inset-inline-end: -20px;
+  }
+  .fin .fin-reader {
+    position: static;
+    inline-size: auto;
+    translate: none;
+    margin: 0 8px 8px;
+    min-block-size: 74px;
+    pointer-events: auto;
+    box-shadow: none;
+    background: var(--well);
+  }
+  .fin-split,
+  .fin-split[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .fin-rows {
+    flex: none;
+    max-block-size: none;
+    grid-auto-rows: minmax(46px, auto);
+    margin-inline: -10px;
+  }
+  .fin-split[data-wide] .fin-rows {
+    grid-auto-rows: 60px;
+  }
+  .fin-rows button {
+    grid-template-columns: 20px 128px 1fr 44px;
+    gap: 9px;
+    padding-inline: 12px 10px;
+  }
+  .fin-split[data-wide] .fin-rows button {
+    grid-template-columns: 36px 84px 1fr 44px;
+  }
+  .fin-row-name {
+    font-size: 15px;
+  }
+  .fin-why {
+    border: 0;
+    border-block-start: 1px solid var(--hair);
+    padding: 12px 0 0;
+  }
+  .fin-why h3 {
+    padding: 0;
+  }
+  .fin-view,
+  .fin-split,
+  .fin-why {
+    flex: none;
+    min-block-size: auto;
+  }
+  .fin .fin-work h2 {
+    white-space: normal;
+  }
+  /* A phone has one scroll, the page's own. */
+  .fin-scroll {
+    flex: none;
+    min-block-size: 0;
+    display: grid;
+  }
+  .fin-why ol {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    mask: none;
+  }
+  .fin-scroll:not([data-all]) li:nth-child(n + 7) {
+    display: none;
+  }
+  .fin-scroll:not([data-all]) .fin-every {
+    display: inline-flex;
+    justify-self: center;
+    min-block-size: 44px;
+  }
+  .fin-money {
+    --big: 52px;
+  }
+  .fin-todo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .fin-todo > div {
+    white-space: nowrap;
+  }
+  .fin-todo li {
+    grid-template-columns: 1fr auto;
+  }
+  .fin-todo li svg {
+    display: none;
+  }
+  .fin-hist {
+    --row: 58px;
+    padding-block-end: 12px;
+  }
+  .fin-cols,
+  .fin .fin-src,
+  .fin-extra[data-none] {
+    display: none;
+  }
+  .fin-hist h2 small {
+    display: inline;
+  }
+  .fin-sheet ol {
+    margin-inline: -10px;
+  }
+  .fin .fin-line-top {
+    /* Two lines that share no columns: what happened and when, how much and what of it. */
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 10px;
+    padding-inline: 14px;
+  }
+  .fin-line-top strong svg {
+    display: block;
+    inline-size: 15px;
+    block-size: 15px;
+    color: var(--ink-3);
+    transition: rotate var(--go) var(--travel);
+  }
+  [data-open] > .fin-line-top strong svg {
+    rotate: 180deg;
+  }
+  .fin-line-top::before {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+  }
+  .fin .fin-line-top > strong {
+    margin-inline-end: auto;
+  }
+  .fin-line-top b {
+    order: 2;
+  }
+  .fin-extra {
+    order: 1;
+  }
+  .fin-line-top b small {
+    order: -1;
+  }
+  /* The line below already says that it is not approved yet. */
+  .fin-line-top:has(.fin-extra:not([data-none], [data-long])) b small {
+    display: none;
+  }
+  .fin-when {
+    order: 4;
+    margin-inline-end: auto;
+  }
+  .fin-got {
+    order: 5;
+    text-align: end;
+  }
+  .fin .fin-line-top b > .fin-num {
+    min-inline-size: 0;
+  }
+  .fin :is(.fin-got, .fin-extra) .fin-num {
+    min-inline-size: 0;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* The payslip opens inside its month while the last one closes. */
+  .fin-open {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--go) var(--travel),
+      opacity 140ms ease;
+  }
+  [data-open] > .fin-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows var(--go) var(--travel),
+      opacity 220ms 130ms ease;
+  }
+  .fin-open > div {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+  .fin-open .fin-payslip {
+    margin: 0 1px 1px;
+  }
+  .fin-open .fin-payslip > i {
+    display: none;
+  }
+  .fin-open .fin-lines {
+    padding: 4px 13px 6px;
+  }
+  .fin .fin-open .fin-last {
+    padding: 10px 13px 11px;
+    border-radius: 0 0 12px 12px;
+  }
+  .fin-open .fin-last::after {
+    border-radius: 4px 4px 12px 12px;
+  }
+  .fin-cant {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 479px) {
+  .fin-extra[data-long] {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .fin-pay .fin-scope,
+  .fin-line-top b small,
+  .fin-extra i {
+    display: none;
+  }
+  .fin-hist {
+    --row: 78px;
+  }
+  .fin-hist > header {
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+  .fin-got {
+    flex-basis: 100%;
+    text-align: start;
+  }
+  /* The slip's last two lines share no columns either. */
+  .fin .fin-last {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 8px;
+  }
+  .fin-last small {
+    flex: 1 1 45%;
+  }
+  .fin-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fin-peek {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 0;
+    border: 0;
+  }
+  .fin-todo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Less motion: the new state at once. What is chosen, open or focused still shows. */
+@media (prefers-reduced-motion: reduce) {
+  .fin *,
+  .fin *::before,
+  .fin *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* With forced colours the surfaces are gone: what is chosen gets an edge, and the share keeps its fill. */
+@media (forced-colors: active) {
+  .fin-glide,
+  .fin-sheet-on,
+  .fin-ledger button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .fin-flux {
+    outline: 1px solid CanvasText;
+  }
+  .fin-flux > i,
+  .fin-track i {
+    forced-color-adjust: none;
+    background: Highlight !important;
+  }
+  .fin-card,
+  .fin-reader,
+  .fin-held-pop {
+    border: 1px solid CanvasText;
+  }
+}

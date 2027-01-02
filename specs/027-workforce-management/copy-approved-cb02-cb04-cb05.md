@@ -265,3 +265,7 @@ Key names: key: assigned in the quality UI PR
 | `workforce.report.ledger.reason.refund_reversal` | Refund reversal | استرداد ملغي |
 
 Counts: 3 rows.
+
+## Amendment, 31 Dec 2026 (trainers only)
+
+The owner: «مرتب ديسمبر مع أساسي ديسمبر، حتى لو اتصرف في يناير». Where the copy above says a trainer's points go with the salary of the month after, read "the same month's salary". Sales copy is unchanged. The old lines stay as the record.

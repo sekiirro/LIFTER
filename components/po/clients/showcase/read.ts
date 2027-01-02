@@ -9,9 +9,10 @@ import type { ClientDirectoryRow } from '../../../../lib/client-directory/direct
 import type { ListOptions, ListStart } from '../Directory';
 import { goneFrom } from '../back';
 import { displayName } from '../../../../lib/client-directory/table-model';
+import { coachRow, fit } from './coach';
 import { keptOf } from './file';
 import { COACHES, GYMS, PACKS, peopleOf, type GymKey } from './people';
-import type { Reader, Scene } from './scenes';
+import { isCoach, type Reader, type Scene } from './scenes';
 import {
   answer,
   factsOf,
@@ -52,7 +53,8 @@ const gymsOf = (reader: Reader, scene: Scene): GymKey[] =>
     : reader === 'po'
       ? ['nile', 'helio']
       : ['helio', 'nile'];
-const askOf = (a: ListAddress, ws: string | null): Asked => ({
+const askOf = (a: ListAddress, ws: string | null, coach: boolean): Asked => ({
+  ...(coach ? { fit, ranked: !a.picked } : {}),
   searchTokens: a.tokens,
   filters: {
     ...toRequestFilters(a.filters),
@@ -82,9 +84,14 @@ export function readList(
   ws: { id: string; name: string } | null;
 } {
   const gyms = gymsOf(reader, scene),
-    address = readListAddress(query),
+    address: ListAddress = {
+      ...readListAddress(query),
+      ...(isCoach(reader) && query.sort !== undefined
+        ? { picked: true as const }
+        : {}),
+    },
     ws = wsOf(reader, gyms, query),
-    q = askOf(address, ws?.id ?? null);
+    q = askOf(address, ws?.id ?? null, isCoach(reader));
   let start: ListStart | null = null;
   if (scene !== 'failed') {
     const all = answer(gyms, q, done),
@@ -98,7 +105,9 @@ export function readList(
         page: { limit: CLIENTS_PAGE_SIZE, cursor: cursors[at]! },
       });
     start = {
-      rows: scene === 'long' ? page.rows.map(stretched) : page.rows,
+      rows: (scene === 'long' ? page.rows.map(stretched) : page.rows).map(
+        isCoach(reader) ? coachRow : (r) => r,
+      ),
       page: at,
       total: place.total,
       gone: goneFrom(address, place, ws?.id ?? null),
@@ -124,11 +133,12 @@ export function readList(
         durationDays: p.days,
         versionIds: [p.id],
       })),
-      trainers:
-        scene === 'empty'
+      trainers: isCoach(reader)
+        ? []
+        : scene === 'empty'
           ? [{ id: COACHES[0]!.id, name: COACHES[0]!.name }]
           : COACHES.map((c) => ({ id: c.id, name: c.name })),
-      unassigned: scene === 'empty' ? 0 : 3,
+      unassigned: scene === 'empty' || isCoach(reader) ? 0 : 3,
     },
   };
 }
@@ -148,17 +158,28 @@ export function readSampleFile(
   const twins = gyms
       .flatMap((g) => peopleOf(g, Date.now()).slice(0, 6))
       .filter((x) => x.id !== id && displayName(x.row) === displayName(me.row)),
-    kept = keptOf(me, reader === 'po' ? 'po' : 'owner', ar, twins);
+    kept = keptOf(
+      me,
+      reader === 'po' ? 'po' : isCoach(reader) ? 'coach' : 'owner',
+      ar,
+      twins,
+    );
   const from: Record<string, string[]> = {};
   for (const [k, v] of new URLSearchParams(list)) (from[k] ??= []).push(v);
-  const a = readListAddress(from),
+  const a: ListAddress = {
+      ...readListAddress(from),
+      ...(isCoach(reader) && from.sort ? { picked: true as const } : {}),
+    },
     ws = list ? (from.workspace?.[0] ?? null) : GYMS[me.gym].id;
   return {
     kept,
     scene,
     list,
-    place: placeOf(answer(gyms, askOf(a, ws), done), a.sort.field, id, () =>
-      findPerson(gyms, id, done),
+    place: placeOf(
+      answer(gyms, askOf(a, ws, isCoach(reader)), done),
+      a.sort.field,
+      id,
+      () => findPerson(gyms, id, done),
     ),
   };
 }

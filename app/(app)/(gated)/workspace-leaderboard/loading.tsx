@@ -8,7 +8,7 @@ export default async function Loading() {
   const role = (await getCachedActor())?.role;
   return role === 'platform_owner' ? (
     <OpeningLeaderboard />
-  ) : role === 'workspace_owner' ? (
+  ) : role === 'workspace_owner' || role === 'trainer' ? (
     <Opening page="board" />
   ) : (
     <LeaderboardSkeleton rows={5} />

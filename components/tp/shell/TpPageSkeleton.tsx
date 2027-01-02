@@ -1,6 +1,7 @@
 'use client';
 
 import { useShellCopy } from '../../shell/wo/hooks';
+import '../tp-pages.css';
 
 /** Route-level loading state for trainer pages: title + list placeholders, no spinner. */
 export function TpPageSkeleton({ rows = 6 }: { rows?: number }) {

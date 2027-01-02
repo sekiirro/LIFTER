@@ -40,7 +40,7 @@ export function DeckBell({
   phone?: boolean;
 }) {
   const { c, locale, byId, inbox, setInbox, refresh } = shell;
-  const { bell, tours, hrefOf } = shell.plan ?? platformPlan;
+  const { bell, tours, hrefOf, itemPlace } = shell.plan ?? platformPlan;
   const wsId = shell.ws?.id;
   const decisions = useMemo(
     () => bell.of(shell.decisions, wsId),
@@ -109,12 +109,22 @@ export function DeckBell({
   }, [showing, counted, refresh]);
   const open = (query = '') => {
     close(false);
-    const to = hrefOf({ key: 'priorities', ws: wsId });
+    const all = { ...(bell.all ?? { key: 'priorities' as const }), ws: wsId };
+    const to = hrefOf(all);
     shell.visit({
-      key: 'priorities',
-      ws: wsId,
+      ...all,
       href: query ? `${to}${to.includes('?') ? '&' : '?'}${query}` : to,
     });
+  };
+  /* Where an update leads to its own client, check-in or request, it goes there and counts as read. */
+  const openRow = (key: string) => {
+    const d = bell.direct
+      ? decisions.find((x) => x.eventKey === key)
+      : undefined;
+    if (!d) return open(`item=${encodeURIComponent(key)}`);
+    close(false);
+    if (!d.read) void shell.markRead([key]);
+    shell.visit(itemPlace(d));
   };
 
   return (
@@ -159,7 +169,7 @@ export function DeckBell({
           trigger={trigger}
           closing={!inbox}
           onClose={close}
-          onOpenRow={(row) => open(`item=${encodeURIComponent(row.key)}`)}
+          onOpenRow={(row) => openRow(row.key)}
           onOpenGroup={(group) => open(`group=${encodeURIComponent(group)}`)}
           onOpenAll={() => open()}
           onMarkRead={(key) => void shell.markRead([key])}

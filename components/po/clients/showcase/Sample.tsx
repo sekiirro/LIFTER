@@ -2,15 +2,30 @@
 
 /** The shell and the answers of the Clients sample, for the Platform Owner and for a gym owner. Development only; nothing reaches a server. */
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, type MouseEvent, type ReactNode } from 'react';
 import { ListPortContext, type ListPort } from '../../../clients-table/port';
 import { finishOf, type DeckWorkspace } from '../../deck/core';
 import { DeckShell } from '../../deck/DeckView';
 import { OwnerDeck } from '../../deck/OwnerDeck';
 import { parsePrefs, type DeckBoot, type DeckPort } from '../../deck/port';
+import { tpPlan } from '../../deck/tpPlan';
+import type { ClientDirectoryRow } from '../../../../lib/client-directory/directory-v2';
+import { useShellCopy } from '../../../shell/wo/hooks';
+import { chosen } from '../../../tp/clients/chosen';
+import { nothingAsked } from '../../../tp/clients/rows';
+import { ownWords } from '../../../tp/clients/words';
 import { COACHES, GYMS, type GymKey } from './people';
-import { COLOUR, DONE, settledIn, type Reader, type Scene } from './scenes';
+import { coachRow, fit } from './coach';
+import { ME } from './file';
+import {
+  COLOUR,
+  DONE,
+  isCoach,
+  settledIn,
+  type Reader,
+  type Scene,
+} from './scenes';
 import { answer, factsOf, pageOf, placeOf, type Asked } from './server';
 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +47,7 @@ export const settle = (id: string) => {
 };
 
 /** A gym's owner names the gym beside the question, the Platform Owner inside it. The sample answers both the same way. */
-const asked = (input: unknown): Asked => {
+const askedOf = (input: unknown): Asked => {
   const q = input as Asked & { workspaceId?: string | null };
   return q.workspaceId
     ? { ...q, filters: { ...q.filters, workspaceIds: [q.workspaceId] } }
@@ -40,7 +55,13 @@ const asked = (input: unknown): Asked => {
 };
 /** What was asked, for the checks. */
 const log: { what: string; at: number; q?: unknown }[] = [];
-export function samplePort(reader: Reader, scene: Scene): ListPort {
+export function samplePort(
+  reader: Reader,
+  scene: Scene,
+  locale: 'ar' | 'en' = 'en',
+  /** The owners' list with the coach's airier weeks, to look at beside the one they have: `?air=1`. */
+  airy = false,
+): ListPort {
   const gyms = gymsOf(reader, scene);
   let fails = scene === 'flaky' ? 1 : 0;
   const late = async (what: string, q?: unknown) => {
@@ -48,12 +69,30 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
     (window as unknown as { __asked: typeof log }).__asked = log;
     await wait(scene === 'slow' ? 2500 : 140);
   };
+  const coach = isCoach(reader),
+    asked = (input: unknown): Asked => {
+      const { ranked } = input as { ranked?: boolean };
+      return { ...askedOf(input), ...(coach ? { fit, ranked } : {}) };
+    },
+    told = <T extends { rows: ClientDirectoryRow[] }>(got: T): T =>
+      coach ? { ...got, rows: got.rows.map(coachRow) } : got;
   return {
     can: {
       gyms: reader === 'po',
       reassign: reader === 'po',
       data: reader === 'po',
+      ...(coach ? { plans: false as const, add: false as const } : {}),
     },
+    ...(coach
+      ? {
+          own: { id: ME.coach, words: ownWords(locale) },
+          chosen: chosen(locale),
+          airy: true as const,
+          ranks: true as const,
+          blank: nothingAsked,
+        }
+      : {}),
+    ...(airy ? { airy: true as const } : {}),
     page: async (input) => {
       const q = asked(input);
       await late('page', q);
@@ -61,7 +100,7 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
         fails -= 1;
         return { status: 'unavailable' };
       }
-      return pageOf(answer(gyms, q, cookie()), q);
+      return told(pageOf(answer(gyms, q, cookie()), q));
     },
     open: async (input, wanted) => {
       const q = asked(input);
@@ -79,18 +118,31 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
         page,
         start: page ? cursors[page - 1]! : null,
         after: cursors[page] ?? null,
-        rows: pageOf(all, {
-          ...q,
-          page: {
-            limit: q.page?.limit ?? 15,
-            cursor: [null, ...cursors][page]!,
-          },
-        }).rows,
+        ...told({
+          rows: pageOf(all, {
+            ...q,
+            page: {
+              limit: q.page?.limit ?? 15,
+              cursor: [null, ...cursors][page]!,
+            },
+          }).rows,
+        }),
       };
     },
     facts: async (ids) => {
       await late('facts', ids);
-      return factsOf(gyms, ids, cookie());
+      const facts = factsOf(gyms, ids, cookie());
+      return coach && facts
+        ? {
+            ...facts,
+            rows: Object.fromEntries(
+              Object.entries(facts.rows).map(([id, r]) => [
+                id,
+                { ...r, coach: null },
+              ]),
+            ),
+          }
+        : facts;
     },
     packages: async () => ({ status: 'ok', packages: [], trainers: [] }),
     coaches: async () => ({
@@ -152,7 +204,12 @@ function shell(
     boot: {
       userId: `clients-${reader}`,
       profile: {
-        name: reader === 'po' ? 'Mariam Samy' : 'Hossam El-Masry',
+        name:
+          reader === 'po'
+            ? 'Mariam Samy'
+            : isCoach(reader)
+              ? COACHES[0]!.name
+              : 'Hossam El-Masry',
         email: 'owner@example.test',
       },
       workspaces: list,
@@ -187,7 +244,13 @@ export function Sample({
     real = useRouter(),
     path = usePathname();
   const { boot, port } = useMemo(() => shell(reader, scene), [reader, scene]),
-    asks = useMemo(() => samplePort(reader, scene), [reader, scene]);
+    lang = useShellCopy().locale === 'ar' ? 'ar' : 'en',
+    air = useSearchParams().has('air'),
+    asks = useMemo(
+      () => samplePort(reader, scene, lang, air),
+      [air, lang, reader, scene],
+    ),
+    plan = useMemo(() => tpPlan('today'), []);
   /* Pages write their links as the product does; here they live under the sample's own address. */
   const router = useMemo(() => {
     const to = (href: string) =>
@@ -206,6 +269,9 @@ export function Sample({
   const inside = (e: MouseEvent) => {
     const a = (e.target as Element).closest?.('a'),
       href = a?.getAttribute('href');
+    /* The names and numbers are invented and could be somebody's: nothing opens and nobody is called. */
+    if (href?.startsWith('tel:') || href?.startsWith('https://t.me/'))
+      return e.preventDefault();
     if (!href?.startsWith('/') || href.startsWith('/showcase')) return;
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     /* Next's own link would leave the sample; a link that does more than lead somewhere pushes for itself. */
@@ -216,7 +282,12 @@ export function Sample({
   return (
     <AppRouterContext.Provider value={router}>
       <div onClickCapture={inside} className="contents">
-        <Shell boot={boot} port={port} base={base}>
+        <Shell
+          boot={boot}
+          port={port}
+          base={base}
+          {...(isCoach(reader) ? { plan, portal: 'trainer' as const } : {})}
+        >
           <ListPortContext value={asks}>
             <div className="contents" data-sample-path={path}>
               {children}

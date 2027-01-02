@@ -22,6 +22,8 @@ export type ListAddress = {
   filters: FilterState;
   sort: { field: DirectorySort; direction: SortDirection };
   page: number;
+  /** The order was chosen by hand, also when it is the one the list opens with. Only a list that ranks its results asks. */
+  picked?: true;
   /** How many hours before the end count as ending soon, when it is not the list's own 72. */
   within?: number;
   /** The client somebody comes back from. The list opens where they stand today; it is never written back. */
@@ -122,7 +124,11 @@ export function writeListAddress(
   for (const t of a.tokens) on.append('q', t);
   for (const c of FILTER_CATEGORIES)
     for (const v of a.filters[c] as string[]) on.append(KEY[c], v);
-  if (a.sort.field !== plain.field || a.sort.direction !== plain.direction) {
+  if (
+    a.picked ||
+    a.sort.field !== plain.field ||
+    a.sort.direction !== plain.direction
+  ) {
     on.set('sort', a.sort.field);
     on.set('dir', a.sort.direction);
   }

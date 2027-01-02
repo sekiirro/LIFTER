@@ -771,6 +771,11 @@ function Points({
     most = Math.max(1, ...parts.map((p) => Math.abs(p.c))),
     to = {
       activation: null,
+      plan_nutrition: null,
+      plan_workout: null,
+      checkin_coverage: null,
+      coverage_clawback: null,
+      coverage_restore: null,
       acquisition: null,
       results: 'results',
       manual: null,

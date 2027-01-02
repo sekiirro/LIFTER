@@ -12,6 +12,17 @@ afterAll(() => db.end());
 async function seedPlanDeadline(deadlineDelaySeconds = 3) {
   const context = await clientContext();
   const ids = await db.begin((tx) => graph(tx, context));
+  // U4/U5/R6: assign trainerA BEFORE intake SLA so Window #1 belongs to trainerA with deadlineAt
+  // (assigning after an unassigned gap opens a fresh 5-working-day Cairo window).
+  const assigned = await context.po.client.rpc(
+    'assign_client_responsible_trainer',
+    {
+      p_workspace_id: context.wsA.id,
+      p_client_id: ids.client,
+      p_trainer_user_id: context.trainerA.userId,
+    },
+  );
+  if (assigned.error) throw new Error(assigned.error.message);
   const deadlineAt = new Date(Date.now() + deadlineDelaySeconds * 1_000);
   const assignmentId = await db.begin(async (tx) => {
     const assignment = await seedSubmittedIntake(
@@ -35,15 +46,6 @@ async function seedPlanDeadline(deadlineDelaySeconds = 3) {
     `;
     return assignment;
   });
-  const assigned = await context.po.client.rpc(
-    'assign_client_responsible_trainer',
-    {
-      p_workspace_id: context.wsA.id,
-      p_client_id: ids.client,
-      p_trainer_user_id: context.trainerA.userId,
-    },
-  );
-  if (assigned.error) throw new Error(assigned.error.message);
   const [sla] = await db`
     select deadline_at from app_private.form_submission_slas
     where workspace_id=${context.wsA.id} and assignment_id=${assignmentId}
@@ -441,18 +443,31 @@ it('mutation: replacing the deterministic occurrence key allows a replay to add 
 
   await db.begin(async (tx) => {
     await tx`savepoint plan_delay_idempotency_mutation`;
+    // U4/R7/R8: per-window plan-delay booking & deterministic occurrence key now live in rw_book_plan_window_breach.
     const [definition] = await tx`
-      select pg_get_functiondef('app_private.record_due_workforce_strikes(timestamptz)'::regprocedure) as definition
+      select pg_get_functiondef('app_private.rw_book_plan_window_breach(uuid,timestamptz,timestamptz,uuid)'::regprocedure) as definition
     `;
     const original = definition!.definition as string;
-    const mutated = original.replace(
-      /opaque_source := \([\s\S]*?\)::uuid;/,
-      'opaque_source := extensions.gen_random_uuid();',
-    );
+    const mutated = original
+      .replace(
+        /v_opaque_source := \([\s\S]*?\)::uuid;/,
+        'v_opaque_source := extensions.gen_random_uuid();',
+      )
+      .replace('and w.deduction_entry_id is null then', 'and true then');
     expect(mutated).not.toBe(original);
     await tx.unsafe(mutated);
+    const [win] = await tx`
+      select id from app_private.responsibility_windows
+      where workspace_id=${fixture.context.wsA.id} and task_kind='initial_plan'
+      order by window_no limit 1
+    `;
     await tx`
-      select app_private.record_due_workforce_strikes(${new Date(fixture.deadlineAt.getTime() + 30).toISOString()}::timestamptz)
+      select app_private.rw_book_plan_window_breach(
+        ${win!.id},
+        ${new Date(fixture.deadlineAt.getTime() + 30).toISOString()}::timestamptz,
+        ${new Date(fixture.deadlineAt.getTime() + 25).toISOString()}::timestamptz,
+        ${fixture.context.trainerA.userId}
+      )
     `;
     const [mutatedCount] = await tx`
       select count(*)::int as count from public.p7_adjustment_entries

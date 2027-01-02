@@ -137,6 +137,12 @@ export type Pay = {
   last?: { month: string; minor: number; cur: Cur; market: string } | null;
   /** Points have a value in another currency than the salary. */
   clash?: Cur;
+  /** A coach's points month, closing day and first month a new value may start; the server says them. Absent for sales. */
+  pointsMonth?: string;
+  closesOn?: string;
+  valuesFrom?: string | null;
+  /** That points month is still running: nothing can be marked as paid before it ends. */
+  running?: boolean;
 };
 export type Staff = {
   id: string;
@@ -327,9 +333,9 @@ export const shiftMonth = (m: string, by: number) => {
 };
 export const lengthOf = (m: string) =>
   new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)), 0)).getUTCDate();
-/** The points of a month go with the salary of the next one. */
-export const pointsMonthOf = (salaryMonth: string) =>
-  shiftMonth(salaryMonth, -1);
+/** The points month of one salary: the server's for a coach, the month before for everybody else. */
+export const pointsMonthOf = (salaryMonth: string, s?: Pick<Staff, 'pay'>) =>
+  s?.pay[salaryMonth]?.pointsMonth ?? shiftMonth(salaryMonth, -1);
 /** The twelve months of the year view: up to and with this one. */
 export const yearOf = (book: Pick<Book, 'today'>) =>
   Array.from({ length: 12 }, (_, i) => shiftMonth(monthOf(book.today), i - 11));
@@ -469,15 +475,27 @@ export function rowsFor(
       (s) =>
         s.cur === d.cur && (d.who === 'all' ? s.ws.length > 0 : s.id === d.who),
     )
-    .map((s) => ({
-      person: s.id,
-      from:
-        d.from <= pointsMonthOf(salaryMonth) && s.pay[salaryMonth]?.paid
-          ? salaryMonth
-          : d.from,
-      minor: d.minor,
-      cur: d.cur,
-    }));
+    .map((s) => {
+      const free = firstFree(s, salaryMonth);
+      return {
+        person: s.id,
+        from: free && d.from < free ? free : d.from,
+        minor: d.minor,
+        cur: d.cur,
+      };
+    });
+}
+/** The first points month still open to a new value, where something holds it back. */
+function firstFree(s: Staff, salaryMonth: string): string | null {
+  const pay = s.pay[salaryMonth],
+    next = shiftMonth(pointsMonthOf(salaryMonth, s), 1),
+    paid = pay?.paid ? next : null;
+  return (
+    [paid, pay?.valuesFrom ?? null]
+      .filter((m) => m !== null)
+      .sort()
+      .at(-1) ?? null
+  );
 }
 export function pointsPart(
   book: Book,

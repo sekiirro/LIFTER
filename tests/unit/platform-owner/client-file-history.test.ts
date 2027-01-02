@@ -60,11 +60,11 @@ describe('a long history that comes in pieces', () => {
     const open = withReadings(withTerms(newest, older), before),
       fresh = {
         ...newest,
-        terms: newest.terms.map((t) => ({ ...t, minor: t.minor + 1 })),
+        terms: newest.terms.map((t) => ({ ...t, minor: t.minor! + 1 })),
       },
       c = joined(fresh, open);
     expect(c.terms).toHaveLength(whole.terms.length);
-    expect(c.terms.at(-1)!.minor).toBe(whole.terms.at(-1)!.minor + 1);
+    expect(c.terms.at(-1)!.minor).toBe(whole.terms.at(-1)!.minor! + 1);
     expect(c.metrics[0]!.points).toHaveLength(whole.metrics[0]!.points.length);
     /* Another client never gets them. */
     expect(joined({ ...fresh, id: 'other' }, open).terms).toHaveLength(

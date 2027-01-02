@@ -1,5 +1,6 @@
-import { RequestsSkeleton } from '../../../../components/tp/requests/RequestsSkeleton';
+import { Waiting } from '../../../../components/tp/desk/Waiting';
+import '../../../../components/tp/desk/desk.css';
 
 export default function Loading() {
-  return <RequestsSkeleton />;
+  return <Waiting of="food" />;
 }

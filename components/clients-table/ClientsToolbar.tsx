@@ -39,6 +39,7 @@ const PDI = '⁩';
 const isolate = (text: string, locale: Locale) =>
   locale === 'ar' ? `${FSI}${text}${PDI}` : text;
 
+const NONE: readonly FilterCategory[] = [];
 export function ClientsToolbar({
   copy,
   locale,
@@ -61,6 +62,8 @@ export function ClientsToolbar({
   soonDays,
   phone,
   words,
+  scope,
+  without = NONE,
 }: {
   copy: ClientsTableCopy;
   locale: Locale;
@@ -92,6 +95,10 @@ export function ClientsToolbar({
     category: Partial<Record<FilterCategory, string>>;
     urgency: Record<(typeof URGENCY_FILTERS)[number], string>;
   };
+  /** Whose clients these are, for a reader who has some of their own. A choice of its own, where owners bring clients in. */
+  scope?: ReactNode;
+  /** Filters this list does not offer. */
+  without?: readonly FilterCategory[];
 }) {
   const count = activeFilterCount(filters);
   const categoryName = (category: FilterCategory) =>
@@ -126,7 +133,7 @@ export function ClientsToolbar({
     const empty = (label: string): NestedMenuItem[] => [
       { id: 'empty', label, disabled: true },
     ];
-    const root: NestedMenuItem[] = [
+    const every: NestedMenuItem[] = [
       ...(workspaces && workspaces.length > 0
         ? [
             {
@@ -198,6 +205,9 @@ export function ClientsToolbar({
         ),
       },
     ];
+    const root = every.filter(
+      (item) => !without.includes(item.id as FilterCategory),
+    );
     if (count > 0)
       root.push({
         id: 'clear',
@@ -216,6 +226,7 @@ export function ClientsToolbar({
     trainerUnassignedCount,
     trainers,
     urgencyName,
+    without,
     words,
     workspaces,
   ]);
@@ -318,6 +329,7 @@ export function ClientsToolbar({
             {actionsExtra}
           </span>
         </div>
+        {scope}
       </div>
       {count > 0 ? (
         <div

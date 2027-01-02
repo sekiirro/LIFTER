@@ -20,7 +20,7 @@ export const SCENES = [
 export type Scene = (typeof SCENES)[number];
 export const isScene = (x: string): x is Scene =>
   (SCENES as readonly string[]).includes(x);
-/** `po` is the Platform Owner; the others are one gym owner in a gym with that colour. */
+/** `po` is the Platform Owner; `coach…` a coach of two gyms; the others are one gym owner in a gym with that colour. */
 export const READERS = [
   'po',
   'orange',
@@ -31,8 +31,13 @@ export const READERS = [
   'red',
   'pale',
   'black',
+  'coach',
+  'coach-green',
+  'coach-pale',
+  'coach-plain',
 ] as const;
 export type Reader = (typeof READERS)[number];
+export const isCoach = (reader: Reader) => reader.startsWith('coach');
 export const isReader = (x: string): x is Reader =>
   (READERS as readonly string[]).includes(x);
 export const COLOUR: Record<Exclude<Reader, 'po'>, string | undefined> = {
@@ -45,6 +50,10 @@ export const COLOUR: Record<Exclude<Reader, 'po'>, string | undefined> = {
   red: '#D70015',
   pale: '#FFE08A',
   black: '#14110F',
+  coach: '#E4572E',
+  'coach-green': '#1F7A4D',
+  'coach-pale': '#FFE08A',
+  'coach-plain': undefined,
 };
 export const DONE = 'lifter_sample_done';
 export const settledIn = (cookie: string | undefined): ReadonlySet<string> =>

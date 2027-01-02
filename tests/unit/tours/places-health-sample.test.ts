@@ -179,8 +179,8 @@ describe('sample pages', () => {
       expect(pageAt(p.portal, p.preview!)?.path).toBe(p.path);
       expect(pageAt(p.portal, `${p.path}?x=1`)?.path).toBe(p.path);
     }
-    expect(pageAt('trainer', '/showcase/trainer/priorities')?.path).toBe(
-      '/priority',
+    expect(pageAt('trainer', '/showcase/trainer/checkins')?.path).toBe(
+      '/trainer-check-ins',
     );
     expect(pageAt('client', '/billing')).toBeNull();
   });

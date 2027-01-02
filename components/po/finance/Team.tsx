@@ -772,9 +772,12 @@ function CloseMonth({ s, ws }: { s: TeamState; ws: string }) {
   const f = useFin(),
     { locale, mName, wsOf, n, act, say, x } = f,
     c = s.closing,
-    rows = c.rows.filter((r) => r.part!.open.includes(ws)),
+    /* The oldest month this workspace still holds; the next one shows once it is closed. */
+    group = c.groups.find((g) => g.ws.includes(ws)),
+    month = group?.month ?? shiftMonth(f.month, -1),
+    rows = (group?.rows ?? []).filter((r) => r.part!.open.includes(ws)),
     w = wsOf(ws),
-    m = mName(c.month),
+    m = mName(month),
     a = useAmount(),
     [after, setAfter] = useState<{ unsettled: number; waiting: number } | null>(
       null,
@@ -802,7 +805,7 @@ function CloseMonth({ s, ws }: { s: TeamState; ws: string }) {
         {after.waiting ? (
           <a
             className="sx-door"
-            href={`${f.base}${waitingFollowupsHref(ws, c.month)}`}
+            href={`${f.base}${waitingFollowupsHref(ws, month)}`}
           >
             {x.waitingSee}
             <ArrowRight size={16} aria-hidden />
@@ -821,6 +824,9 @@ function CloseMonth({ s, ws }: { s: TeamState; ws: string }) {
         back={s.back}
       />
     );
+  /* The gym's own day, and the coaches' where it is another. */
+  const gymDay = `${shiftMonth(month, 2)}-01`,
+    coachDay = rows.find((r) => r.pay.closesOn)?.pay.closesOn ?? gymDay;
   /* Pounds first; the rest in their own currency, never added up. */
   const by = new Map<Cur, number>();
   for (const r of rows)
@@ -849,9 +855,12 @@ function CloseMonth({ s, ws }: { s: TeamState; ws: string }) {
       })}
     >
       <p className="sx-coming">
-        {put(x.closesSelf, {
-          d: dayText(`${shiftMonth(c.month, 2)}-01`, locale),
-        })}
+        {coachDay === gymDay || group!.who !== 'coach'
+          ? put(x.closesSelf, { d: dayText(gymDay, locale) })
+          : null}
+        {coachDay === gymDay || group!.who === 'sales'
+          ? null
+          : ` ${put(x.closesCoach, { d: dayText(coachDay, locale) })}`}
       </p>
       <Checks
         list={[
@@ -871,7 +880,7 @@ function CloseMonth({ s, ws }: { s: TeamState; ws: string }) {
       <Held
         text={put(x.holdClose, { m })}
         onDone={async () => {
-          const got = await act.close(c.month, ws);
+          const got = await act.close(month, ws);
           if (!got) return false;
           say(put(x.closed, { m, n: n(ready, 'person') }));
           if (got.unsettled || got.waiting) setAfter(got);
@@ -893,33 +902,60 @@ function Worth({ s }: { s: TeamState }) {
       book.staff.some((q) => q.cur === c && q.ws.length),
     ),
     from0 = pointsMonthOf(THIS_MONTH);
+  /* One person's own month; for everyone, the oldest one anybody can still be given a value for. */
+  const startOf = (who: string) =>
+    who === 'all'
+      ? from0
+      : pointsMonthOf(
+          THIS_MONTH,
+          book.staff.find((q) => q.id === who),
+        );
   const has = (who: string, c: Cur) =>
     priceIn(
       book.prices,
       who === 'all'
         ? (book.staff.find((q) => q.cur === c && q.ws.length)?.id ?? '')
         : who,
-      from0,
+      startOf(who),
     );
   const [d, set] = useState<PriceDraft>(() => {
       const who = f.param('who') ?? 'all',
         c = book.staff.find((q) => q.id === who)?.cur ?? curs[0] ?? 'EGP';
-      return { cur: c, minor: has(who, c)?.minor ?? 0, who, from: from0 };
+      return {
+        cur: c,
+        minor: has(who, c)?.minor ?? 0,
+        who,
+        from: startOf(who),
+      };
     }),
     [raw, setRaw] = useState(() => (d.minor ? String(d.minor / 100) : '')),
     [lost, setLost] = useState(false);
   const { setWorth } = s,
     was = has(d.who, d.cur)?.minor ?? 0,
-    touched = d.minor !== was || d.from !== from0;
+    touched = d.minor !== was || d.from !== startOf(d.who);
   useEffect(() => {
     setWorth(d);
   }, [d, setWorth]);
-  const sum = s.view.salaries.rows
-      .filter(
-        (r) =>
-          r.staff.cur === d.cur && (d.who === 'all' || r.staff.id === d.who),
-      )
-      .reduce((q, r) => q + (r.part?.minor ?? 0) + (r.part?.later ?? 0), 0),
+  const touched0 = s.view.salaries.rows.filter(
+      (r) => r.staff.cur === d.cur && (d.who === 'all' || r.staff.id === d.who),
+    ),
+    starts = new Map(
+      rowsFor(book, d, THIS_MONTH).map((p) => [p.person, p.from]),
+    ),
+    /* Coaches take a month's points in that month's salary, sales in the next: said apart, never summed together. A coach
+       held back is named with the month they really start with. */
+    parts = [
+      ...touched0
+        .reduce((by, r) => {
+          const same = r.pay.pointsMonth === THIS_MONTH,
+            key = `${same ? 'coach' : 'sales'}|${(same && starts.get(r.staff.id)) || d.from}`;
+          return by.set(key, [...(by.get(key) ?? []), r]);
+        }, new Map<string, typeof touched0>())
+        .entries(),
+    ].map(([key, rows]) => {
+      const [who, from] = key.split('|') as ['coach' | 'sales', string];
+      return { key, who, from, rows };
+    }),
     paid = rowsFor(book, d, THIS_MONTH).some((p) => p.from !== d.from),
     good = d.minor > 0;
   const change = (who: string, cur: Cur) => {
@@ -927,7 +963,6 @@ function Worth({ s }: { s: TeamState }) {
     set({ ...d, who, cur, minor: m });
     setRaw(m ? String(m / 100) : '');
   };
-  const now = d.from === from0;
   return (
     <Caption
       id="worth"
@@ -967,11 +1002,25 @@ function Worth({ s }: { s: TeamState }) {
       }
       say={
         <>
-          {put(now ? x.worthSay : x.worthLater, {
-            m: mName(d.from),
-            a: a(sum, d.cur),
-            s: mName(now ? THIS_MONTH : shiftMonth(d.from, 1)),
-          })}{' '}
+          {parts.map((p) => {
+            const salary = p.who === 'coach' ? p.from : shiftMonth(p.from, 1);
+            return (
+              <span key={p.key}>
+                {parts.length > 1 ? `${x.who[p.who]}: ` : null}
+                {put(salary === THIS_MONTH ? x.worthSay : x.worthLater, {
+                  m: mName(p.from),
+                  a: a(
+                    p.rows.reduce(
+                      (q, r) => q + (r.part?.minor ?? 0) + (r.part?.later ?? 0),
+                      0,
+                    ),
+                    d.cur,
+                  ),
+                  s: mName(salary),
+                })}{' '}
+              </span>
+            );
+          })}
           {paid ? x.worthPaid : null}
         </>
       }
@@ -1000,10 +1049,12 @@ function Worth({ s }: { s: TeamState }) {
           label={x.worthFrom}
           value={d.from}
           onChange={(from) => set({ ...d, from })}
-          options={[from0, THIS_MONTH, shiftMonth(THIS_MONTH, 1)].map((m) => ({
-            id: m,
-            text: put(x.worthFromM, { m: mName(m) }),
-          }))}
+          options={[0, 1, 2]
+            .map((k) => shiftMonth(startOf(d.who), k))
+            .map((m) => ({
+              id: m,
+              text: put(x.worthFromM, { m: mName(m) }),
+            }))}
         />
       </div>
       <div className="sx-row">
@@ -1275,13 +1326,25 @@ export function TeamOver({ s }: { s: TeamState }) {
                 ) : null}
                 {t.id === 'wait' ? (
                   <>
-                    {c.ws.map((w) =>
-                      way(
-                        w,
-                        put(x.sClose, { w: wsOf(w).name, m: mName(c.month) }),
-                        () => f.setParam('close', w),
+                    {c.groups.flatMap((g) =>
+                      g.ws.map((w) =>
+                        way(
+                          `${w}${g.month}`,
+                          `${put(x.sClose, { w: wsOf(w).name, m: mName(g.month) })}${c.groups.length > 1 ? ` · ${x.who[g.who]}` : ''}`,
+                          () => f.setParam('close', w),
+                        ),
                       ),
                     )}
+                    {t.rows
+                      .filter((r) => r.pay.running)
+                      .slice(0, 1)
+                      .map((r) =>
+                        way(
+                          'runs',
+                          put(x.runsStill, { m: mName(r.pay.pointsMonth!) }),
+                          () => f.setParam('person', r.staff.id),
+                        ),
+                      )}
                     {t.rows
                       .filter((r) => r.pay.clash)
                       .map((r) =>
@@ -1470,6 +1533,16 @@ function Own({ s, own }: { s: TeamState; own: OwnPlan }) {
                     <kbd>P</kbd>
                   </button>
                 ) : null}
+              </span>
+            ) : pay.running ? (
+              <span className="sx-stuck">
+                <em>
+                  <i aria-hidden />
+                  {put(x.runsStill, { m: mName(pay.pointsMonth!) })}
+                  {f.lastDay && staff.role === 'coach' && !part?.results
+                    ? ` ${put(x.lacksLast, { p: f.first(staff.name) })}`
+                    : null}
+                </em>
               </span>
             ) : pay.clash ? (
               <span className="sx-stuck">
@@ -1715,7 +1788,7 @@ function GroupLine({
       <span>
         {old
           ? put(x.kinds.old, { m: mName(g.id.slice(4)) })
-          : `${g.id === 'results' || g.id === 'hand' || g.id === 'given' ? '' : `${g.n} `}${kindOf(locale, g.id, g.n)}`}
+          : `${g.id === 'results' || g.id === 'hand' || g.id === 'given' || g.id === 'coverRestore' ? '' : `${g.n} `}${kindOf(locale, g.id, g.n)}`}
       </span>
       <small dir="ltr">
         {g.c > 0 ? '+' : '−'}

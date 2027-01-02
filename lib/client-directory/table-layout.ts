@@ -249,10 +249,12 @@ const FIT_WIDTH: Record<ClientsColumnId, number> = {
 export function fitColumns(
   columns: readonly ResolvedColumn[],
   first: ClientTablePreferencesShape,
+  /** Columns that can be narrower here than usual. */
+  narrow: Partial<Record<ClientsColumnId, number>> = {},
 ): ResolvedColumn[] {
   const own = new Map(first.columns.map((c) => [c.id, c.width]));
   return columns.map((column) => {
-    const least = FIT_WIDTH[column.id];
+    const least = narrow[column.id] ?? FIT_WIDTH[column.id];
     return own.get(PREF_ID[column.id]) === column.width && least < column.width
       ? {
           ...column,

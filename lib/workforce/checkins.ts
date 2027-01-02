@@ -37,8 +37,21 @@ export async function markRejected<T extends TrainerCheckinRow>(
   });
 }
 
+export type CoverageOutcome = {
+  eligible: boolean;
+  status: 'earned' | 'held' | 'confirmed' | 'revoked' | 'none';
+  reason?: string;
+  points: number;
+};
+
 export type ConfirmFollowupResult =
-  | { status: 'ok'; transitionId: string }
+  | {
+      status: 'ok';
+      transitionId: string;
+      replayed?: boolean;
+      coverage?: CoverageOutcome;
+    }
+  | { status: 'already_answered'; answeredAt: string | null }
   | { status: 'stale' }
   | { status: 'already_recorded'; transitionId: string }
   | { status: 'denied' }
@@ -66,7 +79,21 @@ export async function confirmTrainerCheckinFollowup(params: {
     return { status: 'error', message: error.message };
   }
 
-  const res = data as { status?: string; transition_id?: string } | null;
+  const res = data as {
+    status?: string;
+    transition_id?: string;
+    replayed?: boolean;
+    answered_at?: string | null;
+    coverage?: CoverageOutcome;
+  } | null;
+
+  if (res?.status === 'already_answered') {
+    return {
+      status: 'already_answered',
+      answeredAt: res.answered_at ?? null,
+    };
+  }
+
   if (!res || res.status !== 'ok') {
     return { status: 'error', message: 'Unknown error' };
   }
@@ -74,6 +101,8 @@ export async function confirmTrainerCheckinFollowup(params: {
   return {
     status: 'ok',
     transitionId: res.transition_id ?? '',
+    replayed: res.replayed === true,
+    ...(res.coverage ? { coverage: res.coverage } : {}),
   };
 }
 

@@ -26,6 +26,9 @@ export type Asked = {
   sort: { field: DirectorySort; direction: 'asc' | 'desc' };
   page?: { limit: number; cursor: string | null };
   workspaceId?: string | null;
+  /** The coach's list: how well somebody fits the words, and whether that orders them. */
+  fit?: (p: Person, word: string) => number | null;
+  ranked?: boolean;
 };
 /** Whose check-in was reviewed in this visit. They stop waiting, and may leave a filter while their file is open. */
 export type Settled = ReadonlySet<string>;
@@ -73,7 +76,9 @@ export function answer(gyms: readonly GymKey[], q: Asked, done: Settled) {
     .map((p) => settled(p, done))
     .filter(
       (p) =>
-        words.every((w) => p.words.includes(w)) &&
+        (q.fit
+          ? q.searchTokens.every((w) => q.fit!(p, w) !== null)
+          : words.every((w) => p.words.includes(w))) &&
         (!f.status?.length ||
           f.status.some(
             (s) =>
@@ -93,14 +98,25 @@ export function answer(gyms: readonly GymKey[], q: Asked, done: Settled) {
         has(f.urgency, p.row.urgency),
     );
   const field = q.sort.field;
+  const { fit, searchTokens } = q,
+    rank = new Map(
+      fit && q.ranked !== false && searchTokens.length
+        ? list.map((p) => [
+            p.id,
+            Math.max(...searchTokens.map((w) => fit(p, w)!)),
+          ])
+        : [],
+    );
   return list.sort((a, b) =>
-    a.sort[field] === b.sort[field]
-      ? a.id < b.id
-        ? -1
-        : 1
-      : a.sort[field] < b.sort[field]
-        ? -down
-        : down,
+    rank.get(a.id) !== rank.get(b.id)
+      ? rank.get(a.id)! - rank.get(b.id)!
+      : a.sort[field] === b.sort[field]
+        ? a.id < b.id
+          ? -1
+          : 1
+        : a.sort[field] < b.sort[field]
+          ? -down
+          : down,
   );
 }
 export function pageOf(list: Person[], q: Asked) {
@@ -109,16 +125,20 @@ export function pageOf(list: Person[], q: Asked) {
       ? (JSON.parse(atob(q.page.cursor)) as { id: string; key: string })
       : null,
     down = q.sort.direction === 'desc';
-  const from = after
-    ? list.findIndex((p) => {
-        const k = p.sort[q.sort.field];
-        return k === after.key
-          ? p.id > after.id
-          : down
-            ? k < after.key
-            : k > after.key;
-      })
-    : 0;
+  const stood = after ? list.findIndex((p) => p.id === after.id) : -1;
+  const from =
+    stood >= 0
+      ? stood + 1
+      : after
+        ? list.findIndex((p) => {
+            const k = p.sort[q.sort.field];
+            return k === after.key
+              ? p.id > after.id
+              : down
+                ? k < after.key
+                : k > after.key;
+          })
+        : 0;
   const rows = from < 0 ? [] : list.slice(from, from + limit),
     last = rows[rows.length - 1];
   return {

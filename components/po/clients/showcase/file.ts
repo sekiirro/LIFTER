@@ -4,6 +4,7 @@
  */
 import { displayName } from '../../../../lib/client-directory/table-model';
 import type { Said } from '../answers';
+import { coachFileFrom } from '../../../../lib/client-file/coach';
 import { clientFrom, type Raw } from '../live';
 import {
   add,
@@ -33,11 +34,15 @@ const mix = (a: number, b: number) => {
 const uid = (kind: string, n: number) =>
   `${kind}0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 /** Who is looking. The database knows more people than a gym owner is told about. */
-export type Eye = 'po' | 'owner';
+export type Eye = 'po' | 'owner' | 'coach';
 export const ME = {
   po: 'f0000000-0000-4000-8000-000000000001',
   owner: 'f0000000-0000-4000-8000-000000000002',
+  coach: COACHES[0]!.id,
 } as const;
+/** Numbers nobody has: Egypt gives out no mobile number that begins like these. */
+export const phoneOf = (n: number) =>
+  n % 9 === 8 ? null : `+2010000${String(n % 100_000).padStart(5, '0')}`;
 export type More = Parameters<typeof clientFrom>[2];
 /** What the server keeps about one client. */
 export type Kept = { raw: Raw; more: More; eye: Eye };
@@ -538,6 +543,74 @@ const pastOf = (k: Kept): Raw => {
   };
 };
 export const seen = (k: Kept): Client =>
+  k.eye === 'coach' ? seenByCoach(k) : seenByOwner(k);
+/** As T02-B's door sends it: no money, nobody but authors, and a deadline only where somebody has to review. */
+function seenByCoach(k: Kept): Client {
+  const { raw } = k,
+    me = ME.coach,
+    mine = raw.coach === me,
+    client = raw.client as Raw,
+    n = Number(String(client.id).slice(-6)),
+    past = pastOf(k),
+    only = (o: Raw, not: string[]) =>
+      Object.fromEntries(Object.entries(o).filter(([x]) => !not.includes(x))),
+    wrote = new Set([
+      me,
+      ...k.more.notes.map((x) => x.by),
+      ...(raw.readings as Raw[]).flatMap((r) => [
+        r.by,
+        ...(r.was as Raw[]).map((w) => w.by),
+      ]),
+    ]);
+  return coachFileFrom(
+    {
+      ...raw,
+      kinds: kindsOf(raw),
+      client: { ...client, phone: phoneOf(n), drawing: null },
+      coach: { mine, assigned: raw.coach !== null },
+      terms: terms(k).map((t) => only(t, ['price', 'cur', 'payments'])),
+      past: only(past, ['money', 'pays']),
+      refund: raw.refund ? { on: (raw.refund as Raw).on } : null,
+      people: Object.fromEntries(
+        Object.entries(raw.people as Raw)
+          .filter(([id]) => wrote.has(id))
+          .map(([id, p]) => [id, only(p as Raw, ['role'])]),
+      ),
+      weeks: (raw.weeks as Raw[]).map((w) => ({
+        ...only(w, ['by', 'mark', 'why', 'open']),
+        by_me: w.by === me,
+        ...(mine || w.by === me ? { mark: w.mark, why: w.why } : {}),
+        /* One in seven has an open objection: then it is nobody's work. */
+        ...(w.sent && !w.seen && n % 7 !== 3
+          ? {
+              due: new Date(
+                Date.parse(w.sent as string) + 24 * HOUR,
+              ).toISOString(),
+            }
+          : {}),
+      })),
+    },
+    me,
+    {
+      ...k.more,
+      eventsFailed: false,
+      sub: k.more.sub && {
+        ...k.more.sub,
+        next: k.more.sub.next && {
+          id: k.more.sub.next.id,
+          offer: k.more.sub.next.offer,
+          name: k.more.sub.next.name,
+          minor: k.more.sub.next.minor,
+          cur: k.more.sub.next.cur,
+          state: k.more.sub.next.state,
+          on: k.more.sub.next.on,
+          days: k.more.sub.next.days,
+        },
+      },
+    },
+  )!;
+}
+const seenByOwner = (k: Kept): Client =>
   clientFrom(
     { ...k.raw, past: pastOf(k), kinds: kindsOf(k.raw) },
     ME[k.eye],
@@ -864,7 +937,7 @@ export const db = {
   editNote(k: Kept, id: string, text: string): Status {
     const x = k.more.notes.find((y) => y.id === id);
     if (!x) return 'changed';
-    if (k.eye === 'owner' && x.by !== ME.owner) return 'denied';
+    if (k.eye !== 'po' && x.by !== ME[k.eye]) return 'denied';
     k.more = {
       ...k.more,
       notes: k.more.notes.map((y) =>
@@ -885,7 +958,7 @@ export const db = {
     return 'ok';
   },
   dropNote(k: Kept, id: string): Status {
-    if (k.eye === 'owner') return 'denied';
+    if (k.eye !== 'po') return 'denied';
     k.more = { ...k.more, notes: k.more.notes.filter((y) => y.id !== id) };
     return 'ok';
   },

@@ -60,6 +60,7 @@ export default async function WorkoutTemplatesRoute({
         userId={actor.userId}
         locale={locale}
         template={params.template}
+        namesNobody
       />
     );
   }

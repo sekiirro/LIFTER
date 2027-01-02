@@ -8,6 +8,8 @@ import { sql } from './harness';
  */
 export const GYM = '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14';
 export const OTHER_GYM = '7c19edce-0357-4f7b-939d-3cd591cb4c5a';
+/** A gym none of the coaches above works in, with one client of its own. */
+export const FAR_GYM = '99990000-0000-4000-8000-000000010000';
 export const OWNER = '87ead29a-4e7a-40f1-8d5e-940d4d593c8d';
 export const PLATFORM_OWNER = '926bf3d6-d98e-4531-ac27-325aa4c04534';
 export const COACH = '575f6dac-3a6c-432b-9b98-4090711a6f41';
@@ -100,6 +102,21 @@ export async function ownerGym() {
         insert into public.form_answer_revisions (workspace_id, assignment_id, revision, answer_values) select ${GYM}, id, 1, '{"bodyWeight":68}' from a`;
       await tx`insert into app_private.staff_inbox_notices (workspace_id, recipient_user_id, notice_kind, source_key, source_revision, source_stage)
         select ${GYM}, ${OWNER}, 'food_replacement_open', gen_random_uuid(), 'source', 'source' from generate_series(1, 3)`;
+      await tx`insert into public.workspaces (id, name, slug, created_by) values (${FAR_GYM}, 'Far Studio', 'owner-gym-far', ${PLATFORM_OWNER})`;
+      await tx`with p as (insert into public.packages (code, created_by, workspace_id, market, type)
+            values ('fixture-far-gym', ${PLATFORM_OWNER}, ${FAR_GYM}, 'Egypt', 'Year-round') returning id),
+          o as (insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
+            select ${FAR_GYM}, p.id, 30, 1, true, 1 from p returning id),
+          v as (insert into public.package_versions (workspace_id, offer_id, version, name_ar, name_en, price_minor, currency, commission_rate_bp,
+              duration_days, duration_months, published_by, market, type)
+            select ${FAR_GYM}, o.id, 1, 'باقة', 'Far Package', 84000, 'EGP', 500, 30, 1, ${PLATFORM_OWNER}, 'Egypt', 'Year-round' from o returning id),
+          a as (insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+            values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner-gym-far-client@example.test', '{}', '{}', now(), now()) returning id),
+          l as (insert into public.registration_links (workspace_id, id, package_version_id, token_hash, created_by, created_at, expires_at, consumed_at, price_minor, currency, duration_days, duration_months, commission_rate_bp)
+            select ${FAR_GYM}, gen_random_uuid(), v.id, encode(extensions.digest('owner-gym-far', 'sha256'), 'hex'), ${PLATFORM_OWNER}, now() - interval '1 hour', now() + interval '23 hours', now(), 84000, 'EGP', 30, 1, 500 from v returning id, package_version_id)
+        insert into public.clients (workspace_id, auth_user_id, registration_link_id, package_version_id, email_normalized, phone_e164, name, approval_state, created_at, date_of_birth, username_normalized, client_code)
+        select ${FAR_GYM}, a.id, l.id, l.package_version_id, 'owner-gym-far-client@example.test', '+201199999999', 'Far Client', 'pending-approval', now(), '1994-05-06', 'ownergymfar', 'FARCLNT2' from a, l`;
+      await tx`insert into app_private.client_avatars (workspace_id, client_id, preset) select workspace_id, id, app_private.any_client_avatar() from public.clients where workspace_id = ${FAR_GYM}`;
       /* The sign-in names of these accounts are claimed as for everybody: by the trigger, awake again. */
       await tx`set local session_replication_role = origin`;
       await tx`update auth.users set email = email where email like 'owner-gym-%@example.test'`;

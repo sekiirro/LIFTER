@@ -113,11 +113,52 @@ export function useDeck(
   const place = `${pathname}?${params.toString()}`;
   const [command, setCommand] = useState(false);
   const [inbox, setInbox] = useState(false);
+  /* An address that asks for the bell (`plan.bell.opensOn`) opens it once per arrival. The word then leaves the address,
+     so neither a reload nor a step back opens it again; an arrival by reload or by a step back does not open it either.
+     The panel takes the focus as it opens. Plans without it ignore the address. */
+  const opensOn = plan.bell.opensOn;
+  const wantsBell = !!opensOn && params.get('view') === opensOn;
+  /* The address a step back or forward went to. A step the frame holds while it asks, or one that only moves the hash,
+     changes no place; it is compared, not kept as a flag, so it never stops a later arrival by a link. */
+  const steppedTo = useRef<string | null>(null);
+  const arrivedBefore = useRef(false);
+  useEffect(() => {
+    const step = () => {
+      steppedTo.current = window.location.pathname + window.location.search;
+    };
+    window.addEventListener('popstate', step);
+    return () => window.removeEventListener('popstate', step);
+  }, []);
+  useEffect(() => {
+    const first = !arrivedBefore.current;
+    arrivedBefore.current = true;
+    const byStep =
+      steppedTo.current === window.location.pathname + window.location.search;
+    steppedTo.current = null;
+    if (!wantsBell) return;
+    const loaded = first
+      ? (
+          performance.getEntriesByType?.('navigation')[0] as
+            PerformanceNavigationTiming | undefined
+        )?.type
+      : undefined;
+    if (!byStep && loaded !== 'reload' && loaded !== 'back_forward')
+      setInbox(true);
+    const rest = new URLSearchParams(window.location.search);
+    rest.delete('view');
+    const q = rest.toString();
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`,
+    );
+  }, [place, wantsBell]);
   const useNews = port.useNews ?? useDecisions;
   const news = useNews({
     boot,
     port,
     place,
+    at: named.key,
     plan,
     ws: committed.ws,
     open: command || inbox,

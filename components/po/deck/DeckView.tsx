@@ -70,6 +70,7 @@ import { NewsCount } from '../../releases/whats-new/Entry';
 import { BrandScope } from '../../ui/BrandScope';
 import { platformPlace, type DeckKey, type Place } from './core';
 import { figure } from './copy';
+import { waitingFigure, waitingSpoken } from './WaitingFigure';
 import {
   AccountPanel,
   CommandPanel,
@@ -102,6 +103,9 @@ const ICON: Record<DeckKey, LucideIcon> = {
   settings: Settings2,
   workforce: UserRound,
   followups: UserRound,
+  /* A coach's plan brings its own icons for these. */
+  requests: ClipboardList,
+  me: Gauge,
   home: Gauge,
   overview: Gauge,
   priorities: ListTodo,
@@ -611,7 +615,8 @@ function OtherOwn({ shell, onGo }: { shell: Deck; onGo: () => void }) {
   const { c, ws, deck, several, total, waits } = shell;
   if (!several) return null;
   const other = total === 2 ? deck.find((w) => w.id !== ws?.id) : undefined;
-  const n = other && !other.status ? waits.get(other.id)?.n : 0;
+  const waiting = other && !other.status ? waits.get(other.id) : undefined;
+  const n = waiting?.n ?? 0;
   return (
     <button
       type="button"
@@ -637,9 +642,9 @@ function OtherOwn({ shell, onGo }: { shell: Deck; onGo: () => void }) {
       </span>
       {n ? (
         <span className="dk-badge" data-quiet>
-          <span aria-hidden>{figure(n)}</span>
+          <span aria-hidden>{waitingFigure(waiting!)}</span>
           <span className="sr-only">
-            {c.waitingYou.replace('{n}', figure(n))}
+            {c.waitingYou.replace('{n}', waitingSpoken(waiting!, c))}
           </span>
         </span>
       ) : null}

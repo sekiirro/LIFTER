@@ -59,6 +59,7 @@ import {
   type Result,
 } from './core';
 import { figure } from './copy';
+import { waitingIn } from './WaitingFigure';
 import { skin } from './skin';
 import { changeTheme } from './ThemeToggle';
 import type { Deck } from './useDeck';
@@ -1107,7 +1108,8 @@ export function WorkspaceList({
           </li>
         )}
         {rows.map((w) => {
-          const n = waits.get(w.id)?.n;
+          const waiting = waits.get(w.id);
+          const n = waiting?.n;
           return (
             <li key={w.id}>
               <button
@@ -1121,7 +1123,9 @@ export function WorkspaceList({
                 <bdi className="dk-wsrow-name">{w.label}</bdi>
                 {n ? (
                   <span className="dk-wsrow-n">
-                    {fill(c.waiting, { n: figure(n) })}
+                    {waiting!.more
+                      ? waitingIn(c.waiting, waiting!, c)
+                      : fill(c.waiting, { n: figure(n) })}
                   </span>
                 ) : null}
                 {ws?.id === w.id ? <Check size={18} aria-hidden /> : null}

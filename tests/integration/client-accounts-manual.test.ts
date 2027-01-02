@@ -15,7 +15,7 @@ afterAll(() => db.end());
 const fields = (email: string) => ({
   name: 'Manual Client Three',
   date_of_birth: '1990-04-12',
-  username: `manual_${email.slice(0, email.indexOf('@')).replaceAll('-', '_').slice(0, 12)}`,
+  username: `manual_${randomUUID().replaceAll('-', '').slice(0, 12)}`,
   telegram_username: '',
   email,
   phone: `+2010${String(randomInt(0, 100_000_000)).padStart(8, '0')}`,

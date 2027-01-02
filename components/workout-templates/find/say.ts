@@ -1,6 +1,6 @@
 /* Words of workout program discovery. Egyptian Arabic written first. On integration they move to lib/i18n/messages. */
 import { count, days as daysText } from '../../workout-lab/words';
-import type { Locale } from './program';
+import { YOU, type Locale } from './program';
 import {
   PARTS,
   gearName,
@@ -100,7 +100,7 @@ const T = {
     next: 'اليوم اللي بعده',
     shut: 'اقفل اليوم',
     note: 'ملاحظة القالب',
-    by: (s: string) => `حفظه ${s}`,
+    by: (s: string) => (s === YOU ? 'إنت اللي حفظته' : `حفظه ${s}`),
     gone: (n: number) =>
       count(
         n,
@@ -270,7 +270,7 @@ const T = {
     next: 'Next day',
     shut: 'Close day',
     note: 'Template note',
-    by: (s: string) => `Saved by ${s}`,
+    by: (s: string) => (s === YOU ? 'Saved by you' : `Saved by ${s}`),
     gone: (n: number) =>
       n === 1
         ? '1 exercise left the library'

@@ -1,0 +1,3271 @@
+/* Today of a coach, Hybrid D (T02-D-today). Type: LIFTER v5 roles looked up with design:value (RC2 candidates pageTitle
+   32/44, buttonPrimary 17/26, buttonSmall 16/25, kpiLabel 15/23; shipped Arabic scale title-2 24/36, headline 18/28,
+   subheadline 16/24, footnote 14/22). Figures larger than the display role have no token and are set here. Spacing and
+   radii: shipped tokens. Colour: red only for late, amber only for the last three hours, the gym's own family only for
+   now, for the chosen client and for the action. Time is drawn left to right in both languages. */
+.tdy,
+.tdy-sheet {
+  --t-title: 700 30px/36px var(--font-sans);
+  --t-h2: 650 19px/26px var(--font-sans);
+  --t-name: 700 26px/32px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-strong: 600 15px/20px var(--font-sans);
+  --t-small: 400 13px/18px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-num: 600 15px/20px var(--font-latin);
+  --ink-2: color-mix(in srgb, var(--label) 78%, var(--bg-grouped));
+  --ink-3: color-mix(in srgb, var(--label) 66%, var(--bg-grouped));
+  --late: var(--sys-red-text);
+  --soon: var(--sys-yellow-text);
+  /* The same two on their own washes, where the plain text colours are too faint to read small. */
+  --late-on: color-mix(in srgb, var(--sys-red-text) 58%, var(--label));
+  --soon-on: color-mix(in srgb, var(--sys-yellow-text) 66%, var(--label));
+  --card: var(--bg-grouped-secondary);
+  --hair: color-mix(in srgb, var(--label) 10%, transparent);
+  --well: color-mix(in srgb, var(--label) 6%, transparent);
+  --well-2: color-mix(in srgb, var(--label) 11%, transparent);
+  --ease: var(--gym-ease, cubic-bezier(0.32, 0.72, 0, 1));
+  --quick: 150ms;
+  --calm: 250ms;
+  --move: 420ms;
+  --under: var(--bg-grouped);
+  --mirror: 1;
+  /* Material. Mixed in oklab, so a colour goes to its shade without passing through grey. */
+  --panel: color-mix(
+    in oklab,
+    var(--gym-wash-strong, var(--well-2)) 58%,
+    var(--card)
+  );
+  --on-panel: var(--label);
+  --raise: light-dark(#fff, color-mix(in oklab, var(--label) 13%, var(--card)));
+  --sheen: linear-gradient(
+    180deg,
+    light-dark(transparent, rgb(255 255 255 / 0.035)),
+    transparent 120px
+  );
+  --rim:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)),
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.05)),
+    0 14px 34px -22px light-dark(rgb(0 0 0 / 0.22), #000);
+}
+[dir='rtl'] .tdy,
+.tdy-sheet[dir='rtl'] {
+  --mirror: -1;
+}
+:is(.tdy, .tdy-sheet):lang(ar) {
+  --t-title: 700 32px/44px var(--font-sans);
+  --t-h2: 650 20px/30px var(--font-sans);
+  --t-name: 700 28px/40px var(--font-sans);
+  --t-body: 400 16px/26px var(--font-sans);
+  --t-strong: 600 16px/24px var(--font-sans);
+  --t-small: 400 14px/22px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+}
+.tdy {
+  container: tdy / inline-size;
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 0 var(--space-8) var(--space-10);
+  color: var(--label);
+  font: var(--t-body);
+}
+:is(.tdy, .tdy-sheet) :is(h1, h2, h3, p, ul, dl, dd, q) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(.tdy, .tdy-sheet) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.tdy, .tdy-sheet) button:disabled {
+  cursor: default;
+}
+/* The one shared ring draws focus; here only its colour, and its place where a scroller would cut it. */
+:is(.tdy, .tdy-sheet) {
+  --ring: var(--gym-text, var(--tint-text));
+}
+.tdy-mid,
+.tdy-strip,
+.tdy-list {
+  --ring-at: -2px;
+}
+.tdy-sheet :focus-visible {
+  outline-offset: var(--ring-at, var(--focus-offset));
+}
+.tdy-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tdy-kind {
+  inline-size: 1.12em;
+  block-size: 1.12em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tdy-face {
+  display: block;
+  inline-size: var(--face, 40px);
+  flex: none;
+}
+
+/* ── buttons ─────────────────────────────────────────────── */
+:is(.tdy, .tdy-sheet) .tdy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 40px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-capsule);
+  font: var(--t-strong);
+  color: var(--label);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    scale var(--quick) var(--ease),
+    background-color var(--quick);
+}
+:is(.tdy, .tdy-sheet) :is(.tdy-btn, .tdy-icon) svg {
+  inline-size: 17px;
+  block-size: 17px;
+  flex: none;
+}
+:is(.tdy, .tdy-sheet) :is(.tdy-btn, .tdy-icon, .tdy-pin, .tdy-ask):active {
+  scale: 0.97;
+}
+:is(.tdy, .tdy-sheet) .tdy-go {
+  min-block-size: 48px;
+  padding-inline: var(--space-6);
+  background: var(--gym-surface, var(--tint-fill));
+  color: var(--gym-ink, var(--on-tint));
+  font: var(--t-go);
+  box-shadow: var(--gym-lift);
+}
+:is(.tdy, .tdy-sheet) :is(.tdy-plain, .tdy-soft, .tdy-icon) {
+  background: var(--well-2);
+}
+:is(.tdy, .tdy-sheet) .tdy-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  flex: none;
+  border-radius: var(--radius-capsule);
+  color: var(--label);
+  transition:
+    background-color var(--quick),
+    scale var(--quick);
+}
+:is(.tdy, .tdy-sheet) .tdy-icon:disabled {
+  opacity: 0.35;
+}
+:is(.tdy, .tdy-sheet) .tdy-link {
+  flex: none;
+  white-space: nowrap;
+  min-block-size: 32px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  font: var(--t-strong);
+  color: color-mix(
+    in srgb,
+    var(--gym-text, var(--tint-text)) 86%,
+    var(--label)
+  );
+}
+/* What a client wrote keeps its own direction and script, but starts where the page starts. */
+.tdy-said {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.tdy-said[data-ar] {
+  font-family: var(--font-arabic);
+}
+.tdy-none {
+  align-self: center;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  :is(.tdy, .tdy-sheet)
+    :is(.tdy-plain, .tdy-soft, .tdy-icon):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--label) 17%, transparent);
+  }
+  :is(.tdy, .tdy-sheet) .tdy-link:hover {
+    background: var(--well);
+  }
+}
+.tdy-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-2);
+}
+.tdy-quiet {
+  color: var(--ink-3);
+}
+
+/* ── head and figures ────────────────────────────────────── */
+.tdy-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block-end: var(--space-3);
+}
+.tdy-short {
+  display: none;
+}
+.tdy-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  flex: none;
+  border-radius: var(--radius-xl);
+  background: var(--gym-surface, var(--tint-fill));
+  box-shadow: var(--gym-lift);
+}
+.tdy-mark svg {
+  inline-size: 28px;
+  fill: none;
+  stroke: var(--gym-ink, var(--on-tint));
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tdy-head h1 {
+  font: var(--t-title);
+}
+.tdy-head p {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-head p b {
+  color: var(--label);
+  font-weight: 650;
+}
+/* Each figure stands on its own charge. One cell is one task; the four share one cell width, so the row is the day. */
+.tdy-sum {
+  display: flex;
+  gap: var(--space-4);
+  inline-size: min(100%, 805px);
+  margin-inline-start: auto;
+}
+.tdy-fig[data-k='late'] {
+  --hot: var(--sys-red);
+  --cool: color-mix(in oklab, var(--sys-red) 66%, light-dark(#fff, #3a0410));
+  --ink: var(--late);
+}
+.tdy-fig[data-k='today'] {
+  --hot: var(--label);
+  --cool: color-mix(in oklab, var(--label) 58%, var(--bg-grouped));
+  --ink: var(--label);
+}
+.tdy-fig[data-k='later'] {
+  --hot: color-mix(in oklab, var(--label) 46%, var(--bg-grouped));
+  --cool: color-mix(in oklab, var(--label) 24%, var(--bg-grouped));
+  --ink: var(--ink-2);
+}
+/* What is finished is charged with the gym's own colour. Only a red gym gives most of it up: red is what is late. */
+.tdy-fig[data-k='done'] {
+  --mine: oklch(
+    from var(--gym-data, var(--tint-fill)) l
+      calc(c * clamp(0.16, (max(h - 26, 26 - h) - 4) / 9, 1)) h
+  );
+  --hot: color-mix(in oklab, var(--mine) 64%, var(--label));
+  --cool: color-mix(in oklab, var(--mine) 46%, var(--bg-grouped));
+  --ink: var(--ink-2);
+}
+.tdy .tdy-fig {
+  position: relative;
+  display: grid;
+  flex: var(--n) 1 0;
+  align-content: end;
+  gap: var(--space-2);
+  min-inline-size: max-content;
+  text-align: start;
+  transition: flex-grow 600ms var(--ease);
+}
+.tdy-fig::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px -8px;
+}
+.tdy-read {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
+  transition: opacity var(--calm);
+}
+.tdy-n {
+  font: 700 46px/50px var(--font-latin);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tdy-read b {
+  font: 600 17px/26px var(--font-sans);
+}
+.tdy-read small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-charge {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  block-size: 14px;
+  transition: opacity var(--calm);
+}
+/* The light of the charge on what lies under it. */
+.tdy-charge::after {
+  content: '';
+  position: absolute;
+  inset: 60% 0 -14px;
+  background: radial-gradient(
+    50% 50%,
+    light-dark(color-mix(in srgb, var(--hot) 50%, transparent), var(--hot)),
+    transparent
+  );
+  opacity: 0.16;
+  z-index: -1;
+  transition: opacity var(--calm);
+}
+.tdy-charge i {
+  flex: 1;
+  min-inline-size: 0;
+  max-inline-size: 42px;
+  border-radius: 4px;
+  /* The charge gathers towards its head. */
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--tone) 90%, #fff),
+    var(--tone) 38%,
+    color-mix(in oklab, var(--tone) 84%, var(--cool))
+  );
+  --tone: color-mix(
+    in oklab,
+    var(--hot) calc(28% + var(--p, 1) * 72%),
+    var(--cool)
+  );
+  transform-origin: 50% 100%;
+  transition:
+    scale var(--calm) var(--ease),
+    background-color var(--calm);
+}
+@starting-style {
+  .tdy-charge i {
+    scale: 1 0;
+  }
+}
+.tdy-charge i[data-here] {
+  scale: 1 1.5;
+}
+.tdy-charge i[data-none] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 24%, transparent);
+}
+.tdy-fig[data-zero] :is(.tdy-n, .tdy-read b),
+.tdy-fig[data-lost] .tdy-n {
+  color: var(--ink-3);
+}
+.tdy-fig[data-lost] .tdy-n {
+  font-family: var(--font-sans);
+}
+.tdy-fig:is([data-zero], [data-lost]) .tdy-charge::after {
+  content: none;
+}
+/* Too many to count one by one: four gauges on one scale, the whole of it being the day's work. */
+.tdy-sum[data-gauge] .tdy-fig {
+  flex-grow: 1;
+}
+.tdy-sum[data-gauge] .tdy-charge {
+  border-radius: 4px;
+  background: var(--well-2);
+  overflow: clip;
+}
+.tdy-sum[data-gauge] .tdy-charge i {
+  flex: none;
+  max-inline-size: none;
+  /* Starts from a sliver, so 7 still looks less than 41 beside 1,216. */
+  inline-size: calc(3px + var(--share) * (100% - 3px));
+  scale: none;
+  transition: inline-size 600ms var(--ease);
+}
+/* Chosen, or asked about: its charge rises and the others rest. */
+.tdy-sum[data-lit='late'] .tdy-fig:not([data-k='late']) > .tdy-charge,
+.tdy-sum[data-lit='today'] .tdy-fig:not([data-k='today']) > .tdy-charge,
+.tdy-sum[data-lit='later'] .tdy-fig:not([data-k='later']) > .tdy-charge,
+.tdy-sum[data-lit='done'] .tdy-fig:not([data-k='done']) > .tdy-charge {
+  opacity: 0.32;
+}
+.tdy-sum[data-part] .tdy-fig[aria-pressed='false'] .tdy-read {
+  opacity: 0.62;
+}
+.tdy-fig[aria-pressed='true'] .tdy-charge::after {
+  opacity: 0.42;
+}
+.tdy-fig[aria-pressed='true'] .tdy-charge i:not([data-here]) {
+  scale: 1 1.22;
+}
+.tdy-sum[data-gauge] .tdy-fig[aria-pressed='true'] .tdy-charge i {
+  scale: none;
+}
+/* What a figure is made of, for whoever asks. */
+.tdy-more {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-start: 0;
+  z-index: 5;
+  display: grid;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--bg-grouped-tertiary, var(--card));
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 14px 34px -10px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 120ms,
+    translate var(--quick) var(--ease);
+}
+.tdy-fig[data-k='done'] .tdy-more {
+  inset-inline: auto 0;
+}
+.tdy-more[data-on] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 120ms;
+}
+.tdy-more b {
+  font: var(--t-strong);
+}
+.tdy-more span {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* ── the dial ────────────────────────────────────────────── */
+.tdy-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(382px, auto);
+  gap: var(--space-5);
+  align-items: stretch;
+}
+/* The chosen client is one surface: what to do, then who and by when, right beside the line they came from. The gym's
+   light stands behind their face. */
+.tdy-one {
+  --under: var(--card);
+  --at: 74%;
+  --lamp: light-dark(
+    color-mix(in oklab, var(--gym-wash-strong, var(--well-2)) 92%, #fff),
+    color-mix(in oklab, var(--gym-ramp-1, var(--well-2)) 86%, var(--base))
+  );
+  --lamp-2: light-dark(
+    color-mix(in oklab, var(--gym-wash-strong, var(--well-2)) 48%, #fff),
+    color-mix(in oklab, var(--gym-wash-strong, var(--well-2)) 62%, var(--base))
+  );
+  /* The surface itself is a shade of the gym, so its light never falls on grey. */
+  --base: light-dark(
+    #fff,
+    color-mix(in oklab, var(--gym-wash, var(--card)) 26%, #18181b)
+  );
+  display: grid;
+  grid-template-columns: 316px 412px;
+  border-radius: var(--radius-sheet);
+  /* One lamp behind the chosen client: a clear core in the gym's own colour, then its shade, then the plain surface. */
+  background:
+    radial-gradient(
+      58% 104% at var(--at) 42% in oklab,
+      var(--lamp),
+      var(--lamp-2) 44%,
+      transparent
+    ),
+    var(--sheen), var(--base);
+  box-shadow: var(--rim);
+}
+[dir='rtl'] .tdy-one {
+  --at: 26%;
+}
+.tdy-sun {
+  align-self: center;
+}
+.tdy-dial {
+  --z: 1;
+  zoom: var(--z);
+}
+.tdy-dial[data-shape='ring'] {
+  --z: 0.927;
+}
+.tdy-stage[data-few] {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+.tdy-stage[data-few] .tdy-lineup {
+  display: none;
+}
+.tdy-sun {
+  position: relative;
+  isolation: isolate;
+}
+/* Without the surface, on a phone and on an empty day, the light stands on the page itself. */
+.tdy-sun::before {
+  display: none;
+  content: '';
+  position: absolute;
+  inset: -60px -60px -30px;
+  background: var(--gym-halo);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+.tdy-dial {
+  position: relative;
+  direction: ltr;
+}
+.tdy-dial[data-shape='arch'],
+.tdy-hero,
+.tdy-strip {
+  display: none;
+}
+.tdy-dial > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.tdy-tick,
+.tdy-lit {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.tdy-tick {
+  stroke: color-mix(in srgb, var(--label) 20%, transparent);
+}
+.tdy-tick[data-past] {
+  stroke: color-mix(in srgb, var(--label) 46%, transparent);
+}
+/* Light runs from now towards the deadline, hour by hour; hours that were already lit stay as they are. */
+.tdy-lit {
+  stroke: var(--gym-data, var(--tint-fill));
+  stroke-width: 2.6;
+  animation: tdy-tick-in 160ms ease-out calc(var(--away) * 16ms) backwards;
+}
+.tdy-lit[data-lit='late'] {
+  stroke: var(--sys-red);
+}
+.tdy-lit[data-lit='done'] {
+  stroke: var(--label);
+}
+.tdy-foot {
+  stroke: var(--label);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.tdy-foot[data-late] {
+  stroke: var(--sys-red);
+}
+.tdy-load {
+  stroke: color-mix(in srgb, var(--label) 70%, transparent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.tdy-load[data-late] {
+  stroke: var(--sys-red);
+}
+.tdy-blade {
+  stroke: var(--gym-data, var(--tint-fill));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.tdy-dial text {
+  fill: var(--ink-3);
+  font: 500 calc(12px / var(--z)) / 1 var(--font-latin);
+  text-anchor: middle;
+}
+.tdy-now,
+.tdy-pin,
+.tdy-doneat,
+.tdy-end,
+.tdy-star {
+  position: absolute;
+  translate: -50% -50%;
+}
+.tdy-now {
+  z-index: 4;
+  pointer-events: none;
+  -webkit-text-stroke: 4px var(--under);
+  paint-order: stroke fill;
+  font: 700 calc(14px / var(--z)) / 1 var(--font-latin);
+  color: var(--gym-text, var(--tint-text));
+}
+.tdy :is(.tdy-pin, .tdy-doneat, .tdy-end, .tdy-hush) {
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+.tdy .tdy-doneat {
+  display: grid;
+  place-items: center;
+  inline-size: calc(17px / var(--z));
+  block-size: calc(17px / var(--z));
+  background: color-mix(in srgb, var(--label) 22%, var(--bg-grouped));
+  box-shadow: 0 0 0 1.5px var(--under);
+  border-radius: var(--radius-capsule);
+  font: 700 calc(12px / var(--z)) / 1 var(--font-latin);
+  color: var(--label);
+}
+.tdy-doneat::after,
+.tdy-end::after {
+  content: '';
+  position: absolute;
+  inset: calc(-4px / var(--z));
+}
+.tdy-doneat svg {
+  inline-size: 11px;
+  block-size: 11px;
+}
+.tdy .tdy-pin {
+  inline-size: var(--pin);
+  block-size: var(--pin);
+  z-index: 1;
+  color: #0a0a0b;
+  transition: scale var(--calm) var(--ease);
+}
+.tdy-pin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--edge, light-dark(var(--label), #fff));
+  border-radius: 50% 50% 50% 4px;
+  rotate: var(--turn);
+  background: #fff;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #000 14%, transparent);
+  transition:
+    border-color var(--calm),
+    border-width var(--calm);
+}
+.tdy-pin::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.tdy .tdy-pin[data-late] {
+  --edge: var(--sys-red);
+}
+.tdy-pin[data-late]::before {
+  border-width: 4px;
+}
+/* Chosen is a shape, late is a colour: a second line around the mark, so neither can be taken for the other in any gym. */
+.tdy-pin[data-on]::before {
+  box-shadow:
+    0 0 0 2px var(--under),
+    0 0 0 4px var(--label);
+}
+.tdy-pin em {
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline-end: -7px;
+  min-inline-size: calc(17px / var(--z) / var(--grow));
+  padding-inline: 3px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--bg-grouped);
+  font: 700 calc(12px / var(--z) / var(--grow)) / 1.42 var(--font-latin);
+}
+.tdy-pin > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.tdy-pin > span > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--quick),
+    translate var(--calm) var(--ease);
+}
+.tdy-pin b {
+  font: 700 calc(13px / var(--z)) / 1 var(--font-latin);
+}
+.tdy-pin .tdy-face {
+  --face: 86%;
+  translate: 0 12%;
+}
+.tdy-pin .ptr-pk-ground {
+  opacity: 0;
+}
+.tdy-pin[data-here] {
+  z-index: 3;
+  scale: var(--grow);
+}
+.tdy-pin[data-many] {
+  --grow: 1.12;
+}
+.tdy-end i {
+  font-style: normal;
+}
+.tdy .tdy-hour {
+  position: absolute;
+  translate: -50% -50%;
+  inline-size: 30px;
+  block-size: 40px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: var(--radius-md);
+}
+.tdy-hour:hover {
+  background: var(--well-2);
+}
+.tdy .tdy-end {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  direction: inherit;
+  white-space: nowrap;
+}
+.tdy-end b {
+  display: grid;
+  place-items: center;
+  min-inline-size: calc(30px / var(--z));
+  block-size: calc(30px / var(--z));
+  padding-inline: calc(7px / var(--z));
+  border-radius: var(--radius-capsule);
+  background: var(--well-2);
+  font: 700 calc(15px / var(--z)) / 1 var(--font-latin);
+}
+.tdy-end span {
+  position: absolute;
+  inset-block-start: calc(33px / var(--z));
+  font: var(--t-small);
+  font-size: calc(13px / var(--z));
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.tdy-end[data-k='late'] b {
+  background: color-mix(in srgb, var(--sys-red) 24%, transparent);
+  color: var(--late-on);
+}
+.tdy-end[data-k='late'][data-on] b {
+  background: color-mix(in srgb, var(--sys-red) 78%, #000);
+  color: #fff;
+}
+.tdy-end[data-k='later'][data-on] b {
+  background: var(--gym-data, var(--tint-fill));
+  color: var(--gym-ink, var(--on-tint));
+}
+.tdy-star {
+  display: grid;
+  justify-items: center;
+  translate: -50% -58px;
+  pointer-events: none;
+}
+.tdy-star p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  white-space: nowrap;
+  font: var(--t-strong);
+  font-size: calc(15px / var(--z));
+  color: var(--ink-2);
+}
+[dir='rtl'] .tdy-star p {
+  direction: rtl;
+}
+.tdy-star p b {
+  font: 700 46px/48px var(--font-latin);
+  letter-spacing: -0.03em;
+  color: var(--label);
+}
+.tdy-star p b[data-word] {
+  font: 700 34px/48px var(--font-sans);
+  letter-spacing: 0;
+}
+.tdy-star[data-late] p {
+  color: var(--late-on);
+}
+.tdy-star[data-late] p b {
+  color: var(--late);
+}
+.tdy-star[data-clear] {
+  translate: -50% -70%;
+}
+.tdy-star[data-clear] p {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+.tdy-star[data-clear] p b {
+  font-size: 72px;
+  line-height: 72px;
+}
+.tdy-tip {
+  /* The same corner in both directions: its place is measured on the screen. */
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 5;
+  display: grid;
+  max-inline-size: calc(260px / var(--z));
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--bg-grouped-tertiary, var(--card));
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 14px 34px -10px rgb(0 0 0 / 0.5);
+  translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - 100%);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 120ms;
+}
+.tdy-tip[data-glide] {
+  transition:
+    opacity 120ms,
+    translate var(--quick) var(--ease);
+}
+[dir='rtl'] .tdy-tip {
+  direction: rtl;
+}
+.tdy-tip[data-on] {
+  opacity: 1;
+}
+.tdy-tip b {
+  font: var(--t-strong);
+  font-size: calc(15px / var(--z));
+  line-height: 1.5;
+}
+.tdy-tip span {
+  font: var(--t-small);
+  font-size: calc(13px / var(--z));
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ── the line ────────────────────────────────────────────── */
+.tdy-lineup {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.tdy-lineup > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 36px;
+}
+.tdy h2 {
+  font: var(--t-h2);
+}
+.tdy-lineup h2 {
+  flex: none;
+}
+.tdy-range {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-turn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+.tdy-turn .tdy-icon {
+  inline-size: 36px;
+  block-size: 36px;
+}
+.tdy-row {
+  --least: 84px;
+  min-inline-size: 0;
+}
+.tdy-row > div {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--space-2);
+  block-size: 338px;
+}
+/* What happens inside one of these never moves anything outside it. */
+.tdy-seat,
+.tdy-week,
+.tdy-food,
+.tdy-owes,
+.tdy-dial > svg {
+  contain: layout style;
+}
+/* The nearest deadline stands apart from the late ones before it. */
+/* Its label stands on the line that others leave empty, so its remaining time always goes under the water line. */
+.tdy-slat[data-soonest] .tdy-left {
+  inset-block-end: min(
+    calc(64px + (100% - 142px) * var(--level)),
+    calc(100% - 108px)
+  );
+}
+.tdy-seat[data-held] {
+  position: relative;
+  max-inline-size: none;
+  margin-inline-start: 5px;
+}
+.tdy-seat[data-held]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -7px;
+  inline-size: 1px;
+  background: var(--well-2);
+}
+.tdy-seat {
+  min-inline-size: 0;
+  max-inline-size: 150px;
+}
+/* A name that is cut loses its end, never its beginning, whatever the page's direction. */
+:is(.tdy-askhead, .tdy-owes li, .tdy-list li) b > .tdy-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.tdy-name[data-ar] {
+  font-family: var(--font-arabic);
+}
+.tdy .tdy-slat {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radius-3xl);
+  /* On light the panel is the paper and the time used is the ink on it. */
+  background: light-dark(
+    var(--card),
+    color-mix(in srgb, var(--label) 7%, var(--bg-grouped))
+  );
+  box-shadow: inset 0 0 0 1px light-dark(var(--hair), transparent);
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color var(--calm);
+}
+.tdy-well {
+  position: absolute;
+  inset: 78px 0 64px;
+  z-index: -1;
+}
+.tdy-slat[data-late] .tdy-well {
+  inset: 0;
+}
+.tdy-level {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  transform: scaleY(var(--level));
+  background: linear-gradient(
+    to top in oklab,
+    color-mix(in oklab, var(--label) 5%, transparent),
+    color-mix(in oklab, var(--label) 19%, transparent)
+  );
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--label) 42%, transparent);
+  transition: transform var(--move) var(--ease);
+}
+/* The last hours light the water line they reach, and only that. */
+.tdy-slat[data-soon] .tdy-level {
+  box-shadow:
+    inset 0 2px 0 var(--sys-yellow),
+    inset 0 16px 14px -12px
+      color-mix(in oklab, var(--sys-yellow) 46%, transparent);
+}
+.tdy-slat[data-late] .tdy-level {
+  background: linear-gradient(
+    to top in oklab,
+    color-mix(in oklab, var(--sys-red) 6%, transparent),
+    color-mix(in oklab, var(--sys-red) 20%, transparent) 45%,
+    color-mix(in oklab, var(--sys-red) 40%, transparent)
+  );
+  box-shadow: none;
+}
+.tdy-time {
+  display: grid;
+  justify-items: center;
+  padding-block-start: var(--space-4);
+  text-align: center;
+}
+.tdy-time b {
+  font: 700 26px/32px var(--font-latin);
+  letter-spacing: -0.02em;
+}
+.tdy-time b[data-word] {
+  font: 700 22px/32px var(--font-sans);
+  letter-spacing: 0;
+}
+.tdy-time small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-time small svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.tdy-slat[data-late] .tdy-time :is(b, small) {
+  color: var(--late-on);
+}
+.tdy-slat[data-soon] .tdy-time small {
+  color: var(--soon-on);
+}
+.tdy-stand {
+  display: grid;
+  align-self: end;
+  justify-items: center;
+  inline-size: 100%;
+}
+.tdy-stand > * {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: block;
+  inline-size: min(100% - 6px, 98px);
+}
+.tdy-slat[aria-pressed='true'] .tdy-face {
+  visibility: hidden;
+}
+.tdy-shape {
+  opacity: 0.5;
+}
+.tdy-shape .ptr-pk {
+  --line: var(--ink-2) !important;
+}
+.tdy-left {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  inset-block-end: max(calc(64px + (100% - 142px) * var(--level)), 178px);
+  font: var(--t-small);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+  white-space: nowrap;
+}
+.tdy-slat[data-soon] .tdy-left {
+  color: var(--soon-on);
+  font-weight: 600;
+}
+.tdy .tdy-slat[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--label);
+}
+.tdy-slat .ptr-pk-ground {
+  opacity: 0;
+}
+.tdy-slat .ptr-pk {
+  --halo: color-mix(in srgb, var(--label) 12%, var(--bg-grouped)) !important;
+}
+.tdy-slat .ptr-pk-cut {
+  clip-path: inset(-60% -20% 0 -20%);
+}
+.tdy-id {
+  position: relative;
+  align-content: start;
+  block-size: 64px;
+  display: grid;
+  justify-items: center;
+  justify-self: stretch;
+  padding: var(--space-2) var(--space-1) 0;
+  background: light-dark(
+    var(--card),
+    color-mix(in srgb, var(--bg-grouped) 62%, var(--card))
+  );
+}
+.tdy-id b {
+  font: var(--t-strong);
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tdy-nextdue {
+  display: none;
+}
+.tdy-id small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--t-small);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tdy-id em {
+  position: absolute;
+  inset-block-start: -13px;
+  inset-inline-end: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--bg-grouped);
+  font: 700 12px/20px var(--font-latin);
+}
+.tdy-slat .tdy-face {
+  transition: translate var(--calm) var(--ease);
+}
+.tdy-slat[data-here] {
+  background: color-mix(in srgb, var(--label) 12%, var(--bg-grouped));
+}
+.tdy-slat[data-here] .tdy-face {
+  translate: 0 -8px;
+}
+
+/* Few people leave room: the line goes on with whoever comes after them, one press away. */
+.tdy-then {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+}
+.tdy .tdy-then button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-3xl);
+  box-shadow: inset 0 0 0 1.5px var(--hair);
+  text-align: center;
+  transition:
+    background-color var(--calm),
+    scale var(--quick) var(--ease);
+}
+.tdy .tdy-then button:active {
+  scale: 0.985;
+}
+.tdy-then b {
+  font: var(--t-h2);
+}
+.tdy-then small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-then > button > span:first-child {
+  --face: 52px;
+  display: flex;
+}
+.tdy-then .tdy-face {
+  margin-inline-start: -14px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--bg-grouped);
+  background: var(--bg-grouped);
+  transition: translate var(--calm) var(--ease);
+}
+.tdy-then .tdy-face:first-child {
+  margin-inline-start: 0;
+}
+@media (hover: hover) {
+  .tdy .tdy-then button:hover {
+    background: var(--well);
+  }
+  .tdy-then button:hover .tdy-face {
+    translate: 0 -4px;
+  }
+}
+
+/* ── the open place ──────────────────────────────────────── */
+.tdy-place {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Takes the height of the row and never gives it one: nothing below moves with another person or their answers. */
+  block-size: 0;
+  min-block-size: 100%;
+  contain: layout;
+  padding: var(--space-5) var(--space-6);
+  padding-inline-end: var(--space-3);
+}
+.tdy-mid {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-block-size: 0;
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.tdy-place h2 {
+  font: var(--t-name);
+}
+.tdy-place header p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+.tdy-facts > div {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  block-size: 32px;
+  padding-inline-start: 22px;
+  transition:
+    block-size var(--calm) var(--ease),
+    opacity var(--quick);
+}
+.tdy-facts[data-brief] > div:not(:only-child, [data-step='due']) {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.tdy-facts[data-brief] > div::after {
+  opacity: 0;
+}
+.tdy-facts > div::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 2px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.tdy-facts > div:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: 20px -5px;
+  inset-inline-start: 5.5px;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--well-2);
+}
+.tdy-facts > [data-step='due']::before {
+  background: var(--label);
+}
+.tdy-facts > [data-step='now']::before {
+  background: var(--gym-data, var(--tint-fill));
+}
+.tdy-facts > [data-step='over']::before,
+.tdy-facts > [data-step='due']:not(:last-child)::after {
+  background: var(--sys-red);
+}
+.tdy-facts dt {
+  color: var(--ink-2);
+}
+.tdy-facts dd {
+  font: var(--t-strong);
+  font-variant-numeric: tabular-nums;
+}
+:is(.tdy, .tdy-sheet) .tdy-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--well);
+  font: var(--t-strong);
+  transition:
+    scale var(--quick),
+    background-color var(--quick);
+}
+.tdy-ask svg {
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--ink-2);
+}
+.tdy-answers {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+}
+.tdy-answers > div > span {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-answers p {
+  font: var(--t-body);
+}
+.tdy-answers > [data-short] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.tdy-answers i {
+  display: block;
+  block-size: 12px;
+  inline-size: 40%;
+  margin-block: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--well-2);
+}
+.tdy-answers i + i {
+  inline-size: 86%;
+}
+:is(.tdy, .tdy-sheet) .tdy-hush {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-capsule);
+  color: var(--ink-2);
+}
+.tdy-hush svg {
+  inline-size: 18px;
+}
+.tdy-tasks {
+  display: grid;
+  margin-inline: calc(var(--space-2) * -1);
+}
+.tdy .tdy-tasks button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 30px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  text-align: start;
+  color: var(--ink-2);
+}
+.tdy .tdy-tasks button[aria-pressed='true'] {
+  background: var(--well-2);
+  color: var(--label);
+  font-weight: 600;
+}
+.tdy-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: auto;
+}
+.tdy-acts .tdy-go {
+  flex: 1;
+  padding-inline: var(--space-4);
+}
+.tdy .tdy-acts .tdy-icon {
+  inline-size: 48px;
+  block-size: 48px;
+}
+.tdy-acts .tdy-none {
+  max-inline-size: 92px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ── under the day ───────────────────────────────────────── */
+/* Three jobs, three equal surfaces with the light of the page falling on them from above. */
+.tdy-below {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
+.tdy-below > section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: var(--sheen), var(--card);
+  box-shadow: var(--rim);
+}
+.tdy-below > section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 32px;
+}
+.tdy-short-of {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-below > section > header .tdy-link {
+  margin-inline-end: calc(var(--space-2) * -1);
+}
+.tdy :is(h1, h2):focus,
+.tdy-sheet h2:focus,
+.tdy-sheet-in:focus {
+  outline: none;
+}
+.tdy-below h2 b {
+  margin-inline-start: var(--space-1);
+  font: 650 18px/1 var(--font-latin);
+  color: var(--ink-2);
+}
+.tdy-sub {
+  margin-block-start: calc(var(--space-4) * -1) !important;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+/* The week: a day, its date, and how much of the week's work falls on it. */
+.tdy-week {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  isolation: isolate;
+}
+.tdy-pick {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / 7);
+  z-index: -1;
+  transform: translateX(calc(var(--pick) * 100%));
+  transition: transform 340ms var(--ease);
+}
+[dir='rtl'] .tdy-pick {
+  transform: translateX(calc(var(--pick) * -100%));
+}
+/* The marked day is the lid of its panel, one piece with it; two small cuts round the place where they meet. */
+.tdy-pick::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -16px;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background: var(--panel);
+}
+.tdy .tdy-week button {
+  display: grid;
+  justify-items: center;
+  padding-block: 8px 6px;
+  border-radius: var(--radius-2xl);
+  font: var(--t-small);
+  color: var(--ink-2);
+  transition: color var(--calm);
+}
+.tdy-week button[aria-selected='true'] {
+  color: var(--on-panel);
+}
+.tdy-week b {
+  font: 700 24px/30px var(--font-latin);
+  letter-spacing: -0.02em;
+  color: var(--label);
+  transition: scale var(--calm) var(--ease);
+}
+.tdy-week button[aria-selected='true'] b {
+  scale: 1.08;
+}
+.tdy-week button[data-free] b {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.tdy-due-n {
+  display: grid;
+  place-items: center;
+  inline-size: calc(24px + var(--load) * 18px);
+  max-inline-size: 100%;
+  block-size: 20px;
+  margin-block-start: 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--well-2);
+  font: 650 13px/20px var(--font-latin);
+  color: var(--label);
+  transition:
+    background-color var(--calm),
+    color var(--calm);
+}
+.tdy-week button[aria-selected='true'] .tdy-due-n {
+  background: var(--gym-surface, var(--tint-fill));
+  color: var(--gym-ink, var(--on-tint));
+}
+.tdy-week button[data-free] .tdy-due-n {
+  inline-size: 4px;
+  block-size: 4px;
+  margin-block: 12px 8px;
+  background: var(--ink-3);
+}
+.tdy-week button:active b {
+  scale: 0.94;
+}
+.tdy-dayof {
+  margin-block-start: calc(var(--space-4) * -1 + 8px);
+  padding: var(--space-2) var(--space-2) var(--space-2);
+  /* Square where the marked day stands on it, round everywhere else. */
+  border-radius: 16px;
+  border-start-start-radius: min(16px, calc(var(--pick) * 16px));
+  border-start-end-radius: min(16px, calc((6 - var(--pick)) * 16px));
+  background: linear-gradient(
+    180deg in oklab,
+    var(--panel),
+    color-mix(in oklab, var(--panel) 16%, var(--card))
+  );
+  transition: border-radius 200ms;
+}
+.tdy-dayhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 32px;
+  padding-inline: var(--space-2) 0;
+}
+.tdy-dayhead h3 {
+  font: var(--t-strong);
+}
+.tdy-dayhead span {
+  margin-inline-start: var(--space-1);
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdy-turnover {
+  position: relative;
+  min-block-size: calc(var(--rows) * 50px);
+  --toward: 1;
+}
+.tdy-turnover[data-way='back'] {
+  --toward: -1;
+}
+[dir='rtl'] .tdy-turnover {
+  --toward: -1;
+}
+[dir='rtl'] .tdy-turnover[data-way='back'] {
+  --toward: 1;
+}
+.tdy-agenda {
+  display: grid;
+}
+.tdy-agenda[data-was] {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.tdy-agenda .tdy-quiet {
+  color: var(--ink-2);
+  padding: var(--space-3) var(--space-2);
+}
+.tdy .tdy-agenda > button {
+  --face: 40px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 50px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 50px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-xl);
+  text-align: start;
+  transition: background-color var(--quick);
+}
+.tdy-agenda time {
+  font: var(--t-num);
+}
+.tdy-agenda span,
+.tdy-owes li > span,
+.tdy-askhead > span:not(.tdy-face) {
+  display: grid;
+  min-inline-size: 0;
+}
+:is(.tdy-agenda, .tdy-owes, .tdy-askhead, .tdy-list) b {
+  font: var(--t-strong);
+}
+:is(.tdy-agenda, .tdy-owes, .tdy-askhead, .tdy-list) small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+:is(.tdy-owes, .tdy-list) small > i {
+  font-style: normal;
+}
+/* A person looked at, here or in the line above: their ground answers and they lean in. */
+:is(.tdy-agenda > button, .tdy-food li, .tdy-owes li, .tdy-list li > button)
+  .tdy-face {
+  transition: translate var(--calm) var(--ease);
+}
+:is(.tdy-agenda > button, .tdy-food li, .tdy-owes li)[data-here] .tdy-face {
+  translate: 0 -2px;
+}
+.tdy .tdy-agenda > button[data-here] {
+  background: var(--well);
+}
+/* Food: who, and what they want out of their plan. */
+.tdy-food ul {
+  display: grid;
+  gap: var(--space-1);
+}
+.tdy-food li {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-2xl);
+  transition:
+    background-color var(--calm),
+    grid-template-rows 280ms var(--ease),
+    opacity 200ms;
+}
+.tdy-food li[data-gone] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.tdy-ask-in {
+  min-block-size: 0;
+  overflow: hidden;
+  padding-inline: var(--space-2);
+}
+.tdy-food li[data-open] {
+  background: var(--well);
+}
+.tdy .tdy-askhead {
+  --face: 44px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 60px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+}
+.tdy-askhead > span > b,
+.tdy-owes li > span > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tdy-askhead strong {
+  font-weight: 600;
+  color: var(--label);
+}
+.tdy-askhead em,
+.tdy-owes em {
+  display: grid;
+  justify-items: end;
+  font: var(--t-strong);
+  font-style: normal;
+  white-space: nowrap;
+}
+.tdy-askhead > svg {
+  inline-size: 16px;
+  color: var(--ink-3);
+  transition: rotate 280ms var(--ease);
+}
+.tdy-food li[data-open] .tdy-askhead > svg {
+  rotate: 180deg;
+}
+.tdy-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease);
+}
+.tdy-food li[data-open] .tdy-fold {
+  grid-template-rows: 1fr;
+}
+.tdy-fold > div {
+  display: grid;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow: hidden;
+}
+/* Their own words, spoken from the face above. */
+.tdy-words {
+  position: relative;
+  margin-block-start: 6px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--raise);
+  transform-origin: calc(50% + var(--mirror) * -50%) 0;
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--quick),
+    scale 280ms var(--ease);
+}
+.tdy-words::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: 18px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px 0 0;
+  background: inherit;
+  rotate: 45deg;
+}
+.tdy-swap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block-end: var(--space-3);
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity var(--quick),
+    translate 280ms var(--ease);
+}
+.tdy-food li[data-open] :is(.tdy-words, .tdy-swap) {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition-delay: 60ms;
+}
+.tdy-food li[data-open] .tdy-swap {
+  transition-delay: 110ms;
+}
+.tdy-food li[data-open] .tdy-from-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  font: var(--t-strong);
+  white-space: nowrap;
+}
+.tdy-from-to s {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  color: var(--ink-2);
+}
+.tdy-from-to[data-set] s {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+/* Not with the client yet: said right under what was chosen. */
+.tdy-change {
+  display: grid;
+  min-inline-size: 0;
+}
+.tdy-change .tdy-note {
+  line-height: 18px;
+}
+.tdy-from-to svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  color: var(--ink-3);
+}
+:is(.tdy, .tdy-sheet) .tdy-tint {
+  background: var(--gym-wash-strong, var(--well-2));
+  color: color-mix(
+    in srgb,
+    var(--gym-text, var(--tint-text)) 48%,
+    var(--label)
+  );
+}
+.tdy .tdy-swap .tdy-tint {
+  flex: 1 0 auto;
+  padding-inline: var(--space-3);
+}
+.tdy-swap .tdy-none {
+  max-inline-size: 84px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.tdy-note {
+  font: var(--t-small);
+  color: var(--soon);
+}
+.tdy-note b {
+  display: block;
+  font: var(--t-strong);
+  color: var(--label);
+}
+.tdy-acts2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* Whom to write to: who, which form, how long, and the way to them. */
+.tdy-owes ul {
+  display: grid;
+  gap: var(--space-1);
+}
+.tdy-owes li {
+  --face: 44px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 64px;
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-2xl);
+  transition: background-color var(--quick);
+}
+.tdy-owes li[data-here],
+.tdy-food li[data-here]:not([data-open]) {
+  background: var(--well);
+}
+.tdy-owes li > .tdy-face {
+  display: block;
+}
+.tdy-owes small svg {
+  inline-size: 15px;
+  block-size: 15px;
+  flex: none;
+}
+.tdy-owes small > i {
+  padding-inline: 7px;
+  border-radius: var(--radius-capsule);
+  background: var(--well-2);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--label);
+}
+.tdy-owes em {
+  color: var(--late-on);
+}
+.tdy-owes em small {
+  color: var(--ink-2);
+}
+.tdy-reach {
+  display: flex !important;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.tdy-owes .tdy-reach {
+  min-inline-size: 84px;
+}
+/* The press is answered on the button: the plane leaves and is back, the folder lifts. */
+@keyframes tdy-fly-off {
+  45% {
+    transform: translate(130%, -130%);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    opacity: 0;
+  }
+}
+@keyframes tdy-lift {
+  40% {
+    transform: translateY(-3px) rotate(-7deg);
+  }
+}
+:is(.tdy, .tdy-sheet) :is(.tdy-icon, .tdy-btn)[data-went] {
+  overflow: clip;
+}
+[data-went] .tdy-plane {
+  animation: tdy-fly-off 620ms var(--ease);
+}
+[data-went] svg:not(.tdy-plane) {
+  animation: tdy-lift 420ms var(--ease);
+}
+
+/* ── quiet and failed ────────────────────────────────────── */
+.tdy-clear {
+  display: grid;
+  grid-template-columns: 440px auto;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-10);
+}
+.tdy-clear h2 {
+  font: var(--t-title);
+}
+.tdy-clear p {
+  color: var(--ink-2);
+}
+.tdy-clear[data-lost] .tdy-failed {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  color: var(--label);
+}
+.tdy-clear[data-lost] h2 {
+  max-inline-size: 16em;
+  text-wrap: balance;
+}
+
+/* ── sheets ──────────────────────────────────────────────── */
+/* Carried over from the Platform Owner's focused view (components/po/overview/next/pulse.css): the same three sheets and
+   the same times, in the gym's colour. */
+.tdy-sheet {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  transition:
+    overlay 340ms allow-discrete,
+    display 340ms allow-discrete;
+}
+.tdy-side {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: min(512px, 100vw - 32px);
+  margin: var(--space-3);
+}
+.tdy-sheet {
+  --away: calc(100% + 24px) 0;
+}
+.tdy-sheet[dir='rtl'] {
+  --away: calc(-100% - 24px) 0;
+}
+.tdy-sheet-layer,
+.tdy-sheet-in {
+  border-radius: var(--radius-sheet);
+  translate: var(--away);
+  transition: translate 280ms cubic-bezier(0.4, 0, 1, 1);
+}
+.tdy-sheet-layer {
+  position: absolute;
+  inset: 0;
+  background: color-mix(
+    in oklab,
+    var(--gym-data, var(--tint-fill)) 34%,
+    var(--card)
+  );
+}
+.tdy-sheet-layer + .tdy-sheet-layer {
+  background: var(--gym-surface, var(--tint-fill));
+}
+.tdy-sheet-in {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  overflow: clip;
+  background: var(--card);
+  box-shadow: var(--shadow-sheet);
+}
+.tdy-sheet:popover-open .tdy-side > :is(.tdy-sheet-layer, .tdy-sheet-in) {
+  translate: 0 0;
+  transition: translate 380ms var(--ease);
+}
+.tdy-sheet:popover-open .tdy-side > .tdy-sheet-layer + .tdy-sheet-layer {
+  transition-delay: 50ms;
+}
+.tdy-sheet:popover-open .tdy-side > .tdy-sheet-in {
+  transition: translate 440ms var(--ease) 100ms;
+}
+.tdy-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  opacity: 0;
+  transition: opacity 280ms var(--ease);
+}
+.tdy-sheet:popover-open .tdy-shade {
+  opacity: 1;
+}
+.tdy-sheet-in > header {
+  --face: 56px;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+.tdy-sheet-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+/* The title comes up from behind its own line. */
+.tdy-sheet-title > h2 {
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.tdy-sheet-title > h2 > span {
+  display: block;
+}
+.tdy-sheet h2 {
+  font: 700 22px/32px var(--font-sans);
+}
+.tdy-sheet header p {
+  font: var(--t-small);
+}
+.tdy-sheet-body {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: var(--space-1) var(--space-5) var(--space-6);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--label) 24%, transparent) transparent;
+}
+.tdy-sheet-in > footer {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+}
+.tdy-sheet-in > footer::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  block-size: 24px;
+  background: linear-gradient(0deg, var(--card), transparent);
+  pointer-events: none;
+}
+/* Beats: the title, what the view opens with, then its rows together. */
+.tdy-sheet-title > h2 > span,
+.tdy-sheet-title > p,
+.tdy-find,
+.tdy-sheet-body > *,
+.tdy-sheet-in > footer {
+  transition:
+    translate 460ms var(--ease) var(--beat, 240ms),
+    opacity 300ms ease var(--beat, 240ms);
+}
+.tdy-sheet-title > * {
+  --beat: 190ms;
+}
+.tdy-find {
+  --beat: 220ms;
+}
+.tdy-sheet-body {
+  --beat: 260ms;
+}
+.tdy-sheet [data-close] svg {
+  transition: rotate 560ms var(--ease) 160ms;
+}
+@starting-style {
+  .tdy-sheet:popover-open .tdy-side > :is(.tdy-sheet-layer, .tdy-sheet-in) {
+    translate: var(--away);
+  }
+  .tdy-sheet:popover-open .tdy-shade {
+    opacity: 0;
+  }
+  .tdy-find,
+  .tdy-sheet-body > *,
+  .tdy-sheet-in > footer {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  .tdy-sheet-title > h2 > span {
+    translate: 0 120%;
+  }
+  .tdy-sheet-title > p {
+    opacity: 0;
+  }
+  .tdy-sheet [data-close] svg {
+    rotate: -135deg;
+  }
+}
+.tdy-sheet header p,
+.tdy-standin {
+  color: var(--ink-2);
+}
+.tdy-standin {
+  padding: var(--space-3) var(--space-4) !important;
+  border-radius: var(--radius-xl);
+  background: var(--well);
+  font: var(--t-small);
+}
+.tdy-find {
+  display: grid;
+  gap: var(--space-3);
+}
+.tdy-find label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--well);
+}
+.tdy-find label svg {
+  inline-size: 18px;
+  color: var(--ink-3);
+}
+.tdy-find input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.tdy-find label:focus-within {
+  box-shadow: 0 0 0 2px var(--gym-text, var(--tint-text));
+}
+.tdy-find {
+  flex-basis: 100%;
+}
+.tdy-sheet .tdy-wipe {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-end: -6px;
+  border-radius: 50%;
+  background: var(--well-2);
+}
+.tdy-find .tdy-wipe svg {
+  inline-size: 14px;
+  color: var(--label);
+}
+/* One control: the mark slides to the kind that is shown. */
+.tdy-kinds {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--well);
+  isolation: isolate;
+}
+.tdy-kinds > i {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  inline-size: calc((100% - 6px) / var(--of));
+  z-index: -1;
+  border-radius: 11px;
+  background: light-dark(#fff, var(--fill-2, rgb(255 255 255 / 0.18)));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 300ms var(--ease);
+}
+[dir='rtl'] .tdy-kinds > i {
+  transform: translateX(calc(var(--at) * -100%));
+}
+.tdy-sheet .tdy-kinds button {
+  min-block-size: 38px;
+  font: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color var(--calm);
+}
+.tdy-sheet .tdy-kinds button[aria-pressed='true'] {
+  color: var(--label);
+}
+.tdy-list {
+  display: grid;
+  gap: var(--space-5);
+}
+.tdy-list section {
+  display: grid;
+}
+/* A heading stays while its own people pass under it. */
+.tdy-list h3 {
+  position: sticky;
+  inset-block-start: calc(var(--space-1) * -1);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-5);
+  background: linear-gradient(var(--card) 78%, transparent);
+  font: var(--t-strong);
+}
+.tdy-list h3 i {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+  background: var(--label);
+}
+.tdy-list h3 b {
+  font: 650 15px/20px var(--font-latin);
+  color: var(--ink-2);
+}
+.tdy-list [data-k='late'] h3 {
+  color: var(--late);
+}
+.tdy-list [data-k='late'] h3 i {
+  background: var(--sys-red);
+}
+.tdy-list [data-k='later'] h3 i {
+  background: var(--ink-3);
+}
+.tdy-sheet .tdy-list li > button {
+  --face: 44px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: calc(100% + var(--space-4));
+  min-block-size: 62px;
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-2xl);
+  text-align: start;
+  transition: background-color var(--quick);
+}
+.tdy-list button > span:not(.tdy-face) {
+  display: grid;
+  min-inline-size: 0;
+}
+.tdy-list li > button > span > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tdy-list li > button small > i {
+  padding-inline: 6px;
+  border-radius: var(--radius-capsule);
+  background: var(--well-2);
+  font: 650 12px/18px var(--font-latin);
+  color: var(--label);
+}
+.tdy-list li > button em {
+  display: grid;
+  justify-items: end;
+  font-style: normal;
+  white-space: nowrap;
+}
+.tdy-list em[data-late] b {
+  color: var(--late);
+}
+.tdy-list em[data-soon] small {
+  color: var(--soon-on);
+}
+@keyframes tdy-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* Rows further down than a screen cost nothing when the panel comes in. */
+.tdy-list li[data-far] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 62px;
+}
+.tdy-list li {
+  animation: tdy-row-in 260ms var(--ease) calc(var(--nth, 0) * 18ms) backwards;
+}
+.tdy-receipt {
+  position: fixed;
+  z-index: 70;
+  inset: auto auto var(--space-6) 50%;
+  inline-size: max-content;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-inline-size: calc(100vw - 32px);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-3xl);
+  background: var(--bg-grouped-tertiary, var(--card));
+  color: var(--label);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 18px 44px -14px rgb(0 0 0 / 0.55);
+  font: var(--t-strong);
+  translate: -50% 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--quick),
+    translate var(--calm) var(--ease);
+}
+.tdy-receipt[data-on] {
+  opacity: 1;
+  translate: -50% 0;
+}
+.tdy-receipt svg {
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--label);
+  color: var(--bg-grouped);
+}
+.tdy-receipt span {
+  display: grid;
+}
+.tdy-receipt small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* ── smaller ─────────────────────────────────────────────── */
+/* In a third of a laptop the food's own name needs the room; the sign before it says it is to be changed. */
+.tdy-askhead small .tdy-kind {
+  display: none;
+}
+@container tdy (min-width: 1001px) and (max-width: 1240px) {
+  .tdy-askhead small .tdy-kind {
+    display: inline;
+  }
+  .tdy-verb {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@container tdy (max-width: 1240px) {
+  .tdy-below {
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+  }
+  .tdy-below > section {
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+  .tdy-sum {
+    inline-size: min(100%, 660px);
+    gap: 18px;
+  }
+  .tdy-fig {
+    min-inline-size: max-content;
+  }
+  /* A third of a laptop: what they want and how long stand under each other, not beside each other. */
+  .tdy-swap {
+    flex-wrap: wrap;
+  }
+  .tdy-change {
+    flex: 1 0 100%;
+  }
+  .tdy-change:not(:has(.tdy-note)) {
+    display: none;
+  }
+  .tdy-owes li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+  }
+  .tdy-owes em {
+    grid-area: 2 / 2;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    justify-content: flex-start;
+    font: var(--t-small);
+    font-weight: 600;
+  }
+  .tdy-owes li > :is(.tdy-face, .tdy-reach) {
+    grid-row: 1 / 3;
+  }
+  .tdy-owes li {
+    padding-block: 6px;
+  }
+  .tdy-n {
+    font-size: 42px;
+    line-height: 48px;
+  }
+}
+@container tdy (max-width: 1240px) {
+  .tdy-stage {
+    gap: var(--space-4);
+  }
+  .tdy-from {
+    display: none;
+  }
+  .tdy-one {
+    grid-template-columns: 280px 342px;
+  }
+  .tdy-place {
+    padding-inline-start: var(--space-5);
+  }
+  .tdy-dial[data-shape='ring'] {
+    --z: 0.764;
+  }
+  .tdy-row {
+    --least: 78px;
+  }
+  .tdy-acts .tdy-go {
+    padding-inline: var(--space-2);
+  }
+  .tdy-row .tdy-left {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .tdy .tdy-acts .tdy-icon {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+@container tdy (max-width: 1000px) {
+  .tdy-head p {
+    white-space: nowrap;
+  }
+  .tdy-long {
+    display: none;
+  }
+  .tdy-short {
+    display: inline;
+  }
+  .tdy-below {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tdy-below > .tdy-days {
+    grid-column: 1 / -1;
+  }
+  .tdy-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tdy-one {
+    --at: 78%;
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  [dir='rtl'] .tdy-one {
+    --at: 22%;
+  }
+  .tdy-dial[data-shape='ring'] {
+    --z: 0.83;
+  }
+  .tdy-lineup {
+    grid-column: 1 / -1;
+  }
+  .tdy-row > div {
+    block-size: 300px;
+  }
+  .tdy-row {
+    --least: 84px;
+  }
+  .tdy-n {
+    font-size: 36px;
+  }
+  .tdy-sum {
+    inline-size: min(100%, 480px);
+  }
+  .tdy-fig {
+    min-inline-size: max-content;
+  }
+  .tdy-read {
+    gap: 6px;
+  }
+  .tdy-read b {
+    font-size: 15px;
+  }
+}
+@container tdy (max-width: 800px) {
+  .tdy-one {
+    grid-template-columns: minmax(0, 1fr) 342px;
+  }
+  .tdy-dial[data-shape='ring'] {
+    --z: 0.764;
+  }
+}
+@media (max-width: 700px) {
+  .tdy {
+    padding: 0 var(--space-4) var(--space-12);
+  }
+}
+@container tdy (max-width: 640px) {
+  .tdy-head {
+    gap: var(--space-2) var(--space-3);
+    margin-block-end: var(--space-2);
+  }
+  .tdy-mark {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: var(--radius-lg);
+  }
+  .tdy-mark svg {
+    inline-size: 22px;
+  }
+  .tdy-head > div:not(.tdy-sum) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex: 1;
+  }
+  .tdy-head h1 {
+    font-size: 24px;
+    line-height: 36px;
+  }
+  .tdy-sum {
+    gap: 10px;
+  }
+  .tdy .tdy-fig {
+    min-inline-size: max-content;
+    gap: 5px;
+  }
+  .tdy-read {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+  }
+  .tdy-n {
+    font-size: 30px;
+    line-height: 34px;
+  }
+  .tdy-read b {
+    font: var(--t-small);
+    color: var(--ink-2);
+  }
+  .tdy-read small {
+    display: none;
+  }
+  .tdy-charge {
+    gap: 2px;
+    block-size: 10px;
+  }
+  .tdy-charge i {
+    border-radius: 3px;
+  }
+  .tdy-more {
+    display: none;
+  }
+  /* What they have is already named beside them. */
+  .tdy-change:not(:has(.tdy-note)) {
+    display: none;
+  }
+  .tdy-dial[data-shape='ring'],
+  .tdy-place,
+  .tdy-row,
+  .tdy-range {
+    display: none;
+  }
+  .tdy-dial[data-shape='arch'] {
+    display: block;
+    margin-inline: auto;
+  }
+  .tdy-dial[data-shape='arch'] .tdy-star {
+    translate: -50% -96px;
+  }
+  .tdy-stage,
+  .tdy-stage[data-few] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: var(--space-4);
+  }
+  .tdy-head {
+    flex-wrap: wrap;
+  }
+  .tdy-sum {
+    inline-size: 100%;
+  }
+  .tdy-sun {
+    inline-size: 100%;
+  }
+  .tdy-sun::before {
+    display: block;
+    inset: -20px;
+  }
+  .tdy-one {
+    --under: var(--bg-grouped);
+    display: contents;
+  }
+  .tdy-hero {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+  }
+  .tdy-hero h2[data-long] {
+    margin-block-start: 58px;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .tdy-hero h2 {
+    font: 700 22px/32px var(--font-sans);
+  }
+  .tdy-hero > p {
+    font: var(--t-small);
+    color: var(--ink-2);
+  }
+  .tdy-hero > p {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+  }
+  .tdy-hero > p b {
+    color: var(--label);
+    font: 650 17px/26px var(--font-sans);
+  }
+  .tdy-hero .tdy-matter {
+    inline-size: 100%;
+    text-align: center;
+  }
+  .tdy-hero .tdy-halves {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-3);
+    white-space: nowrap;
+  }
+  .tdy-hero .tdy-what .tdy-halves {
+    flex: none;
+    inline-size: auto;
+  }
+  .tdy-hero .tdy-halves li {
+    font: var(--t-small);
+    font-weight: 600;
+  }
+  .tdy-hero .tdy-halves small {
+    display: none;
+  }
+  .tdy .tdy-plus {
+    padding-inline: 10px;
+    font: 600 13px/1 var(--font-sans);
+    white-space: nowrap;
+    position: relative;
+    min-inline-size: 38px;
+    min-block-size: 0;
+    block-size: 32px;
+    border-radius: var(--radius-capsule);
+    background: var(--label);
+    color: var(--bg-grouped);
+  }
+  .tdy-plus::after {
+    content: '';
+    position: absolute;
+    inset: -6px -3px;
+  }
+  .tdy-what {
+    min-block-size: 40px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: var(--t-small);
+    color: var(--ink-2);
+  }
+  .tdy-what > :is(.tdy-ask, .tdy-plus) {
+    flex: none;
+  }
+  .tdy-what > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tdy-what > span .tdy-kind {
+    display: inline-block;
+    margin-inline-end: 5px;
+    vertical-align: -0.2em;
+  }
+  .tdy-long {
+    display: none;
+  }
+  .tdy-short {
+    display: inline;
+  }
+  .tdy-hero > p[data-late] b {
+    color: var(--late);
+  }
+  .tdy-heroacts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    inline-size: 100%;
+    margin-block-start: var(--space-2);
+  }
+  .tdy-heroacts .tdy-go {
+    flex: 1;
+  }
+  .tdy .tdy-heroacts .tdy-icon {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .tdy-heroacts .tdy-none {
+    max-inline-size: 96px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tdy-lineup {
+    gap: var(--space-2);
+  }
+  .tdy-lineup > header {
+    min-block-size: 32px;
+  }
+  .tdy-turn .tdy-icon {
+    display: none;
+  }
+  .tdy-strip {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tdy .tdy-strip .tdy-slat {
+    flex: none;
+    inline-size: 84px;
+    block-size: 176px;
+    border-radius: var(--radius-2xl);
+  }
+  .tdy .tdy-rest {
+    display: grid;
+    flex: none;
+    align-content: center;
+    justify-items: center;
+    inline-size: 84px;
+    block-size: 176px;
+    border-radius: var(--radius-2xl);
+    box-shadow: inset 0 0 0 1px var(--hair);
+    font: var(--t-small);
+    color: var(--gym-text, var(--tint-text));
+  }
+  .tdy-rest b {
+    font: 700 19px/24px var(--font-latin);
+    color: var(--label);
+  }
+  .tdy-strip .tdy-slat[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 2px var(--label);
+  }
+  .tdy-strip .tdy-time {
+    padding-block-start: var(--space-2);
+  }
+  .tdy-strip .tdy-time b {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .tdy-strip .tdy-time small {
+    font-size: 11.5px;
+    line-height: 16px;
+  }
+  .tdy-strip .tdy-stand > * {
+    inline-size: 66px;
+  }
+  .tdy-strip .tdy-slat[aria-pressed='true'] .tdy-face {
+    visibility: visible;
+  }
+  .tdy-strip .tdy-shape {
+    display: none;
+  }
+  .tdy-strip .tdy-left {
+    font-size: 11.5px;
+    line-height: 16px;
+    inset-block-end: auto;
+    inset-block-start: 33px;
+  }
+  /* On a phone the line under the time is taken by what is left, so the label takes the last one. */
+  .tdy-strip [data-soonest] :is(.tdy-time small, .tdy-id .tdy-kind) {
+    display: none;
+  }
+  .tdy-strip [data-soonest] .tdy-id small {
+    font-size: 0;
+  }
+  .tdy-strip .tdy-nextdue {
+    display: inline;
+    font: 600 12px/18px var(--font-sans);
+    color: var(--soon-on);
+  }
+  .tdy-strip .tdy-well {
+    inset: 52px 0 48px;
+  }
+  .tdy-strip .tdy-id {
+    block-size: 48px;
+    padding-block: 4px 0;
+  }
+  .tdy .tdy-hero .tdy-ask {
+    min-block-size: 32px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-capsule);
+    background: var(--well-2);
+    font: var(--t-small);
+    color: var(--label);
+  }
+  .tdy-hero .tdy-ask svg {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+  .tdy-strip .tdy-id small {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .tdy-below {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+  .tdy-below > section {
+    padding: var(--space-4);
+  }
+  .tdy-clear {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    padding-block: var(--space-8);
+  }
+  .tdy-clear[data-lost] .tdy-failed {
+    justify-items: center;
+  }
+}
+@container tdy (max-width: 342px) {
+  .tdy .tdy-week button > span:first-child {
+    font-size: 12px;
+  }
+  .tdy-what .tdy-ask svg,
+  .tdy-what > span .tdy-kind,
+  .tdy-end i {
+    display: none;
+  }
+  .tdy .tdy-what .tdy-ask {
+    white-space: nowrap;
+  }
+  .tdy-short {
+    display: none;
+  }
+  .tdy-dot {
+    display: none;
+  }
+  .tdy-dial[data-shape='arch'] {
+    --z: 0.84;
+  }
+  .tdy-hero h2[data-wide] {
+    margin-block-start: 58px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* The longest names on the smallest phone: one line, so the main action stays above the menu. */
+  .tdy-hero h2[data-long] {
+    margin-block-start: 50px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .tdy .tdy-heroacts .tdy-icon {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .tdy-heroacts .tdy-go {
+    padding-inline: var(--space-3);
+  }
+}
+@media (max-width: 700px) {
+  .tdy-side {
+    inset: auto 0 0;
+    inline-size: auto;
+    max-block-size: 90dvh;
+    margin: 0 var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+  }
+  .tdy-sheet,
+  .tdy-sheet[dir='rtl'] {
+    --away: 0 calc(100% + 16px);
+  }
+  .tdy-side > .tdy-sheet-in {
+    block-size: auto;
+    max-block-size: 90dvh;
+  }
+  .tdy-sheet:popover-open[data-pull] .tdy-side > .tdy-sheet-in {
+    transition: none;
+  }
+  .tdy-sheet[data-pull] .tdy-sheet-layer {
+    visibility: hidden;
+  }
+  .tdy-sheet-in > header {
+    padding: var(--space-6) var(--space-4) var(--space-3);
+    touch-action: none;
+  }
+  .tdy-sheet-in > header::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline: calc(50% - 18px);
+    block-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .tdy-sheet-body {
+    padding-inline: var(--space-4);
+    scrollbar-width: none;
+  }
+  .tdy-list h3 {
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+  }
+  .tdy-sheet-in > footer {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .tdy-receipt {
+    inset-block-end: 80px;
+    inline-size: max-content;
+    padding: var(--space-2) var(--space-4);
+    font: var(--t-small);
+  }
+}
+@keyframes tdy-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The day opens once: hours draw to now and on, panels fill to their level. Words and buttons never wait. */
+@keyframes tdy-tick-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tdy-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes tdy-land {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* Drawings that arrive after the page come in softly. */
+.tdy[data-opening] .tdy-slat .ptr-pk-art > g,
+.tdy[data-opening] .tdy-star .tdy-face:has(.ptr-pk-art > g) {
+  animation: tdy-fade 160ms ease;
+}
+.tdy[data-opening] .tdy-tick,
+.tdy[data-opening] .tdy-load {
+  animation: tdy-tick-in 160ms ease-out calc(var(--k) * 4ms) backwards;
+}
+.tdy[data-opening] .tdy-pin,
+.tdy[data-opening] .tdy-doneat {
+  animation: tdy-land 220ms var(--ease) calc(var(--k) * 4ms + 60ms) backwards;
+}
+.tdy[data-opening] .tdy-level {
+  animation: tdy-fill 420ms var(--ease) calc(var(--nth) * 30ms) backwards;
+}
+.tdy[data-opening] .tdy-left {
+  animation: tdy-fade 200ms ease calc(var(--nth) * 30ms + 260ms) backwards;
+}
+/* The day opens once, and so does the charge: it runs through the four figures as one line. */
+@keyframes tdy-cell-on {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+@keyframes tdy-run-on {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tdy[data-opening] .tdy-charge i {
+  animation: tdy-cell-on 320ms var(--ease) calc(var(--i, 0) * 22ms + 120ms)
+    backwards;
+}
+.tdy[data-opening] .tdy-sum[data-gauge] .tdy-charge i {
+  transform-origin: calc(50% + var(--mirror) * -50%) 50%;
+  animation: tdy-run-on 760ms var(--ease) 120ms backwards;
+}
+.tdy[data-opening] .tdy-charge::after {
+  animation: tdy-fade 600ms ease 700ms backwards;
+}
+/* From day to day: the old people go out on one side, the new ones follow from the other, one after another. */
+@keyframes tdy-day-on {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--toward) * 36px));
+  }
+}
+@keyframes tdy-day-off {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--toward) * -28px));
+  }
+}
+.tdy-agenda[data-new] > * {
+  animation: tdy-day-on 340ms var(--ease) calc(var(--nth, 0) * 34ms + 115ms)
+    backwards;
+}
+.tdy-agenda[data-was] {
+  animation: tdy-day-off 110ms cubic-bezier(0.3, 0, 0.9, 0.7) forwards;
+}
+/* A new part of the line is named in the direction it came from. */
+.tdy-lineup > header h2 {
+  animation: tdy-named 320ms var(--ease);
+}
+.tdy-dayhead h3[data-new] {
+  /* Named together with its people, never over those of the day before. */
+  animation: tdy-named 280ms var(--ease) 115ms backwards;
+}
+.tdy[data-opening] .tdy-lineup > header h2 {
+  animation: none;
+}
+@keyframes tdy-named {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* Panels on their way out stand under those who come in. */
+.tdy-row,
+.tdy-strip {
+  position: relative;
+}
+.tdy-wake {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.tdy .tdy-gone {
+  position: absolute;
+  contain: strict;
+  margin: 0;
+  max-inline-size: none;
+  pointer-events: none;
+}
+.tdy-row > div {
+  position: relative;
+}
+/* While the line shows one part of the work, the clock names the same part. */
+.tdy-dial :is(.tdy-pin, .tdy-doneat) {
+  transition:
+    opacity var(--calm),
+    scale var(--calm) var(--ease);
+}
+.tdy-dial[data-part='late'] :is(.tdy-pin:not([data-late]), .tdy-doneat),
+.tdy-dial[data-part='today'] :is(.tdy-pin[data-late], .tdy-doneat),
+.tdy-dial[data-part='later'] :is(.tdy-pin, .tdy-doneat),
+.tdy-dial[data-part='done'] .tdy-pin {
+  opacity: 0.32;
+}
+.tdy-end b {
+  transition:
+    background-color var(--calm),
+    color var(--calm),
+    scale var(--calm) var(--ease);
+}
+.tdy-end[aria-pressed='true'] b {
+  scale: 1.14;
+}
+.tdy-answers:not([data-loading]) > div {
+  animation: tdy-fade 180ms ease;
+}
+.tdy-answers[data-loading] i {
+  animation: tdy-wait 1400ms ease-in-out infinite;
+}
+@keyframes tdy-wait {
+  50% {
+    opacity: 0.45;
+  }
+}
+.tdy-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.tdy-air {
+  position: absolute !important;
+  margin: 0 !important;
+  translate: none !important;
+  visibility: visible !important;
+  transform-origin: 0 0;
+}
+.tdy-air-view {
+  overflow: hidden;
+}
+.tdy .tdy-air-face {
+  display: block;
+}
+.tdy-air-stamp {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--label);
+  transform-origin: 50% 50%;
+}
+.tdy-air-stamp svg {
+  inline-size: 70%;
+  fill: none;
+  stroke: var(--bg-grouped);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tdy-air-stamp path {
+  stroke-dasharray: 1;
+}
+.tdy-matter q {
+  display: block;
+  text-wrap: pretty;
+}
+.tdy-matter {
+  display: grid;
+  gap: var(--space-2);
+}
+.tdy-halves li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--t-strong);
+}
+.tdy-halves li > span {
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+.tdy-halves li[data-there] > span {
+  background: var(--label);
+  color: var(--bg-grouped);
+  box-shadow: none;
+}
+.tdy-halves svg {
+  inline-size: 13px;
+}
+.tdy-halves small {
+  margin-inline-start: auto;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.tdy, .tdy-sheet),
+  :is(.tdy, .tdy-sheet) *,
+  :is(.tdy, .tdy-sheet) *::before {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+}
+@media (hover: hover) {
+  .tdy .tdy-agenda > button:hover,
+  .tdy-sheet .tdy-list li > button:hover {
+    background: var(--well);
+  }
+  .tdy-week button:not([aria-selected='true']):hover b {
+    scale: 1.08;
+  }
+  .tdy-list li > button:hover .tdy-face {
+    translate: 0 -2px;
+  }
+}
+/* A short phone, or one with the keyboard up: the clock gives its height to the name, the time and the whole action. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .tdy .tdy-dial[data-shape='arch'] {
+    --z: 0.68;
+  }
+  .tdy .tdy-n {
+    font-size: 26px;
+    line-height: 30px;
+  }
+  .tdy .tdy-stage {
+    gap: var(--space-3);
+  }
+  .tdy .tdy-hero {
+    gap: 0;
+  }
+  .tdy .tdy-heroacts {
+    margin-block-start: var(--space-1);
+  }
+}
+/* A face arrives with its ground, not after it. */
+.tdy-star .tdy-face:not(:has(.ptr-pk-art > g)) {
+  opacity: 0;
+}
+/* The panel is wide enough for the age to stand in its own column, whatever the page behind it does. */
+@media (min-width: 701px) {
+  .tdy-sheet .tdy-owes li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: var(--space-3);
+  }
+  .tdy-sheet .tdy-owes li > * {
+    grid-area: auto;
+  }
+  .tdy-sheet .tdy-owes em {
+    display: grid;
+    justify-items: end;
+    gap: 0;
+    font: var(--t-strong);
+  }
+}
+/* Places kept for what is on its way. */
+.tdy-comes,
+.tdy-bones i {
+  display: block;
+  border-radius: var(--radius-3xl);
+  background: var(--well);
+  animation: tdy-wait 1400ms ease-in-out infinite;
+}
+.tdy-bones {
+  display: grid;
+}
+.tdy-bones > span {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 54px;
+}
+.tdy-bones i {
+  block-size: 14px;
+  border-radius: var(--radius-sm);
+}
+.tdy-bones i:first-child {
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+}
+.tdy-bones i:nth-child(2) {
+  inline-size: 62%;
+}
+.tdy-list {
+  transition: opacity var(--quick) 120ms;
+}
+.tdy-list[data-old] {
+  opacity: 0.55;
+}
+.tdy-waiting i {
+  display: block;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  animation: tdy-wait 1400ms ease-in-out infinite;
+}
+.tdy-waiting-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  block-size: 78px;
+}
+.tdy-waiting-head i {
+  inline-size: 236px;
+  block-size: 48px;
+  border-radius: var(--radius-xl);
+}
+.tdy-waiting-head i + i {
+  inline-size: min(50%, 805px);
+}
+.tdy-waiting-stage {
+  display: grid;
+  grid-template-columns: 728px minmax(0, 1fr);
+  gap: var(--space-5);
+  block-size: 382px;
+}
+.tdy-waiting-stage > span {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.tdy-waiting-stage > span i {
+  border-radius: var(--radius-3xl);
+}
+.tdy-waiting .tdy-below i {
+  block-size: 360px;
+}
+@container tdy (max-width: 1240px) {
+  .tdy-waiting-stage {
+    grid-template-columns: 622px minmax(0, 1fr);
+  }
+}
+@container tdy (max-width: 1000px) {
+  .tdy-waiting-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tdy-waiting-stage > span {
+    display: none;
+  }
+}

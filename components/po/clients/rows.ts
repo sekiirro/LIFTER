@@ -1,14 +1,15 @@
 /** What a row of the list draws, from the same facts and the same weeks as the client's own page. */
 import { parseLook, type Look } from '../../../lib/platform-owner/look';
-import type { DiscState } from './Disc';
-import { list, rec, str, termFrom, weeksFrom, type Raw } from './live';
+import { list, rec, str, plainTermFrom, weeksFrom, type Raw } from './live';
 import {
   between,
   weeksOfTerm,
   KNOWN,
   named,
+  stateOf,
   type Bi,
   type Cell,
+  type DiscState,
 } from './model';
 
 export type RowPicture = {
@@ -37,7 +38,7 @@ export type RowFacts = {
 };
 export const picture = (cells: Cell[]): RowPicture['weeks'] =>
   cells.map((k) => ({
-    s: k.type === 'ice' ? 'ice' : k.state,
+    s: stateOf(k),
     part: k.type === 'week' ? k.part : 1,
   }));
 
@@ -53,8 +54,8 @@ export function rowsFrom(raw: Raw): RowFacts | null {
         type = str(line.type);
       let pic: RowPicture | null = null;
       if (r.term) {
-        /* A gym's owner is sent no prices with the list, and the drawing needs none. */
-        const t = termFrom({ price: 0, cur: '-', ...rec(r.term) }),
+        /* The drawing needs no prices, and a gym's owner is sent none with the list. */
+        const t = plainTermFrom(rec(r.term)),
           ice = (Array.isArray(r.ice) ? r.ice : []).map(
             (i): [string, number] => [
               String((i as unknown[])[0]),

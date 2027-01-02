@@ -118,6 +118,8 @@ const en = {
   gRegistration: 'Registration',
   gCoaches: 'Coaches',
   waitingYou: '{n} waiting for you',
+  /* Heard where only "at least" is known; seen as "7+" (WaitingFigure). */
+  atLeast: 'at least {n}',
   withCoaches: '{n} with your coaches',
   cantOpen: '{name} is suspended. Contact LIFTER to open it again.',
 };
@@ -240,6 +242,7 @@ const ar: DeckCopy = {
   gRegistration: 'التسجيل',
   gCoaches: 'المدربين',
   waitingYou: '{n} مستنيينك',
+  atLeast: '{n} على الأقل',
   withCoaches: '{n} عند المدربين',
   cantOpen: '{name} موقوفة. كلّم LIFTER عشان ترجع تشتغل.',
 };

@@ -8,8 +8,10 @@ import { loadWorkspaceBrand } from './look.server';
 import { escapeIlikePattern, formatWorkspaceLabel } from './switcher';
 
 /**
- * The workspaces a Workspace Owner owns, for their Deck. Only memberships that are live now are ever asked for, and the
- * database checks the same again. Somebody else's id, a left workspace and one that never existed all give nothing.
+ * The workspaces of the person's own Deck: a Workspace Owner's own gyms, and a coach's gyms (T02-C-frame, W01's yes
+ * 2026-12-30). Only memberships that are live now are ever asked for, and the database checks the same again. Somebody
+ * else's id, a left workspace, one that never existed and a deleted account all give nothing. The counts of a gym
+ * (`loadOwnFacts`) stay with owners only: a coach's cards show the coach's own numbers, never the gym's.
  */
 
 /** Sent with the first page, each with its look. More are found by search. */
@@ -19,6 +21,12 @@ type Row = { id: string; name: string; created_at: string | null };
 
 const owns = (actor: Actor) =>
   actor.role === 'workspace_owner' && !actor.deleted
+    ? actor.activeWorkspaceIds
+    : [];
+/** Owner or coach, for the list, search and address of the Deck only. Never widen `owns`. */
+const belongs = (actor: Actor) =>
+  (actor.role === 'workspace_owner' || actor.role === 'trainer') &&
+  !actor.deleted
     ? actor.activeWorkspaceIds
     : [];
 
@@ -46,7 +54,7 @@ export async function loadOwnWorkspaces(
   also: readonly string[],
   ironGym: string,
 ): Promise<{ items: DeckWorkspace[]; total: number; home?: string } | null> {
-  const mine = owns(actor);
+  const mine = belongs(actor);
   if (!mine.length) return { items: [], total: 0 };
   try {
     const client = await createSessionClient();
@@ -77,7 +85,7 @@ export async function findOwnWorkspaces(
   term: string,
   ironGym: string,
 ): Promise<DeckWorkspace[] | null> {
-  const mine = owns(actor);
+  const mine = belongs(actor);
   const text = term.trim().slice(0, 100);
   if (!text || !mine.length) return [];
   try {
@@ -104,7 +112,7 @@ export async function resolveOwnWorkspace(
   id: string,
   ironGym: string,
 ): Promise<DeckWorkspace | 'missing' | null> {
-  if (!owns(actor).includes(id)) return 'missing';
+  if (!belongs(actor).includes(id)) return 'missing';
   try {
     const client = await createSessionClient();
     if (!client) return null;

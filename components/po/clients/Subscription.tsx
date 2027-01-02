@@ -32,6 +32,7 @@ import {
   usableDays,
   type Client,
   type Offer,
+  type Payment,
   type Term,
 } from './model';
 import type { Done } from './port';
@@ -76,7 +77,7 @@ export function Subscription({ c }: { c: Client }) {
   const pay = q.get('pay'),
     wanted =
       q.get('term') ??
-      c.terms.find((x) => x.payments.some((p) => p.id === pay))?.id ??
+      c.terms.find((x) => x.payments?.some((p) => p.id === pay))?.id ??
       null;
   const open = c.terms.find((x) => x.id === wanted) ?? now;
   const freezeBtn = useRef<HTMLButtonElement>(null),
@@ -667,7 +668,7 @@ function Ribbon({
       (Math.max(0, Math.min(span, between(start, d))) / span) * 100,
     over = end <= TODAY,
     here = over ? 100 : X(TODAY),
-    coins = x.payments.filter((p) => p.paid ?? p.due),
+    coins = (x.payments ?? []).filter((p) => p.paid ?? p.due),
     spot = (p: (typeof coins)[number]) => X((p.paid ?? p.due)!);
   const ices = [
     ...x.freezes
@@ -725,7 +726,7 @@ function Ribbon({
               {/* Two sums that would lie on each other: the later one speaks, and the list below has both. */}
               {(!coins[i + 1] ||
                 ((spot(coins[i + 1]!) - a) / 100) * W > 104) && (
-                <bdi>{money(p.minor, x.cur)}</bdi>
+                <bdi>{money(p.minor, x.cur!)}</bdi>
               )}
             </span>
           );
@@ -1020,7 +1021,9 @@ function Journey({
                   }
                 >
                   <span className="sr-only">
-                    {w > 96 ? '' : `${x.pack.name}, ${money(x.minor, x.cur)}, `}
+                    {w > 96
+                      ? ''
+                      : `${x.pack.name}, ${x.cur ? `${money(x.minor!, x.cur)}, ` : ''}`}
                     {date(x.start!, 'long')} – {date(add(e, -1), 'long')}:{' '}
                   </span>
                   {x.freezes
@@ -1040,11 +1043,11 @@ function Journey({
                       <b>
                         <bdi>{x.pack.name}</bdi>
                       </b>
-                      <small>{money(x.minor, x.cur)}</small>
+                      {x.cur && <small>{money(x.minor!, x.cur)}</small>}
                     </span>
                   )}
                   <span className="jr-pays" aria-hidden>
-                    {x.payments.map((p) => (
+                    {x.payments?.map((p) => (
                       <u key={p.id} data-paid={!!p.paid || undefined} />
                     ))}
                   </span>
@@ -1079,10 +1082,10 @@ function Inside({
       renewal: t('Renewal', 'تجديد'),
       upgrade: t('Upgrade', 'ترقية'),
     },
-    got = x.payments
-      .filter((p) => p.paid)
-      .reduce((s, p) => s + p.minor - p.back, 0),
-    all = x.payments.reduce((s, p) => s + p.minor, 0),
+    pays = x.payments ?? [],
+    cur = x.cur,
+    got = pays.filter((p) => p.paid).reduce((s, p) => s + p.minor - p.back, 0),
+    all = pays.reduce((s, p) => s + p.minor, 0),
     e = x.end;
   const lines: { id: string; on: string; k: string; node: ReactNode }[] = [
     ...(x.start
@@ -1112,7 +1115,7 @@ function Inside({
         </span>
       ),
     })),
-    ...x.payments.map((p) => {
+    ...pays.map((p) => {
       const late = isLate(c, p);
       return {
         id: p.id,
@@ -1134,8 +1137,8 @@ function Inside({
               <small>
                 {p.back > 0
                   ? t(
-                      `${money(p.back, x.cur)} given back`,
-                      `رجع منها ${money(p.back, x.cur)}`,
+                      `${money(p.back, cur!)} given back`,
+                      `رجع منها ${money(p.back, cur!)}`,
                     )
                   : p.paid
                     ? t('received', 'وصلت')
@@ -1165,7 +1168,7 @@ function Inside({
               {t('In Payments', 'في المدفوعات')}
             </Out>
             <em>
-              <bdi dir="ltr">{money(p.minor, x.cur)}</bdi>
+              <bdi dir="ltr">{money(p.minor, cur!)}</bdi>
             </em>
           </>
         ),
@@ -1218,7 +1221,11 @@ function Inside({
             node: (
               <>
                 <span>
-                  <b>{t('Money given back', 'الفلوس رجعت')}</b>
+                  <b>
+                    {c.refund.cur
+                      ? t('Money given back', 'الفلوس رجعت')
+                      : t('Refunded', 'اتعمل استرداد')}
+                  </b>
                   <small>
                     {/* A part of the money goes back and the plan goes on. */}
                     {c.closed || c.life === 'refunded'
@@ -1226,9 +1233,11 @@ function Inside({
                       : t('the plan goes on', 'الاشتراك مكمّل')}
                   </small>
                 </span>
-                <em>
-                  <bdi dir="ltr">{money(c.refund.minor, c.refund.cur)}</bdi>
-                </em>
+                {c.refund.cur && (
+                  <em>
+                    <bdi dir="ltr">{money(c.refund.minor!, c.refund.cur)}</bdi>
+                  </em>
+                )}
               </>
             ),
           },
@@ -1253,18 +1262,24 @@ function Inside({
         </h3>
         <p>
           <b>{unit(x.pack.days, 'day')}</b>
-          <b>
-            <bdi dir="ltr">{money(x.minor, x.cur)}</bdi>
-          </b>
+          {cur && (
+            <b>
+              <bdi dir="ltr">{money(x.minor!, cur)}</bdi>
+            </b>
+          )}
         </p>
-        <small>
-          {x.was.at(-1)?.smaller
-            ? t('Price on the day they moved to it', 'السعر يوم ما اتنقلها')
-            : t('Price on the day it was bought', 'السعر يوم ما اتشترت')}
-        </small>
-        <Out c={c} to="packages" term={x}>
-          {t('Open the package', 'افتح الباقة')}
-        </Out>
+        {cur && (
+          <>
+            <small>
+              {x.was.at(-1)?.smaller
+                ? t('Price on the day they moved to it', 'السعر يوم ما اتنقلها')
+                : t('Price on the day it was bought', 'السعر يوم ما اتشترت')}
+            </small>
+            <Out c={c} to="packages" term={x}>
+              {t('Open the package', 'افتح الباقة')}
+            </Out>
+          </>
+        )}
       </header>
       <div>
         <ol>
@@ -1286,18 +1301,18 @@ function Inside({
             </li>
           ))}
         </ol>
-        <p className="in2-sum">
-          <span>{t('Received', 'اللي وصل')}</span>
-          <span className="in2-fill" aria-hidden>
-            <i style={{ inlineSize: `${(got / Math.max(1, all)) * 100}%` }} />
-          </span>
-          <b>
-            <bdi dir="ltr">{money(got, x.cur)}</bdi>
-          </b>
-          <small>
-            {t(`of ${money(all, x.cur)}`, `من ${money(all, x.cur)}`)}
-          </small>
-        </p>
+        {cur && (
+          <p className="in2-sum">
+            <span>{t('Received', 'اللي وصل')}</span>
+            <span className="in2-fill" aria-hidden>
+              <i style={{ inlineSize: `${(got / Math.max(1, all)) * 100}%` }} />
+            </span>
+            <b>
+              <bdi dir="ltr">{money(got, cur)}</bdi>
+            </b>
+            <small>{t(`of ${money(all, cur)}`, `من ${money(all, cur)}`)}</small>
+          </p>
+        )}
       </div>
     </>
   );
@@ -1314,7 +1329,7 @@ function Out({
   c: Client;
   to: 'payments' | 'packages';
   term: Term;
-  pay?: Term['payments'][number];
+  pay?: Payment;
   children: ReactNode;
   label?: string;
 }) {

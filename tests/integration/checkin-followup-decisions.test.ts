@@ -408,16 +408,27 @@ describe('a rejection', () => {
     expect(await entries(c)).toHaveLength(1);
   });
 
-  it('charges nobody when no coach was responsible', async () => {
-    const c = await checkin({ coach: false });
+  // U3 (owner decision): a refused review costs the coach who did it (actual reviewer),
+  // even when the client had no assigned coach at submission time.
+  it('charges the actual reviewer under U3 even when no coach was assigned', async () => {
+    const submitted = new Date(Date.now() - 26 * HOUR);
+    const reportedAt = new Date(submitted.getTime() + 2 * HOUR);
+    const [repMonth] =
+      await db`select app_private.p7_month_for_trigger(${reportedAt})::date::text as m`;
+    const c = await checkin({ coach: false, submitted });
     expect(await reject(c)).toEqual({
       status: 'ok',
-      deduction: 'no_trainer',
-      counts_in: null,
-      belongs_to: null,
+      deduction: 'deducted',
+      counts_in: repMonth!.m,
+      belongs_to: repMonth!.m,
     });
     await evaluate();
-    expect(await entries(c)).toHaveLength(0);
+    const reviewerEntries = await db`
+      select staff_user_id, points from public.p7_adjustment_entries
+      where workspace_id = ${c.ws} and staff_user_id = ${c.f.trainerA.userId} and reason_code = 'checkin_delay'
+    `;
+    expect(reviewerEntries).toHaveLength(1);
+    expect(reviewerEntries[0]?.points).toBe('-0.50');
   });
 
   it('and a confirmation exclude each other, for good', async () => {

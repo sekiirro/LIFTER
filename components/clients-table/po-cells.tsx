@@ -10,6 +10,7 @@ import {
   CircleX,
   Hourglass,
   Undo2,
+  UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useId, useState } from 'react';
@@ -86,12 +87,20 @@ export function PoStatus({ life, label }: { life: string; label: string }) {
 export function PoFace({
   row,
   name,
+  own,
 }: {
   row: ClientDirectoryRow;
   name: string;
+  /** What the sign on one of the reader's own clients means. The row says it in words as well. */
+  own?: string;
 }) {
   return (
-    <span className="tw-face" aria-hidden data-life={row.lifecycleState}>
+    <span
+      className="tw-face"
+      aria-hidden
+      data-life={row.lifecycleState}
+      title={own}
+    >
       <i>
         {name
           .trim()
@@ -100,6 +109,11 @@ export function PoFace({
           .map((w) => [...w][0])
           .join('\u200c')}
       </i>
+      {own ? (
+        <u className="tw-own">
+          <UserRound size={11} strokeWidth={2.75} />
+        </u>
+      ) : null}
     </span>
   );
 }
@@ -146,7 +160,8 @@ export function PoTerm({
     lang = ar ? 'ar' : 'en',
     lastId = useId(),
     [open, setOpen] = useState(() => unfolded.has(row.clientId)),
-    got = useListLook().picture?.(row.clientId),
+    { picture, airy, pack } = useListLook(),
+    got = picture?.(row.clientId),
     pic = got ?? null,
     n = (v: number) => NUMBER[lang].format(v);
   const date = (iso: string) =>
@@ -177,7 +192,8 @@ export function PoTerm({
     H = 52,
     w = pic?.weeks ?? [],
     step = W / Math.max(1, w.length),
-    size = Math.min(17, step * 0.84),
+    /* Airy: the ring around a late one stays clear of its neighbour, up to eighteen weeks. */
+    size = Math.min(17, step * (airy ? 0.68 : 0.84)),
     tr = pic?.trend,
     v = tr?.points ?? [],
     [lo, hi] = scaleOf(tr?.key ?? '', v.length ? v.map((p) => p.v) : [0]);
@@ -317,9 +333,10 @@ export function PoTerm({
             </small>
           </>
         )}
-        {row.packageName && (
-          <PoPackage name={row.packageName} tier={row.packageTierRank} />
-        )}
+        {row.packageName &&
+          (pack?.(row) ?? (
+            <PoPackage name={row.packageName} tier={row.packageTierRank} />
+          ))}
       </span>
     </span>
   );
@@ -345,7 +362,8 @@ export function PoUrgency({
   row: ClientDirectoryRow;
   locale: Locale;
 }) {
-  const ar = locale === 'ar',
+  const { own } = useListLook(),
+    ar = locale === 'ar',
     left = row.urgencyRemainingSeconds,
     life = row.lifecycleState,
     L = 2 * Math.PI * 12;
@@ -416,7 +434,7 @@ export function PoUrgency({
               : ar
                 ? 'متابعة للمراجعة'
                 : 'Check-in to review'}
-          {client ? null : (
+          {client || (own && row.hasResponsibleTrainer) ? null : (
             <span className="tw-who">
               {' · '}
               <bdi>

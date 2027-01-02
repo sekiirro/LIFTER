@@ -41,7 +41,7 @@ export const fileReader = cache(async () => {
   const session = await createSessionClient();
   return session ? { actor, session } : null;
 });
-type Reader = NonNullable<Awaited<ReturnType<typeof fileReader>>>;
+export type Reader = NonNullable<Awaited<ReturnType<typeof fileReader>>>;
 
 export const noteFrom = (n: {
   id: string;
@@ -63,7 +63,7 @@ export const noteFrom = (n: {
   text: n.body,
 });
 
-async function readNotes(reader: Reader, ws: string, id: string) {
+export async function readNotes(reader: Reader, ws: string, id: string) {
   const target = { workspaceId: ws, clientId: id };
   const read = await readClientNotes(target);
   if (read.status !== 'ok')
@@ -192,7 +192,7 @@ export function foodOf(v: unknown): NonNullable<Plan>['food'] {
     : null;
 }
 
-async function readPlans(reader: Reader, ws: string, id: string) {
+export async function readPlans(reader: Reader, ws: string, id: string) {
   try {
     const plans = await loadClientPlanSummaries(reader.session, {
       workspaceId: ws,

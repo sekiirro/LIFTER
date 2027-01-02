@@ -1,0 +1,867 @@
+/* Requests for another food. A row is a person, a food with the reason under it, and one way on. No table head, rules, arrows or cards. */
+.tdk-list {
+  display: grid;
+  margin-inline: calc(-1 * var(--space-4));
+}
+.tdk-list > li {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-sheet);
+}
+.tdk-req {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 192px;
+  align-items: start;
+  column-gap: var(--space-8);
+  padding-inline-end: var(--space-4);
+}
+.tdk-f .tdk-row {
+  display: grid;
+  grid-template-columns: 52px 252px minmax(0, 1fr);
+  grid-template-areas: 'who id food' 'who id why';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-4);
+  align-items: start;
+  inline-size: 100%;
+  padding: 22px var(--space-4);
+  border-radius: var(--radius-sheet);
+  text-align: start;
+}
+.tdk-f .tdk-row:focus-visible {
+  outline-offset: -3px;
+}
+.tdk-f .tdk-row > .tdk-who {
+  grid-area: who;
+}
+.tdk-f .tdk-row > .tdk-id {
+  grid-area: id;
+  display: grid;
+  align-content: start;
+}
+.tdk-f .tdk-id .tdk-name {
+  font: var(--t-card);
+}
+.tdk-food {
+  grid-area: food;
+  color: var(--ink-2);
+}
+.tdk-food b {
+  margin-inline-end: var(--space-2);
+  font: 650 22px/30px var(--font-sans);
+  color: var(--label);
+}
+[dir='ltr'] .tdk-food b {
+  font: 650 20px/26px var(--font-sans);
+}
+.tdk-food small {
+  font: var(--t-text);
+}
+.tdk-why {
+  grid-area: why;
+  /* As wide as its words: written in the other direction it still stands under the food. */
+  inline-size: fit-content;
+  max-inline-size: min(74ch, 100%);
+  padding-block-start: 2px;
+  font: var(--t-read);
+  color: color-mix(in srgb, var(--label) 86%, var(--bg-grouped));
+  text-wrap: pretty;
+}
+.tdk-why[data-none] {
+  color: var(--ink-3);
+}
+.tdk-next {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  padding-block: 20px;
+}
+.tdk-next small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: 168px;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-next small svg {
+  color: var(--gym-text);
+}
+.tdk .tdk-turn {
+  min-inline-size: 168px;
+  min-block-size: 44px;
+  background: var(--well);
+  font: var(--t-strong);
+}
+.tdk .tdk-turn[data-go] {
+  background: var(--gym-wash-strong);
+}
+li[data-on] .tdk-next small {
+  display: none;
+}
+@media (hover: hover) {
+  .tdk-list > li:not([data-on]):hover {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+  }
+  .tdk-list > li:not([data-on]):hover .tdk-turn:not([data-go]) {
+    background: var(--well-2);
+  }
+  .tdk .tdk-turn[data-go]:hover {
+    background: color-mix(in srgb, var(--gym-data) 34%, transparent);
+  }
+}
+.tdk-list > li[data-on] {
+  margin-block: var(--space-2);
+  background:
+    radial-gradient(
+      760px 220px at 100% 0,
+      color-mix(in srgb, var(--gym-glow, var(--gym-data)) 20%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+}
+[dir='ltr'] .tdk-list > li[data-on] {
+  background:
+    radial-gradient(
+      760px 220px at 0 0,
+      color-mix(in srgb, var(--gym-glow, var(--gym-data)) 20%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+}
+.tdk-list > li[aria-busy] .tdk-next {
+  opacity: 0.4;
+}
+[data-fresh] .tdk-next > * {
+  animation: tdk-rise 420ms var(--ease);
+}
+.tdk-list > li[data-fresh]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gym-wash-strong);
+  opacity: 0;
+  /* Behind the words: they can be read all the while. */
+  z-index: -1;
+  pointer-events: none;
+  animation: tdk-lit 2400ms ease;
+}
+@keyframes tdk-lit {
+  from,
+  35% {
+    opacity: 1;
+  }
+}
+
+/* ── choosing, in the place of the request ── */
+.tdk-ask {
+  padding: var(--space-2) var(--space-4) var(--space-5);
+}
+.tdk-ask-wait {
+  block-size: 420px;
+}
+.tdk-ask > .tdk-say {
+  margin-block-end: var(--space-4);
+}
+.tdk-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'lib order effect' 'go go go';
+  gap: var(--space-5) 40px;
+  align-items: start;
+}
+.tdk-change[data-saved] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas: 'order effect';
+}
+.tdk-lib {
+  grid-area: lib;
+  min-inline-size: 0;
+}
+.tdk-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 52px;
+  padding-inline: var(--space-4) var(--space-1);
+  border-radius: var(--radius-2xl);
+  background: var(--well);
+  color: var(--ink-2);
+}
+.tdk-field:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+.tdk .tdk-field input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  font: var(--t-read);
+  color: var(--label);
+  outline: none;
+}
+.tdk-field input::placeholder {
+  color: var(--ink-3);
+}
+.tdk .tdk-field button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-xl);
+}
+.tdk-cols2,
+.tdk-lib li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 52px);
+  align-items: center;
+  column-gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+.tdk-cols2 {
+  padding-block: var(--space-3) var(--space-1) !important;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-cols2 [data-macro] {
+  text-align: center;
+}
+.tdk-cols2 [data-macro]::before {
+  content: '';
+  display: block;
+  inline-size: 18px;
+  block-size: 4px;
+  margin: 0 auto 2px;
+  border-radius: 2px;
+  background: var(--m-flat);
+}
+.tdk-lib ul {
+  /* The same room for one result as for eight, so nothing under it jumps while somebody types. */
+  block-size: 372px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.tdk-lib li {
+  min-block-size: 58px;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+}
+.tdk-lib li b {
+  display: block;
+  inline-size: fit-content;
+  font: var(--t-strong);
+}
+.tdk-lib li small {
+  display: block;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-lib li em {
+  color: var(--gym-text);
+}
+.tdk-g {
+  text-align: center;
+  font: var(--t-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.tdk-lib li[data-at] {
+  background: var(--well);
+}
+.tdk-lib li[aria-selected='true'] {
+  background: var(--gym-wash-strong);
+}
+.tdk-lib li[aria-selected='true'] .tdk-g {
+  color: var(--label);
+}
+.tdk-none {
+  /* In the list's place, right under what was typed, and as high as the list with its heads. */
+  min-block-size: 416px;
+  padding: var(--space-5) var(--space-3) !important;
+  color: var(--ink-2);
+}
+.tdk-lib ul:empty,
+.tdk-lib:has(.tdk-none) .tdk-cols2 {
+  display: none;
+}
+.tdk-sheet-up .tdk-none {
+  min-block-size: 0;
+}
+
+/* the order the client will see */
+.tdk-order {
+  grid-area: order;
+  min-inline-size: 0;
+}
+.tdk-order h3 {
+  display: flex;
+  align-items: center;
+  min-block-size: 52px;
+  font: var(--t-ask);
+  color: var(--ink-2);
+}
+.tdk-order ul {
+  position: relative;
+  transition: block-size 340ms var(--ease);
+}
+.tdk-order li {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 24px minmax(0, max-content) auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-block-size: 52px;
+  transition: translate 340ms var(--ease);
+}
+.tdk-order li[data-at='main'] {
+  min-block-size: 76px;
+  z-index: 1;
+}
+.tdk-order li > i {
+  font: var(--t-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.tdk-order li b {
+  display: block;
+  inline-size: fit-content;
+  transform-origin: 100% 50%;
+  font: var(--t-strong);
+  line-height: 22px;
+}
+[dir='ltr'] .tdk-order li b {
+  transform-origin: 0 50%;
+}
+.tdk-order li small {
+  display: block;
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk-order li[data-at='main'] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.tdk-order li[data-at='main'] > i {
+  display: none;
+}
+.tdk-order li[data-at='main'] b {
+  font: 650 22px/30px var(--font-sans);
+}
+.tdk-order li[data-new] b {
+  color: var(--gym-text);
+}
+.tdk-order li:is([data-at='out'], [data-at='off']) b {
+  color: var(--ink-2);
+}
+.tdk-order .tdk-leaves {
+  display: flex;
+  align-items: end;
+  min-block-size: 40px;
+  padding-block-end: 2px;
+  font: var(--t-small);
+  color: var(--ink-3);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    translate 340ms var(--ease);
+}
+.tdk-order .tdk-leaves[data-on] {
+  opacity: 1;
+  /* Said once the one who leaves has passed. */
+  transition-delay: 220ms, 0ms;
+}
+.tdk .tdk-order .tdk-btn {
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  font: var(--t-text);
+}
+.tdk-amount {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-xl);
+  background: var(--well);
+}
+.tdk .tdk-amount button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-xl);
+}
+.tdk-amount label {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ink-2);
+}
+.tdk .tdk-amount input {
+  inline-size: 4ch;
+  font: var(--t-strong);
+  text-align: center;
+  color: var(--label);
+}
+
+/* what it changes */
+.tdk-effect {
+  grid-area: effect;
+  min-inline-size: 0;
+  padding-block-start: 14px;
+}
+.tdk-effect .tdk-cmp {
+  gap: var(--space-3);
+}
+.tdk-effect .tdk-pair p {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk .tdk-effect .tdk-cmp li > * {
+  grid-template-columns: 10px 64px 132px 1fr;
+  min-block-size: 40px;
+  margin-inline: calc(-1 * var(--space-3));
+  inline-size: calc(100% + 2 * var(--space-3));
+}
+.tdk-day-sum {
+  padding-block-start: var(--space-3) !important;
+  color: var(--ink-2);
+}
+.tdk-day-sum b {
+  font: var(--t-strong);
+  color: var(--label);
+}
+.tdk-day-sum span {
+  margin-inline-start: var(--space-3);
+  font: var(--t-small);
+}
+.tdk-hint {
+  max-inline-size: 32ch;
+  padding-block-start: var(--space-4) !important;
+  color: var(--ink-3);
+}
+.tdk-note-keep {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  padding-block-start: var(--space-3);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.tdk .tdk-note-keep input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--gym-data);
+}
+.tdk-note-keep q {
+  quotes: '«' '»';
+  color: var(--label);
+}
+.tdk-go-line {
+  grid-area: go;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-3);
+  min-block-size: 56px;
+}
+.tdk-go-line > p {
+  flex: 1 1 320px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.tdk-go-line > p b {
+  color: var(--label);
+}
+.tdk-go-line > .tdk-say {
+  flex: 1 1 100%;
+}
+.tdk .tdk-go-line .tdk-go {
+  min-block-size: 56px;
+  max-inline-size: 440px;
+  white-space: normal;
+}
+
+/* underneath, quiet: the person, no, and the long way */
+.tdk-ask > .tdk-foot {
+  padding-block-start: var(--space-5);
+}
+.tdk-ask .tdk-lab {
+  margin-inline-start: auto;
+}
+.tdk-last {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--space-1) var(--space-2);
+  max-inline-size: 460px;
+  margin-inline-start: auto;
+}
+.tdk-last > small {
+  flex: 1 1 100%;
+  font: var(--t-small);
+  color: var(--ink-2);
+  text-align: end;
+}
+.tdk-sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  animation: tdk-rise 200ms var(--out);
+}
+.tdk-sure p {
+  flex: 1 1 280px;
+  color: var(--ink-2);
+}
+.tdk-sure b {
+  color: var(--label);
+}
+.tdk-done .tdk-receipt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 76px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: var(--gym-wash-strong);
+}
+.tdk-receipt > span:nth-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  flex: 1;
+}
+.tdk-receipt > span svg {
+  color: var(--gym-text);
+}
+.tdk-receipt span small {
+  padding-inline-start: var(--space-2);
+  font: var(--t-card);
+}
+
+@container tdk (min-width: 1181px) {
+  [data-saved] .tdk-effect .tdk-cmp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
+}
+@container tdk (max-width: 1180px) {
+  /* Still three beside each other on a laptop: the last step must be on the screen with what it does. */
+  .tdk-change {
+    column-gap: var(--space-6);
+  }
+  .tdk-cols2,
+  .tdk-lib li {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+    column-gap: var(--space-1);
+  }
+  .tdk-f .tdk-row {
+    grid-template-columns: 52px 200px minmax(0, 1fr);
+  }
+}
+@container tdk (max-width: 960px) {
+  .tdk-change {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: 'lib order' 'lib effect' 'go go';
+    grid-template-rows: auto 1fr auto;
+  }
+}
+@container tdk (max-width: 760px) {
+  .tdk-list {
+    margin-inline: calc(-1 * var(--space-2));
+    gap: var(--space-2);
+  }
+  .tdk-req {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  .tdk-f .tdk-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas: 'who id' 'food food' 'why why';
+    grid-template-rows: none;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-4) var(--space-2) var(--space-1);
+  }
+  .tdk-f .tdk-row > .tdk-who {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .tdk-food {
+    padding-block-start: var(--space-2);
+  }
+  .tdk-food small {
+    display: block;
+  }
+  .tdk-next {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-4);
+  }
+  .tdk-next small {
+    min-inline-size: 0;
+  }
+  li[data-on] .tdk-next {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding: var(--space-3) var(--space-2);
+  }
+  .tdk-ask {
+    padding: var(--space-3) var(--space-3) var(--space-4);
+  }
+  .tdk-change,
+  .tdk-change[data-saved] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+  }
+  .tdk-change > * {
+    grid-area: auto;
+  }
+  .tdk-order h3 {
+    min-block-size: 40px;
+  }
+  .tdk-cols2,
+  .tdk-lib li {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+  }
+  .tdk .tdk-effect .tdk-cmp li > * {
+    inline-size: 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  /* The way on stands above the frame's bar while its request is on the screen, and rests in its place after it. */
+  .tdk-list .tdk-fold[data-on] > div {
+    overflow: clip;
+  }
+  .tdk-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .tdk-ask > * {
+    flex: 1 1 100%;
+  }
+  .tdk-ask > .tdk-foot:not(:has(> .tdk-say, > .tdk-sure)) {
+    display: contents;
+  }
+  /* Only the step itself stays in sight; its words scroll with the comparison. */
+  .tdk-last {
+    display: contents;
+  }
+  .tdk-last > small,
+  .tdk-last > .tdk-quiet {
+    order: 8;
+    flex: 1 1 100%;
+    max-inline-size: none;
+  }
+  .tdk-last > .tdk-main {
+    order: 9;
+    position: sticky;
+    inset-block-end: calc(64px + env(safe-area-inset-bottom));
+    z-index: 5;
+    flex: 1 1 100%;
+    max-inline-size: none;
+    box-shadow: 0 0 0 var(--space-3) var(--card);
+  }
+  .tdk-last > .tdk-quiet {
+    flex: 1 1 100%;
+  }
+  .tdk-last small {
+    text-align: center;
+  }
+  .tdk-last > .tdk-main > span {
+    justify-items: center;
+  }
+  .tdk-ask .tdk-reach {
+    gap: var(--space-1);
+  }
+  .tdk .tdk-decline {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* ── the choice on a phone: a sheet of its own, the person on top, the last step at the foot, one thing that scrolls ── */
+.tdk-sheet-up {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--label);
+  background: var(--card);
+  animation: tdk-up 340ms var(--ease);
+}
+.tdk-sheet-up::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+@keyframes tdk-up {
+  from {
+    translate: 0 100%;
+  }
+}
+.tdk-sheet-up[open] > .tdk {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+  padding: 0;
+}
+.tdk-up-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.tdk-up-top > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  min-inline-size: 0;
+}
+.tdk-up-top {
+  flex-wrap: wrap;
+}
+.tdk-up-why {
+  flex: 1 1 100%;
+  max-block-size: 96px;
+  overflow-y: auto;
+  font: var(--t-text);
+  text-wrap: pretty;
+}
+.tdk-up-top b {
+  font: var(--t-card);
+}
+.tdk-up-top small {
+  font: var(--t-small);
+  color: var(--ink-2);
+}
+.tdk .tdk-sheet-up .tdk-change,
+.tdk-sheet-up .tdk-change {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-block-size: 0;
+}
+.tdk-sheet-up .tdk-change > :not(.tdk-go-line) {
+  padding-inline: var(--space-4);
+}
+/* Nothing in here gives way: what does not fit is scrolled, above all never the last step. */
+.tdk-sheet-up .tdk-change > * {
+  flex: none;
+}
+.tdk-sheet-up .tdk-change > .tdk-lib {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.tdk-sheet-up .tdk-lib ul {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: none;
+}
+.tdk-sheet-up .tdk-change:not([data-picked]) > :not(.tdk-lib) {
+  display: none;
+}
+.tdk-sheet-up .tdk-change[data-picked] {
+  padding-block-start: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tdk-sheet-up .tdk-change[data-picked] .tdk-lib {
+  flex: none;
+}
+.tdk-sheet-up .tdk-change[data-picked] .tdk-lib > :not(.tdk-field) {
+  display: none;
+}
+.tdk-sheet-up .tdk-go-line {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 3;
+  margin-block-start: auto;
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--card);
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.tdk-sheet-up .tdk-go-line > p {
+  flex: 1 1 100%;
+  font: var(--t-small);
+}
+/* Here the button itself says that it is only the draft. */
+.tdk-sheet-up .tdk-go-line > p:not(.tdk-say) > span {
+  display: none;
+}
+.tdk-sheet-up .tdk-go-line > .tdk-quiet {
+  padding-inline: var(--space-2);
+}
+.tdk .tdk-sheet-up .tdk-go-line .tdk-go,
+.tdk-sheet-up .tdk .tdk-go-line .tdk-go {
+  flex: 1;
+  max-inline-size: none;
+  /* A long food takes a second line without touching the edge. */
+  block-size: auto;
+  padding-block: var(--space-2);
+}
+
+@media (max-width: 359px) {
+  .tdk-sheet-up .tdk-go-line > p:not(.tdk-say) {
+    flex: 1 1 120px;
+  }
+  .tdk .tdk-sheet-up .tdk-go-line .tdk-go,
+  .tdk-sheet-up .tdk .tdk-go-line .tdk-go {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── at the top of the lab, for a coach who came from the requests: the way back, whose words, what happens next ── */
+.tdk.tdk-in-lab {
+  display: block;
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+}
+.tdk-in-lab > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.tdk-in-lab > header > p {
+  flex: 1 1 240px;
+  text-wrap: pretty;
+}
+.tdk-in-lab > header > p > b {
+  margin-inline-end: var(--space-2);
+}
+.tdk-in-lab > p {
+  padding: var(--space-2) var(--space-5) var(--space-1);
+  color: var(--ink-2);
+}
+.tdk-in-lab > .tdk-change {
+  padding: var(--space-4) var(--space-1) var(--space-1);
+}
+/* The lab colours its own marks and draws its own ring round a field; in here one ring and quiet arrows are enough. */
+.tdk.tdk-in-lab .tdk-field input:is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.tdk.tdk-in-lab .tdk-ab em {
+  color: inherit;
+}

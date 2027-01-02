@@ -108,9 +108,9 @@ afterAll(async () => p?.close());
 describe('S91 staff directory projection', () => {
   it('matches the live pg_get_functiondef to the superseding migration', async () => {
     // The package they are on today, also after an upgrade, a renewal or a smaller package. The rest is as
-    // 20270224000000 left it, with the 1,000-row ceiling read_priorities needs. A sent check-in comes before an unsent one.
+    // Superseded by 20270331000300_tp_responsibility_readers.sql (responsibility_windows + windowless fallback).
     const migration = await readFile(
-      'supabase/migrations/20270330005100_sent_checkin_first.sql',
+      'supabase/migrations/20270331000300_tp_responsibility_readers.sql',
       'utf8',
     );
     const match = migration.match(
@@ -918,7 +918,7 @@ describe('S91 staff directory projection', () => {
       row_number: 2,
       package_version_id: p.fixture.p.versionId,
       email,
-      phone: '+12025550129',
+      phone: '+12025550101',
       username,
       telegram_username: '',
       installments: null,
@@ -934,10 +934,13 @@ describe('S91 staff directory projection', () => {
     `,
       ),
     );
-    expect(preview[0]?.value).toMatchObject({
-      status: 'ok',
-      rows: [{ row_number: 2, errors: [] }],
-    });
+    /* As text, so that a report says which error it was: the phone numbers here lie outside those that add-people-server.test.ts draws at random (0110 to 0198). */
+    expect(JSON.stringify([row, preview[0]?.value])).toBe(
+      JSON.stringify([
+        row,
+        { rows: [{ errors: [], row_number: 2 }], status: 'ok' },
+      ]),
+    );
     const after =
       await p.db`select count(*)::int as count from public.clients where email_normalized=${email}`;
     expect(after[0]?.count).toBe(before[0]?.count);
@@ -963,7 +966,7 @@ describe('S91 staff directory projection', () => {
             row_number: 4,
             package_version_id: randomUUID(),
             email: `package-${p.run.slice(-6).toLowerCase()}@example.test`,
-            phone: '+12025550177',
+            phone: '+12025550102',
             username: `package${p.run
               .slice(-6)
               .toLowerCase()
@@ -1011,7 +1014,7 @@ describe('S91 staff directory projection', () => {
       row_number: 2,
       package_version_id: p.fixture.p.versionId,
       email: `mutation-${p.run.slice(-8).toLowerCase()}@example.test`,
-      phone: '+12025550123',
+      phone: '+12025550103',
       username: `mutation${p.run
         .slice(-6)
         .toLowerCase()

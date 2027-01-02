@@ -39,13 +39,20 @@ const book = {
 /** The writing answers this; the reading after it always works. */
 let said: { data: unknown; error: { code?: string; message?: string } | null };
 const wrote = () =>
-  m.rpc.mock.calls.filter(([name]) => name !== 'po_performance_read');
+  m.rpc.mock.calls.filter(
+    ([name]) =>
+      name !== 'po_performance_read' && name !== 'po_trainer_same_month',
+  );
 beforeEach(() => {
   vi.clearAllMocks();
   said = { data: { status: 'ok' }, error: null };
   m.actor.mockResolvedValue({ role: 'platform_owner', userId: ID });
   m.rpc.mockImplementation(async (name: string) =>
-    name === 'po_performance_read' ? { data: book, error: null } : said,
+    name === 'po_performance_read'
+      ? { data: book, error: null }
+      : name === 'po_trainer_same_month'
+        ? { data: false, error: null }
+        : said,
   );
 });
 const part = (more = {}) => ({
@@ -282,6 +289,8 @@ describe('a month before the workspace', () => {
       status: 'ok',
       book: { month: '2026-12' },
     });
-    expect(m.rpc).toHaveBeenCalledTimes(2);
+    expect(
+      m.rpc.mock.calls.filter(([name]) => name === 'po_performance_read'),
+    ).toHaveLength(2);
   });
 });

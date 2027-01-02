@@ -1,34 +1,21 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { TrainerMe } from '../../../../components/tp/me/TrainerMe';
 import { MeSkeleton } from '../../../../components/tp/me/MeSkeleton';
+import { TrainerMe } from '../../../../components/tp/me/TrainerMe';
 import { requireCachedActor } from '../../../../lib/auth/actor';
-import { parseMeMonth } from '../../../../lib/trainer-portal/me-load';
 
-/** My work (T10-1, Decision D): the trainer's own workload, pay and points policy. Trainers only. */
+/** My work: the coach's own points, salary and open work. Coaches only; `?month=` opens another month's points. */
 export default async function MePage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    workspace?: string | string[];
-    month?: string | string[];
-  }>;
+  searchParams: Promise<{ workspace?: string | string[] }>;
 }) {
   const actor = await requireCachedActor();
   if (actor.role !== 'trainer') notFound();
-  const query = await searchParams;
-  const month = parseMeMonth(
-    typeof query.month === 'string' ? query.month : undefined,
-  );
+  const { workspace } = await searchParams;
   return (
     <Suspense fallback={<MeSkeleton />}>
-      <TrainerMe
-        actor={actor}
-        requestedWorkspace={
-          typeof query.workspace === 'string' ? query.workspace : undefined
-        }
-        month={month}
-      />
+      <TrainerMe actor={actor} workspace={workspace} />
     </Suspense>
   );
 }

@@ -273,6 +273,11 @@ export function yearFrom(v: Raw): NonNullable<Slice['year']> {
 
 const KIND: Record<string, string> = {
   activation: 'start',
+  plan_nutrition: 'planNutrition',
+  plan_workout: 'planWorkout',
+  checkin_coverage: 'cover',
+  coverage_clawback: 'coverBack',
+  coverage_restore: 'coverRestore',
   acquisition: 'signup',
   results: 'results',
   manual: 'hand',
@@ -300,8 +305,9 @@ export function pointsFrom(
   p: Raw | undefined,
   rows: Raw[],
   salaryMonth: string,
+  pointsMonth?: string,
 ): Points | null {
-  const month = pointsMonthOf(salaryMonth);
+  const month = pointsMonth ?? pointsMonthOf(salaryMonth);
   const groups = groupsFrom(rows, month);
   const value =
     p && maybe(p.value_minor)
@@ -381,7 +387,9 @@ export function salariesFrom(
   payroll: Raw,
   points: Raw,
   people: Raw,
+  today = '',
 ): Pick<Month, 'pay' | 'points' | 'reviews'> {
+  const coaches = (people.coach ?? {}) as Record<string, Raw>;
   const who = new Map(list(people.people).map((p) => [text(p.id), p]));
   const worth = new Map(list(points.rows).map((p) => [text(p.user_id), p]));
   const lines = new Map<string, Raw[]>();
@@ -402,8 +410,28 @@ export function salariesFrom(
       (!some && (p.gone === true || (text(p.joined) > month && !r.last_salary)))
     )
       continue;
-    pay[id] = payFrom(r);
-    const f = pointsFrom(worth.get(id), lines.get(id) ?? [], month);
+    const c = coaches[id],
+      own = c ? text(c.points_month) : undefined;
+    pay[id] = {
+      ...payFrom(r),
+      ...(own
+        ? {
+            pointsMonth: own,
+            closesOn: text(c!.closes_on),
+            valuesFrom: c!.values_from ? text(c!.values_from) : null,
+            ...(r.blocked === 'points_month_open' &&
+            today &&
+            own >= today.slice(0, 7)
+              ? { running: true }
+              : {}),
+          }
+        : {}),
+    };
+    /* Another salary took these points: the total leaves them out, so no part of them is drawn here. */
+    const f =
+      (r.points as Raw | null)?.status === 'elsewhere'
+        ? null
+        : pointsFrom(worth.get(id), lines.get(id) ?? [], month, own);
     if (f) facts[id] = f;
   }
   return {
