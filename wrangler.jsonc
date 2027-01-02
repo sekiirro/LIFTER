@@ -5,6 +5,7 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-10-23",
   "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": false,
   "routes": [
     { "pattern": "lifterclub.io", "custom_domain": true },
     { "pattern": "www.lifterclub.io", "custom_domain": true },

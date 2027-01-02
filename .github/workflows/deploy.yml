@@ -119,6 +119,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PROVISION_SECRETS: ${{ inputs.provision_secrets }}
         run: |
+          find .open-next -name '*.map' -delete
           if [[ "$PROVISION_SECRETS" == "true" ]]; then
             npx wrangler deploy --config wrangler.jsonc --secrets-file "$RUNNER_TEMP/lifter-web-secrets.json"
           else
