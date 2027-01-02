@@ -168,7 +168,7 @@ async function main() {
           ${clientId}::uuid, ${ws}::uuid, ${authId}::uuid, ${code},
           ${`Seed Client ${i}`}, ${`seed-client-${i}@lifter-ci.invalid`},
           ${phone}, ${`seedclient_${i}`},
-          ${pending ? 'pending' : 'approved'}, 'active', ${verId}::uuid
+          ${pending ? 'pending-approval' : 'approved'}, 'active', ${verId}::uuid
         )
       `;
       await tx`
