@@ -127,8 +127,8 @@ async function main() {
 
     const verByWs = new Map();
     for (const [ws, code] of [
-      [wsActive, 'seed-pkg-1'],
-      [wsSecond, 'seed-pkg-2'],
+      [wsActive, 'fixture-seed-pkg-1'],
+      [wsSecond, 'fixture-seed-pkg-2'],
     ]) {
       const [p] = await tx`
         insert into public.packages (code, created_by, workspace_id, market, type)
@@ -137,7 +137,7 @@ async function main() {
       `;
       const [o] = await tx`
         insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
-        values (${ws}::uuid, ${p.id}::uuid, null, 3, true, 1)
+        values (${ws}::uuid, ${p.id}::uuid, 90, 3, true, 1)
         returning id
       `;
       const [v] = await tx`

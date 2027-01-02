@@ -94,8 +94,18 @@ jobs:
               env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
           print("::add-mask::" + secret)
           PY
-      - run: supabase stop --no-backup || true
-      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Start local Supabase stack (with ephemeral-port retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            supabase stop --no-backup || true
+            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
+              exit 0
+            fi
+            echo "supabase start attempt $attempt failed; retrying after 5s..."
+            sleep 5
+          done
+          exit 1
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export app server environment
         run: |
@@ -210,8 +220,18 @@ jobs:
               env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
           print("::add-mask::" + secret)
           PY
-      - run: supabase stop --no-backup || true
-      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Start local Supabase stack (with ephemeral-port retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            supabase stop --no-backup || true
+            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
+              exit 0
+            fi
+            echo "supabase start attempt $attempt failed; retrying after 5s..."
+            sleep 5
+          done
+          exit 1
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export app server environment
         run: |
@@ -280,8 +300,18 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
-      - run: supabase stop --no-backup || true
-      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Start local Supabase stack (with ephemeral-port retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            supabase stop --no-backup || true
+            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
+              exit 0
+            fi
+            echo "supabase start attempt $attempt failed; retrying after 5s..."
+            sleep 5
+          done
+          exit 1
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Run migration rehearsal, up/down/up parity, and 10k search benchmark
         run: node scripts/ci/migration-rehearsal-and-perf.mjs "$RUNNER_TEMP/migration-rehearsal-and-perf.json"
@@ -321,8 +351,18 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
-      - run: supabase stop --no-backup || true
-      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - name: Start local Supabase stack (with ephemeral-port retry)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            supabase stop --no-backup || true
+            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
+              exit 0
+            fi
+            echo "supabase start attempt $attempt failed; retrying after 5s..."
+            sleep 5
+          done
+          exit 1
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export production app environment
         run: |
