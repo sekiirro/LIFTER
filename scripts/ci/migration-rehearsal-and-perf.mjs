@@ -1,0 +1,512 @@
+#!/usr/bin/env node
+/**
+ * Release verification job 3:
+ *  A. WO old-app / new-app migration split rehearsal (<= 034100 vs 040000..040200).
+ *  B. Up / Down / Up schema & function hash parity + irreversible rollback boundaries.
+ *  C. 10,000-client search benchmark against docs/DATA-LOADING-STANDARD.md (p95 <= 300ms).
+ */
+import { execFileSync } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import postgres from 'postgres';
+
+const dbUrl =
+  process.env.DB_URL ||
+  process.env.DATABASE_URL ||
+  'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const reportFile = process.argv[2] || 'migration-rehearsal-and-perf.json';
+
+const db = postgres(dbUrl, { max: 4 });
+
+function sha256(text) {
+  return createHash('sha256').update(text).digest('hex');
+}
+
+function normalizeDump(sqlText) {
+  return sqlText
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.startsWith('-- Dumped') &&
+        !line.startsWith('\\restrict') &&
+        !line.startsWith('\\unrestrict'),
+    )
+    .join('\n');
+}
+
+function dumpSchemaHash() {
+  const out = execFileSync(
+    'pg_dump',
+    [dbUrl, '--schema-only', '-n', 'public', '-n', 'app_private'],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  return sha256(normalizeDump(out));
+}
+
+async function functionCatalogHash() {
+  const rows = await db`
+    select n.nspname, p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) as args,
+           pg_catalog.pg_get_functiondef(p.oid) as def
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'app_private')
+    order by 1, 2, 3
+  `;
+  return {
+    count: rows.length,
+    hash: sha256(JSON.stringify(rows)),
+  };
+}
+
+function runPsqlFile(filePath) {
+  execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-f', filePath], {
+    stdio: 'pipe',
+    encoding: 'utf8',
+  });
+}
+
+function percentile(sorted, p) {
+  if (!sorted.length) return 0;
+  const idx = Math.min(
+    sorted.length - 1,
+    Math.ceil((p / 100) * sorted.length) - 1,
+  );
+  return Number(sorted[idx].toFixed(2));
+}
+
+async function phaseAWoTransition() {
+  const droppedLegacy = [
+    'public.wo_home_summary(uuid)',
+    'public.wo_home_payments_page(uuid,text,text,text,integer,integer)',
+    'public.branding_draft_publish(uuid,bigint,text[])',
+    'public.branding_publish(uuid,bigint)',
+    'public.branding_draft_take(uuid,bigint,text[])',
+    'public.po_client_file(uuid,uuid)',
+    'public.po_client_answers(uuid,uuid,uuid[])',
+  ];
+  const checkState = [];
+  for (const sig of droppedLegacy) {
+    const [r] = await db`select to_regprocedure(${sig})::text as p`;
+    checkState.push({ sig, existsAfterDrop: r?.p !== null });
+  }
+  const leaked = checkState.filter((c) => c.existsAfterDrop);
+  if (leaked.length > 0) {
+    throw new Error(
+      `Legacy WO RPCs still present after 040000..040200: ${leaked.map((x) => x.sig).join(', ')}`,
+    );
+  }
+  // Verify split-window migrations exist in exact sequence: <= 034100 before 040000..040200
+  const migs = readdirSync('supabase/migrations')
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
+  const idx341 = migs.findIndex((f) => f.startsWith('20270330034100_'));
+  const idx400 = migs.findIndex((f) => f.startsWith('20270330040000_'));
+  const idx402 = migs.findIndex((f) => f.startsWith('20270330040200_'));
+  if (
+    idx341 < 0 ||
+    idx400 < 0 ||
+    idx402 < 0 ||
+    !(idx341 < idx400 && idx400 < idx402)
+  ) {
+    throw new Error(
+      `Unexpected WO split migration order: 034100=${idx341} 040000=${idx400} 040200=${idx402}`,
+    );
+  }
+  return {
+    status: 'PASS',
+    splitOrderVerified: {
+      idx341,
+      idx400,
+      idx402,
+      totalMigrations: migs.length,
+    },
+    droppedLegacyCount: checkState.length,
+    allLegacyDropped: true,
+  };
+}
+
+async function phaseBUpDownUp() {
+  const candidates = [
+    '20270331021500',
+    '20270331021600',
+    '20270331021800',
+    '20270331021900',
+    '20270331022000',
+    '20270331022100',
+    '20270331022200',
+    '20270331022300',
+  ];
+  const migFiles = readdirSync('supabase/migrations').filter((f) =>
+    f.endsWith('.sql'),
+  );
+  const cleanupFiles = existsSync('supabase/cleanup')
+    ? readdirSync('supabase/cleanup').filter((f) => f.endsWith('_down.sql'))
+    : [];
+
+  const installed = candidates
+    .map((ver) => ({
+      ver,
+      up: migFiles.find((f) => f.startsWith(`${ver}_`)),
+      down: cleanupFiles.find((f) => f.startsWith(`${ver}_`)),
+    }))
+    .filter((x) => x.up && x.down);
+
+  if (installed.length === 0) {
+    return {
+      status: 'PASS',
+      note: 'WO-only PR (#572): no 20270331021500..022300 trainer payroll migrations present',
+      testedVersions: [],
+    };
+  }
+
+  const up1Schema = dumpSchemaHash();
+  const up1Funcs = await functionCatalogHash();
+
+  // Apply undo scripts in strict reverse version order
+  for (const item of [...installed].reverse()) {
+    runPsqlFile(join('supabase/cleanup', item.down));
+  }
+  const downFuncs = await functionCatalogHash();
+
+  // Re-apply migrations in strict forward version order and record in schema_migrations
+  for (const item of installed) {
+    runPsqlFile(join('supabase/migrations', item.up));
+    await db`
+      insert into supabase_migrations.schema_migrations (version)
+      values (${item.ver})
+      on conflict (version) do nothing
+    `;
+  }
+
+  const up2Schema = dumpSchemaHash();
+  const up2Funcs = await functionCatalogHash();
+
+  if (up1Schema !== up2Schema || up1Funcs.hash !== up2Funcs.hash) {
+    throw new Error(
+      `Up/Down/Up hash mismatch! up1Schema=${up1Schema} up2Schema=${up2Schema} up1Funcs=${up1Funcs.hash} up2Funcs=${up2Funcs.hash}`,
+    );
+  }
+
+  // Verify scheduler setting & direct procedure execution when 021600 is present
+  const [cronSetting] = await db`
+    select coalesce(
+      (select setting from pg_catalog.pg_settings where name = 'cron.launch_active_jobs'),
+      'pg_cron_not_loaded'
+    ) as launch_active_jobs
+  `;
+  const [hasProc] = await db`
+    select to_regprocedure('app_private.p7_close_trainer_due_months_run(date)')::text as p
+  `;
+  let directProcStatus = 'not_present';
+  if (hasProc?.p) {
+    await db`call app_private.p7_close_trainer_due_months_run()`;
+    directProcStatus = 'executed_cleanly';
+  }
+
+  // Verify irreversible boundary refusals when 022100 / 022300 are present
+  const boundaryProofs = {};
+  const has022300 = installed.some((x) => x.ver === '20270331022300');
+  if (has022300) {
+    const downSql = readFileSync(
+      join(
+        'supabase/cleanup',
+        installed.find((x) => x.ver === '20270331022300').down,
+      ),
+      'utf8',
+    );
+    boundaryProofs.activateDownGuardsMarkedApprovals = downSql.includes(
+      'cannot_deactivate_pay_month_with_marked_approvals',
+    );
+    if (!boundaryProofs.activateDownGuardsMarkedApprovals) {
+      throw new Error('022300_down missing irreversible approval guard');
+    }
+  }
+  const has022100 = installed.some((x) => x.ver === '20270331022100');
+  if (has022100) {
+    const downSql = readFileSync(
+      join(
+        'supabase/cleanup',
+        installed.find((x) => x.ver === '20270331022100').down,
+      ),
+      'utf8',
+    );
+    boundaryProofs.lateQualityDownGuardsRoutedRows = downSql.includes(
+      'cannot_undo_late_quality_with_routed_rows',
+    );
+    if (!boundaryProofs.lateQualityDownGuardsRoutedRows) {
+      throw new Error('022100_down missing routed-row guard');
+    }
+  }
+
+  return {
+    status: 'PASS',
+    testedVersions: installed.map((x) => x.ver),
+    up1SchemaHash: up1Schema,
+    up2SchemaHash: up2Schema,
+    schemaParity: up1Schema === up2Schema,
+    up1FuncCount: up1Funcs.count,
+    downFuncCount: downFuncs.count,
+    up2FuncCount: up2Funcs.count,
+    funcHashParity: up1Funcs.hash === up2Funcs.hash,
+    directCloseProcedure: directProcStatus,
+    pgCronLaunchActiveJobs: cronSetting?.launch_active_jobs,
+    boundaryProofs,
+  };
+}
+
+async function phaseC10kBenchmark() {
+  const wsId = randomUUID();
+  const woId = randomUUID();
+  const trId = randomUUID();
+  const pkgId = randomUUID();
+  const verId = randomUUID();
+  const linkId = randomUUID();
+
+  // Seed 10,000 deterministic synthetic clients in one isolated workspace
+  await db.begin(async (tx) => {
+    await tx`set local session_replication_role = replica`;
+    for (const [id, email, role, name] of [
+      [woId, 'bench-wo@lifter-ci.invalid', 'workspace_owner', 'Bench WO'],
+      [trId, 'bench-tr@lifter-ci.invalid', 'trainer', 'Bench Trainer'],
+    ]) {
+      await tx`
+        insert into auth.users (
+          instance_id, id, aud, role, email, encrypted_password,
+          email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+        ) values (
+          '00000000-0000-0000-0000-000000000000'::uuid, ${id}::uuid,
+          'authenticated', 'authenticated', ${email}, 'x', now(),
+          '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+        )
+      `;
+      await tx`
+        insert into public.staff_profiles (user_id, role, display_name, email_normalized, active)
+        values (${id}::uuid, ${role}::public.staff_role, ${name}, ${email}, true)
+      `;
+    }
+    await tx`
+      insert into public.workspaces (id, name, slug, status)
+      values (${wsId}::uuid, 'Bench 10k Gym', 'bench-10k-gym', 'active')
+    `;
+    for (const uid of [woId, trId]) {
+      await tx`
+        insert into public.workspace_memberships (workspace_id, user_id, granted_by)
+        values (${wsId}::uuid, ${uid}::uuid, ${woId}::uuid)
+      `;
+    }
+    await tx`
+      insert into public.packages (id, workspace_id, created_by)
+      values (${pkgId}::uuid, ${wsId}::uuid, ${woId}::uuid)
+    `;
+    await tx`
+      insert into public.package_versions (
+        id, workspace_id, package_id, version_number, name_en, name_ar,
+        duration_days, price_minor, currency, created_by
+      ) values (
+        ${verId}::uuid, ${wsId}::uuid, ${pkgId}::uuid, 1,
+        'Bench 30D', 'باقة 30 يوم', 30, 100000, 'EGP', ${woId}::uuid
+      )
+    `;
+    await tx`update public.packages set current_version_id = ${verId}::uuid where id = ${pkgId}::uuid`;
+    await tx`
+      insert into public.registration_links (id, workspace_id, token_hash, created_by)
+      values (${linkId}::uuid, ${wsId}::uuid, encode(sha256('bench-10k'::bytea), 'hex'), ${woId}::uuid)
+    `;
+
+    // Bulk insert 10,000 auth users + clients + trainer assignments + subscriptions
+    await tx`
+      with gen as (
+        select g, gen_random_uuid() as uid, gen_random_uuid() as cid
+        from generate_series(1, 10000) g
+      ), ins_u as (
+        insert into auth.users (
+          instance_id, id, aud, role, email, encrypted_password,
+          email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+        )
+        select '00000000-0000-0000-0000-000000000000'::uuid, uid,
+               'authenticated', 'authenticated', 'b10k-' || g || '@lifter-ci.invalid', 'x', now(),
+               '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+        from gen
+      ), ins_c as (
+        insert into public.clients (
+          id, workspace_id, auth_user_id, registration_link_id, package_version_id,
+          email_normalized, phone_e164, name, username, telegram_username
+        )
+        select cid, ${wsId}::uuid, uid, ${linkId}::uuid, ${verId}::uuid,
+               'b10k-' || g || '@lifter-ci.invalid',
+               '+2018' || lpad(g::text, 8, '0'),
+               case when g % 5 = 0 then 'أحمد محمود ' || g
+                    when g % 3 = 0 then 'Omar Hassan ' || g
+                    else 'Client Bench ' || g end,
+               'benchuser' || g,
+               case when g % 4 = 0 then 'tgbench' || g else null end
+        from gen
+      ), ins_a as (
+        insert into public.client_trainer_assignments (
+          workspace_id, client_id, trainer_user_id, assigned_by
+        )
+        select ${wsId}::uuid, cid, ${trId}::uuid, ${woId}::uuid
+        from gen where g <= 2500
+      )
+      insert into public.subscriptions (
+        workspace_id, client_id, package_version_id, status, starts_on, ends_on
+      )
+      select ${wsId}::uuid, cid, ${verId}::uuid,
+             case when g % 4 = 0 then 'expired'::public.subscription_status else 'active'::public.subscription_status end,
+             current_date - 15,
+             case when g % 4 = 0 then current_date - 1 else current_date + 15 end
+      from gen
+    `;
+  });
+
+  await db`analyze public.clients`;
+  await db`analyze public.subscriptions`;
+  await db`analyze public.client_trainer_assignments`;
+
+  const queries = [
+    {
+      label: 'page1-default',
+      q: {
+        search_tokens: [],
+        filters: {},
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+    {
+      label: 'name-en-prefix',
+      q: {
+        search_tokens: ['Omar'],
+        filters: {},
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+    {
+      label: 'name-ar-prefix',
+      q: {
+        search_tokens: ['أحمد'],
+        filters: {},
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+    {
+      label: 'phone-lookup',
+      q: {
+        search_tokens: ['01800005000'],
+        filters: {},
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+    {
+      label: 'telegram-lookup',
+      q: {
+        search_tokens: ['tgbench400'],
+        filters: {},
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+    {
+      label: 'status-filter',
+      q: {
+        search_tokens: [],
+        filters: { status: ['active'] },
+        sort: {},
+        page: { limit: 25, cursor: null },
+      },
+    },
+  ];
+
+  async function measureRpc(rpcName, actorId) {
+    const times = [];
+    // 5 warmup runs + 30 measured runs
+    for (let i = 0; i < 35; i++) {
+      const sample = queries[i % queries.length];
+      const t0 = performance.now();
+      await db.begin(async (tx) => {
+        await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: actorId, role: 'authenticated' })}, true)`;
+        await tx`set local role authenticated`;
+        if (rpcName === 'wo_client_place') {
+          const [r] =
+            await tx`select public.wo_client_place(${wsId}::uuid, ${tx.json(sample.q)}, null, 1) as res`;
+          if (r?.res?.status !== 'ok')
+            throw new Error(
+              `wo_client_place returned ${JSON.stringify(r?.res?.status)}`,
+            );
+        } else {
+          const [r] =
+            await tx`select public.coach_client_place(${wsId}::uuid, ${tx.json(sample.q)}, null, 1, true) as res`;
+          if (r?.res?.status !== 'ok')
+            throw new Error(
+              `coach_client_place returned ${JSON.stringify(r?.res?.status)}`,
+            );
+        }
+      });
+      const dt = performance.now() - t0;
+      if (i >= 5) times.push(dt);
+    }
+    times.sort((a, b) => a - b);
+    const p50 = percentile(times, 50);
+    const p95 = percentile(times, 95);
+    const p99 = percentile(times, 99);
+    const max = percentile(times, 100);
+    return {
+      rpc: rpcName,
+      warmupRuns: 5,
+      measuredRuns: times.length,
+      p50Ms: p50,
+      p95Ms: p95,
+      p99Ms: p99,
+      maxMs: max,
+      budgetP95Ms: 300,
+      withinBudget: p95 <= 300,
+    };
+  }
+
+  const results = [];
+  results.push(await measureRpc('wo_client_place', woId));
+
+  const [hasCoachPlace] = await db`
+    select to_regprocedure('public.coach_client_place(uuid,jsonb,uuid,integer,boolean)')::text as p
+  `;
+  if (hasCoachPlace?.p) {
+    results.push(await measureRpc('coach_client_place', trId));
+  }
+
+  const allWithinBudget = results.every((r) => r.withinBudget);
+  return {
+    status: allWithinBudget ? 'PASS' : 'FAIL',
+    datasetClients: 10000,
+    budgetSource:
+      'docs/DATA-LOADING-STANDARD.md (Database read, p95 <= 300ms at 10,000 clients)',
+    results,
+  };
+}
+
+async function main() {
+  const report = {
+    generatedAt: new Date().toISOString(),
+    phaseAWoTransition: await phaseAWoTransition(),
+    phaseBUpDownUp: await phaseBUpDownUp(),
+    phaseC10kBenchmark: await phaseC10kBenchmark(),
+  };
+  writeFileSync(reportFile, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+  if (report.phaseC10kBenchmark.status !== 'PASS') {
+    console.error(
+      '[migration-rehearsal-and-perf] 10k benchmark exceeded 300ms p95 budget!',
+    );
+    process.exit(1);
+  }
+}
+
+main()
+  .catch((err) => {
+    console.error('[migration-rehearsal-and-perf] Failed:', err);
+    process.exit(1);
+  })
+  .finally(() => db.end());
