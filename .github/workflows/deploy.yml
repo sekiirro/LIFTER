@@ -68,7 +68,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Exclude dev and showcase routes from production Worker bundle
-        run: rm -rf 'app/(dev)' app/dev
+        run: rm -rf 'app/(dev)' app/dev tests/unit/dev-mobile-nav-route.test.tsx tests/unit/dev-primitives-route.test.tsx tests/unit/workout-f17-showcase.test.tsx
       - run: npm run build:edge
       - name: Report web Worker upload size
         run: npx wrangler deploy --dry-run --config wrangler.jsonc
@@ -106,7 +106,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Exclude dev and showcase routes from production Worker bundle
-        run: rm -rf 'app/(dev)' app/dev
+        run: rm -rf 'app/(dev)' app/dev tests/unit/dev-mobile-nav-route.test.tsx tests/unit/dev-primitives-route.test.tsx tests/unit/workout-f17-showcase.test.tsx
       - run: npm run build:edge
       - name: Write temporary web Worker secrets file
         if: ${{ inputs.provision_secrets }}
