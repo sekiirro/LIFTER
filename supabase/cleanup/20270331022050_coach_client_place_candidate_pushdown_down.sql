@@ -188,7 +188,9 @@ alter function app_private.po_client_list(jsonb) reset jit;
 drop function if exists app_private.po_client_list_for_ids(jsonb, uuid, uuid[]);
 drop function if exists app_private.client_entitlements_for_clients(uuid, uuid[], date);
 
-alter table public.clients drop column if exists name_search_v2;
+drop trigger if exists clients_sync_name_search_v2 on public.clients;
+drop function if exists app_private.sync_client_name_search_v2();
+drop table if exists app_private.client_name_search;
 
 delete from supabase_migrations.schema_migrations where version = '20270331022050';
 

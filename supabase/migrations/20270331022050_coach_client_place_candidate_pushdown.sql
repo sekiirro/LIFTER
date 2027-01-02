@@ -341,10 +341,40 @@ $fn$;
 alter function app_private.po_client_list_for_ids(jsonb, uuid, uuid[]) owner to postgres;
 revoke all on function app_private.po_client_list_for_ids(jsonb, uuid, uuid[]) from public, anon, authenticated, service_role;
 
--- Precompute normalized client name once on write so coach_client_match avoids 10,000x regex + NFKD calls per search.
-alter table public.clients
-  add column if not exists name_search_v2 text
-  generated always as (app_private.normalize_search_text_v2(name)) stored;
+-- Precompute normalized client name in an isolated app_private cache table (keeps public.clients row shape unchanged for BEFORE UPDATE transition guards).
+create table if not exists app_private.client_name_search (
+  client_id uuid primary key references public.clients(id) on delete cascade,
+  workspace_id uuid not null,
+  name_search_v2 text not null
+);
+alter table app_private.client_name_search enable row level security;
+alter table app_private.client_name_search force row level security;
+revoke all on table app_private.client_name_search from public, anon, authenticated, service_role;
+
+create or replace function app_private.sync_client_name_search_v2()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into app_private.client_name_search (client_id, workspace_id, name_search_v2)
+  values (new.id, new.workspace_id, app_private.normalize_search_text_v2(new.name))
+  on conflict (client_id) do update
+    set workspace_id = excluded.workspace_id,
+        name_search_v2 = excluded.name_search_v2;
+  return new;
+end $$;
+alter function app_private.sync_client_name_search_v2() owner to postgres;
+revoke all on function app_private.sync_client_name_search_v2() from public, anon, authenticated, service_role;
+
+drop trigger if exists clients_sync_name_search_v2 on public.clients;
+create trigger clients_sync_name_search_v2
+  after insert or update of name, workspace_id on public.clients
+  for each row execute function app_private.sync_client_name_search_v2();
+
+insert into app_private.client_name_search (client_id, workspace_id, name_search_v2)
+select c.id, c.workspace_id, app_private.normalize_search_text_v2(c.name)
+from public.clients c
+on conflict (client_id) do update
+  set workspace_id = excluded.workspace_id,
+      name_search_v2 = excluded.name_search_v2;
 
 -- Short-circuit words/parts Levenshtein CTEs when no entry needs fuzzy name matching (e.g. phone/handle/code queries).
 create or replace function app_private.coach_client_match(p_workspace_id uuid, p_tokens jsonb)
@@ -380,7 +410,7 @@ returns table(id uuid, rank integer) language sql stable security definer set se
   ), people as materialized (
     select c.id,
       case when (select need_literal from need_typo) then lower(normalize(c.name, NFKC)) end as literal,
-      ' ' || c.name_search_v2 as name,
+      ' ' || coalesce(ns.name_search_v2, app_private.normalize_search_text_v2(c.name)) as name,
       c.username_normalized as username, lower(ltrim(c.telegram_username, '@')) as telegram, lower(c.client_code) as code,
       substr(c.phone_e164, 2) as phone,
       case when (select need_national from need_typo) then
@@ -388,6 +418,7 @@ returns table(id uuid, rank integer) language sql stable security definer set se
           when c.phone_e164 ~ '^\+(2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])' then 2 else 3 end)
       end as national
     from public.clients c
+    left join app_private.client_name_search ns on ns.client_id = c.id
     where c.workspace_id = p_workspace_id and c.deletion_state = 'active'
   ), words as materialized (
     select distinct w from people p cross join lateral unnest(string_to_array(btrim(p.name), ' ')) w

@@ -522,6 +522,7 @@ const coachReadsPrivate = [
   'coach_day',
   'coach_done_items',
   'po_client_list_for_ids',
+  'sync_client_name_search_v2',
   'coach_done_json',
   'coach_food_items',
   'coach_food_day',
