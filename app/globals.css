@@ -73,6 +73,13 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Arabic user data (names, notes, templates) inside English UI must use bundled SF Arabic instead of OS fallback. */
+html:lang(en) {
+  --font-sans:
+    'SF Pro', 'SF Arabic', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont,
+    system-ui, 'Segoe UI', sans-serif;
+}
+
 .locale-transition-surface {
   view-transition-name: locale-content;
 }

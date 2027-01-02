@@ -103,7 +103,9 @@ function slugOf(portal, path) {
 
 async function captureDiffEvidence(changedLines) {
   if (!changedLines.length) return [];
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    args: ['--font-render-hinting=none', '--disable-lcd-text'],
+  });
   const evidence = [];
   const STILL = `nextjs-portal,[data-preview-bar],.tp-preview-banner{display:none!important}
 *{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}
