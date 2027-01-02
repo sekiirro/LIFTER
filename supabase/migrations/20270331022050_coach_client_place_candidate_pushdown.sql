@@ -354,6 +354,10 @@ revoke all on table app_private.client_name_search from public, anon, authentica
 create or replace function app_private.sync_client_name_search_v2()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if new.name is null or new.deletion_state is distinct from 'active' then
+    delete from app_private.client_name_search where client_id = new.id;
+    return new;
+  end if;
   insert into app_private.client_name_search (client_id, workspace_id, name_search_v2)
   values (new.id, new.workspace_id, app_private.normalize_search_text_v2(new.name))
   on conflict (client_id) do update
@@ -366,12 +370,13 @@ revoke all on function app_private.sync_client_name_search_v2() from public, ano
 
 drop trigger if exists clients_sync_name_search_v2 on public.clients;
 create trigger clients_sync_name_search_v2
-  after insert or update of name, workspace_id on public.clients
+  after insert or update of name, workspace_id, deletion_state on public.clients
   for each row execute function app_private.sync_client_name_search_v2();
 
 insert into app_private.client_name_search (client_id, workspace_id, name_search_v2)
 select c.id, c.workspace_id, app_private.normalize_search_text_v2(c.name)
 from public.clients c
+where c.name is not null and c.deletion_state = 'active'
 on conflict (client_id) do update
   set workspace_id = excluded.workspace_id,
       name_search_v2 = excluded.name_search_v2;
