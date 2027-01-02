@@ -257,16 +257,15 @@ async function phaseBUpDownUp() {
 
 async function phaseC10kBenchmark() {
   const wsId = randomUUID();
+  const poId = randomUUID();
   const woId = randomUUID();
   const trId = randomUUID();
-  const pkgId = randomUUID();
-  const verId = randomUUID();
-  const linkId = randomUUID();
 
   // Seed 10,000 deterministic synthetic clients in one isolated workspace
   await db.begin(async (tx) => {
     await tx`set local session_replication_role = replica`;
     for (const [id, email, role, name] of [
+      [poId, 'bench-po@lifter-ci.invalid', 'platform_owner', 'Bench PO'],
       [woId, 'bench-wo@lifter-ci.invalid', 'workspace_owner', 'Bench WO'],
       [trId, 'bench-tr@lifter-ci.invalid', 'trainer', 'Bench Trainer'],
     ]) {
@@ -281,81 +280,90 @@ async function phaseC10kBenchmark() {
         )
       `;
       await tx`
-        insert into public.staff_profiles (user_id, role, display_name, email_normalized, active)
-        values (${id}::uuid, ${role}::public.staff_role, ${name}, ${email}, true)
+        insert into public.staff_profiles (user_id, role, display_name)
+        values (${id}::uuid, ${role}::public.staff_role, ${name})
       `;
     }
     await tx`
-      insert into public.workspaces (id, name, slug, status)
-      values (${wsId}::uuid, 'Bench 10k Gym', 'bench-10k-gym', 'active')
+      update app_private.f3_platform_owner_state
+      set owner_count = (select count(*) from public.staff_profiles where role = 'platform_owner')
+      where singleton
     `;
+    await tx`
+      insert into public.workspaces (id, name, slug, created_by)
+      values (${wsId}::uuid, 'Bench 10k Gym', 'bench-10k-gym', ${poId}::uuid)
+    `;
+    let trMemId;
     for (const uid of [woId, trId]) {
-      await tx`
+      const [m] = await tx`
         insert into public.workspace_memberships (workspace_id, user_id, granted_by)
-        values (${wsId}::uuid, ${uid}::uuid, ${woId}::uuid)
+        values (${wsId}::uuid, ${uid}::uuid, ${poId}::uuid)
+        returning id
       `;
+      if (uid === trId) trMemId = m.id;
     }
-    await tx`
-      insert into public.packages (id, workspace_id, created_by)
-      values (${pkgId}::uuid, ${wsId}::uuid, ${woId}::uuid)
+    const [pkg] = await tx`
+      insert into public.packages (code, created_by, workspace_id, market, type)
+      values ('bench-10k-pkg', ${poId}::uuid, ${wsId}::uuid, 'Egypt', 'Year-round')
+      returning id
     `;
-    await tx`
+    const [offer] = await tx`
+      insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
+      values (${wsId}::uuid, ${pkg.id}::uuid, 30, 1, true, 1)
+      returning id
+    `;
+    const [ver] = await tx`
       insert into public.package_versions (
-        id, workspace_id, package_id, version_number, name_en, name_ar,
-        duration_days, price_minor, currency, created_by
+        workspace_id, offer_id, version, name_ar, name_en, price_minor, currency,
+        commission_rate_bp, duration_days, duration_months, published_by, market, type
       ) values (
-        ${verId}::uuid, ${wsId}::uuid, ${pkgId}::uuid, 1,
-        'Bench 30D', 'باقة 30 يوم', 30, 100000, 'EGP', ${woId}::uuid
-      )
+        ${wsId}::uuid, ${offer.id}::uuid, 1, 'باقة 30 يوم', 'Bench 30D', 100000, 'EGP',
+        500, 30, 1, ${poId}::uuid, 'Egypt', 'Year-round'
+      ) returning id
     `;
-    await tx`update public.packages set current_version_id = ${verId}::uuid where id = ${pkgId}::uuid`;
-    await tx`
-      insert into public.registration_links (id, workspace_id, token_hash, created_by)
-      values (${linkId}::uuid, ${wsId}::uuid, encode(sha256('bench-10k'::bytea), 'hex'), ${woId}::uuid)
-    `;
+    await tx`update public.package_offers set current_version_id = ${ver.id}::uuid where id = ${offer.id}::uuid`;
 
-    // Bulk insert 10,000 auth users + clients + trainer assignments + subscriptions
+    // Bulk insert 10,000 synthetic clients + trainer assignments + subscriptions + activations
     await tx`
       with gen as (
-        select g, gen_random_uuid() as uid, gen_random_uuid() as cid
+        select g, gen_random_uuid() as cid, gen_random_uuid() as sid
         from generate_series(1, 10000) g
-      ), ins_u as (
-        insert into auth.users (
-          instance_id, id, aud, role, email, encrypted_password,
-          email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
-        )
-        select '00000000-0000-0000-0000-000000000000'::uuid, uid,
-               'authenticated', 'authenticated', 'b10k-' || g || '@lifter-ci.invalid', 'x', now(),
-               '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
-        from gen
       ), ins_c as (
         insert into public.clients (
-          id, workspace_id, auth_user_id, registration_link_id, package_version_id,
-          email_normalized, phone_e164, name, username, telegram_username
+          id, workspace_id, auth_user_id, client_code, name,
+          email_normalized, phone_e164, username_normalized, telegram_username,
+          approval_state, deletion_state, package_version_id
         )
-        select cid, ${wsId}::uuid, uid, ${linkId}::uuid, ${verId}::uuid,
-               'b10k-' || g || '@lifter-ci.invalid',
-               '+2018' || lpad(g::text, 8, '0'),
+        select cid, ${wsId}::uuid, cid, 'B10K' || lpad(g::text, 5, '0'),
                case when g % 5 = 0 then 'أحمد محمود ' || g
                     when g % 3 = 0 then 'Omar Hassan ' || g
                     else 'Client Bench ' || g end,
-               'benchuser' || g,
-               case when g % 4 = 0 then 'tgbench' || g else null end
+               'b10k-' || g || '@lifter-ci.invalid',
+               '+2018' || lpad(g::text, 8, '0'),
+               'benchuser_' || g,
+               case when g % 4 = 0 then 'tgbench' || g else null end,
+               'approved', 'active', ${ver.id}::uuid
         from gen
       ), ins_a as (
         insert into public.client_trainer_assignments (
-          workspace_id, client_id, trainer_user_id, assigned_by
+          workspace_id, client_id, trainer_user_id, assigned_by, workspace_membership_id
         )
-        select ${wsId}::uuid, cid, ${trId}::uuid, ${woId}::uuid
+        select ${wsId}::uuid, cid, ${trId}::uuid, ${woId}::uuid, ${trMemId}::uuid
         from gen where g <= 2500
+      ), ins_s as (
+        insert into public.subscriptions (
+          id, workspace_id, client_id, package_version_id, price_minor, currency,
+          duration_days, commission_rate_bp, kind, created_by
+        )
+        select sid, ${wsId}::uuid, cid, ${ver.id}::uuid, 100000, 'EGP', 30, 500, 'initial', ${woId}::uuid
+        from gen
       )
-      insert into public.subscriptions (
-        workspace_id, client_id, package_version_id, status, starts_on, ends_on
+      insert into public.subscription_activations (
+        workspace_id, subscription_id, activated_at, delivery_event_id
       )
-      select ${wsId}::uuid, cid, ${verId}::uuid,
-             case when g % 4 = 0 then 'expired'::public.subscription_status else 'active'::public.subscription_status end,
-             current_date - 15,
-             case when g % 4 = 0 then current_date - 1 else current_date + 15 end
+      select ${wsId}::uuid, sid,
+             now() - (case when g % 4 = 0 then 45 else 10 end * interval '1 day'),
+             gen_random_uuid()
       from gen
     `;
   });

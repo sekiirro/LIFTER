@@ -23,16 +23,15 @@ async function createAuthUser(tx, email, role, displayName) {
       created_at, updated_at
     ) values (
       '00000000-0000-0000-0000-000000000000'::uuid, ${id}::uuid,
-      'authenticated', 'authenticated', ${email},
-      crypt('SeedPass!2027', gen_salt('bf')), now(),
+      'authenticated', 'authenticated', ${email}, 'x', now(),
       '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb,
       now(), now()
     )
   `;
   if (role) {
     await tx`
-      insert into public.staff_profiles (user_id, role, display_name, email_normalized, active)
-      values (${id}::uuid, ${role}::public.staff_role, ${displayName}, ${email.toLowerCase()}, true)
+      insert into public.staff_profiles (user_id, role, display_name)
+      values (${id}::uuid, ${role}::public.staff_role, ${displayName})
     `;
   }
   return id;
@@ -73,83 +72,82 @@ async function main() {
       'CI Seed Sales',
     );
 
+    await tx`
+      update app_private.f3_platform_owner_state
+      set owner_count = (select count(*) from public.staff_profiles where role = 'platform_owner')
+      where singleton
+    `;
+
     const wsActive = randomUUID();
     const wsSecond = randomUUID();
     const wsSuspended = randomUUID();
 
-    for (const [id, name, slug, status] of [
-      [wsActive, 'CI Seed Active Gym', 'ci-seed-active', 'active'],
-      [wsSecond, 'CI Seed Second Gym', 'ci-seed-second', 'active'],
-      [wsSuspended, 'CI Seed Suspended Gym', 'ci-seed-suspended', 'suspended'],
+    for (const [id, name, slug, suspended] of [
+      [wsActive, 'CI Seed Active Gym', 'ci-seed-active', false],
+      [wsSecond, 'CI Seed Second Gym', 'ci-seed-second', false],
+      [wsSuspended, 'CI Seed Suspended Gym', 'ci-seed-suspended', true],
     ]) {
       await tx`
-        insert into public.workspaces (id, name, slug, status, created_at)
-        values (${id}::uuid, ${name}, ${slug}, ${status}::public.workspace_status, '2026-06-01T00:00:00Z'::timestamptz)
+        insert into public.workspaces (id, name, slug, created_by, created_at, suspended_at)
+        values (
+          ${id}::uuid, ${name}, ${slug}, ${poId}::uuid,
+          '2026-06-01T00:00:00Z'::timestamptz,
+          ${suspended ? '2026-10-01T00:00:00Z' : null}::timestamptz
+        )
       `;
     }
 
+    const memByKey = new Map();
     for (const [ws, uid] of [
-      [wsActive, poId],
       [wsActive, woId],
       [wsActive, tr1Id],
       [wsActive, tr2Id],
       [wsActive, salesId],
-      [wsSecond, poId],
       [wsSecond, tr1Id],
-      [wsSuspended, poId],
       [wsSuspended, woId],
       [wsSuspended, tr1Id],
     ]) {
-      await tx`
+      const [m] = await tx`
         insert into public.workspace_memberships (workspace_id, user_id, granted_by, granted_at)
         values (${ws}::uuid, ${uid}::uuid, ${poId}::uuid, '2026-06-02T00:00:00Z'::timestamptz)
+        returning id
       `;
+      memByKey.set(`${ws}:${uid}`, m.id);
     }
 
-    // Packages + versions + registration links for active & second workspaces
-    const pkgByWs = new Map();
-    for (const ws of [wsActive, wsSecond]) {
-      const pkgId = randomUUID();
-      const verId = randomUUID();
-      const linkId = randomUUID();
-      await tx`
-        insert into public.packages (id, workspace_id, created_by)
-        values (${pkgId}::uuid, ${ws}::uuid, ${woId}::uuid)
+    const verByWs = new Map();
+    for (const [ws, code] of [
+      [wsActive, 'seed-pkg-1'],
+      [wsSecond, 'seed-pkg-2'],
+    ]) {
+      const [p] = await tx`
+        insert into public.packages (code, created_by, workspace_id, market, type)
+        values (${code}, ${poId}::uuid, ${ws}::uuid, 'Egypt', 'Year-round')
+        returning id
       `;
-      await tx`
+      const [o] = await tx`
+        insert into public.package_offers (workspace_id, package_id, duration_days, duration_months, available, tier_rank)
+        values (${ws}::uuid, ${p.id}::uuid, 90, 3, true, 1)
+        returning id
+      `;
+      const [v] = await tx`
         insert into public.package_versions (
-          id, workspace_id, package_id, version_number, name_en, name_ar,
-          duration_days, price_minor, currency, created_by
+          workspace_id, offer_id, version, name_ar, name_en, price_minor, currency,
+          commission_rate_bp, duration_days, duration_months, published_by, market, type
         ) values (
-          ${verId}::uuid, ${ws}::uuid, ${pkgId}::uuid, 1,
-          'Seed 90D Plan', 'باقة 90 يوم', 90, 300000, 'EGP', ${woId}::uuid
-        )
+          ${ws}::uuid, ${o.id}::uuid, 1, 'باقة 90 يوم', 'Seed 90D Plan', 300000, 'EGP',
+          500, 90, 3, ${poId}::uuid, 'Egypt', 'Year-round'
+        ) returning id
       `;
-      await tx`
-        update public.packages set current_version_id = ${verId}::uuid where id = ${pkgId}::uuid
-      `;
-      await tx`
-        insert into public.registration_links (
-          id, workspace_id, token_hash, created_by
-        ) values (
-          ${linkId}::uuid, ${ws}::uuid, encode(sha256(${`seed-link-${ws}`}::bytea), 'hex'), ${woId}::uuid
-        )
-      `;
-      pkgByWs.set(ws, { pkgId, verId, linkId });
+      await tx`update public.package_offers set current_version_id = ${v.id}::uuid where id = ${o.id}::uuid`;
+      verByWs.set(ws, v.id);
     }
 
-    // Seed 60 synthetic clients (50 in wsActive, 10 in wsSecond) with subscriptions & assignments
+    // Seed 60 synthetic clients (50 in wsActive, 10 in wsSecond)
     let clientsSeeded = 0;
-    const states = [
-      'active',
-      'active',
-      'active',
-      'expired',
-      'pending_approval',
-    ];
     for (let i = 1; i <= 60; i++) {
       const ws = i <= 50 ? wsActive : wsSecond;
-      const { verId, linkId } = pkgByWs.get(ws);
+      const verId = verByWs.get(ws);
       const authId = await createAuthUser(
         tx,
         `seed-client-${i}@lifter-ci.invalid`,
@@ -157,50 +155,55 @@ async function main() {
         null,
       );
       const clientId = randomUUID();
-      const trainerId = i % 2 === 0 ? tr1Id : tr2Id;
+      const trainerId = i % 2 === 0 || ws === wsSecond ? tr1Id : tr2Id;
       const phone = `+201599${String(100000 + i).slice(-6)}`;
+      const code = `SD${String(100000 + i).slice(-6)}`;
+      const pending = i % 5 === 0;
       await tx`
         insert into public.clients (
-          id, workspace_id, auth_user_id, registration_link_id, package_version_id,
-          email_normalized, phone_e164, name, username
+          id, workspace_id, auth_user_id, client_code, name,
+          email_normalized, phone_e164, username_normalized,
+          approval_state, deletion_state, package_version_id
         ) values (
-          ${clientId}::uuid, ${ws}::uuid, ${authId}::uuid, ${linkId}::uuid, ${verId}::uuid,
-          ${`seed-client-${i}@lifter-ci.invalid`}, ${phone},
-          ${`Seed Client ${i}`}, ${`seedclient${i}`}
+          ${clientId}::uuid, ${ws}::uuid, ${authId}::uuid, ${code},
+          ${`Seed Client ${i}`}, ${`seed-client-${i}@lifter-ci.invalid`},
+          ${phone}, ${`seedclient_${i}`},
+          ${pending ? 'pending_approval' : 'approved'}, 'active', ${verId}::uuid
         )
       `;
       await tx`
         insert into public.client_trainer_assignments (
-          workspace_id, client_id, trainer_user_id, assigned_by, assigned_at
+          workspace_id, client_id, trainer_user_id, assigned_by, assigned_at, workspace_membership_id
         ) values (
           ${ws}::uuid, ${clientId}::uuid, ${trainerId}::uuid, ${woId}::uuid,
-          '2026-09-01T00:00:00Z'::timestamptz
+          '2026-09-01T00:00:00Z'::timestamptz, ${memByKey.get(`${ws}:${trainerId}`)}::uuid
         )
       `;
-      const st = states[i % states.length];
-      if (st !== 'pending_approval') {
-        const startOffset = st === 'expired' ? -120 : -20;
-        const endOffset = st === 'expired' ? -10 : 70;
+      if (!pending) {
+        const sid = randomUUID();
         await tx`
           insert into public.subscriptions (
-            workspace_id, client_id, package_version_id, status,
-            starts_on, ends_on
+            id, workspace_id, client_id, package_version_id, price_minor, currency,
+            duration_days, commission_rate_bp, kind, created_by
           ) values (
-            ${ws}::uuid, ${clientId}::uuid, ${verId}::uuid,
-            ${st}::public.subscription_status,
-            (current_date + ${startOffset} * interval '1 day')::date,
-            (current_date + ${endOffset} * interval '1 day')::date
+            ${sid}::uuid, ${ws}::uuid, ${clientId}::uuid, ${verId}::uuid,
+            300000, 'EGP', 90, 500, 'initial', ${woId}::uuid
+          )
+        `;
+        const expired = i % 4 === 0;
+        await tx`
+          insert into public.subscription_activations (
+            workspace_id, subscription_id, activated_at, delivery_event_id
+          ) values (
+            ${ws}::uuid, ${sid}::uuid,
+            now() - (${expired ? 120 : 10} * interval '1 day'), ${randomUUID()}::uuid
           )
         `;
       }
       clientsSeeded++;
     }
 
-    return {
-      workspaces: 3,
-      staff: 5,
-      clients: clientsSeeded,
-    };
+    return { workspaces: 3, staff: 5, clients: clientsSeeded };
   });
 
   console.log(
