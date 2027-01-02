@@ -275,6 +275,8 @@ describe('Spec 028 T003/T006 DB clauses', () => {
       if (state.label === 'purged') {
         await p.db.begin(async (tx) => {
           await tx`set local session_replication_role = replica`;
+          await tx`delete from app_private.client_avatars
+            where workspace_id = ${p.fixture.wsA.id}::uuid and client_id = ${client.clientId}::uuid`;
           await tx`delete from public.clients
             where workspace_id = ${p.fixture.wsA.id}::uuid and id = ${client.clientId}::uuid`;
           await tx`set local session_replication_role = origin`;

@@ -136,6 +136,7 @@ afterAll(async () => {
         [made] as never[],
       );
     await tx`delete from public.subscriptions where id = any(${made}::uuid[])`;
+    await tx`delete from app_private.client_avatars where client_id = any(${clients.map((c) => c.client_id as string)}::uuid[])`;
     await tx`delete from public.clients where id = any(${clients.map((c) => c.client_id as string)}::uuid[])`;
   });
   await db.end();
