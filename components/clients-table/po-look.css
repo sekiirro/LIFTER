@@ -1235,13 +1235,16 @@
     min-block-size: 24px;
     inline-size: 24px;
     block-size: 24px;
-    margin-inline: -3px;
-    margin-block: -3px;
     padding: 0;
     border: 0;
     border-radius: 50%;
     background: none;
     color: var(--label-2-solid);
+  }
+  /* Owner rows render package as non-interactive text; keep 24x24 hit box without wrapping the row on 390px. */
+  .ct-po:not([data-own]) .tw-when {
+    margin-inline: -3px;
+    margin-block: -3px;
   }
   /* The words and the arrow are one place for the thumb. */
   .tw-when::after {
