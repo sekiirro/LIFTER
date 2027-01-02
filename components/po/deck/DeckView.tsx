@@ -157,6 +157,7 @@ function Go({
 } & Omit<React.ComponentProps<typeof Link>, 'href'>) {
   return (
     <Link
+      prefetch={false}
       {...rest}
       href={shell.href(to)}
       onClick={(e: MouseEvent) => {
