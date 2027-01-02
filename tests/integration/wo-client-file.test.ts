@@ -29,12 +29,29 @@ type File = {
 };
 
 async function inRollback(fn: (tx: Tx) => Promise<void>) {
-  await expect(
-    db.begin(async (tx) => {
+  let caught: unknown;
+  try {
+    await db.begin(async (tx) => {
       await fn(tx as unknown as Tx);
       throw rollback;
-    }),
-  ).rejects.toBe(rollback);
+    });
+  } catch (err) {
+    caught = err;
+  }
+  if (caught !== rollback) {
+    const pg = caught as {
+      code?: string;
+      constraint_name?: string;
+      detail?: string;
+      message?: string;
+    };
+    if (pg && typeof pg === 'object' && pg.code) {
+      throw new Error(
+        `Unexpected PostgresError (${pg.code}) constraint=${pg.constraint_name ?? 'unknown'} detail=${pg.detail ?? 'none'}: ${pg.message ?? String(caught)}`,
+      );
+    }
+    throw caught ?? new Error('Expected rollback sentinel to be thrown');
+  }
 }
 async function as(tx: Tx, user: string | null) {
   await tx.unsafe('reset role');
@@ -247,11 +264,21 @@ describe('one client file for both owners (20270330011000)', () => {
   it('asks whose gym it is once for each gym, not for every client of it', async () => {
     await inRollback(async (tx) => {
       const { id } = await somebody(tx);
+      const runTag = randomUUID().replaceAll('-', '').slice(0, 8);
+      const phoneBlock = String(1000 + Math.floor(Math.random() * 8000));
       await tx`set local session_replication_role = replica`;
       /* A gym of 2,000 people: asked for each of them, this read took seconds. */
-      await tx`insert into public.clients select (jsonb_populate_record(null::public.clients, to_jsonb(c) || jsonb_build_object('id', gen_random_uuid(), 'name', 'Person ' || g, 'telegram_username', null,
-        'auth_user_id', gen_random_uuid(), 'registration_link_id', gen_random_uuid(), 'email_normalized', gen_random_uuid() || '@example.test', 'username_normalized', 'p' || g || substr(md5(random()::text), 1, 8),
-        'client_code', translate(upper(substr(md5(g::text || random()), 1, 8)), '01', 'YZ'), 'phone_e164', '+2011' || (30000000 + g)))).* from public.clients c, generate_series(1, 2000) g where c.id = ${id}::uuid`;
+      await tx`insert into public.clients select (jsonb_populate_record(null::public.clients, to_jsonb(c) || jsonb_build_object(
+        'id', gen_random_uuid(),
+        'name', 'Person ' || g,
+        'telegram_username', null,
+        'auth_user_id', gen_random_uuid(),
+        'registration_link_id', gen_random_uuid(),
+        'email_normalized', gen_random_uuid() || '@example.test',
+        'username_normalized', 'wcf_' || ${runTag} || '_' || g,
+        'client_code', 'WF' || translate(upper(lpad(to_hex(g + 4096), 6, '2')), '01', 'YZ'),
+        'phone_e164', '+2019' || ${phoneBlock} || lpad(g::text, 4, '0')
+      ))).* from public.clients c, generate_series(1, 2000) g where c.id = ${id}::uuid`;
       await as(tx, OWNER);
       await file(tx, GYM, id);
       const from = performance.now();

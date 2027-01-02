@@ -94,27 +94,17 @@ jobs:
               env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
           print("::add-mask::" + secret)
           PY
-      - name: Start local Supabase stack (with ephemeral-port retry)
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            supabase stop --no-backup || true
-            docker ps -aq | xargs -r docker rm -f || true
-            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
-              exit 0
-            fi
-            echo "supabase start attempt $attempt failed; retrying after 5s..."
-            sleep 5
-          done
-          exit 1
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export app server environment
         run: |
+          SMTP_PORT=$(node -e "const fs=require('fs');const t=fs.readFileSync('supabase/config.toml','utf8');const m=t.match(/smtp_port\s*=\s*(\d+)/);console.log(m?m[1]:54325)")
           echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
           echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
           echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
-          echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=$SMTP_PORT" >> "$GITHUB_ENV"
       - run: node tests/integration/client-accounts-provision.mjs
       - run: node scripts/wait-storage-ready.mjs
       - name: Start local staff-reset hook receiver
@@ -221,27 +211,17 @@ jobs:
               env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
           print("::add-mask::" + secret)
           PY
-      - name: Start local Supabase stack (with ephemeral-port retry)
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            supabase stop --no-backup || true
-            docker ps -aq | xargs -r docker rm -f || true
-            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
-              exit 0
-            fi
-            echo "supabase start attempt $attempt failed; retrying after 5s..."
-            sleep 5
-          done
-          exit 1
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export app server environment
         run: |
+          SMTP_PORT=$(node -e "const fs=require('fs');const t=fs.readFileSync('supabase/config.toml','utf8');const m=t.match(/smtp_port\s*=\s*(\d+)/);console.log(m?m[1]:54325)")
           echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
           echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
           echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
-          echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=$SMTP_PORT" >> "$GITHUB_ENV"
       - run: node tests/integration/client-accounts-provision.mjs
       - run: node scripts/wait-storage-ready.mjs
       - name: Start local staff-reset hook receiver
@@ -302,19 +282,8 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
-      - name: Start local Supabase stack (with ephemeral-port retry)
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            supabase stop --no-backup || true
-            docker ps -aq | xargs -r docker rm -f || true
-            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
-              exit 0
-            fi
-            echo "supabase start attempt $attempt failed; retrying after 5s..."
-            sleep 5
-          done
-          exit 1
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Run migration rehearsal, up/down/up parity, and 10k search benchmark
         run: node scripts/ci/migration-rehearsal-and-perf.mjs "$RUNNER_TEMP/migration-rehearsal-and-perf.json"
@@ -354,19 +323,8 @@ jobs:
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
-      - name: Start local Supabase stack (with ephemeral-port retry)
-        shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            supabase stop --no-backup || true
-            docker ps -aq | xargs -r docker rm -f || true
-            if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
-              exit 0
-            fi
-            echo "supabase start attempt $attempt failed; retrying after 5s..."
-            sleep 5
-          done
-          exit 1
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
       - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
       - name: Export production app environment
         run: |
@@ -384,30 +342,6 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Build production Next.js app
         run: npm run build
-      - name: Check product tour anchors (WO & Trainer)
-        continue-on-error: true
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/release-browser-evidence"
-          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
-          TOURS_PID=$!
-          trap 'kill $TOURS_PID 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 40); do
-            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
-              break
-            fi
-            sleep 1
-          done
-          set +e
-          npm run tours:check -- --portal trainer,workspace_owner --tours none | tee "$RUNNER_TEMP/release-browser-evidence/tours-check.log"
-          TOURS_EXIT=${PIPESTATUS[0]}
-          set -e
-          echo "tours:check exit=$TOURS_EXIT (Windows-baseline PNG pixel diff expected on Linux font rasterizer; verify 0 missing anchors in tours-check.log)"
-          if grep -E "missing [1-9]|MISSING|broken" "$RUNNER_TEMP/release-browser-evidence/tours-check.log"; then
-            echo "Product tour anchor failure detected" >&2
-            exit 1
-          fi
-          exit $TOURS_EXIT
       - name: Start production server (LIFTER_SHOWCASE=0) and run cross-browser release checks
         shell: bash
         run: |
@@ -427,6 +361,26 @@ jobs:
         with:
           name: release-browser-evidence
           path: ${{ runner.temp }}/release-browser-evidence
+          retention-days: 7
+      - name: Verify product tour anchors, saved tours, and visual diffs (no continue-on-error)
+        shell: bash
+        run: |
+          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
+          TOURS_PID=$!
+          trap 'kill $TOURS_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          RELEASE_TOURS_OUT="$RUNNER_TEMP/release-tours-evidence" node scripts/ci/release-tours-verify.mjs
+      - name: Upload product tours & visual diff evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-tours-evidence
+          path: ${{ runner.temp }}/release-tours-evidence
           retention-days: 7
       - run: supabase stop --no-backup
         if: always()
