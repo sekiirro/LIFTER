@@ -31,6 +31,7 @@ export function NavRail({
     >
       <div className={styles.brandRow}>
         <Link
+          prefetch={false}
           href={hrefFor('home' as (typeof items)[number]['key'])}
           className={styles.brand}
           aria-label="LIFTER"
@@ -81,6 +82,7 @@ export function NavRail({
               portalToBody
             >
               <Link
+                prefetch={false}
                 href={hrefFor(item.key)}
                 className={styles.link}
                 aria-label={messages[item.labelKey]}

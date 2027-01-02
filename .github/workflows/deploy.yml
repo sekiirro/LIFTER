@@ -67,6 +67,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Exclude dev and showcase routes from production Worker bundle
+        run: rm -rf 'app/(dev)' app/dev
       - run: npm run build:edge
       - name: Report web Worker upload size
         run: npx wrangler deploy --dry-run --config wrangler.jsonc
@@ -103,6 +105,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Exclude dev and showcase routes from production Worker bundle
+        run: rm -rf 'app/(dev)' app/dev
       - run: npm run build:edge
       - name: Write temporary web Worker secrets file
         if: ${{ inputs.provision_secrets }}

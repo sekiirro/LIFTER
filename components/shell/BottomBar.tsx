@@ -23,6 +23,7 @@ export function BottomBar({
       {items.map((item) => (
         <Link
           key={item.key}
+          prefetch={false}
           href={hrefFor(item.key)}
           className={styles.link}
           aria-current={activeKey === item.key ? 'page' : undefined}
