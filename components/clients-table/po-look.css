@@ -1235,6 +1235,8 @@
     min-block-size: 24px;
     inline-size: 24px;
     block-size: 24px;
+    margin-inline: -3px;
+    margin-block: -3px;
     padding: 0;
     border: 0;
     border-radius: 50%;

@@ -361,21 +361,30 @@ returns table(id uuid, rank integer) language sql stable security definer set se
         and regexp_replace(c.compact, '^(\+|00|0)', '') ~ '[0-9]'
     ) d on true
   ), need_typo as materialized (
-    select exists (
-      select 1 from entries e, unnest(string_to_array(e.folded, ' ')) s(part)
-      where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]'
-    ) as yes
+    select
+      exists (
+        select 1 from entries e, unnest(string_to_array(e.folded, ' ')) s(part)
+        where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]'
+      ) as yes,
+      (select min(length(s.part)) - 1 from entries e, unnest(string_to_array(e.folded, ' ')) s(part)
+        where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]') as min_len,
+      (select max(length(s.part)) + 1 from entries e, unnest(string_to_array(e.folded, ' ')) s(part)
+        where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]') as max_len,
+      exists (select 1 from entries where mode in ('national', 'part')) as need_national
   ), people as materialized (
     select c.id, lower(normalize(c.name, NFKC)) as literal, ' ' || app_private.normalize_search_text_v2(c.name) as name,
       c.username_normalized as username, lower(ltrim(c.telegram_username, '@')) as telegram, lower(c.client_code) as code,
       substr(c.phone_e164, 2) as phone,
-      substr(c.phone_e164, 2 + case when c.phone_e164 ~ '^\+[17]' then 1
-        when c.phone_e164 ~ '^\+(2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])' then 2 else 3 end) as national
+      case when (select need_national from need_typo) then
+        substr(c.phone_e164, 2 + case when c.phone_e164 ~ '^\+[17]' then 1
+          when c.phone_e164 ~ '^\+(2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])' then 2 else 3 end)
+      end as national
     from public.clients c
     where c.workspace_id = p_workspace_id and c.deletion_state = 'active'
   ), words as materialized (
     select distinct w from people p cross join lateral unnest(string_to_array(btrim(p.name), ' ')) w
     where (select yes from need_typo)
+      and length(w) between (select min_len from need_typo) and (select max_len from need_typo)
   ), parts as materialized (
     select e.n, s.part, array(
       select w.w from words w
@@ -522,6 +531,68 @@ begin
 end $$;
 alter function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) owner to postgres;
 revoke all on function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) from public, anon, authenticated, service_role;
+
+-- Avoid 10k-row seq-scan hash join on public.clients / package_versions when enriching the 25-row page under enable_nestloop = off.
+create or replace function public.coach_client_place(p_workspace_id uuid, p_query jsonb, p_client uuid default null, p_page integer default null, p_ranked boolean default true)
+returns jsonb language plpgsql stable security definer set search_path = '' set jit = off set enable_nestloop = off as $$
+declare actor uuid := auth.uid(); asked jsonb; answer jsonb; mine_only jsonb;
+begin
+  if not app_private.coach_reads_clients(p_workspace_id) then raise exception 'not_permitted' using errcode = '42501'; end if;
+  mine_only := p_query->'filters'->'trainerIds';
+  if not app_private.po_client_question(p_query) or p_page not between 0 and 100000 or p_query->'filters' ? 'workspaceIds'
+    or coalesce((p_query->'filters'->>'includeUnassigned')::boolean, false)
+    or (mine_only is not null and mine_only not in ('[]'::jsonb, jsonb_build_array(actor))) then
+    return jsonb_build_object('status', 'invalid_input');
+  end if;
+  asked := jsonb_set(p_query, '{filters,workspaceIds}', jsonb_build_array(p_workspace_id));
+  asked := jsonb_set(asked, '{search_tokens}', (select coalesce(jsonb_agg(e.typed order by e.n), '[]'::jsonb)
+    from app_private.coach_search_entries(asked->'search_tokens') e));
+  answer := case when jsonb_array_length(asked->'search_tokens') = 0 then app_private.client_list_place(asked, p_client, p_page, p_workspace_id, actor)
+    else app_private.coach_list_place(asked, p_client, p_page, p_workspace_id, actor, coalesce(p_ranked, true)) end;
+  if answer->>'status' is distinct from 'ok' then return jsonb_build_object('status', answer->'status'); end if;
+  return app_private.only_keys(answer, array['status', 'total', 'position', 'prev', 'next', 'cursors', 'page', 'start', 'after'])
+    || jsonb_build_object('ws', p_workspace_id, 'as_of', statement_timestamp(), 'me', case when jsonb_typeof(answer->'me') = 'object' then
+      app_private.only_keys(answer->'me', array['name', 'life']) || jsonb_build_object('code',
+        (select c.client_code from public.clients c where c.id = p_client and c.workspace_id = p_workspace_id)) end)
+    || case when answer ? 'clients' then jsonb_build_object('clients', (
+      with page_rows as materialized (
+        select r.v, r.n, (r.v->>'clientId')::uuid as cid
+        from jsonb_array_elements(answer->'clients') with ordinality r(v, n)
+      ),
+      page_clients as (
+        select c.id, c.phone_e164
+        from public.clients c
+        where c.workspace_id = p_workspace_id
+          and c.id = any(array(select cid from page_rows))
+      )
+      select coalesce(jsonb_agg(app_private.only_keys(pr.v, array['clientId', 'workspaceId', 'workspaceName', 'platformUsername',
+          'telegramUsername', 'firstName', 'lastName', 'lifecycleState', 'effectiveExpiry', 'remainingSeconds', 'elapsedSeconds',
+          'resumptionDate', 'packageVersionId', 'packageName', 'packageTierRank', 'purchasedDuration', 'isAssignedToMe',
+          'hasResponsibleTrainer', 'initialWorkoutDeliveredAt', 'initialNutritionDeliveredAt', 'joinedAt', 'urgency',
+          'pendingActivation', 'urgencyKind', 'urgencyDueAt', 'urgencyRemainingSeconds', 'urgencySourceAssignmentId',
+          'urgencySourceSubmissionId']) || jsonb_build_object('phone', pc.phone_e164) order by pr.n), '[]'::jsonb)
+      from page_rows pr
+      join page_clients pc on pc.id = pr.cid),
+      'months', (
+        with page_rows as materialized (
+          select r.v->>'clientId' as cid, nullif(r.v->>'packageVersionId', '')::uuid as pvid
+          from jsonb_array_elements(answer->'clients') r(v)
+        ),
+        page_versions as (
+          select v.id, v.duration_months
+          from public.package_versions v
+          where v.workspace_id = p_workspace_id
+            and v.id = any(array(select pvid from page_rows where pvid is not null))
+            and v.duration_months is not null
+        )
+        select coalesce(jsonb_object_agg(pr.cid, pv.duration_months), '{}'::jsonb)
+        from page_rows pr
+        join page_versions pv on pv.id = pr.pvid
+      )) else '{}'::jsonb end;
+end $$;
+alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) owner to postgres;
+revoke all on function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) from public, anon, authenticated, service_role;
+grant execute on function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) to authenticated;
 
 -- Keep enable_nestloop = off on coach_client_place (empirically cuts 10k p95 by ~175ms); disable LLVM JIT on po_client_list.
 alter function app_private.po_client_list(jsonb) set jit = off;
