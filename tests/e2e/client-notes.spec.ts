@@ -204,7 +204,11 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         variant.direction,
       );
       await expect(notesTab).toHaveAttribute('aria-current', 'page');
-      await expect(page.locator('main.cx[data-tab="notes"]')).toBeVisible();
+      const notesMain = page
+        .locator('main.cx[data-tab="notes"]')
+        .filter({ visible: true });
+      await expect(notesMain).toHaveCount(1);
+      await expect(notesMain).toBeVisible();
       await expect(
         page.locator('.nw-sheet textarea').filter({ visible: true }),
       ).toBeVisible();
