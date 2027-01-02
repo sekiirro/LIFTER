@@ -406,6 +406,9 @@ returns table(id uuid, rank integer) language sql stable security definer set se
       case when e.linked then null
         when e.folded = '' then case when strpos(p.literal, e.raw) > 0 then 3 end
         when btrim(p.name) = e.folded then 1
+        when strpos(e.folded, ' ') = 0 then
+          case when strpos(p.name, ' ' || e.folded) > 0 then 2
+               when strpos(p.name, e.folded) > 0 then 3 end
         when (select bool_and(strpos(p.name, ' ' || s) > 0) from unnest(string_to_array(e.folded, ' ')) s) then 2
         when (select bool_and(strpos(p.name, s) > 0) from unnest(string_to_array(e.folded, ' ')) s) then 3
       end) as rank) l
