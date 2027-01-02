@@ -341,6 +341,11 @@ $fn$;
 alter function app_private.po_client_list_for_ids(jsonb, uuid, uuid[]) owner to postgres;
 revoke all on function app_private.po_client_list_for_ids(jsonb, uuid, uuid[]) from public, anon, authenticated, service_role;
 
+-- Precompute normalized client name once on write so coach_client_match avoids 10,000x regex + NFKD calls per search.
+alter table public.clients
+  add column if not exists name_search_v2 text
+  generated always as (app_private.normalize_search_text_v2(name)) stored;
+
 -- Short-circuit words/parts Levenshtein CTEs when no entry needs fuzzy name matching (e.g. phone/handle/code queries).
 create or replace function app_private.coach_client_match(p_workspace_id uuid, p_tokens jsonb)
 returns table(id uuid, rank integer) language sql stable security definer set search_path = '' set jit = off as $$
@@ -370,9 +375,12 @@ returns table(id uuid, rank integer) language sql stable security definer set se
         where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]') as min_len,
       (select max(length(s.part)) + 1 from entries e, unnest(string_to_array(e.folded, ' ')) s(part)
         where e.typo and length(s.part) >= 4 and s.part ~ '[^0-9.%]') as max_len,
-      exists (select 1 from entries where mode in ('national', 'part')) as need_national
+      exists (select 1 from entries where mode in ('national', 'part')) as need_national,
+      exists (select 1 from entries where not linked and folded = '') as need_literal
   ), people as materialized (
-    select c.id, lower(normalize(c.name, NFKC)) as literal, ' ' || app_private.normalize_search_text_v2(c.name) as name,
+    select c.id,
+      case when (select need_literal from need_typo) then lower(normalize(c.name, NFKC)) end as literal,
+      ' ' || c.name_search_v2 as name,
       c.username_normalized as username, lower(ltrim(c.telegram_username, '@')) as telegram, lower(c.client_code) as code,
       substr(c.phone_e164, 2) as phone,
       case when (select need_national from need_typo) then
