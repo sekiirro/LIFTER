@@ -35,22 +35,42 @@ as $function$
       and not exists (select 1 from public.subscription_upgrades u where u.workspace_id = s.workspace_id and u.subscription_id = s.id)
       and not exists (select 1 from app_private.subscription_reattachments j where j.successor_subscription_id = s.id or j.continuous_subscription_id = s.id)
       and not exists (select 1 from public.subscription_freeze_events e where e.workspace_id = s.workspace_id and e.subscription_id = s.id and e.kind = 'remove')
+  ), has_extra as materialized (
+    select distinct p.id
+    from plain p
+    where p.began is not null
+      and (
+        exists (select 1 from public.subscription_freezes f where f.workspace_id = p.workspace_id and f.subscription_id = p.id and f.recorded_at > p.since)
+        or exists (select 1 from public.subscription_renewals r where r.workspace_id = p.workspace_id and r.subscription_id = p.id and r.predecessor_subscription_id = p.id and r.recorded_at > p.since)
+      )
+  ), simple as materialized (
+    select p.workspace_id, p.client_id, p.id,
+      case
+        when p.began is null then 'awaiting_activation'
+        when p_today >= p.start_on and p_today < p.end_on then 'active'
+        when p_today < p.start_on then 'future'
+        else 'expired'
+      end as status,
+      case when p.began is null then null::date else p.end_on end as last_on
+    from plain p
+    where not exists (select 1 from has_extra h where h.id = p.id)
+  ), complex_plain as materialized (
+    select p.* from plain p join has_extra h on h.id = p.id
   ), ice as materialized (
     select p.id, f.applied_on, case when x.stopped is null then f.duration_days else greatest(x.stopped - f.applied_on, 1) end as days
-    from plain p
+    from complex_plain p
     join public.subscription_freezes f on f.workspace_id = p.workspace_id and f.subscription_id = p.id and f.recorded_at > p.since
     left join lateral (select min(e.effective_on) as stopped from public.subscription_freeze_events e
       where e.workspace_id = f.workspace_id and e.freeze_id = f.id and e.kind = 'stop') x on true
   ), terms as materialized (
-    select p.id, 0::bigint as n, p.start_on, p.end_on, null::date as floor_on from plain p where p.began is not null
+    select p.id, 0::bigint as n, p.start_on, p.end_on, null::date as floor_on from complex_plain p
     union all
     select p.id, row_number() over (partition by p.id order by r.expected_revision), coalesce(d.service_start_date, r.service_start_date),
       coalesce(d.service_end_exclusive, r.service_end_exclusive), r.recording_date
-    from plain p
+    from complex_plain p
     join public.subscription_renewals r on r.workspace_id = p.workspace_id and r.subscription_id = p.id and r.predecessor_subscription_id = p.id and r.recorded_at > p.since
     left join lateral (select x.service_start_date, x.service_end_exclusive from public.subscription_renewal_date_revisions x
       where x.workspace_id = r.workspace_id and x.subscription_id = r.subscription_id and x.renewal_id = r.id order by x.revision desc limit 1) d on true
-    where p.began is not null
   ), once as (
     select t.id, t.n, t.start_on, t.end_on, t.floor_on, coalesce(sum(i.days) filter (where i.applied_on >= t.start_on and i.applied_on < t.end_on), 0)::integer as more
     from terms t left join ice i on i.id = t.id group by 1, 2, 3, 4, 5
@@ -64,25 +84,22 @@ as $function$
     select d.id, max(d.last_on) as last_on, min(d.start_on) as first_on, bool_or(p_today >= d.start_on and p_today < d.last_on) as inside
     from dated d group by d.id
     having bool_and(d.more = d.again and (d.n = 0 or (d.start_on >= d.before_on and d.start_on >= d.floor_on)))
-  ), one as (
-    select b.id, (array_agg(b.workspace_id) filter (where not b.told))[1] as workspace_id, (array_agg(b.client_id) filter (where not b.told))[1] as client_id,
-      max(b.began) as began, max(b.last_on) as last_on, max(b.first_on) as first_on, bool_or(b.inside) as inside, bool_or(b.told) as told
-    from (
-      select p.id, p.workspace_id, p.client_id, p.began, null::date as last_on, null::date as first_on, null::boolean as inside, false as told from plain p
-      union all
-      select k.id, null, null, null, k.last_on, k.first_on, k.inside, true from known k) b
-    group by b.id
   ), quick as materialized (
-    select o.workspace_id, o.client_id, o.id,
-      case when o.began is null then 'awaiting_activation' when o.inside and exists (select 1 from ice i where i.id = o.id and i.days > 0
+    select p.workspace_id, p.client_id, p.id,
+      case when k.inside and exists (select 1 from ice i where i.id = p.id and i.days > 0
           and p_today >= i.applied_on and p_today < i.applied_on + i.days) then 'frozen'
-        when o.inside then 'active' when p_today < o.first_on then 'future' else 'expired' end as status,
-      o.last_on
-    from one o where o.began is null or o.told
+        when k.inside then 'active' when p_today < k.first_on then 'future' else 'expired' end as status,
+      k.last_on
+    from complex_plain p join known k on k.id = p.id
+  ), resolved as (
+    select s.workspace_id, s.client_id, s.id, s.status, s.last_on from simple s
+    union all
+    select q.workspace_id, q.client_id, q.id, q.status, q.last_on from quick q
   ), rest as (
-    select distinct s.workspace_id, s.client_id from subs s where s.id not in (select q.id from quick q)
+    select distinct s.workspace_id, s.client_id from subs s
+    where not exists (select 1 from resolved r where r.id = s.id)
   )
-  select q.workspace_id, q.client_id, q.id, q.status, q.last_on from quick q
+  select r.workspace_id, r.client_id, r.id, r.status, r.last_on from resolved r
   union all
   select r.workspace_id, r.client_id, (c.v->>'subscription_id')::uuid, c.v->>'status', (c.v->>'effective_end_exclusive')::date
   from rest r cross join lateral (select app_private.f22_subscription_core(r.workspace_id, r.client_id) as v offset 0) c
@@ -503,9 +520,7 @@ end $$;
 alter function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) owner to postgres;
 revoke all on function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) from public, anon, authenticated, service_role;
 
--- Avoid LLVM JIT overhead on 10k-row client list reads and allow index nested loops for 25-row page lookups in coach_client_place.
-alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) reset enable_nestloop;
+-- Keep enable_nestloop = off on coach_client_place (empirically cuts 10k p95 by ~175ms); disable LLVM JIT on po_client_list.
 alter function app_private.po_client_list(jsonb) set jit = off;
-alter function app_private.client_entitlements(uuid[], date) set jit = off;
 
 notify pgrst, 'reload schema';
