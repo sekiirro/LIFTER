@@ -364,11 +364,33 @@ async function phaseC10kBenchmark() {
              gen_random_uuid()
       from gen
     `;
+
+    // Mirror the AFTER INSERT trigger on public.clients (bypassed by replica mode during bulk seeding).
+    const [hasNameCache] = await tx`
+      select to_regclass('app_private.client_name_search') is not null as ok
+    `;
+    if (hasNameCache?.ok) {
+      await tx`
+        insert into app_private.client_name_search (client_id, workspace_id, name_search_v2)
+        select id, workspace_id, app_private.normalize_search_text_v2(name)
+        from public.clients
+        where workspace_id = ${wsId}::uuid and name is not null and deletion_state = 'active'
+        on conflict (client_id) do update
+          set workspace_id = excluded.workspace_id,
+              name_search_v2 = excluded.name_search_v2
+      `;
+    }
   });
 
   await db`analyze public.clients`;
   await db`analyze public.subscriptions`;
   await db`analyze public.client_trainer_assignments`;
+  const [hasCacheTable] = await db`
+    select to_regclass('app_private.client_name_search') is not null as ok
+  `;
+  if (hasCacheTable?.ok) {
+    await db`analyze app_private.client_name_search`;
+  }
 
   const defaultSort = { field: 'urgency', direction: 'asc' };
   const queries = [
