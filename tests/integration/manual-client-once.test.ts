@@ -98,6 +98,7 @@ describe('one key, one client', () => {
     ).toEqual({
       'app_private.account_identifier_claims': 1,
       'app_private.client_avatars': 1,
+      'app_private.client_name_search': 1,
       'app_private.manual_client_installments': 2,
       'app_private.manual_client_requests': 1,
       'app_private.manual_client_terms': 1,
