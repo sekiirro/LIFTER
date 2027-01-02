@@ -204,7 +204,7 @@ async function main() {
     JSON.stringify(seeded),
   );
 
-  const hasTrainerRedesign = existsSync('components/tp');
+  const hasTrainerRedesign = existsSync('components/tp/desk');
   const portals = hasTrainerRedesign
     ? 'trainer,workspace_owner'
     : 'workspace_owner';
