@@ -99,6 +99,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             supabase stop --no-backup || true
+            docker ps -aq | xargs -r docker rm -f || true
             if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
               exit 0
             fi
@@ -225,6 +226,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             supabase stop --no-backup || true
+            docker ps -aq | xargs -r docker rm -f || true
             if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
               exit 0
             fi
@@ -305,6 +307,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             supabase stop --no-backup || true
+            docker ps -aq | xargs -r docker rm -f || true
             if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
               exit 0
             fi
@@ -356,6 +359,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             supabase stop --no-backup || true
+            docker ps -aq | xargs -r docker rm -f || true
             if supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta; then
               exit 0
             fi
