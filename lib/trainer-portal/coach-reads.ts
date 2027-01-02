@@ -142,6 +142,8 @@ export type SalaryMonth =
       /** The day the salary was marked as paid. Not the day of a transfer. */
       markedPaidOn?: string | null;
       pointsAmount: string | null;
+      /** N2: authoritative pre-approval points estimate for closed months pending approval. */
+      pointsExpected?: string | null;
       adjustments: Adjustment[];
     };
 export function salaryFrom(x: unknown): SalaryMonth[] | null {
@@ -192,6 +194,9 @@ export function salaryFrom(x: unknown): SalaryMonth[] | null {
             ? { markedPaidOn: m.marked_paid_on }
             : {}),
           pointsAmount: m.points_amount,
+          ...(m.points_expected !== undefined && orNull(m.points_expected)
+            ? { pointsExpected: m.points_expected }
+            : {}),
           adjustments,
         }
       : null;

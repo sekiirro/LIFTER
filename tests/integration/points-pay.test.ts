@@ -148,12 +148,13 @@ const longAgo = (ws: string, who: string) =>
   });
 
 describe('points and pay', () => {
+  /* The owner, 31 Dec 2026: a coach's December points are in December's salary, so these two pay last month with last month. */
   it('pays 14,000 + 11 x 100 = 15,100, only after closing, and never changes it afterwards', async () => {
     const who = f.trainerA.userId,
       ws = f.wsA.id;
     await longAgo(ws, who);
-    await salary(who);
-    expect(await row(who)).toMatchObject({
+    await salary(who, last);
+    expect(await row(who, last)).toMatchObject({
       total_minor: '1400000',
       points: null,
       blocked: null,
@@ -161,37 +162,39 @@ describe('points and pay', () => {
     expect(await value(who, last, 10000)).toMatchObject({ status: 'ok' });
     await points(ws, who, last, '12.00');
     await points(ws, who, last, '-1.00');
-    expect(await row(who)).toMatchObject({
+    expect(await row(who, last)).toMatchObject({
       total_minor: '1400000',
       blocked: 'points_month_open',
       points: { status: 'waiting', net: '11.00', waits: [ws] },
     });
-    await expect(review(who)).rejects.toThrow(/points_month_open/);
+    await expect(review(who, last)).rejects.toThrow(/points_month_open/);
 
     expect(await close(ws, last)).toMatchObject({ status: 'finalized' });
     const [frozen] =
       await db`select totals->>${who} as total, split->${who} as split from public.p7_month_snapshots where workspace_id=${ws} and effective_month=${last}`;
     expect(frozen).toEqual({ total: '11.00', split: { [last]: '11.00' } });
-    const first = await review(who);
+    const first = await review(who, last);
     expect(first.amount_minor).toBe('1510000');
 
     // A new value after the review: that review can no longer be paid.
     await value(who, last, 20000, 1);
-    expect((await row(who)).snapshot).toMatchObject({ stale: true });
-    await expect(pay(who, first)).rejects.toThrow(/stale_payroll_snapshot/);
+    expect((await row(who, last)).snapshot).toMatchObject({ stale: true });
+    await expect(pay(who, first, last)).rejects.toThrow(
+      /stale_payroll_snapshot/,
+    );
     await value(who, last, 10000, 2);
-    const s = await review(who);
-    await pay(who, s);
+    const s = await review(who, last);
+    await pay(who, s, last);
 
     // Paid. Everything that could change it is refused, and it reads as it was approved.
-    await expect(salary(who, now, '1600000', 'EGP', 1)).rejects.toThrow(
+    await expect(salary(who, last, '1600000', 'EGP', 1)).rejects.toThrow(
       /payroll_already_approved/,
     );
-    await expect(review(who)).rejects.toThrow(/payroll_already_approved/);
+    await expect(review(who, last)).rejects.toThrow(/payroll_already_approved/);
     await expect(
       po('p7_post_monetary_payroll_input', {
         p_employee_id: who,
-        p_effective_month: now,
+        p_effective_month: last,
         p_category: 'incentive',
         p_amount_minor: '50000',
         p_currency: 'EGP',
@@ -206,7 +209,7 @@ describe('points and pay', () => {
       earliest: now,
     });
     expect(await value(who, now, 30000)).toMatchObject({ status: 'ok' });
-    expect(await row(who)).toMatchObject({
+    expect(await row(who, last)).toMatchObject({
       total_minor: '1510000',
       blocked: null,
       points: {
@@ -219,7 +222,7 @@ describe('points and pay', () => {
     // The coach sees one amount and nothing about how it was made.
     const own = await f.trainerA.client.rpc('trainer_self_payroll', {
       p_workspace_id: ws,
-      p_month: now,
+      p_month: last,
     });
     expect(own.data).toMatchObject({
       points_incentive_minor: '110000',
@@ -232,11 +235,11 @@ describe('points and pay', () => {
     const who = f.trainerB.userId,
       ws = f.wsB.id;
     await longAgo(ws, who);
-    await salary(who);
+    await salary(who, last);
     await value(who, last, 10000);
     await points(ws, who, last, '-2.50');
     await close(ws, last);
-    expect(await row(who)).toMatchObject({
+    expect(await row(who, last)).toMatchObject({
       total_minor: '1400000',
       points: {
         status: 'ready',
@@ -245,7 +248,7 @@ describe('points and pay', () => {
         stopped_minor: '25000',
       },
     });
-    expect((await review(who)).amount_minor).toBe('1400000');
+    expect((await review(who, last)).amount_minor).toBe('1400000');
   });
 
   it('gives a late correction the value of its own month', async () => {
@@ -287,6 +290,7 @@ describe('points and pay', () => {
 
   it('needs a written reason for every amount typed by hand', async () => {
     const who = f.trainerB.userId;
+    await salary(who, now);
     const extra = (p_reason: string) =>
       po('p7_post_monetary_payroll_input', {
         p_employee_id: who,

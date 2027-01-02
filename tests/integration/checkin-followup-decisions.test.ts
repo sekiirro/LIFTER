@@ -138,7 +138,8 @@ const memberSince = (c: Checkin, who: string, days: number) =>
     await tx`set local session_replication_role = replica`;
     await tx`update public.workspace_memberships set granted_at = now() - (${days} * interval '1 day') where workspace_id = ${c.ws} and user_id = ${who}`;
   });
-const salaryOf = async (c: Checkin, who: string, month = now) =>
+/* A coach's points are in the same month's salary (the owner, 31 Dec 2026): last month's are paid with last month's. */
+const salaryOf = async (c: Checkin, who: string, month = last) =>
   (
     await call<{ rows: Json[] }>(c.f.po, 'po_payroll_month', {
       p_month: month,
@@ -148,7 +149,7 @@ const salaryOf = async (c: Checkin, who: string, month = now) =>
 const prepareSalary = async (c: Checkin, who: string) => {
   await call(c.f.po, 'p7_set_basic_salary', {
     p_employee_id: who,
-    p_effective_month: now,
+    p_effective_month: last,
     p_market: 'Egypt',
     p_amount_minor: '1400000',
     p_currency: 'EGP',
@@ -173,13 +174,13 @@ type Snapshot = {
 const review = (c: Checkin, who: string) =>
   call<Snapshot>(c.f.po, 'p7_create_payroll_snapshot', {
     p_employee_id: who,
-    p_effective_month: now,
+    p_effective_month: last,
     p_idempotency_key: randomUUID(),
   });
 const pay = (c: Checkin, who: string, s: Snapshot) =>
   call(c.f.po, 'p7_approve_external_payroll', {
     p_employee_id: who,
-    p_effective_month: now,
+    p_effective_month: last,
     p_snapshot_id: s.id,
     p_snapshot_version: s.version,
     p_amount_minor: s.amount_minor,

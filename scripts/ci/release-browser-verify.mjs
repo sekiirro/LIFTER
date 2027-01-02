@@ -239,6 +239,7 @@ async function seedFixture() {
         `;
       }
       await tx`select app_private.p7_close_trainer_month(${wsId}::uuid, date '2026-12-01', null)`;
+      await tx`select app_private.p7_close_trainer_month(${wsSuspId}::uuid, date '2026-12-01', null)`;
     });
   }
 
@@ -424,9 +425,14 @@ async function runBrowserChecks(browserName, launcher, fx) {
         await page.clock.fastForward(5000);
         await page.waitForTimeout(300);
 
-        const bodyText = await page.locator('body').innerText();
         if (fx.hasN2 && variant.locale === 'ar') {
-          if (!bodyText.includes('مرتب متوقع · لسه ما اتعمدش')) {
+          const decBtn = page.getByRole('button', { name: /ديسمبر/ }).first();
+          if ((await decBtn.count()) > 0 && (await decBtn.isVisible())) {
+            await decBtn.click();
+            await page.waitForTimeout(400);
+          }
+          const payText = await page.locator('body').innerText();
+          if (!payText.includes('مرتب متوقع · لسه ما اتعمدش')) {
             throw new Error(
               `${browserName}/me/ar: N2 estimated salary label "مرتب متوقع · لسه ما اتعمدش" missing!`,
             );

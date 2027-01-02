@@ -86,5 +86,8 @@ export const payOf = (m: SalaryMonth): Pay =>
         /* A database without the state says nothing about closing, so neither does the page: it waits. */
         pointsStatus: m.pointsStatus ?? 'waiting',
         pointsAmount: m.pointsAmount,
+        ...(m.pointsExpected !== undefined
+          ? { pointsExpected: m.pointsExpected }
+          : {}),
         adjustments: m.adjustments,
       };

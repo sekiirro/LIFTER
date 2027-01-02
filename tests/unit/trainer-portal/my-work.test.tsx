@@ -237,4 +237,65 @@ describe('the page', () => {
     render(<LiveMe first={{ ...first('four', 1), work: null }} />);
     expect(card()).toContain('could not be loaded');
   });
+  it('N2: shows pre-approval estimated salary for closed ready month and keeps missing-rate subtotal separate', () => {
+    const fReady = {
+      ...first('n2-ready'),
+      pay: [
+        {
+          month: '2026-12',
+          status: 'ok' as const,
+          basic: '10000.00',
+          currency: 'EGP',
+          approved: false,
+          approvedTotal: null,
+          incentives: '250.00',
+          deductions: '100.00',
+          pointsFrom: '2026-12',
+          pointsStatus: 'ready' as const,
+          pointsAmount: null,
+          pointsExpected: '500.00',
+          adjustments: [],
+        },
+      ],
+    };
+    const { unmount } = render(<LiveMe first={fReady} />);
+    expect(
+      screen.getByText('Estimated salary · Not approved yet'),
+    ).toBeTruthy();
+    const payCard = document.querySelector('[data-tour="tp-my-pay"]')!;
+    expect(payCard.textContent).toContain('+500');
+    unmount();
+
+    const fNoRate = {
+      ...first('n2-norate'),
+      pay: [
+        {
+          month: '2026-12',
+          status: 'ok' as const,
+          basic: '10000.00',
+          currency: 'EGP',
+          approved: false,
+          approvedTotal: null,
+          incentives: '0.00',
+          deductions: '0.00',
+          pointsFrom: '2026-12',
+          pointsStatus: 'no_value' as const,
+          pointsAmount: null,
+          pointsExpected: null,
+          adjustments: [],
+        },
+      ],
+    };
+    render(<LiveMe first={fNoRate} />);
+    expect(
+      screen.queryByText('Estimated salary · Not approved yet'),
+    ).toBeNull();
+    const noRateCard = document.querySelector('[data-tour="tp-my-pay"]')!;
+    expect(noRateCard.textContent).toContain(
+      'So far, without the points value',
+    );
+    expect(noRateCard.textContent).toContain(
+      'The value of a point is not set yet',
+    );
+  });
 });
