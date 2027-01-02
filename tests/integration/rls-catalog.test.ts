@@ -829,6 +829,9 @@ describe('tenancy security catalog (T007)', () => {
           'rw_handle_trainer_unavailable',
           'confirm_trainer_checkin_followup_locked',
           'wo_priorities_work_core',
+          // 20270331022050: candidate-scoped client list helpers for coach_client_place.
+          'client_entitlements_for_clients',
+          'po_client_list_for_ids',
           // Team, Performance: every answered check-in of a month, for the platform owner's reading.
           'po_checkin_marks',
           // The Platform Owner's Registration links page.

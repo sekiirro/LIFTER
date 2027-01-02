@@ -503,4 +503,9 @@ end $$;
 alter function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) owner to postgres;
 revoke all on function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) from public, anon, authenticated, service_role;
 
+-- Avoid LLVM JIT overhead on 10k-row client list reads and allow index nested loops for 25-row page lookups in coach_client_place.
+alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) reset enable_nestloop;
+alter function app_private.po_client_list(jsonb) set jit = off;
+alter function app_private.client_entitlements(uuid[], date) set jit = off;
+
 notify pgrst, 'reload schema';
