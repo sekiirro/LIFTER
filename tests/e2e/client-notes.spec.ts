@@ -190,10 +190,13 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       await page.goto(
         `/clients/${fixture.clientId}?tab=notes&workspace=${fixture.workspaceId}`,
       );
-      const recordNavigation = page.locator('nav.cx-tabs');
+      const recordNavigation = page
+        .locator('nav.cx-tabs')
+        .filter({ visible: true });
       const notesTab = recordNavigation.locator(
         '[data-tour="client-tab-notes"]',
       );
+      await expect(recordNavigation).toHaveCount(1);
       await expect(recordNavigation).toBeVisible();
       await settleAnimations(page);
       await expect(page.locator('html')).toHaveAttribute(
