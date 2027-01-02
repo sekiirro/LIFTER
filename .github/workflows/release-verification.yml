@@ -1,0 +1,250 @@
+name: Release Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - release/wo-portal-redesign
+      - release/trainer-portal-redesign
+
+concurrency:
+  group: release-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+  LIFTER_SUPABASE_STACK: a
+  SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+
+jobs:
+  reverse-order-db:
+    if: startsWith(github.head_ref, 'release/')
+    name: release reverse-order db ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export app server environment
+        run: |
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Run integration suite in verified reverse order (shard ${{ matrix.shard }}/3)
+        run: >-
+          node scripts/ci/run-vitest-reverse.mjs
+          --shard=${{ matrix.shard }}/3
+          --output="$RUNNER_TEMP/reverse-vitest-${{ matrix.shard }}.json"
+          --summary="$RUNNER_TEMP/reverse-summary-${{ matrix.shard }}.json"
+      - name: Upload reverse-order shard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-reverse-db-shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/reverse-vitest-${{ matrix.shard }}.json
+            ${{ runner.temp }}/reverse-summary-${{ matrix.shard }}.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  seeded-db:
+    if: startsWith(github.head_ref, 'release/')
+    name: release seeded db ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export app server environment
+        run: |
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Seed representative deterministic synthetic dataset
+        run: node scripts/ci/seed-representative-db.mjs
+      - name: Run integration suite on seeded DB (shard ${{ matrix.shard }}/3)
+        run: >-
+          npm run test:integration --
+          --shard=${{ matrix.shard }}/3
+          --reporter=json
+          --outputFile="$RUNNER_TEMP/seeded-vitest-${{ matrix.shard }}.json"
+      - name: Upload seeded DB shard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-seeded-db-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/seeded-vitest-${{ matrix.shard }}.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  migration-rehearsal-and-perf:
+    if: startsWith(github.head_ref, 'release/')
+    name: release migration rehearsal & 10k benchmark
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL client tools (psql / pg_dump)
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Run migration rehearsal, up/down/up parity, and 10k search benchmark
+        run: node scripts/ci/migration-rehearsal-and-perf.mjs "$RUNNER_TEMP/migration-rehearsal-and-perf.json"
+      - name: Upload migration & 10k benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-migration-and-10k-perf
+          path: ${{ runner.temp }}/migration-rehearsal-and-perf.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  release-browser-and-tours:
+    if: startsWith(github.head_ref, 'release/')
+    name: release browser matrix (Chromium/Firefox/WebKit) & tours
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export production app environment
+        run: |
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "LIFTER_SHOWCASE=0" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Check product tour anchors (WO & Trainer)
+        run: npm run tours:check -- --portal trainer,workspace_owner --tours none
+      - name: Build production Next.js app (LIFTER_SHOWCASE=0)
+        run: npm run build
+      - name: Install Chromium, Firefox, and WebKit for Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Start production server and run cross-browser release checks
+        shell: bash
+        run: |
+          nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-start.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          RELEASE_BROWSER_OUT="$RUNNER_TEMP/release-browser-evidence" node scripts/ci/release-browser-verify.mjs
+      - name: Upload cross-browser release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-browser-evidence
+          path: ${{ runner.temp }}/release-browser-evidence
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
