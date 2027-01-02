@@ -138,6 +138,7 @@ afterAll(async () => {
     await tx`delete from public.payment_events where subscription_id=${sub}`;
     await tx`delete from public.subscription_installments where subscription_id=${sub}`;
     await tx`delete from public.subscriptions where id=${sub}`;
+    await tx`delete from app_private.client_avatars where client_id=${client}`;
     await tx`delete from public.clients where id=${client}`;
   });
   await db.end();

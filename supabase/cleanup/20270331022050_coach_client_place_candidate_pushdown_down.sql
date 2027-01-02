@@ -140,6 +140,10 @@ end $$;
 alter function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) owner to postgres;
 revoke all on function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) from public, anon, authenticated, service_role;
 
+alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) set enable_nestloop = off;
+alter function app_private.po_client_list(jsonb) reset jit;
+alter function app_private.client_entitlements(uuid[], date) reset jit;
+
 drop function if exists app_private.po_client_list_for_ids(jsonb, uuid, uuid[]);
 drop function if exists app_private.client_entitlements_for_clients(uuid, uuid[], date);
 
