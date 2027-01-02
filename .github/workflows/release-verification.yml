@@ -365,16 +365,16 @@ jobs:
       - name: Verify product tour anchors, saved tours, and visual diffs (no continue-on-error)
         shell: bash
         run: |
-          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
+          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3001 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
           TOURS_PID=$!
           trap 'kill $TOURS_PID 2>/dev/null || true' EXIT
           for attempt in $(seq 1 40); do
-            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:3001/api/health > /dev/null; then
               break
             fi
             sleep 1
           done
-          RELEASE_TOURS_OUT="$RUNNER_TEMP/release-tours-evidence" node scripts/ci/release-tours-verify.mjs
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 RELEASE_TOURS_OUT="$RUNNER_TEMP/release-tours-evidence" node scripts/ci/release-tours-verify.mjs
       - name: Upload product tours & visual diff evidence
         if: always()
         uses: actions/upload-artifact@v4
