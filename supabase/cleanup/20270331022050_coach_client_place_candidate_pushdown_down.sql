@@ -140,6 +140,49 @@ end $$;
 alter function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) owner to postgres;
 revoke all on function app_private.coach_list_place(jsonb, uuid, integer, uuid, uuid, boolean) from public, anon, authenticated, service_role;
 
+create or replace function public.coach_client_place(p_workspace_id uuid, p_query jsonb, p_client uuid default null, p_page integer default null, p_ranked boolean default true)
+returns jsonb language plpgsql stable security definer set search_path = '' set jit = off as $$
+declare actor uuid := auth.uid(); asked jsonb; answer jsonb; mine_only jsonb;
+begin
+  if not app_private.coach_reads_clients(p_workspace_id) then raise exception 'not_permitted' using errcode = '42501'; end if;
+  mine_only := p_query->'filters'->'trainerIds';
+  -- The gym is the one the door was opened for, and the only coach a question may name is the one who asks.
+  if not app_private.po_client_question(p_query) or p_page not between 0 and 100000 or p_query->'filters' ? 'workspaceIds'
+    or coalesce((p_query->'filters'->>'includeUnassigned')::boolean, false)
+    or (mine_only is not null and mine_only not in ('[]'::jsonb, jsonb_build_array(actor))) then
+    return jsonb_build_object('status', 'invalid_input');
+  end if;
+  asked := jsonb_set(p_query, '{filters,workspaceIds}', jsonb_build_array(p_workspace_id));
+  -- An entry with nothing in it is not asked about; with none left this is the list without words.
+  asked := jsonb_set(asked, '{search_tokens}', (select coalesce(jsonb_agg(e.typed order by e.n), '[]'::jsonb)
+    from app_private.coach_search_entries(asked->'search_tokens') e));
+  -- Without words this is the list everybody has; with words, the coach's own search, best match first unless they chose a sort.
+  answer := case when jsonb_array_length(asked->'search_tokens') = 0 then app_private.client_list_place(asked, p_client, p_page, p_workspace_id, actor)
+    else app_private.coach_list_place(asked, p_client, p_page, p_workspace_id, actor, coalesce(p_ranked, true)) end;
+  if answer->>'status' is distinct from 'ok' then return jsonb_build_object('status', answer->'status'); end if;
+  return app_private.only_keys(answer, array['status', 'total', 'position', 'prev', 'next', 'cursors', 'page', 'start', 'after'])
+    || jsonb_build_object('ws', p_workspace_id, 'as_of', statement_timestamp(), 'me', case when jsonb_typeof(answer->'me') = 'object' then
+      app_private.only_keys(answer->'me', array['name', 'life']) || jsonb_build_object('code',
+        (select c.client_code from public.clients c where c.id = p_client and c.workspace_id = p_workspace_id)) end)
+    || case when answer ? 'clients' then jsonb_build_object('clients', (
+      select coalesce(jsonb_agg(app_private.only_keys(r.v, array['clientId', 'workspaceId', 'workspaceName', 'platformUsername',
+          'telegramUsername', 'firstName', 'lastName', 'lifecycleState', 'effectiveExpiry', 'remainingSeconds', 'elapsedSeconds',
+          'resumptionDate', 'packageVersionId', 'packageName', 'packageTierRank', 'purchasedDuration', 'isAssignedToMe',
+          'hasResponsibleTrainer', 'initialWorkoutDeliveredAt', 'initialNutritionDeliveredAt', 'joinedAt', 'urgency',
+          'pendingActivation', 'urgencyKind', 'urgencyDueAt', 'urgencyRemainingSeconds', 'urgencySourceAssignmentId',
+          'urgencySourceSubmissionId']) || jsonb_build_object('phone', c.phone_e164) order by r.n), '[]'::jsonb)
+      from jsonb_array_elements(answer->'clients') with ordinality r(v, n)
+      join public.clients c on c.workspace_id = p_workspace_id and c.id = (r.v->>'clientId')::uuid),
+      'months', (select coalesce(jsonb_object_agg(r.v->>'clientId', v.duration_months), '{}'::jsonb)
+        from jsonb_array_elements(answer->'clients') r(v)
+        join public.package_versions v on v.workspace_id = p_workspace_id and v.id = (r.v->>'packageVersionId')::uuid
+        where v.duration_months is not null)) else '{}'::jsonb end;
+end $$;
+alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) owner to postgres;
+revoke all on function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) from public, anon, authenticated, service_role;
+grant execute on function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) to authenticated;
+alter function public.coach_client_place(uuid, jsonb, uuid, integer, boolean) set enable_nestloop = off;
+
 alter function app_private.po_client_list(jsonb) reset jit;
 
 drop function if exists app_private.po_client_list_for_ids(jsonb, uuid, uuid[]);
