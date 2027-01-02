@@ -294,7 +294,7 @@ async function main() {
   }
 
   const savedToursOk = combined.includes(
-    'All 2 saved tours still find their places.',
+    `All ${syntheticTours.length} saved tours still find their places.`,
   );
   const anchorFailures = /To fix:|gone:|lost a place|is not on the page/.test(
     combined,
@@ -321,7 +321,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    '[release-tours] PASS: 0 anchor failures, 2/2 saved tours healthy, 0 visual diffs.',
+    `[release-tours] PASS: 0 anchor failures, ${syntheticTours.length}/${syntheticTours.length} saved tours healthy, 0 visual diffs.`,
   );
 }
 
