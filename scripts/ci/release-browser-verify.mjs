@@ -239,6 +239,7 @@ async function seedFixture() {
         `;
       }
       await tx`select app_private.p7_close_trainer_month(${wsId}::uuid, date '2026-12-01', null)`;
+      await tx`select app_private.p7_close_trainer_month(${wsSuspId}::uuid, date '2026-12-01', null)`;
     });
   }
 
