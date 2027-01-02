@@ -3,7 +3,15 @@
 /**
  * Everything a coach can do to the questions of one form, as plain commands. All of it runs on the pure engine.
  */
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { keptFor, readNote, writeNote } from '../../../lib/device/kept';
 import { APPROVED_FORM_BOUNDS } from '../../../lib/forms/validation';
 import {
   detect,
@@ -56,7 +64,7 @@ import { questionsCount } from '../../../lib/forms-studio/dates';
 import type { StudioForm } from '../../../lib/forms-studio/model';
 import { useStudio } from './studio';
 
-const CLIP = 'fs-questions';
+const CLIP = 'questions';
 const WHY_NOT: Record<ChangeRefusal, { ar: string; en: string }> = {
   adherence: {
     ar: 'سؤال الالتزام لازم يفضل من 0 لـ 10 عشان يظهر في متابعة العميل. تقدر تغيّر كلامه',
@@ -116,7 +124,9 @@ export function refusalText(
 }
 
 export function useEditor(form: StudioForm) {
-  const { edit, undo, redo, say, lang, ar } = useStudio();
+  const { edit, undo, redo, say, lang, ar, person } = useStudio();
+  // Copied questions wait in this browser for the person who copied them, in every form and every tab of theirs.
+  useEffect(() => keptFor(person), [person]);
   const draft = form.draft;
   const latest = useRef(draft);
   useLayoutEffect(() => {
@@ -599,7 +609,7 @@ export function useEditor(form: StudioForm) {
       const all = withFollowUps(latest.current, ids);
       const list = latest.current.questions.filter((q) => all.includes(q.id));
       if (list.length === 0) return;
-      window.localStorage.setItem(CLIP, JSON.stringify(list));
+      writeNote(person, CLIP, JSON.stringify(list));
       void navigator.clipboard
         ?.writeText(
           list.map((q) => q.label[lang] || q.label.ar || q.label.en).join('\n'),
@@ -611,11 +621,11 @@ export function useEditor(form: StudioForm) {
           : `Copied ${questionsCount(list.length, lang)}. Paste here or in another form`,
       );
     },
-    [ar, lang, say],
+    [ar, lang, person, say],
   );
   const pasteCopied = useCallback(
     (spot: Spot): string[] => {
-      const raw = window.localStorage.getItem(CLIP);
+      const raw = readNote(person, CLIP);
       if (!raw) return [];
       try {
         return addAll(JSON.parse(raw) as StaffFormQuestion[], spot);
@@ -623,7 +633,7 @@ export function useEditor(form: StudioForm) {
         return [];
       }
     },
-    [addAll],
+    [addAll, person],
   );
 
   /** Undo and redo point at what changed, so nothing moves behind the coach's back. */

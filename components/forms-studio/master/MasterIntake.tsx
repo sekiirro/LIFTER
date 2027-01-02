@@ -490,7 +490,7 @@ function Panel({ locale }: { locale: 'en' | 'ar' }) {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-sm text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-base text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm">
@@ -502,7 +502,7 @@ function Panel({ locale }: { locale: 'en' | 'ar' }) {
                 dir="ltr"
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
-                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-sm text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-base text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm">
@@ -514,7 +514,7 @@ function Panel({ locale }: { locale: 'en' | 'ar' }) {
                 dir="rtl"
                 value={titleAr}
                 onChange={(e) => setTitleAr(e.target.value)}
-                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-sm text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                className="rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] px-3 py-2 text-base text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
               />
             </label>
           </div>
@@ -543,7 +543,7 @@ function Panel({ locale }: { locale: 'en' | 'ar' }) {
               rows={14}
               value={jsonText}
               onChange={(e) => setJsonText(e.target.value)}
-              className="w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] p-3 font-mono text-xs text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+              className="w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-grouped-secondary)] p-3 font-mono text-base text-[var(--label)] focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
             />
           ) : null}
 

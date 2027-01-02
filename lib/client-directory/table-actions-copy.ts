@@ -41,41 +41,7 @@ export type ClientsActionsCopy = {
     openTab: string; // {kind}
     dismiss: string;
   };
-  import: {
-    button: string;
-    title: string;
-    description: string;
-    file: string;
-    chooseFile: string;
-    noFileSelected: string;
-    template: string;
-    limits: string;
-    tooBig: string;
-    tooManyRows: string;
-    empty: string;
-    notCsv: string;
-    checking: string;
-    preview: string;
-    validCount: string; // {n}
-    invalidCount: string; // {n}
-    invalidCountOne: string; // {n}
-    rowLabel: string; // {n}
-    commit: string; // {n}
-    committing: string;
-    created: string; // {n}
-    rejected: string; // {n}
-    invalidRows: string;
-    failedRows: string;
-    notPermitted: string;
-    unavailable: string;
-    invalidFile: string;
-    done: string;
-    cancel: string;
-    chooseAnother: string;
-    errorCodes: string;
-    errorFields: Record<string, string>;
-    errorReasons: Record<string, string>;
-  };
+  import: { button: string };
   empty: {
     title: string;
     description: string;
@@ -130,63 +96,7 @@ const en: ClientsActionsCopy = {
     openTab: 'Open {kind} PDF',
     dismiss: 'Dismiss',
   },
-  import: {
-    button: 'Import CSV',
-    title: 'Import clients from CSV',
-    description:
-      'Each row becomes a client with the package you name. Valid rows are added one by one; rows that need fixes are listed and skipped.',
-    file: 'CSV file',
-    chooseFile: 'Choose CSV file',
-    noFileSelected: 'No file selected',
-    template: 'Download template',
-    limits: 'Up to 500 rows and 1 MB per file.',
-    tooBig: 'This file is larger than 1 MB. Split it and try again.',
-    tooManyRows: 'This file has more than 500 rows. Split it and try again.',
-    empty: 'This file has no client rows.',
-    notCsv: 'Choose a .csv file.',
-    checking: 'Checking the file…',
-    preview: 'Check',
-    validCount: '{n} ready to import',
-    invalidCount: '{n} need fixes',
-    invalidCountOne: '{n} needs fixes',
-    rowLabel: 'Row {n}',
-    commit: 'Import valid rows ({n})',
-    committing: 'Importing…',
-    created: '{n} added',
-    rejected: '{n} not added',
-    invalidRows: 'Rows that need fixes',
-    failedRows: 'Rows that could not be added',
-    notPermitted: 'You can’t import clients for this workspace.',
-    unavailable: 'Couldn’t reach the server. Try again.',
-    invalidFile: 'The file couldn’t be read. Check the columns and try again.',
-    done: 'Done',
-    cancel: 'Cancel',
-    chooseAnother: 'Choose another file',
-    errorCodes: 'Details',
-    errorFields: {
-      row: 'Row',
-      name: 'Name',
-      dateOfBirth: 'Date of birth',
-      username: 'Username',
-      telegramUsername: 'Telegram username',
-      email: 'Email',
-      phone: 'Phone',
-      password: 'Password',
-      packageVersionId: 'Package',
-      installments: 'Installments',
-    },
-    errorReasons: {
-      invalid: 'invalid value',
-      required: 'required',
-      duplicate: 'already in use',
-      duplicate_in_file: 'duplicated in this file',
-      formula_not_allowed: 'cannot start with a formula symbol',
-      column_count: 'wrong number of columns',
-      not_found: 'not found in this workspace',
-      unavailable: 'could not be saved',
-      not_permitted: 'not permitted',
-    },
-  },
+  import: { button: 'Import CSV' },
   empty: {
     title: 'No clients yet',
     description:
@@ -241,67 +151,11 @@ const ar: ClientsActionsCopy = {
     openTab: 'افتح PDF {kind}',
     dismiss: 'إغلاق',
   },
-  import: {
-    button: 'استيراد CSV',
-    title: 'استيراد العملاء من ملف CSV',
-    description:
-      'كل صف بيبقى عميل بالباقة اللي كتبتها. الصفوف السليمة بتتضاف واحد واحد، والصفوف اللي محتاجة تصليح بتظهر ومش بتتضاف.',
-    file: 'ملف جداول (.csv)',
-    chooseFile: 'اختار ملف (.csv)',
-    noFileSelected: 'لسه مختارتش ملف',
-    template: 'نزّل القالب',
-    limits: 'لحد 500 صف و1 ميجا في الملف.',
-    tooBig: 'الملف أكبر من 1 ميجا. قسّمه وجرّب تاني.',
-    tooManyRows: 'الملف فيه أكتر من 500 صف. قسّمه وجرّب تاني.',
-    empty: 'الملف مفيهوش صفوف عملاء.',
-    notCsv: 'اختار ملف بصيغة csv.',
-    checking: 'بنفحص الملف…',
-    preview: 'افحص',
-    validCount: '{n} جاهز للاستيراد',
-    invalidCount: '{n} محتاج تصليح',
-    invalidCountOne: '{n} محتاج تصليح',
-    rowLabel: 'صف {n}',
-    commit: 'استورد {n} عميل',
-    committing: 'بنستورد…',
-    created: 'اتضاف {n} عميل',
-    rejected: '{n} صف ماتضافش',
-    invalidRows: 'الصفوف المحتاجة تصليح',
-    failedRows: 'الصفوف اللي ماتضافتش',
-    notPermitted: 'مش مسموح لك تستورد عملاء للمساحة دي.',
-    unavailable: 'مقدرناش نوصل للسيرفر. جرّب تاني.',
-    invalidFile: 'مقدرناش نقرا الملف. راجع الأعمدة وجرّب تاني.',
-    done: 'تمام',
-    cancel: 'إلغاء',
-    chooseAnother: 'اختار ملف تاني',
-    errorCodes: 'التفاصيل',
-    errorFields: {
-      row: 'الصف',
-      name: 'الاسم',
-      dateOfBirth: 'تاريخ الميلاد',
-      username: 'اسم المستخدم',
-      telegramUsername: 'اسم مستخدم تيليجرام',
-      email: 'الإيميل',
-      phone: 'الموبايل',
-      password: 'كلمة السر',
-      packageVersionId: 'الباقة',
-      installments: 'الأقساط',
-    },
-    errorReasons: {
-      invalid: 'قيمة مش سليمة',
-      required: 'مطلوب',
-      duplicate: 'مستخدم قبل كده',
-      duplicate_in_file: 'متكرر في الملف',
-      formula_not_allowed: 'مينفعش يبدأ برمز معادلة',
-      column_count: 'عدد الأعمدة مش مظبوط',
-      not_found: 'مش موجود في المساحة دي',
-      unavailable: 'مقدرناش نحفظه',
-      not_permitted: 'مش مسموح',
-    },
-  },
+  import: { button: 'استيراد CSV' },
   empty: {
     title: 'مفيش عملاء لسه',
     description: 'ضيف أول عميل بإيدك، أو استورد العملاء اللي عندك من ملف CSV.',
-    add: 'إضافة عميل',
+    add: 'ضيف عميل',
     import: 'استيراد CSV',
   },
   trainer: {

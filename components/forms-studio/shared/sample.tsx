@@ -206,10 +206,10 @@ export function SampleStudio({
     [patch],
   );
   const markSeen = useCallback<Studio['markSeen']>(
-    (id, seen = true) =>
+    (ids, seen = true) =>
       setEntries((list) =>
         list.map((e) =>
-          e.id === id ? { ...e, state: seen ? 'seen' : 'new' } : e,
+          ids.includes(e.id) ? { ...e, state: seen ? 'seen' : 'new' } : e,
         ),
       ),
     [],
@@ -246,9 +246,23 @@ export function SampleStudio({
     forms,
     form: forms.find((f) => f.draft.id === formId) ?? null,
     clients,
+    clientsLoad: 'ready',
+    retryClients: () => {},
+    personOf: (id) => clients.find((c) => c.id === id) ?? null,
     entries,
+    unread: (id) =>
+      entries.filter(
+        (e) =>
+          e.state === 'new' &&
+          (id ? e.formId === id : forms.some((f) => f.draft.id === e.formId)),
+      ).length,
+    tally: null,
+    more: null,
+    moreUnread: () => {},
     replies: 'ready',
     retryReplies: () => {},
+    story: 'ready',
+    retryStory: () => {},
     askedIn: () => null,
     go,
     say,
@@ -279,6 +293,7 @@ export function SampleStudio({
     asleep: () => false,
     masterIntake: null,
     markSeen,
+    person: 'sample',
     preview: PREVIEW,
   };
   return (

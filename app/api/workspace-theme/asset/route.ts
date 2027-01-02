@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getActor } from '../../../../lib/auth/actor';
+import { authorize } from '../../../../lib/auth/authorize';
 import { THEME_ASSET_SLOTS } from '../../../../lib/platform-owner/themes';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import { isUuid } from '../../../../lib/registration-links/validation';
@@ -18,16 +19,17 @@ const missing = () =>
     },
   });
 
-/** The published logo or banner, for the Workspace Studio. Clients meet it on the registration page, by its own route. */
+/** The published logo or banner, for who may change it: the platform, and the workspace's own owner. Clients meet it on the registration page, by its own route. */
 async function brandPicture(
   client: NonNullable<Awaited<ReturnType<typeof createSessionClient>>>,
   workspaceId: string,
   slot: 'logo' | 'banner',
   /** Which picture the address asks for, as `po_workspace_look` stamps it. */
   stamp: string | null,
+  rpc: 'po_workspace_look' | 'workspace_look_open',
 ) {
   try {
-    const { data, error } = await client.rpc('po_workspace_look', {
+    const { data, error } = await client.rpc(rpc, {
       p_workspace_id: workspaceId,
     });
     const row = (
@@ -80,8 +82,18 @@ export async function GET(request: Request) {
   const client = await createSessionClient();
   if (!actor || actor.deleted || !client) return missing();
   if (!draft && (slot === 'logo' || slot === 'banner'))
-    return actor.role === 'platform_owner'
-      ? brandPicture(client, workspaceId, slot, url.searchParams.get('v'))
+    return actor.role === 'platform_owner' ||
+      (actor.role === 'workspace_owner' &&
+        authorize(actor, 'manage_branding', workspaceId))
+      ? brandPicture(
+          client,
+          workspaceId,
+          slot,
+          url.searchParams.get('v'),
+          actor.role === 'platform_owner'
+            ? 'po_workspace_look'
+            : 'workspace_look_open',
+        )
       : missing();
   if (!THEME_ASSET_SLOTS.some((item) => item.id === slot)) return missing();
   if (draft && actor.role !== 'platform_owner') return missing();

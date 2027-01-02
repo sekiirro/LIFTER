@@ -3,7 +3,9 @@
  * answer with fixtures. `null` always means "could not be read", never "nothing there".
  */
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
+import type { WaitingTally } from '../../../lib/priorities/waiting';
 import type { DeckClient, DeckWorkspace } from './core';
+import type { DeckNews, NewsAsk } from './decisions';
 
 export type DeckDecisions = {
   items: PoPriority[];
@@ -15,7 +17,10 @@ export type DeckFacts = {
   decisions: DeckDecisions | null;
   /** Clients per workspace. */
   clients: Record<string, number> | null;
+  /** What waits per workspace, where the items themselves are not all sent. */
+  tally?: DeckTally;
 };
+export type DeckTally = Readonly<Record<string, WaitingTally>>;
 export type DeckPrefs = { rail: boolean; slots: string[]; pins: string[] };
 
 /** What the server already knows when the first page is painted. */
@@ -25,12 +30,16 @@ export type DeckBoot = {
   /** The first page of workspaces by name, plus any the address or the wallet refers to. null: not readable. */
   workspaces: readonly DeckWorkspace[] | null;
   total: number;
+  /** The workspace an address without one means. Left out where such an address means the whole platform. */
+  home?: string;
   prefs: DeckPrefs;
   /** Follows the page; the shell never waits for it. */
   facts: Promise<DeckFacts>;
 };
 export type DeckPort = {
   decisions(): Promise<DeckDecisions | null>;
+  /** A portal whose items live in a store of its own brings the hook that reads it. The same one for the Deck's life. */
+  useNews?: (ask: NewsAsk) => DeckNews;
   markRead(eventKey: string): Promise<boolean>;
   findWorkspaces(term: string): Promise<DeckWorkspace[] | null>;
   resolveWorkspace(id: string): Promise<DeckWorkspace | 'missing' | null>;

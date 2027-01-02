@@ -53,6 +53,10 @@ a.icon:hover {
   font-size: 16px;
   line-height: 26px;
 }
+/* By the name's own letters, not the page's language: tracking pulls joined letters apart. */
+.name[data-arabic] {
+  letter-spacing: 0;
+}
 .status {
   flex: none;
 }

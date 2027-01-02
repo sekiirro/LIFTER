@@ -249,13 +249,110 @@ describe('auth middleware', () => {
     );
     expect(response.headers.get('location')).toContain('/login?next=%2F');
   });
-  it.each(['env', 'network'])('fails closed on %s failure', async (kind) => {
-    if (kind === 'env') vi.stubEnv('APP_ORIGIN', '');
-    else mocks.getUser.mockRejectedValue(new Error('network'));
+  it('fails closed without settings: the sign-in page says so', async () => {
+    vi.stubEnv('APP_ORIGIN', '');
     const response = await middleware(
       new NextRequest('http://localhost:3000/'),
     );
     expect(response.headers.get('location')).toContain('/login?next=%2F');
+  });
+
+  /* W04-9: "nobody answered" is not "signed out". */
+  const silent: [string, () => void][] = [
+    ['no way there', () => mocks.getUser.mockRejectedValue(new Error('x'))],
+    [
+      'a server that failed',
+      () =>
+        mocks.getUser.mockResolvedValue({
+          data: { user: null },
+          error: { name: 'AuthRetryableFetchError', status: 504 },
+        }),
+    ],
+    [
+      'too many questions',
+      () =>
+        mocks.getUser.mockResolvedValue({
+          data: { user: null },
+          error: { name: 'AuthApiError', status: 429 },
+        }),
+    ],
+  ];
+  it.each(silent)(
+    'opens nothing and signs nobody out on %s',
+    async (_name, fail) => {
+      fail();
+      const url = 'http://localhost:3000/payments?workspace=a';
+      const page = await middleware(
+        new NextRequest(url, { headers: { 'x-lifter-unavailable': '0' } }),
+      );
+      expect(page.status).toBe(503);
+      expect(page.headers.get('location')).toBeNull();
+      expect(page.headers.get('x-middleware-next')).toBeNull();
+      expect(page.headers.get('x-middleware-rewrite')).toBe(
+        'http://localhost:3000/unavailable',
+      );
+      expect(page.headers.get('Cache-Control')).toBe('private, no-store');
+      expect(page.headers.get('set-cookie')).toBeNull();
+      /* A write has not happened, and neither has an API read. */
+      for (const [path, method] of [
+        ['/payments', 'POST'],
+        ['/api/forms/alerts', 'GET'],
+      ]) {
+        const answer = await middleware(
+          new NextRequest(`http://localhost:3000${path}`, { method }),
+        );
+        expect(answer.status).toBe(503);
+        expect(answer.headers.get('x-middleware-next')).toBeNull();
+        expect(answer.headers.get('x-middleware-rewrite')).toBeNull();
+      }
+      /* The sign-in page and a registration link need no answer. */
+      for (const path of ['/login', '/register/aaaaaaaa'])
+        expect(
+          (
+            await middleware(new NextRequest(`http://localhost:3000${path}`))
+          ).headers.get('x-middleware-next'),
+        ).toBe('1');
+    },
+  );
+  it('waits four seconds for an answer, not twenty', async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.getUser.mockReturnValue(new Promise(() => {}));
+      const asked = middleware(new NextRequest('http://localhost:3000/'));
+      await vi.advanceTimersByTimeAsync(4000);
+      expect((await asked).status).toBe(503);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it.each([
+    ['no session', { name: 'AuthSessionMissingError', status: 400 }],
+    ['a withdrawn session', { name: 'AuthApiError', status: 403 }],
+    ['a used up session', { name: 'AuthApiError', status: 400 }],
+    ['an unreadable session', { name: 'AuthInvalidJwtError', status: 400 }],
+  ])('%s still leads to sign in, with the way back', async (_name, error) => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error });
+    const response = await middleware(
+      new NextRequest('http://localhost:3000/payments?workspace=a'),
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toContain(
+      '/login?next=%2Fpayments%3Fworkspace%3Da',
+    );
+  });
+  it('nobody else can claim that nobody answered', async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: 'verified' } },
+      error: null,
+    });
+    const response = await middleware(
+      new NextRequest('http://localhost:3000/unavailable', {
+        headers: { 'x-lifter-unavailable': '1' },
+      }),
+    );
+    expect(
+      response.headers.get('x-middleware-request-x-lifter-unavailable'),
+    ).toBeNull();
   });
   it('propagates refreshed cookies to the request and response', async () => {
     const request = new NextRequest('http://localhost:3000/');

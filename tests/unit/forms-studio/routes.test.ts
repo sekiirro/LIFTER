@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   rows: [] as { id: string; name: string }[],
   scoped: undefined as string[] | undefined,
   read: [] as string[],
+  answers: [] as unknown[],
   down: false,
 }));
 vi.mock('next/navigation', () => ({
@@ -61,7 +62,15 @@ vi.mock('../../../lib/forms-studio/studio.server', () => ({
     if (mocks.down) throw new Error('down');
     return { status: 'ok' };
   },
-  readReplies: async () => ({ status: 'ok' }),
+  readReplies: async (
+    _client: unknown,
+    _workspace: string,
+    _form: string | null,
+    at?: { answers?: boolean },
+  ) => {
+    mocks.answers.push(at?.answers);
+    return { status: 'ok' };
+  },
 }));
 vi.mock('../../../lib/client-portal/brand', () => ({
   readWorkspaceBrand: async () => null,
@@ -86,6 +95,7 @@ describe('forms routes', () => {
   beforeEach(() => {
     mocks.scoped = undefined;
     mocks.read = [];
+    mocks.answers = [];
     mocks.down = false;
     mocks.rows = [
       { id: A, name: 'Alpha' },
@@ -123,6 +133,17 @@ describe('forms routes', () => {
     expect(mocks.read).toEqual([B]);
     expect(props).not.toHaveProperty('workspaces');
   });
+
+  it.each([undefined, 'anything', 'edit', 'send', 'answers'])(
+    'never asks on opening what clients wrote: view %s',
+    async (view) => {
+      for (const role of ['platform_owner', 'workspace_owner', 'trainer']) {
+        as(role);
+        await (role === 'trainer' ? trainer : owners)({ workspace: B, view });
+      }
+      expect(mocks.answers).toEqual([false, false, false]);
+    },
+  );
 
   it('opens with a way to try again when the forms could not be read', async () => {
     as('workspace_owner');

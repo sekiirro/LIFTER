@@ -28,6 +28,12 @@ export function layerOpen() {
   );
 }
 
+/** Single keys are off, or `G` was pressed and the next letter chooses a page: a page's own letters must not act. */
+export const frameHasKeys = () =>
+  !!document.querySelector(
+    '[data-platform-shell]:is([data-single-keys="off"],[data-hinting])',
+  );
+
 export function pageKeyAllowed(e: KeyboardEvent) {
   return (
     !e.defaultPrevented &&
@@ -39,9 +45,7 @@ export function pageKeyAllowed(e: KeyboardEvent) {
     !e.metaKey &&
     !e.altKey &&
     !typing(e.target) &&
-    !document.querySelector(
-      '[data-platform-shell]:is([data-single-keys="off"],[data-hinting])',
-    ) &&
+    !frameHasKeys() &&
     !layerOpen()
   );
 }

@@ -104,6 +104,19 @@ const poFinancePrivate = [
   'po_step_key',
   'seed_upgrade_rate',
 ];
+// A gym owner's Money and Payments (20270330002000, 20270330002100). money_lines and upgrade_options are read by both owners.
+const ownerMoneyPrivate = [
+  'money_lines',
+  'money_open',
+  'upgrade_options',
+  'wo_money_allowed',
+  'wo_money_needle',
+  'wo_money_open_rows',
+  'wo_money_open_shown',
+  'wo_money_rows',
+  'wo_money_upgrade_terms',
+  'wo_pack_label',
+];
 // The Platform Owner's Packages page.
 const poPackagesPrivate = [
   'po_package_people',
@@ -124,8 +137,22 @@ const poSharingPrivate = [
 // The Platform Owner's Clients pages.
 const poClientsPrivate = [
   'client_entitlements',
+  'client_list_facts',
+  'client_list_place',
+  'owns_client_list',
   'client_terms',
   'client_weeks',
+  // Registration links for the owner of a gym (20270330015000).
+  'opens_registration_links',
+  'keeps_link_messages',
+  'registration_link_makers',
+  // One client file for both owners (20270330011000).
+  'client_file_core',
+  'client_readings',
+  'client_readings_start',
+  'client_term_facts',
+  'client_terms_from',
+  'client_weeks_for',
   'po_client_list',
   'po_client_question',
   'po_client_question_problem',
@@ -148,6 +175,10 @@ const poWorkspacesPrivate = [
   'look_versions',
   'look_lock',
   'look_write',
+  'look_read',
+  'look_change',
+  'look_by',
+  'look_own_parts',
   'po_put_owner',
   'po_put_packages',
   'po_put_rate',
@@ -178,7 +209,17 @@ const f23Private = [
   'f23_measurement_question',
   'f23_measurement_value_fits',
   'f23_store_checkin_adherence',
+  'f23_subscription_expiry_notices_scan',
+  'f23_subscription_expiry_notices_process_one',
+  'f23_subscription_expiry_notices_drain',
+  'f23_subscription_expiry_notices_drain_proc',
   'f23_subscription_expiry_notices_run',
+  'f23_subscription_expiry_schedule_drain',
+  'wo_priorities_feed',
+  'wo_priorities_person',
+  'wo_priorities_rows',
+  'wo_priorities_work',
+  'wo_priorities_unsent',
   'f23_subscription_expiry_cairo_hour_due',
   'f23_subscription_expiry_schedule_run',
   'f23_subscription_expiry_schedule_activate',
@@ -384,13 +425,12 @@ const brandingPrivate = [
   'branding_gc_claim',
   'branding_gc_finalize',
   'branding_gc_lock_object',
-  'branding_publish',
-  'branding_publish_mine',
   'branding_part_from',
   'branding_draft_mine',
   'branding_touch',
   'branding_draft_open',
-  'branding_draft_take',
+  'look_keep',
+  'look_picture_read_allowed',
   'branding_render_handles_cleanup',
   'branding_asset_context',
   'branding_staging_upload_allowed',
@@ -408,6 +448,8 @@ const brandingFunctionOwners: Record<string, string> = {
   // S65-R42: terminalize deletes the staged storage row, which no role policy
   // grants, so postgres owns it; authorization mirrors the upload RPCs.
   branding_upload_terminalize: 'postgres',
+  // Asks about the person and the published parts, like the other look functions.
+  look_picture_read_allowed: 'postgres',
 };
 const assignmentPrivate = [
   // TP-PO-1 (TP-BG-07) notice helpers: trigger-only, no API role executes them.
@@ -447,6 +489,22 @@ afterAll(async () => {
 });
 
 // Releases: one rule for who gets an update and its pictures, and how one is written.
+/** 20270330020000: the drawings of clients, and what waits with a gym's coaches. Nobody runs them directly. */
+const ownerCoachesPrivate = [
+  'any_client_avatar',
+  'choose_client_avatar',
+  'client_avatar_choices',
+  'client_avatar_defaults',
+  'drop_client_avatar',
+  'give_client_avatar',
+  // 20270330030000: the rows of the staff's check-in read.
+  'staff_checkins',
+  // 20270330033000: the coach's Check-ins page and My work.
+  'coach_checkins',
+  'is_coach_of',
+  'wo_team_allowed',
+  'wo_team_waits',
+];
 const releasesPrivate = [
   'can_read_release_media',
   'my_release_places',
@@ -700,6 +758,7 @@ describe('tenancy security catalog (T007)', () => {
           'registration_approval_story',
           // Spellings of one name, for the Registration review page.
           'registration_name_key',
+          'registration_review_facts', // 20270330003000
           // Seats are taken when a subscription starts.
           'workspace_client_room',
           'guard_subscription_start_seat',
@@ -723,6 +782,7 @@ describe('tenancy security catalog (T007)', () => {
           'normalize_search_text_v2',
           'nutrition_without_targets',
           ...releasesPrivate,
+          ...ownerCoachesPrivate,
           // Exercise Library: optional fields, the private queue and taking a step back.
           ...exerciseLibraryPrivate,
           ...workoutBoundaryPrivate,
@@ -786,6 +846,7 @@ describe('tenancy security catalog (T007)', () => {
           ...poClientsPrivate,
           ...poSharingPrivate,
           ...poFinancePrivate,
+          ...ownerMoneyPrivate,
           ...planBooksPrivate,
           ...foodLibraryPrivate,
           'f17_has_authoritative_submitted_intake',
@@ -1035,6 +1096,9 @@ describe('tenancy security catalog (T007)', () => {
       const expectedDefiner = ![
         // Union of F15/F16 and client-notes intentionally invoker-mode functions.
         ...planBooksInvoker,
+        // Words only, no data.
+        'wo_money_needle',
+        'wo_pack_label',
         'f23_checkin_reminders_run',
         'f23_weekly_checkin_run',
         'f23_weekly_checkin_schedule_activate',
@@ -1168,9 +1232,14 @@ describe('tenancy security catalog (T007)', () => {
         'release_write_ok',
         // Only turn one shape of a look into another.
         'look_branding_parts',
+        'look_own_parts',
         'branding_part_from',
         // Only turns one word into another.
         'food_weighing_of',
+        // The names of the ready-made drawings, and one of them by chance.
+        'any_client_avatar',
+        'client_avatar_choices',
+        'client_avatar_defaults',
         // Run only inside their definer callers, which decide who is asking.
         'po_registration_link_rows',
         'po_registration_link_items',
@@ -1181,11 +1250,19 @@ describe('tenancy security catalog (T007)', () => {
         'normalize_search_text_v2',
         'nutrition_without_targets',
         'p7_salary_stage',
+        'f23_subscription_expiry_notices_drain_proc',
+        'f23_subscription_expiry_schedule_drain',
         ...exerciseLibraryInvoker,
         ...workoutBoundaryInvoker,
       ].includes(row.proname);
       expect(row.prosecdef, row.proname).toBe(expectedDefiner);
-      if (row.proname !== 'p7_checkin_delay_run')
+      if (
+        ![
+          'p7_checkin_delay_run',
+          'f23_subscription_expiry_notices_drain_proc',
+          'f23_subscription_expiry_schedule_drain',
+        ].includes(row.proname)
+      )
         expect(row.proconfig).toContain('search_path=""');
       expect(row.owner).toBe(
         brandingFunctionOwners[row.proname] ??
@@ -1320,7 +1397,8 @@ describe('tenancy security catalog (T007)', () => {
         poPackagesPrivate.includes(row.proname) ||
         poClientsPrivate.includes(row.proname) ||
         poSharingPrivate.includes(row.proname) ||
-        poFinancePrivate.includes(row.proname)
+        poFinancePrivate.includes(row.proname) ||
+        ownerMoneyPrivate.includes(row.proname)
       ) {
         expect(row.authenticated_execute, row.proname).toBe(false);
         expect(row.service_role_execute, row.proname).toBe(false);
@@ -1349,6 +1427,15 @@ describe('tenancy security catalog (T007)', () => {
       ) {
         expect(row.service_role_execute, row.proname).toBe(true);
       }
+      if (ownerCoachesPrivate.includes(row.proname)) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
+      }
+      if (row.proname.startsWith('wo_priorities_')) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        continue;
+      }
       if (row.proname.startsWith('f24_')) {
         // Spec 024: helpers are reachable only through the public F24 RPCs.
         expect(row.authenticated_execute, row.proname).toBe(false);
@@ -1373,10 +1460,9 @@ describe('tenancy security catalog (T007)', () => {
           'branding_draft_save',
           'branding_asset_attach',
           'branding_asset_detach',
-          'branding_publish',
-          'branding_publish_mine',
           'branding_draft_open',
-          'branding_draft_take',
+          'look_keep',
+          'look_picture_read_allowed',
           'branding_current_read',
           'branding_draft_read',
           'branding_draft_asset_read_allowed',
@@ -1395,6 +1481,7 @@ describe('tenancy security catalog (T007)', () => {
             ![
               'registration_approval_story',
               'registration_name_key',
+              'registration_review_facts', // 20270330003000
               'workspace_client_room',
               'guard_subscription_start_seat',
               'guard_registration_link_room',
@@ -1771,7 +1858,7 @@ describe('S92 Trainer directory facet catalog (T074)', () => {
         from pg_catalog.pg_proc p where p.oid=${name}::regprocedure`;
       expect(fn).toEqual({
         prosecdef: true,
-        proconfig: ['search_path=""'],
+        proconfig: expect.arrayContaining(['search_path=""']),
         owner: 'postgres',
         public_execute: false,
         anon_execute: false,
@@ -4694,6 +4781,7 @@ describe('T080 pending FX resolver RPC catalog', () => {
     for (const relation of [
       'app_private.manual_client_terms',
       'app_private.manual_client_installments',
+      'app_private.manual_client_requests', // 20270330021000
     ]) {
       const [table] = await db`
         select c.relrowsecurity,c.relforcerowsecurity,

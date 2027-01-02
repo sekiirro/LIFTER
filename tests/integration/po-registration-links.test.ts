@@ -279,8 +279,8 @@ describe('client messages', () => {
   });
 });
 
-it('answers nobody but the Platform Owner', async () => {
-  const others = { owner: f.woA, trainer: f.trainerA, sales: f.salesA };
+it('answers neither coaches nor Sales', async () => {
+  const others = { trainer: f.trainerA, sales: f.salesA };
   for (const [name, who] of Object.entries(others)) {
     const calls = [
       who.client.rpc('po_registration_links_page', {
@@ -296,6 +296,7 @@ it('answers nobody but the Platform Owner', async () => {
       }),
       who.client.rpc('po_choose_link_message', { p_id: null }),
       who.client.rpc('po_drop_link_message', { p_id: randomUUID() }),
+      who.client.rpc('owner_offers', { p_workspace_id: f.wsA.id }),
     ];
     for (const r of await Promise.all(calls))
       expect(r.error?.code, name).toBe('42501');

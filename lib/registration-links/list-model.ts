@@ -22,8 +22,12 @@ export type LinkOffer = {
   tier: { ar: string; en: string };
   tierRank: 1 | 2 | 3;
   durationDays: number;
+  /** Set when it is sold by the month; a length sold in days has none. */
+  durationMonths?: number | null;
   priceMinor: string;
   currency: string;
+  /** The last day a seasonal offer can be sold; null when it has none. Absent when nobody asked. */
+  lastDay?: string | null;
   /** null when the actor may not see commission. */
   commissionBp: number | null;
 };

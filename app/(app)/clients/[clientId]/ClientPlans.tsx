@@ -21,27 +21,47 @@ export async function ClientPlans({
   target,
   kind,
   selected,
+  request,
   locale,
   clientName = '',
+  ended = false,
+  carry = '',
 }: {
   target: { workspaceId: string; clientId: string };
   kind: 'workout' | 'nutrition';
   selected?: string;
+  /** A client's request to change a food. Without a chosen plan it opens the plan it was asked on. */
+  request?: string;
   locale: 'en' | 'ar';
   clientName?: string;
+  /** The subscription has run out: the Workout Lab says so before the review. */
+  ended?: boolean;
+  /** What an owner's address keeps while they are in a Lab: their list, or that they came from Priorities. Begins with &. */
+  carry?: string;
 }) {
   const m = getMessages(locale);
-  const base = `/clients/${target.clientId}?tab=${kind}&workspace=${encodeURIComponent(target.workspaceId)}`;
+  const base = `/clients/${target.clientId}?tab=${kind}&workspace=${encodeURIComponent(target.workspaceId)}${carry}`;
   const session = await createSessionClient();
-  const planList = await session
-    ?.from('plan_roots')
-    .select('id,created_at')
-    .eq('workspace_id', target.workspaceId)
-    .eq('client_id', target.clientId)
-    .eq('plan_kind', kind)
-    .order('created_at', { ascending: false })
-    .order('id')
-    .limit(50);
+  const [planList, asked] = await Promise.all([
+    session
+      ?.from('plan_roots')
+      .select('id,created_at')
+      .eq('workspace_id', target.workspaceId)
+      .eq('client_id', target.clientId)
+      .eq('plan_kind', kind)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .limit(50),
+    kind === 'nutrition' && !selected && request && isUuid(request)
+      ? session
+          ?.from('food_replacement_requests')
+          .select('plan_id')
+          .eq('id', request)
+          .eq('workspace_id', target.workspaceId)
+          .eq('client_id', target.clientId)
+          .maybeSingle()
+      : null,
+  ]);
   const retry = (
     <Alert tone="error" title={m['states.error.title']}>
       <a href={base}>{m['states.retry']}</a>
@@ -64,13 +84,14 @@ export async function ClientPlans({
         /* One lab for one client. Changing plans inside it does not come back here. */
         key={`${target.clientId}:${locale}`}
         locale={locale}
-        home={`/clients/${target.clientId}?tab=overview&workspace=${encodeURIComponent(target.workspaceId)}`}
+        home={`/clients/${target.clientId}?tab=overview&workspace=${encodeURIComponent(target.workspaceId)}${carry}`}
         init={{
           workspaceId: target.workspaceId,
           clientId: target.clientId,
           clientName,
           userId: actor.userId,
           selected,
+          ended,
           data,
         }}
       />
@@ -125,7 +146,10 @@ export async function ClientPlans({
       )
     : null;
   const planIds = planList.data.map((plan) => plan.id);
-  const planId = selected ?? planList.data[0]?.id;
+  const planId =
+    selected ??
+    planIds.find((id) => id === asked?.data?.plan_id) ??
+    planList.data[0]?.id;
   const [draft, revisions, draftList, revisionList] = planId
     ? await Promise.all([
         session
@@ -200,6 +224,7 @@ export async function ClientPlans({
         clientName,
         userId: actor?.userId ?? 'anonymous',
         base,
+        home: `/clients/${target.clientId}?workspace=${encodeURIComponent(target.workspaceId)}${carry}`,
         stamp: crypto.randomUUID(),
         profile: (await profile) ?? undefined,
         planId: planId ?? null,

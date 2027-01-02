@@ -63,6 +63,10 @@
   font: var(--t-body) !important;
   outline: none !important;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.d3-who input:not(:lang(ar)) {
+  font-size: 16px !important;
+}
 .d3-who input::placeholder {
   color: var(--soft);
   opacity: 1;

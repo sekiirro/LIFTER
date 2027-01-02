@@ -63,20 +63,7 @@ export const s91ShellEn = {
   notifSystem: 'Workspace',
   mobileNavigation: 'Main navigation',
   moreTitle: 'More',
-  notFoundTitle: 'Page not found',
-  notFoundBody: 'This page may have moved, or the link is wrong.',
-  notFoundBack: 'Go back',
-  notFoundHome: 'Back to home',
-  notFoundGhost: 'A friendly ghost',
-  deniedTitle: 'You don’t have access to this page',
-  deniedBody:
-    'Your role can’t open this page. Ask the workspace owner if you need it.',
-  deniedBack: 'Go back',
-  deniedHome: 'Go to home',
   errorTitle: 'This page didn’t load',
-  errorBody:
-    'The data couldn’t be fetched. Check your connection and try again.',
   errorRetry: 'Try again',
-  errorHome: 'Go to home',
   loadingPage: 'Loading page',
 } as const;

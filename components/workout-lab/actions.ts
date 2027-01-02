@@ -480,6 +480,14 @@ export function dayText(lab: Lab, day: Day) {
     ...day.items.map((i) => `${lead(i)} ${lineText(lab, i)}`),
   ].join('\n');
 }
+/** What was typed is not something this place can hold. The number that was there stands, and it is said. */
+export const misread = (lab: Lab, typed: string) =>
+  lab.say(
+    lab.t(
+      `مفهمتش «${typed.trim().slice(0, 20)}»، فالرقم زي ما كان`,
+      `“${typed.trim().slice(0, 20)}” was not understood. The number stays as it was`,
+    ),
+  );
 export async function copyDayText(lab: Lab, day: Day) {
   const notes = day.items.some((i) => i.note);
   try {

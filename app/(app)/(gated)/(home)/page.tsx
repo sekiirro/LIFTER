@@ -1,8 +1,6 @@
-import { OwnerHome } from '../../../../components/home/OwnerHome';
+import { OwnerDay } from '../../../../components/home/OwnerDay';
 import { Suspense } from 'react';
-import { HomeSkeleton } from '../../../../components/home/HomeSkeleton';
-import { s91HomeAr } from '../../../../lib/i18n/messages/s91-home.ar';
-import { s91HomeEn } from '../../../../lib/i18n/messages/s91-home.en';
+import { Waiting } from '../../../../components/home/light/Waiting';
 import { roleHasCapability } from '../../../../lib/auth/capabilities';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
@@ -57,23 +55,13 @@ export default async function HomePage({
   }
   if (actor.role === 'workspace_owner')
     return (
-      <>
-        {staffFormsShortcut}
-        <Suspense
-          fallback={
-            <HomeSkeleton
-              label={
-                (parseLocale(store.get(LOCALE_COOKIE)?.value) === 'ar'
-                  ? s91HomeAr
-                  : s91HomeEn
-                ).loadingHome
-              }
-            />
-          }
-        >
-          <OwnerHome actor={actor} query={(await searchParams) ?? {}} />
-        </Suspense>
-      </>
+      <Suspense
+        fallback={
+          <Waiting locale={parseLocale(store.get(LOCALE_COOKIE)?.value)} />
+        }
+      >
+        <OwnerDay actor={actor} query={(await searchParams) ?? {}} />
+      </Suspense>
     );
   // Trainer Portal Today (T4-1). Registration links are not offered to trainers (Decision B).
   if (actor.role === 'trainer') {

@@ -1,7 +1,7 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Users } from 'lucide-react';
 import {
   createContext,
   memo,
@@ -123,6 +123,17 @@ export function Say({ p }: { p: Exercise['defaults'] }) {
   );
 }
 
+/** The gym's own, not LIFTER's: the same sign as in the food library. */
+export function Ours() {
+  const { t } = useLibrary();
+  return (
+    <small className="xlb-ours-sign">
+      <Users aria-hidden size={14} />
+      {t.onlyHere}
+    </small>
+  );
+}
+
 /** The equipment of an exercise: its sign and its word, always together and always in the same place. */
 export function Tool({ e }: { e: Pick<Exercise, 'equipment'> }) {
   const { locale, t } = useLibrary();
@@ -172,7 +183,12 @@ export const Row = memo(function Row({
           <span data-name="">
             <Title e={e} />
           </span>
-          {e.workspace && <small> {t.onlyHere}</small>}
+          {e.workspace && (
+            <>
+              {' '}
+              <Ours />
+            </>
+          )}
           {note && <small> {note}</small>}
           {drafts[e.key] && (
             <i className="xlb-dot" title={t.notSaved}>

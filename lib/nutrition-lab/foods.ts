@@ -9,6 +9,7 @@ import type {
   NutritionQuantityUnit,
 } from '../plans/nutrition/types';
 import { normalizeName } from './text';
+import { atOnce, type Work } from './turns';
 import type { LabFood, Macros } from './types';
 
 export type FoodKey = `${string}@${number}`;
@@ -124,6 +125,24 @@ export function foodsFromEntries(
   return [...out.values()];
 }
 
+const FOLDED = new WeakMap<LabFood, [string, string]>();
+/** A food's names as they are compared, folded once. */
+export function foldedNames(food: LabFood): [string, string] {
+  let names = FOLDED.get(food);
+  if (!names) {
+    names = [normalizeName(food.names.ar), normalizeName(food.names.en)];
+    FOLDED.set(food, names);
+  }
+  return names;
+}
+export function* foldingNames(foods: readonly LabFood[]): Work<true> {
+  for (const food of foods) {
+    yield;
+    foldedNames(food);
+  }
+  return true;
+}
+
 export type FoodIndex = {
   /** Current catalogue foods, the only ones offered for adding. */
   list: LabFood[];
@@ -132,13 +151,23 @@ export type FoodIndex = {
   snapshots: NutritionSnapshotMap;
 };
 
-export function buildFoodIndex(
+export const buildFoodIndex = (
   catalogue: readonly LabFood[],
   documentFoods: readonly LabFood[] = [],
-): FoodIndex {
-  const byKey = new Map<string, LabFood>();
-  const byId = new Map<string, LabFood>();
-  const snapshots: NutritionSnapshotMap = Object.create(null);
+): FoodIndex => atOnce(foodIndexing(catalogue, documentFoods));
+
+/** The same index, made in steps. `from` is one to go on from: its foods stay as they are. */
+export function* foodIndexing(
+  catalogue: readonly LabFood[],
+  documentFoods: readonly LabFood[] = [],
+  from?: FoodIndex,
+): Work<FoodIndex> {
+  const byKey = new Map<string, LabFood>(from?.byKey);
+  const byId = new Map<string, LabFood>(from?.byId);
+  const snapshots: NutritionSnapshotMap = Object.assign(
+    Object.create(null),
+    from?.snapshots,
+  );
   const add = (food: LabFood) => {
     const key = foodKey(food.id, food.version);
     if (byKey.has(key)) return;
@@ -152,6 +181,7 @@ export function buildFoodIndex(
     }
   };
   for (const food of catalogue) {
+    yield;
     add(food);
     byId.set(food.id, food);
   }
@@ -159,7 +189,7 @@ export function buildFoodIndex(
     add(food);
     if (!byId.has(food.id)) byId.set(food.id, food);
   }
-  return { list: [...catalogue], byKey, byId, snapshots };
+  return { list: from?.list ?? [...catalogue], byKey, byId, snapshots };
 }
 
 /** How many grams or millilitres one unit is. null when the unit does not belong to the food. */

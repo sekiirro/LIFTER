@@ -45,6 +45,7 @@ type Known = {
   label: Label;
   position: number | null;
   stale?: boolean;
+  /** The text that waits on this device while the plan is stale. */ held?: string;
   refused?: boolean;
   try?: { document: string; key: string };
 };
@@ -57,6 +58,13 @@ export function createSync(
     created(local: Id, real: Id): void;
     pages(): Page[];
     online?: () => boolean;
+    /** What may not be sent, because the plan was changed somewhere else, is kept beside it. False when it could not be. */
+    hold?(input: {
+      planId: Id;
+      version: number;
+      document: string;
+      key: string;
+    }): boolean;
   },
   {
     delay = 700,
@@ -81,6 +89,8 @@ export function createSync(
     version: number,
     position: number | null = null,
     sent?: { document: string; key: string },
+    /** Written here on an older version than the server has now: `version` is the one it was written on. */
+    behind = false,
   ) =>
     known.set(p.id, {
       version,
@@ -88,7 +98,15 @@ export function createSync(
       label: { title: p.name, archived: p.archived, removed: false },
       position,
       ...(sent ? { try: sent } : {}),
+      ...(behind ? { stale: true, held: sent?.document } : {}),
     });
+  const hold = (id: Id, k: Known, document: string) => {
+    if (k.held === document) return;
+    const key = k.try?.document === document ? k.try.key : uuid();
+    k.try = { document, key };
+    if (on.hold?.({ planId: id, version: k.version, document, key }))
+      k.held = document;
+  };
   const same = (a: Label, b: Label) =>
     a.title === b.title && a.archived === b.archived && a.removed === b.removed;
 
@@ -119,7 +137,10 @@ export function createSync(
       on.created(p.id, made.planId);
       p = { ...p, id: made.planId };
     }
-    if (k.stale) return 'stale';
+    if (k.stale) {
+      hold(p.id, k, p.document);
+      return 'stale';
+    }
     if (k.refused) return 'refused';
     const label = { title: p.name, archived: p.archived, removed: false };
     if (!same(label, k.label)) {
@@ -152,6 +173,7 @@ export function createSync(
     }
     if (r.status === 'stale_version') {
       k.stale = true;
+      hold(p.id, k, p.document);
       return 'stale';
     }
     if (r.status === 'not_permitted') {
@@ -211,6 +233,12 @@ export function createSync(
   return {
     track,
     flush,
+    /** When everything asked for so far has been tried. */
+    flushed: () =>
+      queue.then(
+        () => undefined,
+        () => undefined,
+      ),
     changed() {
       dirty = true;
       clearTimeout(timer);
@@ -219,7 +247,36 @@ export function createSync(
     /** Published, so the server has moved on by itself. */
     version: (id: Id) => known.get(real.get(id) ?? id)?.version,
     realOf: (id: Id) => real.get(id) ?? id,
-    isDirty: () => dirty || [...known.values()].some((k) => k.stale && k.try),
+    /** What the server does not have, as it would be sent. Null when some of it could not be sent again later. */
+    unsent():
+      { planId: Id; version: number; document: string; key: string }[] | null {
+      const list = [];
+      for (const p of on.pages()) {
+        const id = real.get(p.id) ?? p.id,
+          k = known.get(id);
+        if (!k) {
+          if (p.blank && !p.name) continue;
+          return null;
+        }
+        if (p.document === k.document) continue;
+        // Not theirs to write: coming back would not bring it back.
+        if (k.refused) return null;
+        const key = k.try?.document === p.document ? k.try.key : uuid();
+        k.try = { document: p.document, key };
+        list.push({
+          planId: id,
+          version: k.version,
+          document: p.document,
+          key,
+        });
+      }
+      return list;
+    },
+    isDirty: () =>
+      dirty ||
+      [...known.values()].some(
+        (k) => k.stale && k.try && k.held !== k.try.document,
+      ),
     isStale: (id: Id) => Boolean(known.get(id)?.stale),
     close() {
       closed = true;

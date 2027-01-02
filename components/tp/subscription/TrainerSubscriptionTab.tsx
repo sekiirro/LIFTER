@@ -42,7 +42,6 @@ export async function TrainerSubscriptionTab({
   row,
   statusLabel,
 }: {
-  audience?: 'trainer' | 'owner';
   workspaceId: string;
   clientId: string;
   locale: Locale;

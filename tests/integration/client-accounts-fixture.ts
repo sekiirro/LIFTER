@@ -418,8 +418,11 @@ export async function pendingHttpAccess(
         });
         return;
       }
-      if (fn.proname === 'actor_suspended_workspaces') {
-        // This client-callable auth helper may reveal only the caller's empty
+      if (
+        fn.proname === 'actor_suspended_workspaces' ||
+        fn.proname === 'my_stopped_gyms'
+      ) {
+        // These client-callable auth helpers may reveal only the caller's empty
         // staff suspension set; pending clients are not staff actors.
         const result = await client.rpc(fn.proname);
         assert.equal(result.error, null, fn.proname);
@@ -474,6 +477,7 @@ export async function pendingHttpAccess(
           'registration_approval_page', // 20270227000000
           'registration_approval_story',
           'registration_review_context', // 20270321000000
+          'wo_registration_review', // 20270330003000
           'workspace_payments_ledger', // 20270113100000
           'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
@@ -494,6 +498,16 @@ export async function pendingHttpAccess(
       if (fn.proname === 'manual_client_create') {
         const denied = await client.rpc('manual_client_create', {
           request: manualClientCreateDenialRequest(context),
+        });
+        assert.equal(denied.error, null, fn.proname);
+        assert.deepEqual(denied.data, { status: 'not_permitted' }, fn.proname);
+        return;
+      }
+      if (fn.proname === 'manual_client_create_once') {
+        // 20270330021000: strangers are refused before what they sent is looked at.
+        const denied = await client.rpc('manual_client_create_once', {
+          p_request_key: '00000000-0000-4000-8000-000000000021',
+          request: {},
         });
         assert.equal(denied.error, null, fn.proname);
         assert.deepEqual(denied.data, { status: 'not_permitted' }, fn.proname);
@@ -577,6 +591,17 @@ export async function pendingHttpAccess(
             // S93 reads and priorities (20270107100300, 20270108110000): status-envelope denial.
             'read_priorities',
             'mark_all_priorities_read',
+            // Older reads that check the reader first and answer only with the status.
+            'read_priorities_summary',
+            'read_priorities_filtered',
+            'read_priority_client_facts',
+            'wo_home_payments_page',
+            'workspace_payments_ledger_page',
+            'wo_home_summary',
+            'wo_home_turns',
+            'wo_home_month',
+            'wo_home_clients',
+            'wo_leaderboard_month',
             'registration_approval_payment_context',
             // PB9 theme read is intentionally callable, with a not_permitted envelope for pending clients.
             'client_workspace_look_read',
@@ -601,6 +626,7 @@ export async function pendingHttpAccess(
             'select_intake_form',
             'submit_form_assignment',
             'read_forms_studio',
+            'read_forms_studio_clients',
             'read_form_replies',
             'save_form_sending',
             'use_form_for_new_clients',

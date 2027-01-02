@@ -12,6 +12,7 @@ import {
   type Lang,
   type PriorityRow,
   copyFor,
+  extractPriorityClientIds,
   FAMILY,
   fill,
   GROUP_TONE,
@@ -58,9 +59,14 @@ export function BellPanel({
 }) {
   const router = useRouter();
   const now = useNow();
+  const clientIds = useMemo(
+    () => extractPriorityClientIds(store.items),
+    [store.items],
+  );
   const facts = useClientFacts(
     workspaceId,
     store.status === 'ready' ? (store.arrivals?.seq ?? 0) + 1 : 0,
+    clientIds,
   );
   const rows = useMemo(
     () =>
@@ -452,6 +458,9 @@ export function BellPanelView({
                             </span>
                             <span className="bl2">
                               <span className={`st ${row.status.tone}`}>
+                                {row.status.tone === 'urgent' ? (
+                                  <Icon n={row.status.icon} />
+                                ) : null}
                                 {row.status.label}
                               </span>
                               <span className="tx">{row.context}</span>

@@ -16,25 +16,69 @@ import {
   dayMonth,
   friendly,
   midway,
+  type Lang,
 } from '../../lib/forms-studio/dates';
 import type { StudioForm } from '../../lib/forms-studio/model';
 import {
   answerText,
   applicable,
   duration,
+  plainAnswer,
   type Entry,
   type Standout,
 } from '../../lib/forms-studio/review';
 import { latestAnswers } from '../../lib/forms-studio/yield';
-import { SILENT, useAnswers, type Person } from './shared/answers';
+import { SILENT, unreadOf, useAnswers, type Person } from './shared/answers';
 import { layerOpen, typingIn, useKeydown, usePhone } from './shared/kit';
 import { useStudio, useWords } from './shared/studio';
 import { FAMILY, Glyph } from './glyphs';
 import { LitText } from './Lit';
 import { settle, travel } from './move';
 import { loudest, said, valueOf, why } from './read';
+import { unitOf } from './saying';
 import { wordsOf } from './Strand';
 import { Btn, Face, Icon, Tip } from './ui';
+
+function NotOpened({ onRetry }: { onRetry: () => void }) {
+  const { ar } = useWords();
+  return (
+    <section className="fr-card fr-an-none" role="alert">
+      <h2>{ar ? 'الردود ما فتحتش' : 'The replies did not open'}</h2>
+      <p>
+        {ar
+          ? 'ردود عملائك في أمان. غالبًا النت فصل لحظة.'
+          : 'Your replies are safe. The connection probably dropped for a moment.'}
+      </p>
+      <Btn look="main" onClick={onRetry}>
+        {ar ? 'جرّب تاني' : 'Try again'}
+      </Btn>
+    </section>
+  );
+}
+function Opening() {
+  const { ar } = useWords();
+  return (
+    <section
+      className="fr-card fr-lb-list fr-lb-wait"
+      role="status"
+      aria-label={ar ? 'بيفتح الردود' : 'Opening the replies'}
+    >
+      {[7, 10, 8].map((n, r) => (
+        <div key={r} className="fr-lb-row">
+          <div className="fr-lb-name">
+            <i style={{ inlineSize: 150 - r * 14 }} />
+            <i style={{ inlineSize: 230 - r * 20 }} />
+          </div>
+          <div className="fr-st" aria-hidden>
+            {Array.from({ length: n }, (_, i) => (
+              <u key={i} style={{ animationDelay: `${(i + r * 3) * 60}ms` }} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
 
 export function Answers({
   form,
@@ -48,55 +92,18 @@ export function Answers({
   const a = useAnswers(form);
   /** Replies read one after another, so one undo gives all of them back. */
   const run = useRef<Run | null>(null);
-  const read = (id: string, who: string): Run | null => {
+  const read = (ids: string[], who: string): Run | null => {
     const at = performance.now(),
       before = run.current;
     // A second press before this reply has been on screen is a slip, not a read.
     if (before && at - before.at < 420) return null;
     return (run.current =
       before && at - before.at < 5200
-        ? { ...before, ids: [...before.ids, id], at }
-        : { ids: [id], who, at });
+        ? { ...before, ids: [...before.ids, ...ids], n: before.n + 1, at }
+        : { ids, n: 1, who, at });
   };
-  if (replies === 'error')
-    return (
-      <section className="fr-card fr-an-none" role="alert">
-        <h2>{ar ? 'الردود ما فتحتش' : 'The replies did not open'}</h2>
-        <p>
-          {ar
-            ? 'ردود عملائك في أمان. غالبًا النت فصل لحظة.'
-            : 'Your replies are safe. The connection probably dropped for a moment.'}
-        </p>
-        <Btn look="main" onClick={retryReplies}>
-          {ar ? 'جرّب تاني' : 'Try again'}
-        </Btn>
-      </section>
-    );
-  if (replies === 'loading')
-    return (
-      <section
-        className="fr-card fr-lb-list fr-lb-wait"
-        role="status"
-        aria-label={ar ? 'بيفتح الردود' : 'Opening the replies'}
-      >
-        {[7, 10, 8].map((n, r) => (
-          <div key={r} className="fr-lb-row">
-            <div className="fr-lb-name">
-              <i style={{ inlineSize: 150 - r * 14 }} />
-              <i style={{ inlineSize: 230 - r * 20 }} />
-            </div>
-            <div className="fr-st" aria-hidden>
-              {Array.from({ length: n }, (_, i) => (
-                <u
-                  key={i}
-                  style={{ animationDelay: `${(i + r * 3) * 60}ms` }}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
-    );
+  if (replies === 'error') return <NotOpened onRetry={retryReplies} />;
+  if (replies === 'loading') return <Opening />;
   if (!a.queue.length)
     return (
       <section className="fr-card fr-an-none">
@@ -154,10 +161,12 @@ export function Answers({
   );
 }
 type A = ReturnType<typeof useAnswers>;
-type Run = { ids: string[]; who: string; at: number };
+/** `n` is how many people were read. */
+type Run = { ids: string[]; n: number; who: string; at: number };
 
+const many = (n: number) => n.toLocaleString('en-US');
 function People({ a }: { a: A }) {
-  const { ar, lang, today } = useWords();
+  const { ar, lang, today, tally, more } = useStudio();
   const list = useRef<HTMLElement>(null);
   const id = a.now?.client.id ?? null;
   // Going through replies with the keyboard brings the focus along.
@@ -208,11 +217,11 @@ function People({ a }: { a: A }) {
         <b>{ar ? 'كلهم مع بعض' : 'Everyone together'}</b>
       </button>
       {(['new', 'missed', 'waiting', 'seen'] as const).map((s) => {
-        const rows = a.queue.filter((p) => p.last.state === s);
+        const rows = a.queue.filter((p) => p.state === s);
         return rows.length ? (
           <section key={s}>
             <h3 aria-level={2}>
-              {names[s]} <em>{rows.length}</em>
+              {names[s]} <em>{many(tally?.[s] ?? rows.length)}</em>
             </h3>
             {rows.map((p) => (
               <button
@@ -245,13 +254,39 @@ function People({ a }: { a: A }) {
           </section>
         ) : null;
       })}
+      {more ? (
+        <div className="fr-an-more">
+          <Btn
+            onClick={more.load}
+            disabled={more.state === 'loading'}
+            aria-busy={more.state === 'loading' || undefined}
+          >
+            {more.state === 'loading'
+              ? ar
+                ? 'بيجيب الباقي'
+                : 'Getting more'
+              : more.state === 'error'
+                ? ar
+                  ? 'ما وصلش، جرّب تاني'
+                  : 'That did not arrive, try again'
+                : ar
+                  ? 'هات عملاء كمان'
+                  : 'More clients'}
+          </Btn>
+          <small>
+            {ar
+              ? `${a.queue.length} من ${many(tally?.total ?? a.queue.length)}`
+              : `${a.queue.length} of ${many(tally?.total ?? a.queue.length)}`}
+          </small>
+        </div>
+      ) : null}
     </nav>
   );
 }
 
 /* ── everyone ── */
 function Everyone({ form, a }: { form: StudioForm; a: A }) {
-  const { ar, lang, entries, clients, askedIn } = useStudio();
+  const { ar, lang, entries, personOf, askedIn, tally, more } = useStudio();
   const latest = useMemo(
     () => latestAnswers(entries, form.draft.id),
     [entries, form.draft.id],
@@ -270,7 +305,6 @@ function Everyone({ form, a }: { form: StudioForm; a: A }) {
       ),
     [latest, askedIn, form],
   );
-  const who = (e: Entry) => clients.find((c) => c.id === e.clientId)!;
   const asked = useMemo(
     () =>
       placeForm({ ...(form.live ?? form.draft) })
@@ -282,16 +316,31 @@ function Everyone({ form, a }: { form: StudioForm; a: A }) {
     [form],
   );
   const [on, setOn] = useState<string | null>(null);
+  // While only some of them are here, the heading says so: an average of some is not the average of all.
+  const part =
+    more && tally
+      ? ar
+        ? `${latest.length} عميل من ${many(tally.total)}`
+        : `${latest.length} of ${many(tally.total)} clients`
+      : null;
   return (
     <section className="fr-ev fr-card" onPointerLeave={() => setOn(null)}>
       <header>
-        <h2>{ar ? 'آخر رد من كل واحد' : 'The latest reply from each'}</h2>
+        <h2>
+          {part
+            ? ar
+              ? `آخر رد من ${part}`
+              : `The latest reply from ${part}`
+            : ar
+              ? 'آخر رد من كل واحد'
+              : 'The latest reply from each'}
+        </h2>
         <p>
           {on
-            ? clients.find((c) => c.id === on)!.name[lang]
+            ? personOf(on)?.name[lang]
             : ar
-              ? `${clientsCount(latest.length, lang)}، اختار أي حد تشوف إجاباته كلها`
-              : `${clientsCount(latest.length, lang)}. Point at someone to follow all their answers`}
+              ? `${part ? '' : `${clientsCount(latest.length, lang)}، `}اختار أي حد تشوف إجاباته كلها`
+              : `${part ? '' : `${clientsCount(latest.length, lang)}. `}Point at someone to follow all their answers`}
         </p>
       </header>
       {asked.map((s) => (
@@ -311,7 +360,10 @@ function Everyone({ form, a }: { form: StudioForm; a: A }) {
                 </p>
                 <Spread
                   q={q}
-                  list={reached.map((e) => ({ e, client: who(e) }))}
+                  list={reached.flatMap((e) => {
+                    const client = personOf(e.clientId);
+                    return client ? [{ e, client }] : [];
+                  })}
                   on={on}
                   onOver={setOn}
                   onPick={(id) => a.show(id, false)}
@@ -323,6 +375,17 @@ function Everyone({ form, a }: { form: StudioForm; a: A }) {
       ))}
     </section>
   );
+}
+/** Past this many, faces on one line would cover each other. */
+const MANY = 24;
+/** A number on the line with its unit. At its ends a time is read like a clock. */
+function read(q: StaffFormQuestion, n: number, lang: Lang, end = false) {
+  if (kindOf(q).id === 'duration')
+    return end
+      ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`
+      : duration(Math.round(n / 5) * 5, lang);
+  const unit = unitOf(q.unit, lang);
+  return `${Math.round(n * 10) / 10}${unit ? ` ${unit}` : ''}`;
 }
 type Seat = { e: Entry; client: Person['client'] };
 /** People standing where their answer is. */
@@ -409,23 +472,85 @@ function Spread({
           : kind === 'days'
             ? Number(q.choices?.at(-1) ?? 7)
             : Math.max(seen[1], seen[0] + 1);
+    // Too many to stand side by side: neighbours are counted together, and only somebody alone keeps their face.
+    // Where only a few answers are possible each keeps its own place, with its name under it.
+    const few =
+      kind !== 'number' &&
+      kind !== 'weight' &&
+      nums.every(Number.isInteger) &&
+      hi - lo <= 12;
+    const slots = few ? hi - lo : 12;
+    const step = got.length > MANY ? (hi - lo) / slots : 0;
+    if (step) {
+      const near = new Map<number, Seat[]>();
+      for (const s of got) {
+        const k = Math.round((Number(s.e.answers[q.id]) - lo) / step);
+        const list = near.get(k);
+        if (list) list.push(s);
+        else near.set(k, [s]);
+      }
+      const mean = nums.reduce((x, y) => x + y, 0) / nums.length;
+      const most = Math.max(...[...near.values()].map((l) => l.length));
+      return (
+        <div className="fr-ev-run">
+          <small dir={ar ? 'rtl' : 'ltr'}>{read(q, lo, lang, true)}</small>
+          <div dir="ltr" className="fr-ev-line" data-few={few || undefined}>
+            <i
+              style={{
+                insetInlineStart: `calc(13px + (100% - 26px) * ${(mean - lo) / (hi - lo)})`,
+              }}
+            >
+              <b dir={ar ? 'rtl' : 'ltr'}>
+                {ar ? 'المتوسط' : 'average'} {read(q, mean, lang)}
+              </b>
+            </i>
+            {[...near].map(([k, seats]) => {
+              const at = {
+                insetInlineStart: `calc((100% - 26px) * ${Math.max(0, Math.min(1, k / slots))})`,
+              };
+              if (seats.length === 1) return face(seats[0]!, at);
+              const all = seats.map((s) => Number(s.e.answers[q.id]));
+              const from = read(q, Math.min(...all), lang);
+              const to = read(q, Math.max(...all), lang);
+              return (
+                <Tip
+                  key={k}
+                  label={`${clientsCount(seats.length, lang)}، ${from === to ? from : ar ? `من ${from} لـ ${to}` : `${from} to ${to}`}`.replace(
+                    '،',
+                    ar ? '،' : ',',
+                  )}
+                >
+                  <em
+                    className="fr-ev-near"
+                    data-on={
+                      (on && seats.some((s) => s.client.id === on)) || undefined
+                    }
+                    style={
+                      {
+                        ...at,
+                        '--full': seats.length / most,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {seats.length}
+                    {few ? <small aria-hidden>{to}</small> : null}
+                  </em>
+                </Tip>
+              );
+            })}
+          </div>
+          <small dir={ar ? 'rtl' : 'ltr'}>{read(q, hi, lang, true)}</small>
+        </div>
+      );
+    }
     // Same answer, same place: they stand close together around it, never beside it.
     const piles = new Map<number, number>();
     for (const n of nums) piles.set(n, (piles.get(n) ?? 0) + 1);
     const met = new Map<number, number>();
     const mean = nums.reduce((x, y) => x + y, 0) / nums.length;
-    const read = (n: number) =>
-      kind === 'duration'
-        ? duration(Math.round(n / 5) * 5, lang)
-        : `${Math.round(n * 10) / 10}${q.unit ? ` ${q.unit[lang]}` : ''}`;
-    // At the ends of a line a time is read like a clock.
-    const tip = (n: number) =>
-      kind === 'duration'
-        ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`
-        : read(n);
     return (
       <div className="fr-ev-run">
-        <small dir={ar ? 'rtl' : 'ltr'}>{tip(lo)}</small>
+        <small dir={ar ? 'rtl' : 'ltr'}>{read(q, lo, lang, true)}</small>
         <div dir="ltr" className="fr-ev-line">
           <i
             style={{
@@ -433,7 +558,7 @@ function Spread({
             }}
           >
             <b dir={ar ? 'rtl' : 'ltr'}>
-              {ar ? 'المتوسط' : 'average'} {read(mean)}
+              {ar ? 'المتوسط' : 'average'} {read(q, mean, lang)}
             </b>
           </i>
           {[...got]
@@ -465,7 +590,7 @@ function Spread({
               return face(s, { insetInlineStart: spot(up), zIndex: 20 - up });
             })}
         </div>
-        <small dir={ar ? 'rtl' : 'ltr'}>{tip(hi)}</small>
+        <small dir={ar ? 'rtl' : 'ltr'}>{read(q, hi, lang, true)}</small>
       </div>
     );
   }
@@ -485,9 +610,13 @@ function Spread({
         ))}
         {got.length > 2 ? (
           <small>
-            {ar
-              ? `و${got.length - 2} كتبوا كمان`
-              : `${got.length - 2} more wrote`}
+            {ar ? 'و' : ''}
+            {count(
+              got.length - 2,
+              lang,
+              ['more wrote', 'more wrote'],
+              ['واحد كمان كتب', 'اتنين كمان كتبوا', 'كمان كتبوا', 'كمان كتبوا'],
+            )}
           </small>
         ) : null}
       </div>
@@ -495,8 +624,12 @@ function Spread({
   }
   const by = new Map<string, Seat[]>();
   for (const s of got)
-    for (const v of [s.e.answers[q.id]].flat()) {
-      const t = answerText(q, v as string, lang) ?? '';
+    // People who gave the same answer stand together, whatever note they added.
+    for (const v of [plainAnswer(s.e.answers[q.id])].flat()) {
+      const t =
+        answerText(q, v as string, lang) ??
+        answerText(q, s.e.answers[q.id], lang) ??
+        '';
       by.set(t, [...(by.get(t) ?? []), s]);
     }
   return (
@@ -525,13 +658,15 @@ function Reader({
 }: {
   a: A;
   now: Person;
-  onRead: (id: string, who: string) => Run | null;
+  onRead: (ids: string[], who: string) => Run | null;
 }) {
-  const { ar, lang, today, say, markSeen } = useStudio();
+  const { ar, lang, today, say, markSeen, story, retryStory } = useStudio();
   const phone = usePhone();
   const { last } = now;
   const before = now.entries.slice(0, -1).findLast((e) => e.answeredOn);
   const base = last.answeredOn ? last : before;
+  /** Named so far, and not here yet: nobody has read what is not on the page. */
+  const closed = base?.brief === true;
   const shown = useMemo(
     () => (base ? applicable(a.asked, base.answers) : new Set<string>()),
     [a.asked, base],
@@ -570,12 +705,15 @@ function Reader({
     }))
     .filter((s) => s.items.length);
   const read = () => {
-    const all = last.state === 'new' ? onRead(last.id, now.client.id) : null;
+    const all =
+      now.state === 'new' && !closed
+        ? onRead(unreadOf(now), now.client.id)
+        : null;
     if (!all) return;
     const next = a.done(),
-      n = all.ids.length;
+      { n } = all;
     say(
-      !next
+      !next && a.left <= 1
         ? ar
           ? 'خلصت كل الردود'
           : 'That was the last one'
@@ -588,7 +726,7 @@ function Reader({
             : `Read ${now.client.name.en}`,
       {
         undo: () => {
-          for (const id of all.ids) markSeen(id, false);
+          markSeen(all.ids, false);
           a.show(all.who);
           window.setTimeout(
             () =>
@@ -621,7 +759,7 @@ function Reader({
       a.step(-1);
     } else if (
       e.key === 'Enter' &&
-      last.state === 'new' &&
+      now.state === 'new' &&
       !(e.target as HTMLElement).closest('button')
     ) {
       e.preventDefault();
@@ -657,7 +795,7 @@ function Reader({
             {base?.age !== undefined
               ? ` · ${ar ? count(base.age, lang, ['', ''], ['سنة', 'سنتين', 'سنين', 'سنة']) : `${base.age} years old`}`
               : ''}
-            {past
+            {past && !closed
               ? ` · ${ar ? 'مقارنة بالرد اللي قبله' : 'compared with the one before'}`
               : ''}
           </p>
@@ -679,10 +817,11 @@ function Reader({
           >
             <ArrowDown size={18} />
           </Icon>
-          {last.state === 'new' ? (
+          {now.state === 'new' ? (
             <Btn
               look="main"
               icon={<Check size={17} strokeWidth={2.4} />}
+              disabled={closed}
               onClick={read}
             >
               {a.left > 1
@@ -696,7 +835,13 @@ function Reader({
           ) : null}
         </div>
       </header>
-      {base ? (
+      {closed ? (
+        story === 'error' ? (
+          <NotOpened onRetry={retryStory} />
+        ) : (
+          <Opening />
+        )
+      ) : base ? (
         <>
           {top.length ? (
             <section

@@ -136,6 +136,17 @@ export function useMoney({
   const split = useBy(),
     lone = show && book.workspaces.find((w) => w.id === show) ? show : null;
   const late = useMemo(() => {
+    if (now.lateSummary) {
+      const list = now.lateSummary.byCurrency;
+      return {
+        n: now.lateSummary.count,
+        egp: list.find((c) => c.cur === 'EGP')?.share ?? 0,
+        text: put(now.lateSummary.count === 1 ? x.lateOne : x.lateAdd, {
+          n: now.lateSummary.count,
+          a: list.map((c) => a(c.share, c.cur)).join(' + '),
+        }),
+      };
+    }
     const d = now.dues.filter((q) => q.on && q.on < TODAY);
     const by = new Map<Cur, number>();
     for (const q of d) by.set(q.cur, (by.get(q.cur) ?? 0) + q.share);

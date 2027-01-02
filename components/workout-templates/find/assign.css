@@ -76,6 +76,10 @@
   color: inherit;
   letter-spacing: inherit;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+.sp-window :where(input) {
+  font-size: max(16px, 1em);
+}
 .sp-window :where(button) {
   border: 0;
   background: none;

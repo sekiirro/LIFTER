@@ -3,7 +3,7 @@
 import { pageKeyAllowed, tellPageKeys } from '../../po/deck/pageKeys';
 
 /** The Exercise Library: a list of exercises on one sheet, and a body beside it that answers it. */
-import { PenLine, Plus, X } from 'lucide-react';
+import { PenLine, Plus, Users, X } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -144,12 +144,20 @@ function Page() {
     if (
       !inside ||
       inside.matches.length ||
-      !(place.muscle || place.equipment || place.video)
+      !(place.muscle || place.equipment || place.video || place.ours)
     )
       return null;
     const all = index.search(typed);
     return all.matches.length ? all : null;
-  }, [inside, index, typed, place.muscle, place.equipment, place.video]);
+  }, [
+    inside,
+    index,
+    typed,
+    place.muscle,
+    place.equipment,
+    place.video,
+    place.ours,
+  ]);
   const result = wider ?? inside;
   const making = place.view === 'new';
   const settling = place.view === 'settle';
@@ -366,7 +374,7 @@ function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the place changes, reads the rest
   }, [where]);
   /* Another muscle or another tool: the new lines settle in while the body is on its way. */
-  const filter = `${place.muscle ?? ''}|${place.equipment ?? ''}${place.video ?? ''}`;
+  const filter = `${place.muscle ?? ''}|${place.equipment ?? ''}${place.video ?? ''}${place.ours ? 'gym' : ''}`;
   const filtered = useRef(filter);
   useLayoutEffect(() => {
     if (filtered.current === filter) return;
@@ -408,11 +416,12 @@ function Page() {
       document.removeEventListener('keydown', start);
     };
   }, [listing, sheet, borrowed, draft, t, open.length, queue.length]);
-  const chosen = listing && !!(place.muscle || place.equipment || place.video);
+  const chosen =
+    listing && !!(place.muscle || place.equipment || place.video || place.ours);
   /** The whole body and the whole list again, at the place it was left. */
   const clear = useCallback(() => {
     setPointed(null);
-    go({ muscle: null, equipment: null, video: null });
+    go({ muscle: null, equipment: null, video: null, ours: false });
   }, [go]);
   useEffect(() => {
     const key = (k: KeyboardEvent) => {
@@ -567,6 +576,7 @@ function Page() {
     </button>
   ) : null;
   const nothing = !open.length && !queue.length;
+  const ours = workspace ? open.filter((e) => e.workspace).length : 0;
   /* An address that leads nowhere says so. Only the owner is told that a record waits or was archived. */
   const waits = queue.some((e) => e.key === place.open);
   const gone = archive.some((e) => e.key === place.open);
@@ -622,6 +632,21 @@ function Page() {
                   {!nothing && (
                     <p className="xlb-facts-line">
                       <span>{t.countOf(open.length)}</span>
+                      {listing && ours > 0 && (
+                        <button
+                          type="button"
+                          className="xlb-quiet xlb-ours"
+                          aria-pressed={place.ours}
+                          onClick={() => {
+                            if (!chosen) home.current.whole = scrollY;
+                            go({ ours: !place.ours });
+                          }}
+                        >
+                          <Users aria-hidden size={15} />
+                          {t.oursOf(ours)}
+                          {place.ours && <X aria-hidden size={14} />}
+                        </button>
+                      )}
                       {queue.length > 0 && (
                         <button
                           type="button"

@@ -157,6 +157,8 @@ export function useGlide(
   when: readonly unknown[],
   /** Drawn behind everything and as tall as the root: it keeps its lower edge company. */
   ground?: RefObject<HTMLElement | null>,
+  /** How quick, asked for at the moment something moves. */
+  pace?: () => number,
 ) {
   const spots = useRef(new Map<string, Spot>());
   const tall = useRef(0);
@@ -168,6 +170,7 @@ export function useGlide(
     }
     const old = spots.current;
     const next = new Map<string, Spot>();
+    const response = pace?.() ?? RESPONSE;
     const things = [...el.querySelectorAll<HTMLElement>(`[${name}]`)];
     /* Offsets ignore transforms, so a glide still under way does not disturb the measuring. */
     const tops = things.map((x) => {
@@ -187,7 +190,7 @@ export function useGlide(
       const id = x.getAttribute(name)!;
       const top = tops[i]!;
       const was = old.get(id);
-      const spot: Spot = { top, d: 0, curve: spring(RESPONSE), run: null };
+      const spot: Spot = { top, d: 0, curve: spring(response), run: null };
       next.set(id, spot);
       if (!old.size || still) return;
       if (!was) {
@@ -201,7 +204,7 @@ export function useGlide(
       if (Math.abs(d) < 1 || !(seen(at) || seen(top))) return;
       const v = moving ? -was.d * was.curve.speed(t) : 0;
       spot.d = d;
-      spot.curve = spring(RESPONSE, Math.max(-14, Math.min(14, -v / d)));
+      spot.curve = spring(response, Math.max(-14, Math.min(14, -v / d)));
       const end = lasts(spot.curve, Math.abs(d));
       const n = Math.min(40, Math.ceil(end * 60));
       was.run?.cancel();
@@ -218,7 +221,7 @@ export function useGlide(
     });
     const g = ground?.current;
     if (g && old.size && !still && Math.abs(tall.current - height) > 1) {
-      const c = spring(RESPONSE);
+      const c = spring(response);
       const end = lasts(c, Math.abs(tall.current - height));
       const n = Math.min(40, Math.ceil(end * 60));
       g.getAnimations().forEach((a) => a.cancel());

@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   load: vi.fn(),
   there: vi.fn(),
   offers: vi.fn(),
+  first: vi.fn(),
   session: vi.fn(),
   from: vi.fn(),
   notFound: vi.fn(),
@@ -17,9 +18,14 @@ const m = vi.hoisted(() => ({
   cookies: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('../../lib/auth/actor', () => ({ requireActor: m.actor }));
-vi.mock('../../lib/packages/read', () => ({
-  loadPackageOffers: m.offers,
+vi.mock('../../lib/auth/actor', () => ({
+  requireActor: m.actor,
+  getCachedActor: m.actor,
+}));
+vi.mock('../../lib/platform-owner/registration-links.server', () => ({
+  linksOwner: async () => null,
+  readOwnerOffers: m.offers,
+  readLinksFirst: m.first,
 }));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: m.session,
@@ -32,8 +38,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '/packages',
 }));
-vi.mock('../../components/home/OwnerHome', () => ({
-  OwnerHome: ({ actor }: { actor: { role: string | null } }) =>
+vi.mock('../../components/home/OwnerDay', () => ({
+  OwnerDay: ({ actor }: { actor: { role: string | null } }) =>
     createElement(
       'div',
       { 'data-testid': 'owner-home', 'data-role': actor.role ?? '' },
@@ -91,12 +97,8 @@ beforeEach(() => {
     }),
   });
   m.session.mockResolvedValue({ from: m.from });
-  m.offers.mockResolvedValue({
-    status: 'ok',
-    packages: [],
-    offers: [],
-    versions: [],
-  });
+  m.offers.mockResolvedValue(null);
+  m.first.mockResolvedValue(null);
   m.load.mockResolvedValue({ packs: [] });
   m.there.mockResolvedValue(true);
 });
@@ -105,6 +107,11 @@ describe('PO package page', () => {
     const html = renderToStaticMarkup(await Loading());
     expect(html).toContain('aria-busy="true"');
     expect(html).not.toContain('commission');
+    m.actor.mockResolvedValue({ userId: ws, role: 'workspace_owner' });
+    const own = renderToStaticMarkup(await Loading());
+    expect(own).toContain('aria-busy="true"');
+    /* No price, no share, no invented figure while nothing is known. */
+    expect(own).not.toMatch(/\d,\d{3}|EGP|LIFTER’s share/);
     expect(m.load).not.toHaveBeenCalled();
   });
   it('error shell never renders the thrown provider error or management data', () => {
@@ -131,35 +138,37 @@ describe('PO package page', () => {
       expect(m.session).not.toHaveBeenCalled();
     },
   );
-  it('renders forbidden when WO capability check returns denied on an active workspace', async () => {
+  it('opens the owner’s own page for their gym, without a management read', async () => {
     m.actor.mockResolvedValue({
       userId: ws,
       role: 'workspace_owner',
       activeWorkspaceIds: [ws],
     });
-    m.offers.mockResolvedValue({ status: 'denied' });
-    await expect(
-      Page({ searchParams: Promise.resolve({ workspace: ws }) }),
-    ).rejects.toThrow('403');
-    expect(m.forbidden).toHaveBeenCalledTimes(1);
-  });
-  it('loads safe published offers for WO without opening management reads', async () => {
-    m.actor.mockResolvedValue({
-      userId: ws,
-      role: 'workspace_owner',
-      activeWorkspaceIds: [ws],
-    });
-    const html = renderToStaticMarkup(
+    m.offers.mockResolvedValue({ status: 'off' });
+    renderToStaticMarkup(
       await Page({ searchParams: Promise.resolve({ workspace: ws }) }),
     );
-    expect(html).toContain('No packages published yet');
-    expect(m.offers).toHaveBeenCalledWith(
-      expect.objectContaining({ role: 'workspace_owner' }),
-      ws,
-    );
-    expect(html).not.toContain('manager');
+    await vi.waitFor(() => expect(m.offers).toHaveBeenCalledTimes(1));
+    expect(m.offers).toHaveBeenCalledWith(null, ws);
+    /* The maker of a link opens with the same reading, not with one of its own. */
+    expect(m.first).toHaveBeenCalledWith(ws, expect.any(Promise));
     expect(m.load).not.toHaveBeenCalled();
-    expect(m.session).not.toHaveBeenCalled();
+  });
+  it('answers 404 to an owner who names another gym, before any read', async () => {
+    m.actor.mockResolvedValue({
+      userId: ws,
+      role: 'workspace_owner',
+      activeWorkspaceIds: [ws],
+    });
+    await expect(
+      Page({
+        searchParams: Promise.resolve({
+          workspace: '00000000-0000-0000-0000-000000000002',
+        }),
+      }),
+    ).rejects.toThrow('404');
+    expect(m.offers).not.toHaveBeenCalled();
+    expect(m.first).not.toHaveBeenCalled();
   });
   it('requires verified actor independently of hiding UI', async () => {
     m.actor.mockRejectedValue(new Error('redirect:/login'));

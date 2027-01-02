@@ -73,6 +73,13 @@ export const times = (n: number, l: Locale) =>
   count(n, l, ['مرة واحدة', 'مرتين', 'مرات', 'مرة'], ['time', 'times']);
 export const hours = (n: number, l: Locale) =>
   count(n, l, ['ساعة', 'ساعتين', 'ساعات', 'ساعة'], ['hour', 'hours']);
+export const newDays = (n: number, l: Locale) =>
+  count(
+    n,
+    l,
+    ['يوم جديد', 'يومين جداد', 'أيام جديدة', 'يوم جديد'],
+    ['new day', 'new days'],
+  );
 export const changes = (n: number, l: Locale) =>
   count(
     n,

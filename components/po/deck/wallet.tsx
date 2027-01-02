@@ -6,7 +6,7 @@
  * Each place is a pose; springs run from wherever the card is now to the pose it should have, so any change of
  * mind mid-flight simply gives it a new destination. Nothing is copied, measured mid-air or handed over.
  */
-import { ChevronUp, Layers, Pin, Search, X } from 'lucide-react';
+import { Check, ChevronUp, Layers, Pin, Search, X } from 'lucide-react';
 import {
   animate,
   motion,
@@ -29,26 +29,16 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import { fill } from '../../../lib/platform-owner/copy';
 import { useCompactViewport } from '../../shell/wo/hooks';
 import { initialsOf } from '../../shell/wo/types';
-import {
-  clientsText,
-  decisionText,
-  workspacesText,
-  type DeckCopy,
-} from './copy';
-import {
-  altitude,
-  fold,
-  pageLabel,
-  platformPlace,
-  type DeckWorkspace,
-  type Waiting,
-} from './core';
+import { clientsText, figure, workspacesText, type DeckCopy } from './copy';
+import { fold, platformPlace, type DeckWorkspace, type Waiting } from './core';
 import { useFarWorkspaces, WsTile } from './shared';
+import { skin } from './skin';
 import type { Deck } from './useDeck';
 
 /* ------------------------------------------------------------- places */
@@ -60,6 +50,8 @@ const POCKET_H = 60;
 /** Sidebar geometry, shared with deck.css. */
 const HERO_Y = 92;
 const HERO_H = 100;
+/** The row that leads back to the platform, above the card. */
+const BACK_H = 36;
 const EDGE = 7;
 const STEP = 50;
 const DOCK_H = 48;
@@ -116,6 +108,9 @@ const HOME = { type: 'spring', visualDuration: 0.4, bounce: 0 } as const;
 /** The page slides on this same curve when the sidebar folds: one movement, two edges. */
 export const FOLD = { duration: 0.28, ease: [0.23, 1, 0.32, 1] } as const;
 
+/** Own workspaces often share the start of their names: a long one is set smaller, a very long one on two lines. */
+const LONG = 20;
+const TWO_LINES = 32;
 const nameHeight = (locale: Locale) => (locale === 'ar' ? 27 : 21);
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -124,7 +119,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const claimTouch = (e: TouchEvent) => {
   if (e.cancelable) e.preventDefault();
 };
-function track(
+export function track(
   move: (e: PointerEvent) => void,
   end: (e: PointerEvent) => void,
 ) {
@@ -160,18 +155,6 @@ function useViewport() {
 
 /* --------------------------------------------------------------- card */
 
-/** The line under a name: what waits there, else what is wrong with it, else how many it serves. */
-function lineOf(
-  w: DeckWorkspace,
-  why: Waiting['why'] | undefined,
-  c: DeckCopy,
-  locale: Locale,
-) {
-  if (why) return decisionText(why.kind, why.quantity, locale);
-  if (w.status) return c[w.status];
-  return w.clients === null ? '' : clientsText(w.clients, locale);
-}
-
 function CardFace({
   w,
   shell,
@@ -187,7 +170,8 @@ function CardFace({
   open: boolean;
   active: boolean;
 }) {
-  const { n = 0, why } = shell.waits.get(w.id) ?? {};
+  const waiting = shell.waits.get(w.id);
+  const { n = 0, why } = waiting ?? {};
   const named = useTransform(rig.mark, (v) => 1 - v);
   /* The count shares the name's line, wherever that is. */
   const tagY = useTransform(
@@ -218,10 +202,23 @@ function CardFace({
         className="dk-card-txt"
         style={{ y: rig.by, opacity: named }}
       >
-        <bdi className="dk-card-name">{w.label}</bdi>
+        <bdi
+          className="dk-card-name"
+          data-beside={(n > 0 && !active) || undefined}
+          style={{ '--n': figure(n).length } as CSSProperties}
+          data-long={
+            shell.plan.whole || w.label.length <= LONG
+              ? undefined
+              : w.label.length > TWO_LINES
+                ? 'two'
+                : 'one'
+          }
+        >
+          {w.label}
+        </bdi>
         {compact && !open ? null : (
           <motion.span className="dk-card-line" style={{ opacity: rig.info }}>
-            {lineOf(w, why, shell.c, shell.locale)}
+            {shell.plan.line(w, waiting, shell.c, shell.locale)}
           </motion.span>
         )}
       </motion.span>
@@ -230,10 +227,12 @@ function CardFace({
         aria-hidden
         style={{ y: tagY, opacity: rig.tag }}
       >
-        {compact && !open && active ? (
+        {open && active && !shell.plan.whole ? (
+          <Check size={20} />
+        ) : compact && !open && active && shell.several ? (
           <ChevronUp size={20} />
         ) : compact && !open ? null : n ? (
-          <b>{n}</b>
+          <b>{figure(n)}</b>
         ) : null}
       </motion.span>
       {compact && !open ? null : (
@@ -280,11 +279,14 @@ function PinButton({
 
 /* ---------------------------------------------------------- directory */
 
+type LineOf = Deck['plan']['line'];
+
 const Row = memo(function Row({
   c,
   locale,
   w,
-  why,
+  waiting,
+  line,
   first,
   current,
   pinned,
@@ -294,7 +296,8 @@ const Row = memo(function Row({
   c: DeckCopy;
   locale: Locale;
   w: DeckWorkspace;
-  why?: Waiting['why'];
+  waiting?: Waiting;
+  line: LineOf;
   /** The row Enter would open. */
   first: boolean;
   current: boolean;
@@ -315,8 +318,8 @@ const Row = memo(function Row({
         <WsTile w={w} size={36} />
         <span>
           <bdi>{w.label}</bdi>
-          <span data-why={why ? '' : undefined}>
-            {lineOf(w, why, c, locale)}
+          <span data-why={waiting ? '' : undefined}>
+            {line(w, waiting, c, locale)}
           </span>
         </span>
       </button>
@@ -331,6 +334,7 @@ const Directory = memo(function Directory({
   locale,
   rows,
   waits,
+  line,
   grouped,
   first,
   current,
@@ -342,6 +346,7 @@ const Directory = memo(function Directory({
   locale: Locale;
   rows: readonly DeckWorkspace[];
   waits: ReadonlyMap<string, Waiting>;
+  line: LineOf;
   grouped: boolean;
   /** The row Enter would open. */
   first: boolean;
@@ -373,7 +378,8 @@ const Directory = memo(function Directory({
             c={c}
             locale={locale}
             w={w}
-            why={waits.get(w.id)?.why}
+            waiting={waits.get(w.id)}
+            line={line}
             first={first && i === 0}
             current={current === w.id}
             pinned={pins.includes(w.id)}
@@ -411,8 +417,12 @@ function NoneYet({ shell }: { shell: Deck }) {
 
 export function Wallet({ shell }: { shell: Deck }) {
   const { c, locale, ws, workspaces, deck, pins, selecting, rail } = shell;
-  const { setSelecting, step, waits, total, byId } = shell;
+  const { setSelecting, step, waits, total, byId, plan } = shell;
+  const { altitude } = plan.find;
+  const pageLabel = plan.label;
   const compact = useCompactViewport();
+  /** On the phone the card rests in the header, folded to its mark, instead of above the tabs. */
+  const inHead = compact && plan.phone === 'header';
   const reduced = useReducedMotion();
   const view = useViewport();
   const rtl = shell.dir === 'rtl';
@@ -453,6 +463,10 @@ export function Wallet({ shell }: { shell: Deck }) {
       : 5
     : Math.max(2, Math.floor((view.w - 48 + 16) / (CARD_W + 16)));
   const rest = deck.filter((w) => w.id !== ws?.id);
+  /** Two workspaces and nothing above them: the other one needs no pocket, its card simply lies there. */
+  const pair = !plan.whole && total === 2;
+  const alone = !shell.several;
+  const heroY = plan.whole ? HERO_Y : HERO_Y - BACK_H;
   const front = useMemo(() => {
     const all = few
       ? [...deck, ...workspaces.filter((w) => !deck.includes(w))]
@@ -506,12 +520,15 @@ export function Wallet({ shell }: { shell: Deck }) {
         ? 2 + front.findIndex((w) => w.id === id)
         : deck.findIndex((w) => w.id === id) + 2;
 
-  const plan = () => {
+  const arrange = () => {
     const el = root.current!;
     const left = el.getBoundingClientRect().left;
     const { w: W, h: H } = view;
     const nameH = nameHeight(locale);
     const lineH = locale === 'ar' ? 22 : 18;
+    /** Room for the second line, taken above the first. */
+    const second = (w: DeckWorkspace) =>
+      !plan.whole && w.label.length > TWO_LINES ? 17 : 0;
     const full = compact ? W - 16 : CARD_W;
     const x0 = compact ? 8 : rtl ? W - 12 - CARD_W : 12;
     const home = new Map<string, Pose>();
@@ -533,7 +550,25 @@ export function Wallet({ shell }: { shell: Deck }) {
       h,
     });
 
-    if (compact) {
+    if (inHead) {
+      /* The header holds this card, small. The card itself is unseen until it grows out of it. */
+      const r = document
+        .querySelector('.dk-head-room')
+        ?.getBoundingClientRect();
+      const at = {
+        x: (r?.left ?? 0) - left,
+        y: r?.top ?? 0,
+        w: r?.width ?? W,
+        h: r?.height ?? 56,
+        ...face,
+        by: (44 - nameH) / 2,
+        o: 0,
+        /* It arrives without its name: the header already says it, in its own place. */
+        mark: 1,
+      };
+      for (const w of all) home.set(w.id, at);
+      home.set('all', at);
+    } else if (compact) {
       const tabs = document
         .querySelector('.dk-ph-tabs')
         ?.getBoundingClientRect();
@@ -566,7 +601,7 @@ export function Wallet({ shell }: { shell: Deck }) {
       });
     } else {
       const y = H - 12 - POCKET_H;
-      const on = ws ? rest : deck;
+      const on = pair ? [] : ws ? rest : deck;
       const narrow = folded && !fan ? RAIL_W : full;
       on.forEach((w, i) => {
         const back = on.length - i;
@@ -585,16 +620,36 @@ export function Wallet({ shell }: { shell: Deck }) {
       if (ws)
         home.set(ws.id, {
           ...edge(
-            folded ? HERO_Y + (HERO_H - RAIL_W) / 2 : HERO_Y,
+            folded ? heroY + (HERO_H - RAIL_W) / 2 : heroY,
             folded ? RAIL_W : full,
             folded ? RAIL_W : HERO_H,
           ),
           ...face,
-          by: HERO_H - 12 - nameH - lineH,
+          by: HERO_H - 12 - nameH - lineH - second(ws),
           info: 1,
           mark: folded ? 1 : 0,
         });
-      home.set('all', { ...edge(y, narrow, POCKET_H), ...face });
+      if (pair)
+        for (const w of ws ? rest : deck)
+          home.set(w.id, {
+            ...edge(
+              folded ? y + POCKET_H - RAIL_W : y,
+              folded ? RAIL_W : full,
+              folded ? RAIL_W : POCKET_H,
+            ),
+            ...face,
+            /* Two lines of name leave no room for a third. */
+            by: second(w)
+              ? (POCKET_H - 38) / 2
+              : (POCKET_H - nameH - lineH) / 2,
+            info: second(w) ? 0 : 1,
+            mark: folded ? 1 : 0,
+          });
+      home.set('all', {
+        ...edge(y, narrow, POCKET_H),
+        ...face,
+        o: pair || alone ? 0 : 1,
+      });
     }
     const under = home.get('all')!;
     for (const w of all)
@@ -607,7 +662,8 @@ export function Wallet({ shell }: { shell: Deck }) {
       if (!r.width) continue;
       /* On a phone the cards overlap, so a covered one keeps its name in the strip that shows. */
       const next = s.nextElementSibling?.getBoundingClientRect();
-      const peek = compact && next ? next.top - r.top : 0;
+      const strip = compact && next ? next.top - r.top : 0;
+      const peek = strip < CARD_H ? strip : 0;
       out.set(s.dataset.slotWs!, {
         x: r.left - left,
         y: r.top,
@@ -616,7 +672,20 @@ export function Wallet({ shell }: { shell: Deck }) {
         ...face,
         ...(peek
           ? { by: (peek - nameH) / 2, tag: few ? 1 : 0 }
-          : { by: CARD_H - 14 - lineH - 6 - lineH - nameH, info: 1, foot: 1 }),
+          : {
+              by:
+                CARD_H -
+                14 -
+                lineH -
+                6 -
+                lineH -
+                nameH -
+                second(byId.get(s.dataset.slotWs!)!),
+              info: 1,
+              foot: 1,
+              /* Which one you are in is said by a check as well as by colour. */
+              tag: !plan.whole && s.dataset.slotWs === ws?.id ? 1 : 0,
+            }),
       });
     }
     for (const w of all)
@@ -640,6 +709,21 @@ export function Wallet({ shell }: { shell: Deck }) {
       const v = rig[k];
       if (v.get() === to[k] && !v.isAnimating()) continue;
       if (reduced) v.jump(to[k]);
+      else if (inHead && k === 'o')
+        /* Out of the header at once, and into it only on arrival: a card in between is never see-through. One that was
+           not chosen stays behind. */
+        animate(
+          v,
+          to[k],
+          open
+            ? { duration: 0.08 }
+            : id === ws?.id
+              ? { duration: 0.12, delay: 0.24 }
+              : { duration: 0.1 },
+        );
+      else if (inHead && k === 'mark' && !open)
+        /* The header says the name; two of them must not cross. */
+        animate(v, to[k], { duration: 0.09 });
       else animate(v, to[k], how);
     }
   };
@@ -665,6 +749,23 @@ export function Wallet({ shell }: { shell: Deck }) {
         placed.current.add(w.id);
         origin.current = null;
       }
+      if (
+        pair &&
+        !open &&
+        !compact &&
+        !rail &&
+        how === HOME &&
+        w.id !== ws?.id &&
+        rig.y.get() < to.y - 200
+      ) {
+        /* Of a pair only the chosen card travels. The other is simply in its place again, clear of the menu. */
+        for (const k of KEYS) rig[k].jump(to[k]);
+        if (!reduced) {
+          rig.o.jump(0);
+          animate(rig.o, 1, { duration: 0.18, delay: 0.12 });
+        }
+        continue;
+      }
       send(w.id, rig, to, stagger ? { ...how, delay: stagger * i++ } : how);
     }
     const all0 = set.get('all')!;
@@ -688,7 +789,7 @@ export function Wallet({ shell }: { shell: Deck }) {
   useLayoutEffect(() => {
     if (!view.w) return;
     const wasOpenBefore = last.current.open;
-    plan();
+    arrange();
     /* A card that overtakes another shows only what was already visible of it, then grows. Nothing pops over. */
     const lidded = !open && !wasOpenBefore && !compact;
     for (const w of all) {
@@ -768,7 +869,7 @@ export function Wallet({ shell }: { shell: Deck }) {
   const hold = () => {
     cancelAnimationFrame(setOff.current);
     dragging.current = true;
-    plan();
+    arrange();
     const { home, out } = poses.current;
     return (t: number) => {
       const p = clamp(t);
@@ -800,7 +901,8 @@ export function Wallet({ shell }: { shell: Deck }) {
     const on = down.target as HTMLElement;
     // A finger that dragged makes no click, so last time's promise to ignore one must not eat this tap.
     swallow.current = false;
-    if (open || down.button !== 0 || !on.closest('[data-lift]')) return;
+    if (open || down.button !== 0 || alone || !on.closest('[data-lift]'))
+      return;
     let drive: ((p: number) => void) | null = null;
     let y = { at: down.clientY, t: down.timeStamp };
     let speed = 0;
@@ -908,10 +1010,10 @@ export function Wallet({ shell }: { shell: Deck }) {
   );
   const press = (w: DeckWorkspace, from: HTMLElement) => {
     if (open) return choose(w, from);
-    if (compact) return setSelecting({});
+    if (compact && !alone) return setSelecting({});
     if (w.id === ws?.id) return shell.visit({ key: 'home', ws: w.id });
     // Closed, the stack shows only edges: the first press opens it, the second chooses.
-    if (!fan) return setFan(true);
+    if (!fan && !pair) return setFan(true);
     setFan(false);
     shell.visit(shell.inWorkspace(w.id));
   };
@@ -1076,7 +1178,7 @@ export function Wallet({ shell }: { shell: Deck }) {
       : far === 'failed'
         ? c.searchFailed
         : fill(c.noWs, { q });
-  const allowAll = !intent && altitude(shell.key) !== 'needs';
+  const allowAll = plan.whole && !intent && altitude(shell.key) !== 'needs';
   const title = none
     ? shell.unreadable
       ? c.wsFailed
@@ -1101,7 +1203,6 @@ export function Wallet({ shell }: { shell: Deck }) {
       role={open ? 'dialog' : 'region'}
       aria-modal={open || undefined}
       aria-label={open ? title : c.secWs}
-      data-tour="po-scope"
       data-open={open || undefined}
       data-fan={fan || undefined}
       data-rail={rail || undefined}
@@ -1118,12 +1219,13 @@ export function Wallet({ shell }: { shell: Deck }) {
       onPointerOver={(e) => {
         if (e.pointerType !== 'mouse' || open || compact) return;
         const over = !!(e.target as HTMLElement).closest('[data-lift]');
-        spread(over);
+        if (!pair) spread(over);
       }}
       onPointerLeave={(e) => e.pointerType === 'mouse' && spread(false)}
       onFocus={(e) =>
         !open &&
         !compact &&
+        !pair &&
         e.target.matches('.dk-card-hit:focus-visible') &&
         spread(!!e.target.closest('[data-lift]'))
       }
@@ -1146,7 +1248,11 @@ export function Wallet({ shell }: { shell: Deck }) {
         <span className="dk-sel-grab" aria-hidden />
         <h1>{title}</h1>
         {none ? <NoneYet shell={shell} /> : null}
-        <div className="dk-sel-find" hidden={none}>
+        {/* Three or four own ones are read faster than searched. */}
+        <div
+          className="dk-sel-find"
+          hidden={none || (!plan.whole && total < 5)}
+        >
           <label className="dk-sel-field">
             <Search size={20} aria-hidden />
             <input
@@ -1189,7 +1295,7 @@ export function Wallet({ shell }: { shell: Deck }) {
         <span id={status} role="status" className="sr-only">
           {q
             ? matches[0]
-              ? `${fill(c.results, { n: matches.length })}. ${fill(c.enterOpens, { name: matches[0].label })}`
+              ? `${fill(c.results, { n: figure(matches.length) })}. ${fill(c.enterOpens, { name: matches[0].label })}`
               : missing
             : ''}
         </span>
@@ -1208,23 +1314,38 @@ export function Wallet({ shell }: { shell: Deck }) {
         const inDeck = deck.includes(w);
         const shown = open
           ? front.includes(w) && !listing
-          : compact
-            ? active
-            : inDeck;
+          : inHead
+            ? false
+            : compact
+              ? active
+              : inDeck;
         const initials = initialsOf(w.label);
         const cardText = initials ? `${initials} ${w.label}` : w.label;
+        const own = skin(w);
         return (
           <motion.div
             key={w.id}
             className="dk-card"
-            data-scope-theme="light"
-            data-finish={w.finish}
+            data-scope-theme={own['data-scope-theme']}
+            data-finish={own['data-finish']}
             data-active={active || undefined}
+            data-quiet={
+              (plan.wears && !active && !(pair && rail && !open && !compact)) ||
+              undefined
+            }
+            data-off={(!plan.whole && !!w.status) || undefined}
             data-deck-card={w.id}
+            data-tour={active && !inHead ? plan.tours.scope : undefined}
             data-lift={(!open && (compact || !active)) || undefined}
-            data-tip={!open && active && rail && !compact ? w.label : undefined}
+            data-tip={
+              !open && (active || pair) && rail && !compact
+                ? w.label
+                : undefined
+            }
+            data-tip-key={pair && !active ? ']' : undefined}
             inert={!shown}
             style={{
+              ...own.style,
               x: rig.x,
               y: rig.y,
               width: rig.w,
@@ -1239,6 +1360,7 @@ export function Wallet({ shell }: { shell: Deck }) {
               data-pick={open || undefined}
               data-ws={w.id}
               aria-current={active ? 'true' : undefined}
+              aria-disabled={(!plan.whole && !!w.status) || undefined}
               aria-label={
                 compact && !open
                   ? fill(c.swipeHint, { name: cardText })
@@ -1247,6 +1369,9 @@ export function Wallet({ shell }: { shell: Deck }) {
               aria-haspopup={compact && !open ? 'dialog' : undefined}
               onClick={(e) => press(w, e.currentTarget)}
             >
+              {plan.whole || active || w.status ? null : (
+                <span className="sr-only">{c.switchTo} </span>
+              )}
               <CardFace
                 w={w}
                 shell={shell}
@@ -1272,6 +1397,7 @@ export function Wallet({ shell }: { shell: Deck }) {
         type="button"
         className="dk-pocket"
         data-pocket
+        data-tour={ws ? undefined : plan.tours.scope}
         data-lift
         data-tip={rail && !compact && !fan ? c.chooseWs : undefined}
         data-tip-key="W"
@@ -1281,7 +1407,7 @@ export function Wallet({ shell }: { shell: Deck }) {
             ? fill(c.swipeHint, { name: scope })
             : `${c.everywhere} ${pocketState}${sep}${c.chooseWs}`
         }
-        inert={open || (compact && !!ws)}
+        inert={open || pair || alone || inHead || (compact && !!ws)}
         style={{
           x: pocket.x,
           y: pocket.y,
@@ -1314,11 +1440,11 @@ export function Wallet({ shell }: { shell: Deck }) {
             <div className="dk-sel-dir-head">
               <h2>
                 {q ? (
-                  fill(c.results, { n: matches.length })
+                  fill(c.results, { n: figure(matches.length) })
                 ) : (
                   <>
                     {c.directory}{' '}
-                    <span>{waiting ? matches.length : total}</span>
+                    <span>{figure(waiting ? matches.length : total)}</span>
                   </>
                 )}
               </h2>
@@ -1329,7 +1455,7 @@ export function Wallet({ shell }: { shell: Deck }) {
                   aria-pressed={waiting}
                   onClick={() => setWaiting((o) => !o)}
                 >
-                  {c.onlyWaiting} <span>{waitingCount}</span>
+                  {c.onlyWaiting} <span>{figure(waitingCount)}</span>
                 </button>
               ) : null}
             </div>
@@ -1339,6 +1465,7 @@ export function Wallet({ shell }: { shell: Deck }) {
                 locale={locale}
                 rows={matches}
                 waits={waits}
+                line={plan.line}
                 grouped={!listing && matches.length >= 24}
                 first={!!q}
                 current={ws?.id}

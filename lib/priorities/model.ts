@@ -10,6 +10,7 @@ import {
   compareCairoDates,
   daysBetweenCairoDates,
 } from '../time/cairo-calendar';
+import { isUrgent } from './urgent';
 import type { PriorityItem } from './contract';
 import { fillTemplate, itemHref } from './present';
 
@@ -23,7 +24,7 @@ export type VKind =
   | 'exp_soon'
   | 'expired';
 export type GroupId = 'late' | 'decide' | 'subs';
-export type Tone = 'late' | 'soon' | 'ended' | 'wait';
+export type Tone = 'late' | 'urgent' | 'soon' | 'ended' | 'wait';
 
 export const KINDS: VKind[] = [
   'review',
@@ -39,16 +40,6 @@ export const GROUP_TONE: Record<GroupId, string> = {
   late: 'var(--pr-bad)',
   decide: 'var(--pr-accent)',
   subs: 'var(--pr-warn)',
-};
-/** Chip tone follows the type's home group, not the rows currently in it. */
-export const KIND_TONE_GROUP: Record<VKind, GroupId> = {
-  review: 'late',
-  plan: 'late',
-  approval: 'decide',
-  replacement: 'decide',
-  payment: 'subs',
-  exp_soon: 'subs',
-  expired: 'subs',
 };
 export const FAMILY: Record<VKind, string> = {
   review: 'ci',
@@ -135,21 +126,6 @@ export const fTime = (ms: number, l: Lang) =>
   format(l, 't', { hour: 'numeric', minute: '2-digit' }, ms);
 export const fDay = (ms: number, l: Lang) =>
   format(l, 'd', { month: 'short', day: 'numeric' }, ms);
-export const fWeekDay = (ms: number, l: Lang) =>
-  format(l, 'wd', { weekday: 'short', month: 'short', day: 'numeric' }, ms);
-export const fFull = (ms: number, l: Lang) =>
-  format(
-    l,
-    'f',
-    {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    },
-    ms,
-  );
 
 /** Calendar days from today (Cairo): negative is past. */
 function dayOffset(ms: number, now: number): number {
@@ -167,21 +143,6 @@ export function fWhen(ms: number, lang: Lang, now: number): string {
   if (d === 0) return fTime(ms, lang);
   if (d === -1) return copyFor(lang).yest;
   return fDay(ms, lang);
-}
-
-/** A moment inside a sentence. */
-export function fOn(ms: number, lang: Lang, now: number): string {
-  const d = dayOffset(ms, now);
-  if (lang === 'ar') {
-    if (d === 0) return 'النهارده';
-    if (d === 1) return 'بكرة';
-    if (d === -1) return 'امبارح';
-    return `يوم ${fWeekDay(ms, lang)}`;
-  }
-  if (d === 0) return 'today';
-  if (d === 1) return 'tomorrow';
-  if (d === -1) return 'yesterday';
-  return `on ${fWeekDay(ms, lang)}`;
 }
 
 export type PriorityRow = {
@@ -210,6 +171,18 @@ export type PriorityRow = {
 const CLIENT_ID =
   /(?:\/clients\/|\/registration-approvals\/|[?&]client=)([0-9a-f]{8}-[0-9a-f-]{27})/i;
 
+/** Extracts unique client UUIDs referenced by the currently loaded priority items. */
+export function extractPriorityClientIds(
+  items: readonly PriorityItem[],
+): string[] {
+  const ids = new Set<string>();
+  for (const item of items) {
+    const id = item.display?.href?.match(CLIENT_ID)?.[1];
+    if (id) ids.add(id);
+  }
+  return [...ids];
+}
+
 /** Subscription rows name the package and registrations add it, when known. */
 function contextFor(c: PriorityCopy, kind: VKind, pkg: string): string {
   if (!pkg) return c[`rc_${kind}`];
@@ -225,8 +198,8 @@ export function toRow(
   facts: Record<string, { trainer: string | null; packageName: string | null }>,
 ): PriorityRow {
   const c = copyFor(lang);
-  const due = item.dueAt ? Date.parse(item.dueAt) : Number.NaN;
-  const dueDays = Number.isNaN(due) ? null : dayOffset(due, now);
+  let due = item.dueAt ? Date.parse(item.dueAt) : Number.NaN;
+  let dueDays = Number.isNaN(due) ? null : dayOffset(due, now);
   const arrived = Date.parse(item.createdAt);
   // A notice's due_at is the exclusive end date: today or earlier means ended.
   const kind: VKind =
@@ -235,6 +208,11 @@ export function toRow(
         ? 'expired'
         : 'exp_soon'
       : item.kind;
+  /* The end is the first moment without the subscription. Said to a person, it ends on the last day they still have, as on Home. */
+  if (kind === 'exp_soon' && dueDays !== null) {
+    due -= 1;
+    dueDays = dayOffset(due, now);
+  }
   const overdue = dueDays !== null && dueDays < 0;
   const group: GroupId =
     kind === 'payment' || kind === 'exp_soon' || kind === 'expired'
@@ -250,10 +228,16 @@ export function toRow(
     status =
       kind === 'exp_soon'
         ? {
-            tone: 'soon',
-            icon: 'calc',
+            /* The same one notice, only louder in its last 72 hours. */
+            ...(isUrgent(item.dueAt, now)
+              ? { tone: 'urgent' as const, icon: 'alarm' }
+              : { tone: 'soon' as const, icon: 'calc' }),
             label:
-              left === 1 ? c.st_soon1 : fill(c.st_soonN, { d: days(left) }),
+              left === 0
+                ? c.st_soon0
+                : left === 1
+                  ? c.st_soon1
+                  : fill(c.st_soonN, { d: days(left) }),
           }
         : {
             tone: 'ended',
@@ -326,15 +310,6 @@ export function toRow(
     item,
   };
 }
-
-export const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 export function rowLabel(row: PriorityRow, lang: Lang): string {
   const c = copyFor(lang);

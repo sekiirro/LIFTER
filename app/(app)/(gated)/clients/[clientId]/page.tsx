@@ -38,7 +38,10 @@ import {
 import {
   buildSeries,
   displayName,
+  accessEnd,
+  dayCount,
   expiryPhrase,
+  trainerLabel,
   lifecycleStatusKey,
   normalizeLifecycle,
   recordHref,
@@ -74,7 +77,6 @@ import { CheckinsPanel } from '../../../../../components/client-record/CheckinsP
 import { ProgressPanel } from '../../../../../components/client-record/ProgressPanel';
 import { ClientPlans } from '../../../clients/[clientId]/ClientPlans';
 import { ClientDetailsTabs } from '../../../clients/[clientId]/ClientDetailsTabs';
-import { readStaffDisplayNames } from '../../../../../lib/staff/display-names';
 import { TpRecordVisit } from '../../../../../components/tp/clients/TpRecordVisit';
 import { TrainerSubscriptionTab } from '../../../../../components/tp/subscription/TrainerSubscriptionTab';
 import { FollowupButton } from '../../../clients/[clientId]/progress/FollowupButton';
@@ -142,18 +144,18 @@ function sortTimelineNewestFirst(
 function buildExpiryCopy({
   m,
   lifecycle,
-  effectiveExpiry,
   resumptionDate,
-  remainingSeconds,
+  end,
   elapsedSeconds,
+  locale,
   fmt,
 }: {
   m: Messages;
   lifecycle: RecordLifecycle;
-  effectiveExpiry: string | null;
   resumptionDate: string | null;
-  remainingSeconds: number | null;
+  end: ReturnType<typeof accessEnd>;
   elapsedSeconds: number | null;
+  locale: Locale;
   fmt: (iso: string | null) => string;
 }): ExpiryStatusCopy | null {
   const fmtDuration = (secs: number | null) => {
@@ -199,13 +201,13 @@ function buildExpiryCopy({
     };
   }
 
-  if (!effectiveExpiry) return null;
-  const expDate = fmt(effectiveExpiry);
+  if (!end) return null;
+  const expDate = fmt(end.lastDay);
 
   if (lifecycle === 'expired') {
-    const elapsed = fmtDuration(elapsedSeconds);
+    const elapsed = dayCount(Math.max(0, -end.left), locale);
     return {
-      summary: `${expDate} (${elapsed})`,
+      summary: `${expDate} (${end.left < 0 ? elapsed : m['s100.cl.expiredToday']})`,
       title: m['s92.rec.exp.expiredTitle'],
       body: m['s92.rec.exp.expiredBody']
         .replace('{elapsed_time}', elapsed)
@@ -215,9 +217,9 @@ function buildExpiryCopy({
   }
 
   if (lifecycle === 'expiring') {
-    const rem = fmtDuration(remainingSeconds);
+    const rem = dayCount(Math.max(1, end.left), locale);
     return {
-      summary: `${expDate} (${rem})`,
+      summary: `${expDate} (${end.left > 1 ? rem : m['s100.cl.expiresToday']})`,
       title: m['s92.rec.exp.expiringTitle'],
       body: m['s92.rec.exp.expiringBody'].replace('{remaining_time}', rem),
       ariaLabel: `${m['s92.rec.exp.expiringTitle']}: ${expDate}`,
@@ -225,15 +227,8 @@ function buildExpiryCopy({
   }
 
   // Active (>72h)
-  const days =
-    remainingSeconds !== null
-      ? Math.max(0, Math.floor(remainingSeconds / 86_400))
-      : 0;
-  const remLabel =
-    remainingSeconds !== null
-      ? m['s92.rec.daysLeft'].replace('{n}', String(days))
-      : null;
-  const summary = remLabel ? `${expDate} (${remLabel})` : expDate;
+  const days = Math.max(0, end.left);
+  const summary = `${expDate} (${m['s92.rec.daysLeft'].replace('{n}', String(days))})`;
   return {
     summary,
     title: m['s92.rec.exp.activeTitle'],
@@ -283,10 +278,6 @@ export default async function ClientDetailsPage({
   const m = getMessages(locale);
   const isOwner =
     actor.role === 'workspace_owner' || actor.role === 'platform_owner';
-  // Trainer Portal (T5-2): trainers coach every authorized workspace client (Decision A), so they
-  // get Check-ins and the Labs like owners; owner-only data (trainer identities, approvals) stays owner-only.
-  const isTrainer = actor.role === 'trainer';
-  const canCoach = isOwner || isTrainer;
   const query = await searchParams;
   const { workspaceId } = clientContext;
   // D01-002: the client's own (already authorized) workspace wins over a stale shell selection.
@@ -298,10 +289,11 @@ export default async function ClientDetailsPage({
     );
     if (href) redirect(href);
   }
-  if (actor.role === 'platform_owner')
+  if (isOwner)
     return (
       <FilePage
         session={session}
+        actor={actor}
         ws={workspaceId}
         id={clientId}
         query={query ?? {}}
@@ -309,6 +301,8 @@ export default async function ClientDetailsPage({
         label={m['clientNotes.loading']}
       />
     );
+  // From here on it is a trainer's file. Trainer Portal (T5-2): they coach every authorized workspace client (Decision A).
+  const isTrainer = actor.role === 'trainer';
 
   const labSkeleton = (workout: boolean) =>
     workout ? (
@@ -338,12 +332,10 @@ export default async function ClientDetailsPage({
   }
 
   const requested = resolveRecordTab(query?.tab);
-  // S01 / R5: Coaching staff preserve direct Progress access alongside Overview & Notes;
-  // Check-ins and Nutrition/Workout Labs remain Workspace Owner scoped.
   const tab: RecordTab =
-    requested === 'subscription' && !canCoach
+    requested === 'subscription' && !isTrainer
       ? 'overview'
-      : canCoach ||
+      : isTrainer ||
           requested === 'overview' ||
           requested === 'notes' ||
           requested === 'progress'
@@ -361,7 +353,7 @@ export default async function ClientDetailsPage({
   const needsProgress =
     tab === 'progress' ||
     tab === 'overview' ||
-    (canCoach && tab === 'checkins');
+    (isTrainer && tab === 'checkins');
 
   const [record, progress, checkins, goal, notes, plans] = await Promise.all([
     loadClientRecord(session, actor, workspaceId, clientId, 12, {
@@ -371,17 +363,12 @@ export default async function ClientDetailsPage({
     needsProgress
       ? readStaffClientProgress(clientContext)
       : Promise.resolve(null),
-    canCoach && (tab === 'checkins' || tab === 'overview')
-      ? loadClientCheckins(
-          session,
-          clientContext,
-          undefined,
-          isTrainer ? 'trainer' : 'owner',
-        )
+    isTrainer && tab === 'checkins'
+      ? loadClientCheckins(session, clientContext)
       : Promise.resolve(null),
     readClientGoal(actor, workspaceId, clientId),
     tab === 'notes' ? readClientNotes(clientContext) : Promise.resolve(null),
-    canCoach && tab === 'overview'
+    isTrainer && tab === 'overview'
       ? loadClientPlanSummaries(session, clientContext)
       : Promise.resolve(null),
   ]);
@@ -403,10 +390,6 @@ export default async function ClientDetailsPage({
   if (notes && notes.status === 'invalid_input') notFound();
 
   const row = record.status === 'ok' ? record.row : null;
-  const selfName = isTrainer
-    ? ((await readStaffDisplayNames(session, [actor.userId]))?.[actor.userId] ??
-      null)
-    : null;
   const name = row ? displayName(row) : null;
   const lifecycle = row ? normalizeLifecycle(row.lifecycleState) : null;
   const okProgress = progress && progress.status === 'ok' ? progress : null;
@@ -415,7 +398,7 @@ export default async function ClientDetailsPage({
     { id: 'overview', label: m['s92.rec.tab.overview'] },
     { id: 'notes', label: m['clientNotes.tab'] },
     { id: 'progress', label: m['progress.title'] },
-    ...(canCoach
+    ...(isTrainer
       ? [
           { id: 'checkins' as const, label: m['s92.rec.tab.checkins'] },
           {
@@ -425,7 +408,7 @@ export default async function ClientDetailsPage({
           { id: 'workout' as const, label: m['staff.clientDetails.workout'] },
         ]
       : []),
-    ...(canCoach
+    ...(isTrainer
       ? [
           {
             id: 'subscription' as const,
@@ -445,12 +428,12 @@ export default async function ClientDetailsPage({
           )
       : null;
 
+  const end = row ? accessEnd(row.effectiveExpiry) : null;
   const phrase = row
     ? expiryPhrase(
         {
           lifecycle: lifecycle!,
-          remainingSeconds: row.remainingSeconds,
-          elapsedSeconds: row.elapsedSeconds,
+          left: end?.left ?? null,
         },
         locale,
         {
@@ -472,13 +455,8 @@ export default async function ClientDetailsPage({
           goal,
           workspaceId,
           clientId,
-          isOwner,
           trainerDisplay: isTrainer
-            ? trainerSelfLabel(
-                record.row.responsibleTrainerName,
-                selfName,
-                locale,
-              )
+            ? trainerLabel(record.row, locale)
             : undefined,
         })
       : null;
@@ -523,16 +501,6 @@ export default async function ClientDetailsPage({
           </Pill>
         ) : null
       }
-      action={
-        isOwner && lifecycle === 'pending_approval' ? (
-          <Link
-            href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}&from=client`}
-            className="inline-flex min-h-[var(--hit-min)] items-center rounded-lg bg-tint-fill px-4 text-subheadline font-semibold text-on-tint no-underline focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {m['registrationApproval.review']}
-          </Link>
-        ) : null
-      }
       card={details}
       cardLabel={m['s100.cl.details']}
       prev={neighbour('prev')}
@@ -574,11 +542,15 @@ export default async function ClientDetailsPage({
           target={clientContext}
           kind={tab}
           selected={typeof query?.plan === 'string' ? query.plan : undefined}
+          request={
+            typeof query?.request === 'string' ? query.request : undefined
+          }
           locale={locale}
           clientName={
             [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
             (name ?? '')
           }
+          ended={lifecycle === 'expired'}
         />
       </Suspense>
     );
@@ -609,11 +581,10 @@ export default async function ClientDetailsPage({
         />
       </ToastProvider>
     );
-  } else if (tab === 'subscription' && canCoach) {
+  } else if (tab === 'subscription' && isTrainer) {
     body = (
       <Suspense fallback={<RecordSkeleton label={m['clientNotes.loading']} />}>
         <TrainerSubscriptionTab
-          audience={isTrainer ? 'trainer' : 'owner'}
           workspaceId={workspaceId}
           clientId={clientId}
           locale={locale}
@@ -665,28 +636,20 @@ export default async function ClientDetailsPage({
         locale={locale}
         clientId={clientId}
         hrefOpts={hrefOpts}
-        isOwner={isOwner}
         subscription={
           row
             ? {
                 phrase,
                 packageName: row.packageName,
                 totalDays: row.purchasedDuration,
-                remainingSeconds: row.remainingSeconds,
-                expiryDate: row.effectiveExpiry
-                  ? day.format(new Date(row.effectiveExpiry))
-                  : null,
+                daysLeft: end?.left ?? null,
+                lastDay: end ? day.format(new Date(end.lastDay)) : null,
               }
             : null
         }
-        trainerMissing={!!row && !row.responsibleTrainerName}
         trainerName={
           isTrainer
-            ? trainerSelfLabel(
-                row?.responsibleTrainerName ?? null,
-                selfName,
-                locale,
-              )
+            ? row && trainerLabel(row, locale)
             : (row?.responsibleTrainerName ?? null)
         }
         goalLabel={
@@ -700,9 +663,7 @@ export default async function ClientDetailsPage({
             : null
         }
         nearGoalText={near && near.status === 'answered' ? near.text : null}
-        goalMissing={goal?.status === 'ok' && !goal.goalType}
         plans={plans}
-        checkins={checkins?.status === 'ok' ? checkins.rows : null}
         measurements={okProgress?.measurements ?? null}
         activity={
           okProgress
@@ -807,7 +768,6 @@ function buildGroups({
   goal,
   workspaceId,
   clientId,
-  isOwner,
   trainerDisplay,
 }: {
   m: Messages;
@@ -820,11 +780,10 @@ function buildGroups({
   goal: GoalResult | null;
   workspaceId: string;
   clientId: string;
-  isOwner: boolean;
   /** Trainer view: self → You, other → anonymous (Decision A). undefined = unchanged. */
   trainerDisplay?: string | null;
 }): RailGroup[] {
-  const { row, clientCode } = record;
+  const { row } = record;
   const none = m['s92.rec.none'];
   const dateFmt = isolatedDateFormat(
     new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
@@ -848,10 +807,10 @@ function buildGroups({
   const expiryCopy = buildExpiryCopy({
     m,
     lifecycle,
-    effectiveExpiry: row.effectiveExpiry,
     resumptionDate: row.resumptionDate,
-    remainingSeconds: row.remainingSeconds,
+    end: accessEnd(row.effectiveExpiry),
     elapsedSeconds: row.elapsedSeconds,
+    locale,
     fmt,
   });
   const tier = tierStatusKey(row.packageTierRank);
@@ -993,7 +952,7 @@ function buildGroups({
             (trainerDisplay === undefined
               ? row.responsibleTrainerName
               : trainerDisplay) ?? none,
-          muted: !row.responsibleTrainerName,
+          muted: !row.hasResponsibleTrainer,
         },
       ],
     },
@@ -1001,19 +960,6 @@ function buildGroups({
       id: 'system',
       title: m['s92.rec.group.system'],
       rows: [
-        ...(isOwner
-          ? [
-              {
-                key: 'code',
-                label: m['s92.rec.f.code'],
-                value: clientCode ? <bdi dir="ltr">{clientCode}</bdi> : none,
-                muted: !clientCode,
-                copy: clientCode
-                  ? copy(clientCode, m['s92.rec.f.code'])
-                  : undefined,
-              },
-            ]
-          : []),
         {
           key: 'joined',
           label: m['s92.rec.f.joined'],
@@ -1406,16 +1352,4 @@ async function CheckinsSection({
       }}
     />
   );
-}
-
-/** Trainer view of the responsible trainer: self → "You", someone else → anonymous (Decision A). */
-function trainerSelfLabel(
-  responsible: string | null,
-  selfName: string | null,
-  locale: Locale,
-): string | null {
-  if (!responsible) return null;
-  if (selfName && responsible.trim() === selfName.trim())
-    return locale === 'ar' ? 'إنت' : 'You';
-  return locale === 'ar' ? 'مدرب تاني' : 'Another trainer';
 }

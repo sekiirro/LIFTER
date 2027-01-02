@@ -24,8 +24,9 @@
   --blue: #2475c4;
   --deep: #1a5cac;
   --ink: #080d14;
-  --tint-soft: color-mix(in srgb, #3ea3e1 17%, var(--card));
-  --tint-ink: #134a8c;
+  /* What is chosen or asked for: the gym's colour, as everywhere. */
+  --tint-soft: color-mix(in srgb, var(--tint-fill) 12%, var(--card));
+  --tint-ink: var(--tint-text);
   --bad: #d70015;
   --warn: #b25000;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -42,9 +43,6 @@
   --mist: #466077;
   --glass: rgb(255 255 255 / 0.62);
   --glass-2: rgb(255 255 255 / 0.95);
-  --go: linear-gradient(180deg, #1f66b8, #1a5cac);
-  --go-lift: 0 10px 22px -12px rgb(26 92 172 / 0.75);
-  --on-go: white;
   --held: #1a5cac;
   --on-held: white;
   --bar: #6fb4e4;
@@ -88,8 +86,7 @@
   --track: 0;
 }
 [data-theme='dark'] :is(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) {
-  --tint-soft: color-mix(in srgb, #3ea3e1 24%, var(--card));
-  --tint-ink: #a9dcf6;
+  --tint-soft: color-mix(in srgb, var(--tint-fill) 24%, var(--card));
   --bad: #ff8a80;
   --warn: #ffb340;
   --air-1: #101a26;
@@ -99,9 +96,6 @@
   --mist: #a9bccd;
   --glass: rgb(168 212 244 / 0.09);
   --glass-2: rgb(168 212 244 / 0.16);
-  --go: linear-gradient(180deg, #eefcfc, #c3e7f5);
-  --go-lift: 0 10px 26px -14px rgb(62 163 225 / 0.8);
-  --on-go: #07203f;
   --held: #cfeef6;
   --on-held: #07203f;
   --bar: #3f97d6;
@@ -147,6 +141,10 @@
   font: inherit;
   color: inherit;
   letter-spacing: inherit;
+}
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) :where(input) {
+  font-size: max(16px, 1em);
 }
 :where(.wd, .wd-pop, .wd-menu, .wd-keys, .wd-replace) :where(button) {
   cursor: pointer;
@@ -216,9 +214,15 @@
   inline-size: 56px;
   block-size: 56px;
   border-radius: var(--radius-2xl);
-  background: linear-gradient(165deg in oklab, var(--blue), var(--deep));
-  color: white;
-  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+  /* The page's sign is the gym's, like every other page's. Riptide belongs to the bodies. */
+  background: linear-gradient(
+    165deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 86%, white),
+    var(--tint-fill)
+  );
+  color: var(--on-tint, white);
+  box-shadow: 0 6px 14px -6px
+    color-mix(in srgb, var(--tint-fill) 60%, transparent);
 }
 [dir='rtl'] .wd-sign svg {
   transform: scaleX(-1);
@@ -279,7 +283,7 @@
     transform 320ms var(--out);
 }
 .wd-line:focus-within .wd-glass {
-  color: var(--blue);
+  color: var(--tint);
   transform: scale(1.08);
 }
 /* The light under the question: a breath when it is quiet, the full width when it is being asked. */
@@ -291,9 +295,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    var(--sky) 22%,
-    var(--ice) 50%,
-    var(--blue) 78%,
+    var(--tint) 22%,
+    color-mix(in oklab, var(--tint) 40%, var(--card)) 50%,
+    var(--tint) 78%,
     transparent
   );
   opacity: 0;
@@ -322,7 +326,7 @@
   inline-size: 100%;
   block-size: 48px;
   outline: none !important;
-  caret-color: var(--blue);
+  caret-color: var(--tint);
 }
 .wd-field input::placeholder {
   color: color-mix(in srgb, var(--quiet) 88%, transparent);
@@ -922,14 +926,25 @@
     background 180ms,
     transform 160ms var(--out);
 }
+/* What is done with a program wears the gym's colour, like every other action. The water and the body keep their own. */
 .wd-main {
-  background: var(--go);
-  box-shadow: var(--go-lift);
-  color: var(--on-go);
+  background: var(--tint-fill);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    0 6px 14px -8px rgb(0 0 0 / 0.35);
+  color: var(--on-tint);
+}
+.wd-main:is([aria-expanded='true'], :active):not(:disabled) {
+  background: var(--tint-fill-hover);
 }
 .wd-main:disabled {
   opacity: 0.45;
   cursor: default;
+}
+@media (hover: hover) {
+  .wd-main:hover:not(:disabled) {
+    background: var(--tint-fill-hover);
+  }
 }
 .wd-glassy {
   background: var(--glass);
@@ -1691,8 +1706,8 @@
 }
 .wd-pick label input:checked + span,
 :is(.wd-gear, .wd-days) [aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
+  background: var(--tint-fill);
+  color: var(--on-tint);
 }
 .wd-gear [data-part][aria-pressed='true'] {
   background: var(--pick-soft);
@@ -1700,18 +1715,18 @@
 }
 .wd-pick label input:checked + span small,
 .wd-days [aria-pressed='true'] small {
-  color: rgb(255 255 255 / 0.9);
+  color: inherit;
 }
 .wd-pick label input:focus-visible + span {
   outline: var(--focus-width) solid var(--ring);
   outline-offset: 2px;
 }
-.wd-pick [data-none],
-.wd-pick [data-none] small {
+.wd-pick [data-none]:not([aria-pressed='true']),
+.wd-pick [data-none]:not([aria-pressed='true']) small {
   color: var(--quiet);
 }
 .wd-pick [data-none] :is(span),
-.wd-days [data-none] {
+.wd-days [data-none]:not([aria-pressed='true']) {
   background: transparent;
 }
 .wd-days > div {
@@ -1780,16 +1795,16 @@
   border-radius: 4px;
   background: linear-gradient(
     to right,
-    var(--sky),
-    var(--blue) calc(var(--v) * 100%),
+    color-mix(in oklab, var(--tint) 55%, var(--card)),
+    var(--tint) calc(var(--v) * 100%),
     var(--tray) calc(var(--v) * 100%)
   );
 }
 [dir='rtl'] .wd-time input::-webkit-slider-runnable-track {
   background: linear-gradient(
     to left,
-    var(--sky),
-    var(--blue) calc(var(--v) * 100%),
+    color-mix(in oklab, var(--tint) 55%, var(--card)),
+    var(--tint) calc(var(--v) * 100%),
     var(--tray) calc(var(--v) * 100%)
   );
 }
@@ -1801,7 +1816,7 @@
 .wd-time input::-moz-range-progress {
   block-size: 8px;
   border-radius: 4px;
-  background: var(--blue);
+  background: var(--tint);
 }
 .wd-time input::-webkit-slider-thumb {
   inline-size: 24px;
@@ -1844,7 +1859,7 @@
 .wd-check input {
   inline-size: 20px;
   block-size: 20px;
-  accent-color: var(--blue);
+  accent-color: var(--tint-fill);
 }
 .wd-check small {
   color: var(--quiet);
@@ -2497,4 +2512,8 @@ dialog.wd-keys {
   .wd-spot {
     forced-color-adjust: none;
   }
+}
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.wd :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
 }

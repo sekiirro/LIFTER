@@ -201,6 +201,8 @@ label.lrs-amount:focus-within {
   outline: none;
   background: none;
   font: inherit;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: max(16px, 1em);
   font-variant-numeric: tabular-nums;
   cursor: inherit;
 }
@@ -249,6 +251,10 @@ label.lrs-amount:focus-within {
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.lrs-days input:not(:lang(ar)) {
+  font-size: 16px;
+}
 .lrs-days > span {
   margin-inline-start: 4px;
 }
@@ -294,7 +300,7 @@ label.lrs-amount:focus-within {
   border-radius: var(--radius-lg);
   background: var(--fill-3);
   color: var(--label);
-  font: 400 15px/22px var(--font-mono);
+  font: 400 16px/22px var(--font-mono);
 }
 
 @media (max-width: 1023px) {

@@ -539,7 +539,6 @@ describe('upgrades and refunds', () => {
     const calls: [string, Raw][] = [
       ['po_finance_purchase', { p_subscription: one.sid }],
       ['po_finance_refund', { p_refund: { ws: f.wsA.id } }],
-      ['po_finance_upgrade', { p_upgrade: { ws: f.wsA.id, add: '1' } }],
       ['po_finance_find', { p_term: 'client' }],
     ];
     for (const who of [
@@ -552,6 +551,18 @@ describe('upgrades and refunds', () => {
         const r = await who.rpc(name, args);
         expect([name, r.error?.code, r.data]).toEqual([name, '42501', null]);
       }
+    // A gym's owner and Sales may upgrade in their own gym (owner decisions 6 and 7; tests/integration/owner-money.test.ts), never in another.
+    for (const [who, ws] of [
+      [anonClient(), f.wsA.id],
+      [f.trainerA.client, f.wsA.id],
+      [f.salesA.client, f.wsB.id],
+      [f.woA.client, f.wsB.id],
+    ] as const) {
+      const r = await who.rpc('po_finance_upgrade', {
+        p_upgrade: { ws, add: '1' },
+      });
+      expect([r.error?.code, r.data]).toEqual(['42501', null]);
+    }
     const open =
       await db`select p.proname, r from pg_proc p cross join unnest(array['anon','authenticated','service_role']) r
         where p.pronamespace='app_private'::regnamespace and has_function_privilege(r,p.oid,'execute')
@@ -653,19 +664,22 @@ describe('the salary month', () => {
     ).items.find((i) => i.event_key === `payroll:${first(month)}`)?.rows ?? [];
 
   it('brings every unpaid month to Priorities with a link to that month, and takes it away when it is paid', async () => {
+    // A salary month becomes due on the 2nd of the following month; on day 1, `last` is still 'final'.
+    const dueFirst = today.endsWith('-01') ? shiftMonth(older, -1) : older,
+      dueSecond = today.endsWith('-01') ? older : last;
     const a = f.trainerA.userId,
       z = f.trainerB.userId,
       mine = async (month: string) =>
         (await inside(month))
           .filter((r) => [a, z].includes(String(r.employee_id)))
           .map((r) => [r.employee_id, r.amount_minor, r.blocked]);
-    await salary(a, older, 500000);
-    await salary(z, older, 400000);
-    await salary(a, last, 500000);
+    await salary(a, dueFirst, 500000);
+    await salary(z, dueFirst, 400000);
+    await salary(a, dueSecond, 500000);
     // This month is not over, so it is not there, however long it is unpaid.
     await salary(a, now, 500000);
     const list = await feed();
-    for (const m of [older, last])
+    for (const m of [dueFirst, dueSecond])
       expect(list).toContainEqual(
         expect.objectContaining({
           event_key: `payroll:${first(m)}`,
@@ -675,24 +689,24 @@ describe('the salary month', () => {
     expect(list.some((i) => i.event_key === `payroll:${first(now)}`)).toBe(
       false,
     );
-    expect((await mine(older)).sort()).toEqual(
+    expect((await mine(dueFirst)).sort()).toEqual(
       [
         [a, '500000', null],
         [z, '400000', null],
       ].sort(),
     );
     // Somebody paid the month before and forgotten in this one is named, with the reason.
-    expect(await mine(last)).toContainEqual([z, null, 'no_salary']);
+    expect(await mine(dueSecond)).toContainEqual([z, null, 'no_salary']);
     const n = list.find(
-      (i) => i.event_key === `payroll:${first(older)}`,
+      (i) => i.event_key === `payroll:${first(dueFirst)}`,
     )!.quantity;
-    await pay(a, older, 500000);
+    await pay(a, dueFirst, 500000);
     expect(
-      (await feed()).find((i) => i.event_key === `payroll:${first(older)}`)!
+      (await feed()).find((i) => i.event_key === `payroll:${first(dueFirst)}`)!
         .quantity,
     ).toBe(n - 1);
-    await pay(z, older, 400000);
-    expect(await mine(older)).toEqual([]);
+    await pay(z, dueFirst, 400000);
+    expect(await mine(dueFirst)).toEqual([]);
   });
 
   it('shows people the reasons of their own extras and deductions, and nobody else’s', async () => {
@@ -710,6 +724,7 @@ describe('the salary month', () => {
           p_idempotency_key: randomUUID(),
           p_reason: why,
         });
+    if (today.endsWith('-01')) await salary(a, last, 500000);
     await salary(s, last, 300000);
     await add(a, 'incentive', 20000, 'Covered for Hana');
     await add(a, 'deduction', 5000, 'Two late calls');
@@ -764,7 +779,10 @@ describe('the salary month', () => {
       (r) => r.staff.id === z,
     )!;
     expect([p.pay.base, p.net, p.pay.paid]).toEqual([null, null, null]);
-    expect(p.pay.last).toMatchObject({ month: older, minor: 400000 });
+    expect(p.pay.last).toMatchObject({
+      month: today.endsWith('-01') ? shiftMonth(older, -1) : older,
+      minor: 400000,
+    });
     expect(await count()).toBe(0);
     await salary(z, last, 420000);
     const q = read(await book(last), last).salaries.rows.find(

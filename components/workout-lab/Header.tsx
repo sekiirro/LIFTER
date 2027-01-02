@@ -35,6 +35,7 @@ import { changesOf, wholeChanges } from './changed';
 import type { Client } from './client';
 import { capture } from './motion';
 import { planEntries } from './plans';
+import { useBehind } from './Elsewhere';
 import { exercise, useLab, useLabStore, type Lab } from './store';
 import {
   saveTemplate,
@@ -47,6 +48,13 @@ import { whose } from './whose';
 import { changes, exercises } from './words';
 
 export type Gate = { text: string; go?: () => void; hard: boolean };
+/** Another part of this client's file, with whatever the address already says about the way back. */
+const home = (lab: Lab, tab: string) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('tab', tab);
+  url.searchParams.delete('plan');
+  return url.pathname + url.search;
+};
 export function gates(lab: Lab): Gate[] {
   const { program, blocked, client, locale } = lab.get();
   const t = lab.t;
@@ -111,6 +119,20 @@ export function gates(lab: Lab): Gate[] {
             go: first(l.ids, 'rest'),
           };
   return [
+    ...(lab.get().save === 'stale' && lab.live()?.behind(lab.get().planId)
+      ? [{ hard: true, text: t('اختار نسختك الأول', 'Choose a version first') }]
+      : []),
+    ...(lab.get().save === 'refused' && !lab.get().template
+      ? [
+          {
+            hard: true,
+            text: t(
+              'مش مسموحلك تعدّل الخطة دي',
+              'You may not change this plan',
+            ),
+          },
+        ]
+      : []),
     ...(blocked.includes('intake')
       ? [
           {
@@ -141,6 +163,7 @@ export function gates(lab: Lab): Gate[] {
               `مفيش اشتراك شغال لـ ${client.first.ar}`,
               `${client.first.en} has no running subscription`,
             ),
+            go: () => lab.go(home(lab, 'subscription')),
           },
         ]
       : []),
@@ -182,48 +205,12 @@ export function SaveState() {
   const lab = useLabStore();
   const t = lab.t;
   const save = useLab((s) => s.save);
-  const { template } = lab.get(),
-    own = whose(lab);
+  const kept = useLab((s) => s.kept !== false);
+  const { template } = lab.get();
   /* A template has its own word for this: TemplateState. */
   if (template && (save === 'saved' || save === 'saving')) return null;
-  if (save === 'stale')
-    return (
-      <Pop
-        label={own.elsewhere}
-        trigger={
-          <button type="button" className="ec-save ec-save-ask" data-s={save}>
-            <CloudOff size={14} aria-hidden />
-            {own.changed}
-          </button>
-        }
-      >
-        <div className="ec-gates ec-stale">
-          <h3>{own.elsewhere}</h3>
-          <p>
-            {t(
-              'تعديلك الأخير لسه هنا بس، وما اتكتبش فوق التاني.',
-              'Your last changes are only here. They were not written over the other ones.',
-            )}
-          </p>
-          <p>
-            <button
-              type="button"
-              className="ec-go"
-              onClick={() => lab.live()?.keepMine()}
-            >
-              {own.keep}
-            </button>
-            <button
-              type="button"
-              className="ec-text"
-              onClick={() => lab.live()?.openNewest()}
-            >
-              {t('افتح الأحدث', 'Open the newest')}
-            </button>
-          </p>
-        </div>
-      </Pop>
-    );
+  /* Said once, across the desk, with what can be done about it: Elsewhere. */
+  if (save === 'stale') return null;
   return (
     <span className="ec-save" data-s={save} role="status">
       {save === 'saved' ? (
@@ -234,7 +221,11 @@ export function SaveState() {
         <CloudOff size={14} aria-hidden />
       )}
       {save === 'offline' ? (
-        t('مفيش نت، محفوظ على جهازك', 'No connection, kept on this device')
+        kept ? (
+          t('مفيش نت، محفوظ على جهازك', 'No connection, kept on this device')
+        ) : (
+          t('مفيش نت، ما تقفلش الصفحة', 'No connection, keep the page open')
+        )
       ) : save === 'refused' ? (
         t('مش مسموحلك تعدّل هنا', 'You may not change this plan')
       ) : save === 'failed' ? (
@@ -271,6 +262,7 @@ function Publish({ short }: { short?: boolean }) {
     publishing = useLab((s) => s.publishing),
     name = useLab((s) => s.name);
   useLab((s) => s.blocked);
+  useLab((s) => (s.save === 'stale' || s.save === 'refused' ? s.save : ''));
   const [open, setOpen] = useState(false);
   const key = useKey('publish');
   const n =
@@ -280,6 +272,8 @@ function Publish({ short }: { short?: boolean }) {
     ) + wholeChanges(name, program, versions).length;
   const list = gates(lab);
   const hard = list.filter((g) => g.hard);
+  const late = useBehind();
+  const behind = late !== null && late === lab.get().planId;
   const live = versions[0]?.v;
   if (review) return null;
   if (!n && live)
@@ -307,7 +301,9 @@ function Publish({ short }: { short?: boolean }) {
         trigger={
           <button type="button" className="ec-publish" data-stopped="">
             {short
-              ? t('لسه ناقصة', 'Not ready')
+              ? behind
+                ? t('اختار الأول', 'Choose first')
+                : t('لسه ناقصة', 'Not ready')
               : hard.length === 1
                 ? hard[0]!.text
                 : t(
@@ -417,7 +413,7 @@ const at = (size: number) => ({
 /** Everything about the plan as a whole, read again whenever one of its parts changes. */
 export function usePlanEntries(size = 16) {
   const lab = useLabStore();
-  useLab((s) => s.save === 'stale');
+  useLab((s) => (s.save === 'stale' || s.save === 'refused' ? s.save : ''));
   useLab((s) => s.shelf);
   useLab((s) => s.versions);
   useLab((s) => s.name);
@@ -508,7 +504,7 @@ export function Header({
                   className="ec-client"
                   title={client.name[locale]}
                 >
-                  <span>{client.name[locale]}</span>
+                  <span dir="auto">{client.name[locale]}</span>
                   <ChevronDown size={16} aria-hidden />
                 </button>
               }

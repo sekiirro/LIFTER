@@ -109,9 +109,12 @@
 }
 .ec-in {
   container: ec-lab / inline-size;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   block-size: 100%;
+}
+.ec-in > :is(.ec-desk, .ec-ph) {
+  flex: 1 1 0;
 }
 :is(.ec, .ec-pop, .ec-keys, .ec-sheet)
   :where(h1, h2, h3, h4, p, ul, ol, dl, dd, blockquote) {
@@ -129,6 +132,10 @@
   color: inherit;
   font: inherit;
   letter-spacing: 0;
+}
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+:where(.ec, .ec-pop, .ec-keys, .ec-menu, .ec-sheet) :where(input, textarea) {
+  font-size: max(16px, 1em);
 }
 :where(.ec, .ec-pop, .ec-keys, .ec-sheet) :where(button) {
   cursor: pointer;
@@ -155,6 +162,7 @@
     .ec-side-in,
     .ec-mus-in,
     .ec-strip-days,
+    .ec-ph-day,
     .ec-keys-tabs,
     .ec-sheet-in
   )
@@ -224,7 +232,7 @@
 .ec-go,
 .ec-publish {
   background: var(--blue);
-  color: var(--tint-on-fill, #fff);
+  color: var(--on-tint);
 }
 .ec-publish[data-stopped] {
   background: var(--well-2);
@@ -284,7 +292,7 @@
   transition: fill 140ms;
 }
 .ec-mark[data-s='new'] {
-  fill: var(--blue);
+  fill: var(--tint);
 }
 .ec-mark[data-s='gone'] {
   fill: color-mix(in srgb, var(--ink) 14%, transparent);
@@ -409,6 +417,7 @@
 }
 .ec-plan-name {
   font: var(--t-pane);
+  font-size: 16px;
 }
 .ec-plan-more {
   align-self: center;
@@ -481,6 +490,97 @@
 }
 .ec-pane[data-pane='week'] {
   margin-inline-end: -12px;
+}
+/* Changed somewhere else: across the desk, above the week and the sheet, which stay one piece. */
+.ec-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  margin-block-end: 12px;
+  background: color-mix(in srgb, var(--over-ink) 10%, var(--card));
+}
+.ec-elsewhere > p {
+  display: grid;
+  flex: 1 1 300px;
+  gap: 2px;
+}
+.ec-elsewhere > p > b {
+  font: var(--t-pane);
+}
+.ec-elsewhere > p > span {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+  font: var(--t-small);
+}
+.ec-elsewhere > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ec-elsewhere > div > button {
+  min-block-size: 40px;
+}
+/* What differs, under the line and only when asked. It scrolls by itself: the desk under it keeps its room. */
+.ec-elsewhere > .ec-elsewhere-list {
+  overflow: hidden auto;
+  flex: 1 1 100%;
+  max-block-size: min(38dvh, 320px);
+  padding-block-start: 10px;
+  border-block-start: 0.5px solid var(--hair);
+  overscroll-behavior: contain;
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ec-elsewhere-list > small {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+  font: var(--t-small);
+}
+.ec-elsewhere-list .ec-rev {
+  display: grid;
+  gap: 14px 28px;
+  padding-block-start: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.ec-elsewhere-list .ec-rev > li + li {
+  margin-block-start: 0;
+}
+.ec-elsewhere-list .ec-rev-note del {
+  text-align: start;
+  text-decoration: none;
+}
+.ec-elsewhere-list .ec-rev h3 {
+  font: var(--t-pane);
+}
+.ec-elsewhere-list .ec-rev :is(small, del, .ec-rev-n) {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+}
+.ec-elsewhere-list .ec-rev li[data-kind='removed'] b {
+  color: inherit;
+  text-decoration: none;
+}
+.ec-elsewhere [data-sure] {
+  color: var(--over-ink);
+}
+.ec-ph > .ec-elsewhere {
+  flex: none;
+  margin: 0 12px 10px;
+}
+.ec-ph > .ec-elsewhere > .ec-elsewhere-list {
+  /* The last line fades, so it is seen that there is more. */
+  padding-block-end: 22px;
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+.ec-ph > .ec-elsewhere > div > button {
+  flex: 1 1 auto;
+  min-block-size: 44px;
 }
 .ec-divide {
   position: relative;
@@ -942,6 +1042,8 @@ html[data-ec-drag] * {
   border-radius: 8px;
   color: var(--soft);
   font: var(--t-small);
+  font-size: 16px;
+  line-height: 1.4;
   resize: none;
   field-sizing: content;
 }
@@ -1022,7 +1124,7 @@ html[data-ec-drag] * {
 }
 .ec-row[data-ghost] {
   opacity: 0.62;
-  --mark: var(--blue);
+  --mark: var(--tint);
 }
 .ec-at {
   position: relative;
@@ -1434,7 +1536,7 @@ html[data-ec-drag] * {
   justify-self: center;
   border-radius: 8px;
   color: var(--ink);
-  font: 500 15px/32px var(--font-sans);
+  font: 500 16px/32px var(--font-sans);
   text-align: center;
 }
 .ec-strip-table > input:focus {
@@ -1443,6 +1545,10 @@ html[data-ec-drag] * {
 /* The table scrolls sideways, so it cuts whatever stands outside it, and its lines touch. The ring stays in its cell. */
 .ec-strip .ec-strip-table > :is(input, button):focus-visible {
   outline-offset: -2px;
+}
+/* It names the row as well: with no weight there is nothing to turn, and still a row to name. */
+.ec .ec-strip-unit:disabled {
+  opacity: 1;
 }
 .ec-strip-unit {
   display: grid;
@@ -1607,7 +1713,7 @@ html[data-ec-drag] * {
   font: var(--t-small);
 }
 .ec-write-n {
-  --mark: var(--blue);
+  --mark: var(--tint);
 }
 .ec-write-key {
   justify-self: center;
@@ -1824,6 +1930,7 @@ html[data-ec-drag] * {
   border-radius: 999px;
   background: var(--card);
   font: var(--t-small);
+  font-size: 16px;
 }
 .ec-paste footer {
   display: flex;
@@ -1881,7 +1988,7 @@ html[data-ec-drag] * {
   border-radius: 8px;
   background: var(--well);
   color: var(--ink);
-  font: 500 15px/26px var(--font-sans);
+  font: 500 16px/26px var(--font-sans);
   text-align: center;
 }
 .ec-chosen-do {
@@ -2026,7 +2133,7 @@ html[data-ec-drag] * {
 .ec-body path {
   fill: color-mix(
     in oklab,
-    var(--deep) calc(var(--share, 0) * 68%),
+    var(--tint) calc(var(--share, 0) * 68%),
     transparent
   );
   cursor: pointer;
@@ -2045,7 +2152,7 @@ html[data-ec-drag] * {
   cursor: default;
 }
 .ec-body path[data-lit] {
-  fill: var(--blue);
+  fill: var(--tint);
 }
 .ec-led-row,
 .ec-led-head {
@@ -2084,7 +2191,7 @@ html[data-ec-drag] * {
   font: var(--t-cap);
 }
 .ec-led-head button[data-rest] {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 .ec-led-head button[data-on] {
   color: var(--ink);
@@ -2132,7 +2239,7 @@ html[data-ec-drag] * {
   transform: scaleX(-1);
 }
 .ec-cell[data-pull] {
-  box-shadow: inset 0 0 0 1.5px var(--blue);
+  box-shadow: inset 0 0 0 1.5px var(--tint);
 }
 .ec-last {
   position: absolute;
@@ -2604,8 +2711,10 @@ html[data-ec-drag] * {
   flex: none;
   color: var(--soft);
 }
+/* An English note on an Arabic page stands under its exercise, not at the far edge. */
 .ec-rev-note {
   display: grid;
+  justify-items: start;
   font: var(--t-small);
 }
 .ec-rev-note del {
@@ -2684,6 +2793,24 @@ html[data-ec-drag] * {
 }
 .ec-gates button:hover {
   background: var(--well);
+}
+
+/* Why it did not go out, or that nobody knows: the same paper as the line about another version. */
+.ec-rev-end > .ec-refused {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--over-ink) 10%, var(--card));
+  color: var(--ink);
+  font: var(--t-line);
+}
+.ec-refused > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--over-ink);
 }
 
 /* ---- floating ---- */
@@ -3187,10 +3314,18 @@ html[data-ec-focus] .dk-stage::before {
     justify-self: start;
   }
 }
-/* In and out, the sheet is one object that grows into the room the panels leave. The old drawing leaves before the new
-   one arrives, so no number is read twice. */
+/* In and out, the sheet is one object that grows into the room the panels leave. The new drawing stands in it from
+   the first frame: no number is read twice, and the sheet is never seen empty. */
 html[data-ec-morph] .ec-pane[data-pane='page'] {
   view-transition-name: ec-sheet;
+}
+/* The app keeps a second picture of the content for a change of language. Here the old one would stand over the menu
+   until the very end, so there is only the page and the sheet. */
+html[data-ec-morph] .locale-transition-surface {
+  view-transition-name: none;
+}
+html[data-ec-morph]::view-transition-group(root) {
+  animation-duration: 0s;
 }
 ::view-transition-group(ec-sheet) {
   z-index: 1;
@@ -3211,21 +3346,20 @@ html[dir='rtl']::view-transition-new(ec-sheet) {
   object-position: right top;
 }
 ::view-transition-old(ec-sheet) {
-  animation: ec-morph-out 90ms ease both;
+  animation: none;
+  opacity: 0;
 }
 ::view-transition-new(ec-sheet) {
-  animation: ec-morph-in 160ms ease 40ms both;
+  animation: none;
 }
+/* The page as it was stays whole under the new one, which comes in over it: the desk is never seen empty. */
 html[data-ec-morph]::view-transition-old(root) {
-  animation: ec-morph-out 130ms ease both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 html[data-ec-morph]::view-transition-new(root) {
-  animation: ec-morph-in 220ms ease 60ms both;
-}
-@keyframes ec-morph-out {
-  to {
-    opacity: 0;
-  }
+  animation: ec-morph-in 200ms ease both;
+  mix-blend-mode: normal;
 }
 @keyframes ec-morph-in {
   from {
@@ -3246,9 +3380,6 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec[data-kind='phone'] {
   padding: 0;
-}
-.ec[data-kind='phone'] .ec-in {
-  grid-template-rows: minmax(0, 1fr);
 }
 .ec-clients {
   block-size: auto;
@@ -3313,6 +3444,21 @@ html[data-ec-morph]::view-transition-new(root) {
 .ec-ph-plan b {
   font: var(--t-pane);
 }
+/* A long name gives way at its own end, the state never does. */
+.ec-ph-plan small {
+  display: flex;
+}
+.ec-ph-plan small > bdi {
+  overflow: hidden;
+  flex: 0 9 auto;
+  min-inline-size: 4em;
+  text-overflow: ellipsis;
+}
+.ec-ph-plan small > span {
+  overflow: hidden;
+  flex: 0 1 auto;
+  text-overflow: ellipsis;
+}
 .ec-ph-plan small {
   color: var(--soft);
   font: var(--t-small);
@@ -3357,7 +3503,7 @@ html[data-ec-morph]::view-transition-new(root) {
   font: var(--t-go);
 }
 .ec-strip-days [data-rest] {
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .ec-strip-days [aria-current] {
   background: var(--card);
@@ -3449,16 +3595,20 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-ph-row[data-ghost] {
   opacity: 0.62;
-  --mark: var(--blue);
+  --mark: var(--tint);
 }
 .ec-ph-name {
   display: grid;
-  grid-template-columns: 40px auto minmax(0, 1fr);
+  /* The space is a column of its own: a note in the other language would carry its padding to the far side. */
+  grid-template-columns: 40px auto 10px minmax(0, 1fr);
   align-items: baseline;
   inline-size: 100%;
   min-block-size: 30px;
   padding-block-start: 4px;
   text-align: start;
+}
+.ec-ph-name:focus-visible {
+  border-radius: 10px;
 }
 .ec-ph-name small {
   color: var(--soft);
@@ -3478,7 +3628,7 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-ph-name span {
   overflow: hidden;
-  padding-inline-start: 10px;
+  grid-column: 4;
   color: var(--soft);
   font: var(--t-small);
   text-align: -webkit-match-parent;
@@ -4229,6 +4379,7 @@ html[data-ec-morph]::view-transition-new(root) {
   border-radius: 5px;
   color: inherit;
   font: inherit;
+  font-size: max(16px, 1em);
   text-align: center;
 }
 .ec-pace input:is(:hover, :focus) {
@@ -4286,6 +4437,7 @@ html[data-ec-morph]::view-transition-new(root) {
   border-radius: 14px;
   background: var(--well);
   font: var(--t-body);
+  font-size: 16px;
   text-align: start;
   resize: none;
 }
@@ -4849,6 +5001,7 @@ html[data-ec-morph]::view-transition-new(root) {
   flex: 1;
   min-inline-size: 0;
   font: var(--t-pane);
+  font-size: 16px;
 }
 .ec-bday header small {
   color: var(--soft);
@@ -4914,6 +5067,9 @@ html[data-ec-morph]::view-transition-new(root) {
   min-block-size: 24px;
   padding: 1px 4px;
   font: 500 14px/20px var(--font-sans);
+}
+.ec-brow .ec-num-in {
+  font-size: 16px;
 }
 /* A wide card has room for the name beside its numbers. */
 @container ec-bday (min-width: 420px) {
@@ -5616,7 +5772,7 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-days-pick button[aria-pressed='true'] {
   background: var(--blue);
-  color: var(--tint-on-fill, #fff);
+  color: var(--on-tint);
 }
 .ec-own-find {
   position: relative;
@@ -5918,6 +6074,7 @@ li[data-asking] .ec-key em {
   border-radius: 10px;
   background: var(--float);
   font: var(--t-go);
+  font-size: 16px;
 }
 .ec-preset label:not(:first-child) :is(input, small) {
   text-align: center;
@@ -6150,6 +6307,8 @@ li[data-asking] .ec-key em {
   border-radius: 12px;
   background: var(--well);
   font: var(--t-small);
+  font-size: 16px;
+  line-height: 1.4;
   resize: none;
   field-sizing: content;
 }
@@ -6294,4 +6453,8 @@ li[data-asking] .ec-key em {
   justify-content: flex-end;
   gap: 8px;
   padding: 0 20px 20px;
+}
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.ec :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
 }

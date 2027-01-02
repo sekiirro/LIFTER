@@ -5,11 +5,13 @@ import { authorize } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
 import type { SaveAnswer } from '../../../lib/forms-studio/saver';
 import {
+  readClients,
   readReplies,
   readStudio,
 } from '../../../lib/forms-studio/studio.server';
 import type {
   Definition,
+  StoredClient,
   StoredRule,
   StudioFacts,
   StudioReplies,
@@ -44,13 +46,36 @@ export async function studioRead(
   return client ? readStudio(client, workspaceId) : null;
 }
 
+export async function studioClients(
+  workspaceId: string,
+): Promise<StoredClient[] | null> {
+  const client = await author(workspaceId);
+  return client ? readClients(client, workspaceId) : null;
+}
+
 export async function studioReplies(
   workspaceId: string,
   formId: string | null,
+  at: { clientId?: string | null; from?: number; answers?: boolean } = {},
 ): Promise<StudioReplies | null> {
-  if (formId !== null && !isUuid(formId)) return null;
+  const { clientId = null, from = 0, answers = true } = at ?? {};
+  if (
+    (formId !== null && !isUuid(formId)) ||
+    (clientId !== null && (formId === null || !isUuid(clientId))) ||
+    !Number.isSafeInteger(from) ||
+    from < 0 ||
+    typeof answers !== 'boolean'
+  )
+    return null;
   const client = await author(workspaceId);
-  return client ? readReplies(client, workspaceId, formId) : null;
+  return client
+    ? readReplies(client, workspaceId, formId, {
+        clientId,
+        from,
+        // Without a form nobody opened anything: names and days, never what was written.
+        answers: answers && formId !== null,
+      })
+    : null;
 }
 
 export async function studioSave(
@@ -241,7 +266,9 @@ export async function studioSendNow(
     count?: number;
     open?: number;
   } | null;
-  return !error && answer?.status === 'sent'
+  // Not a refusal: nobody knows whether it went out. The page asks again under the same number.
+  if (error) throw new Error('forms_send_unavailable');
+  return answer?.status === 'sent'
     ? { count: answer.count ?? 0, open: answer.open ?? 0 }
     : null;
 }

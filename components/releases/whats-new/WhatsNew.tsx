@@ -335,7 +335,15 @@ export function WhatsNew({
                           <i />
                         </div>
                       ) : feed.state === 'denied' ? (
-                        <Quiet title={c.denied} body={c.deniedBody} />
+                        <Quiet
+                          title={c.denied}
+                          /* The person who runs the workspace is not sent to themselves. */
+                          body={
+                            portal === 'workspace_owner'
+                              ? c.deniedOwner
+                              : c.deniedBody
+                          }
+                        />
                       ) : feed.state === 'failed' ? (
                         <Quiet title={c.failed} body={c.failedBody}>
                           <button

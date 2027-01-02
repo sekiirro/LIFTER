@@ -49,7 +49,12 @@ export function useFormHealth(now: StudioForm) {
       issues,
       missing,
       changes,
-      dirty: !form.live || changes.length > 0 || Boolean(titleChanged),
+      dirty:
+        !form.live ||
+        changes.length > 0 ||
+        Boolean(titleChanged) ||
+        // Publishing the same words again is what lets clients in.
+        Boolean(form.shut),
     };
   }, [form]);
 }

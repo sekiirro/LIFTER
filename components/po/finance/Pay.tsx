@@ -100,6 +100,7 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
       THIS_MONTH,
       book,
       month,
+      ws,
       now: full,
       client,
       param,
@@ -282,6 +283,147 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
       });
     return out;
   }, [items, hit, live, term, TODAY]);
+  const boundedSummary = book.monthSummaries?.[month] ?? null;
+  const boundedOpen = book.openSummary ?? null;
+  const [boundedPage, setBoundedPage] = useState(1);
+  const [boundedTotalPages, setBoundedTotalPages] = useState(1);
+  const [duesPage, setDuesPage] = useState(1);
+  const [duesTotalPages, setDuesTotalPages] = useState(1);
+  const [loadingMoreLines, setLoadingMoreLines] = useState(false);
+  const [linesError, setLinesError] = useState(false);
+  const boundedSeq = useRef(0);
+  /* Another object with every drawing. As a reason to ask again it would ask for ever: each answer draws the page. */
+  const reads = useRef(act);
+  useEffect(() => {
+    reads.current = act;
+  });
+  const gym = ws?.id ?? null;
+
+  // When viewing a bounded large month (>2,000 lines) or bounded open dues (>1,000 dues), fetch matching server rows on search/workspace change.
+  useEffect(() => {
+    if (!on || (!boundedSummary && !boundedOpen)) return;
+    if (!term && !gym) return;
+    const seq = ++boundedSeq.current;
+    let active = true;
+    void Promise.all([
+      boundedSummary
+        ? reads.current.loadLines({
+            month,
+            workspaceId: gym,
+            search: term || null,
+            page: 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+      boundedOpen
+        ? reads.current.loadDues({
+            workspaceId: gym,
+            search: term || null,
+            page: 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+    ]).then(([linesRes, duesRes]) => {
+      if (!active || boundedSeq.current !== seq) return;
+      if ((boundedSummary && !linesRes) || (boundedOpen && !duesRes)) {
+        setLinesError(true);
+        return;
+      }
+      setLinesError(false);
+      if (linesRes) {
+        setBoundedPage(linesRes.page);
+        setBoundedTotalPages(linesRes.totalPages);
+      }
+      if (duesRes) {
+        setDuesPage(duesRes.page);
+        setDuesTotalPages(duesRes.totalPages);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [on, boundedSummary, boundedOpen, month, gym, term]);
+
+  const loadMoreBoundedLines = useCallback(() => {
+    if ((!boundedSummary && !boundedOpen) || loadingMoreLines) return;
+    const needLines = Boolean(
+      boundedSummary &&
+      (boundedPage < boundedTotalPages ||
+        (!term &&
+          !ws &&
+          now.pays.length + now.refunds.length < boundedSummary.totalLines)),
+    );
+    const needDues = Boolean(
+      boundedOpen &&
+      (duesPage < duesTotalPages ||
+        (!term && !ws && now.dues.length < boundedOpen.totalDues)),
+    );
+    if (!needLines && !needDues) return;
+    const seq = ++boundedSeq.current;
+    setLoadingMoreLines(true);
+    setLinesError(false);
+    void Promise.all([
+      needLines
+        ? act.loadLines({
+            month,
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: boundedPage + 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+      needDues
+        ? act.loadDues({
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: duesPage + 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+    ]).then(([linesRes, duesRes]) => {
+      if (boundedSeq.current !== seq) return;
+      setLoadingMoreLines(false);
+      if ((needLines && !linesRes) || (needDues && !duesRes)) {
+        setLinesError(true);
+        return;
+      }
+      if (linesRes) {
+        setBoundedPage(linesRes.page);
+        setBoundedTotalPages(linesRes.totalPages);
+      }
+      if (duesRes) {
+        setDuesPage(duesRes.page);
+        setDuesTotalPages(duesRes.totalPages);
+      }
+    });
+  }, [
+    boundedSummary,
+    boundedOpen,
+    loadingMoreLines,
+    boundedPage,
+    boundedTotalPages,
+    duesPage,
+    duesTotalPages,
+    now.pays.length,
+    now.refunds.length,
+    now.dues.length,
+    month,
+    ws,
+    term,
+    act,
+  ]);
+
+  const hasMoreBoundedLines = Boolean(
+    (boundedSummary &&
+      (boundedPage < boundedTotalPages ||
+        (!term &&
+          !ws &&
+          now.pays.length + now.refunds.length < boundedSummary.totalLines))) ||
+    (boundedOpen &&
+      (duesPage < duesTotalPages ||
+        (!term && !ws && now.dues.length < boundedOpen.totalDues))),
+  );
+
   /* Nobody by that name in this month: somebody who paid in another one is still found, with the way to it. */
   const ask = useRef(act.find),
     none = on && term.length > 1 && !groups.length;
@@ -588,6 +730,10 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
     q,
     setQ,
     term,
+    hasMoreBoundedLines,
+    loadingMoreLines,
+    linesError,
+    loadMoreBoundedLines,
     picks,
     pick,
     setPicks,
@@ -845,7 +991,7 @@ function Pulse({ s }: { s: PayState }) {
 /* ---------------------------------------------------------------- the list */
 
 export function PayPlace({ s }: { s: PayState }) {
-  const { x } = useFin(),
+  const { x, locale } = useFin(),
     shown = s.groups.length > 0,
     firstIn =
       s.live && !s.term ? s.groups.find((g) => g.kind === 'in')?.id : null;
@@ -869,6 +1015,42 @@ export function PayPlace({ s }: { s: PayState }) {
             <Days g={g} s={s} />
           </div>
         ))}
+        {s.linesError ? (
+          <div
+            role="alert"
+            className="pay-past"
+            style={{ padding: '0.75rem 0' }}
+          >
+            {locale === 'ar'
+              ? 'تعذر تحميل المزيد من المعاملات.'
+              : 'Could not load additional transactions.'}{' '}
+            <button
+              type="button"
+              onClick={s.loadMoreBoundedLines}
+              style={{ textDecoration: 'underline', cursor: 'pointer' }}
+            >
+              {locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
+            </button>
+          </div>
+        ) : null}
+        {s.hasMoreBoundedLines ? (
+          <div style={{ padding: '0.75rem 0', textAlign: 'center' }}>
+            <button
+              type="button"
+              disabled={s.loadingMoreLines}
+              onClick={s.loadMoreBoundedLines}
+              style={{ cursor: 'pointer', padding: '0.4rem 1rem' }}
+            >
+              {s.loadingMoreLines
+                ? locale === 'ar'
+                  ? 'جاري التحميل…'
+                  : 'Loading…'
+                : locale === 'ar'
+                  ? 'عرض المزيد من المعاملات'
+                  : 'Load more transactions'}
+            </button>
+          </div>
+        ) : null}
       </div>
       {s.side && shown ? (
         <aside className="pay-hand" aria-live="polite">

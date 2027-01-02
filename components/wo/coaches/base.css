@@ -1,0 +1,383 @@
+/* What the three pages share. Type is LIFTER v5 roles as local properties, as on Home; colour, light and movement are the
+   Frame's gym family. */
+.gec {
+  --t-page: 700 30px/36px var(--font-sans);
+  --t-big: 700 40px/50px var(--font-sans);
+  --t-h: 650 20px/26px var(--font-sans);
+  --t-name: 650 16px/21px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-small: 400 14px/20px var(--font-sans);
+  --t-meta: 400 13px/18px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-link: 600 14px/19px var(--font-sans);
+  --t-read: 400 17px/27px var(--font-sans);
+  --card: var(--bg-grouped-secondary);
+  --soft: color-mix(in srgb, var(--label) 70%, var(--card));
+  --quiet: color-mix(in srgb, var(--label) 6%, transparent);
+  --raised: color-mix(in srgb, var(--label) 5%, var(--card));
+  --hair: color-mix(in srgb, var(--label) 9%, transparent);
+  --r: var(--radius-3xl);
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 7%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--label) 18%, transparent);
+  container: gec / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  inline-size: 100%;
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 6px 32px 56px;
+  color: var(--label);
+  font: var(--t-body);
+}
+.gec:lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-big: 700 40px/58px var(--font-sans);
+  --t-h: 650 22px/32px var(--font-sans);
+  --t-name: 650 18px/27px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-meta: 400 14px/22px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-link: 600 16px/25px var(--font-sans);
+  --t-read: 400 19px/32px var(--font-sans);
+}
+:root[data-theme='dark'] .gec {
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 7%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent);
+}
+:where(.gec) :where(h1, h2, h3, p, ul, ol, li, dl, dt, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: inherit;
+}
+:where(.gec) :where(button) {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+:where(.gec) :where(button[aria-disabled='true']) {
+  cursor: default;
+}
+:where(.gec) :where(small) {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+:where(.gec) :where(b, strong) {
+  font-weight: 650;
+}
+:where(.gec) :where(button, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.gec h1:focus {
+  outline: none;
+}
+.gec-num {
+  font-variant-numeric: tabular-nums;
+}
+.gec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.gec-head h1 {
+  font: var(--t-page);
+}
+.gec-head p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.gec-head > div:not(.gec-side) {
+  flex: 1;
+  min-inline-size: 0;
+}
+.gec-side {
+  display: flex;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.gec-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--radius-2xl);
+  background: var(--label);
+  color: var(--bg-grouped-secondary);
+}
+.gec-mark em {
+  color: var(--gym-data);
+}
+.gec-do {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 8px 24px;
+  border-radius: var(--radius-capsule);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-go);
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    scale var(--gym-quick) var(--gym-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gec-do:hover {
+    background: var(--tint-fill-hover);
+  }
+}
+.gec-do[data-wide] {
+  inline-size: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+}
+.gec-link {
+  position: relative;
+  min-block-size: 28px;
+  color: var(--gym-text);
+  font: var(--t-link);
+}
+.gec :is(a.gec-do, a.gec-link) {
+  text-decoration: none;
+}
+a.gec-link,
+.gec-link:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gec-link::after {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+@media (hover: hover) and (pointer: fine) {
+  .gec-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.gec-face {
+  display: block;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  overflow: clip;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 12%, var(--bg-grouped));
+}
+.gec-face .ptr-pk {
+  inline-size: 128%;
+  margin: 1px -14%;
+}
+.gec .ptr-pk-ground {
+  background: none;
+}
+:root[data-theme='dark'] .gec .ptr-pk {
+  --line: color-mix(in oklab, var(--label) 46%, transparent);
+  --halo: var(--sys-gray);
+}
+.gec [data-spin] {
+  animation: gec-spin 900ms linear infinite;
+}
+@keyframes gec-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.gec
+  :is(
+    .gtl li a,
+    .gtl-kinds button,
+    .gla-lane li > div > button,
+    .gla-heads button,
+    .glb-rows button,
+    .glo li button
+  ) {
+  transition: scale 140ms var(--gym-ease);
+}
+.gec
+  :is(
+    .gtl li a,
+    .gtl-kinds button,
+    .gla-lane li > div > button,
+    .gla-heads button,
+    .glb-rows button,
+    .glo li button
+  ):active {
+  scale: 0.985;
+}
+.gec-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 36px 40px;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.gec-empty h2 {
+  font: var(--t-big);
+}
+.gec-empty p {
+  color: var(--soft);
+}
+.gec-empty .gec-do {
+  margin-block-start: 16px;
+}
+
+/* ---- reading one check-in */
+.gec-answer {
+  display: grid;
+  gap: 24px;
+}
+.gec-answer dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+.gec-answer dt {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.gec-answer dd {
+  font: var(--t-name);
+  text-align: start;
+}
+.gec-answer [data-long] {
+  grid-column: 1 / -1;
+}
+.gec-answer [data-long] dd {
+  font: var(--t-read);
+  text-wrap: pretty;
+}
+.gec-act {
+  position: relative;
+  min-block-size: 48px;
+}
+.gec-receipt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  font: var(--t-name);
+}
+.gec-receipt i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.gec-receipt b > small {
+  display: block;
+  white-space: normal;
+}
+.gec-receipt .gec-do {
+  margin-inline-start: auto;
+}
+.gec-lost > .gec-do {
+  justify-self: stretch;
+}
+.gec-unsaved {
+  margin-block-end: 10px !important;
+  color: var(--sys-red-text);
+  font: var(--t-small);
+}
+/* The words are on their way: room for them, so nothing jumps when they come. */
+.gec-wait {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-block-size: 190px;
+}
+.gec-wait i {
+  block-size: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--quiet);
+  animation: gec-breathe 1.4s ease-in-out infinite alternate;
+}
+.gec-wait i:nth-child(2) {
+  inline-size: 82%;
+}
+.gec-wait i:nth-child(3) {
+  inline-size: 46%;
+}
+@keyframes gec-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gec-wait i {
+    animation: none;
+  }
+}
+.gec-lost {
+  scroll-margin-block: 190px 96px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--sys-red-text) 11%, var(--card));
+}
+.gec-lost p {
+  display: flex;
+  gap: 8px;
+  font: var(--t-small);
+}
+.gec-lost p svg {
+  flex: none;
+  margin-block-start: 3px;
+  color: var(--sys-red-text);
+}
+/* Arabic names inside English sentences keep the house's own Arabic. */
+.gec:not(:lang(ar)) :is(bdi, h2) {
+  font-family: 'SF Pro', var(--font-arabic);
+}
+.gec-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 767px) {
+  .gec-empty {
+    padding: 24px 20px;
+  }
+  .gec-empty h2 {
+    font: var(--t-h);
+  }
+  .gec {
+    gap: 18px;
+    padding: 4px 16px 40px;
+  }
+  .gec-receipt {
+    gap: 10px;
+    font: var(--t-link);
+  }
+  .gec-receipt .gec-do {
+    flex: none;
+    padding-inline: 18px;
+    font: var(--t-link);
+    white-space: nowrap;
+  }
+}

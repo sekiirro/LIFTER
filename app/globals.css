@@ -73,6 +73,17 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Arabic user data (names, notes, templates) inside English UI must use bundled SF Arabic instead of OS fallback. */
+:root,
+:lang(en) {
+  --font-latin:
+    'SF Pro', 'SF Arabic', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont,
+    system-ui, 'Segoe UI', sans-serif;
+}
+:lang(en) {
+  --font-sans: var(--font-latin);
+}
+
 .locale-transition-surface {
   view-transition-name: locale-content;
 }
@@ -303,78 +314,4 @@ html:has(dialog:modal) {
   --type-caption-1-leading: 16px;
   --type-caption-2-size: 12px;
   --type-caption-2-leading: 16px;
-}
-
-/* Revenue Overview: prototype tokens (light, dark), scoped to the page. */
-.rvx {
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
-  --t: 260ms;
-  --t-slow: 620ms;
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 20px;
-  --s6: 24px;
-  --s8: 32px;
-  --r-sm: 7px;
-  --r: 10px;
-  --r-lg: 14px;
-  --rail: 400px;
-  /* Prototype palette, verbatim (light, dark). */
-  --bg: var(--workspace-canvas);
-  --panel: light-dark(#fff, #161618);
-  --raised: light-dark(#fff, #1d1d20);
-  --field: light-dark(#f3f3f5, #242427);
-  --field2: light-dark(#ebebee, #2c2c30);
-  --hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.045));
-  --press: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
-  --sel: light-dark(rgba(0, 113, 227, 0.07), rgba(10, 132, 255, 0.12));
-  --line: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07));
-  --line2: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.13));
-  --text: light-dark(#1d1d1f, #f5f5f7);
-  --text2: light-dark(#616166, #a1a1a6);
-  /* --text3 raised from the prototype's #a1a1a6 / #6b6b70, which fail WCAG AA */
-  --text3: light-dark(#66666b, #98989d);
-  --accent: light-dark(#0071e3, #0a84ff);
-  --accent-soft: light-dark(rgba(0, 113, 227, 0.09), rgba(10, 132, 255, 0.15));
-  --seg-bg: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.065));
-  --seg-pill: light-dark(#fff, #2e2e32);
-  --seg-shadow:
-    0 1px 2px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
-    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
-  --shadow-pop:
-    light-dark(
-      0 12px 32px rgba(0, 0, 0, 0.13),
-      0 14px 36px rgba(0, 0, 0, 0.55)
-    ),
-    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
-  --grid: light-dark(#e7e7e9, #2a2a2e);
-  --base: light-dark(#c7c7cc, #47474c);
-  --skel: light-dark(#ececef, #222225);
-  --skel2: light-dark(#f6f6f8, #2a2a2e);
-  --cur-EGP: light-dark(#257de0, #338ced);
-  --cur-USD: #00a888;
-  --cur-SAR: light-dark(#b0569e, #bd63ad);
-  --cur-X: light-dark(#6e6e73, #a1a1a6);
-  --c-over: #dc3c3d;
-  --over-ink: light-dark(#c22f30, #ff7a7a);
-  --over-soft: light-dark(rgba(220, 60, 61, 0.09), rgba(220, 60, 61, 0.17));
-  --c-up: light-dark(#6e6e73, #a1a1a6);
-  --c-nod: light-dark(#a1a1a6, #6b6b70);
-  --peak-ink: var(--label);
-  --ghost: light-dark(#b9b9bf, #55555b);
-  --refund: light-dark(#8e8e95, #7c7c84);
-  font-size: 14px;
-  line-height: 1.45;
-  letter-spacing: -0.006em;
-  color: var(--text);
-  --rv-ring1: rgba(0, 0, 0, 0.035);
-  --rv-white: #fff;
-  --rv-ring2: rgba(0, 0, 0, 0.03);
-  --rv-tag-ink: light-dark(#0058b0, #5cb0ff);
-  --rv-ring3: rgba(0, 0, 0, 0.025);
-  --rv-knob: rgba(0, 0, 0, 0.25);
 }

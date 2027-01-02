@@ -11,8 +11,10 @@ import type { MatchBy } from '../../../lib/nutrition-lab/equivalents';
 import {
   buildSearchIndex,
   type SearchIndex,
+  indexing,
 } from '../../../lib/nutrition-lab/search';
 import { suggestFoods } from '../../../lib/nutrition-lab/equivalents';
+import { inTurns } from '../../../lib/nutrition-lab/turns';
 import type { NutritionQuantity } from '../../../lib/plans/nutrition/types';
 import {
   answerOf,
@@ -35,11 +37,13 @@ import {
 import type { LibraryDesk } from '../../../lib/food-library/record';
 
 export type Locale = 'ar' | 'en';
-export type Shelf = 'all' | 'estimated' | 'team' | 'hidden' | 'mine';
+export type Shelf = 'all' | 'estimated' | 'team' | 'hidden' | 'mine' | 'ours';
 export type Setup = {
   locale: Locale;
   role: 'platform_owner' | 'workspace_owner' | 'trainer';
   workspaceId: string | null;
+  /** Who is signed in: the kept list of foods belongs to them alone. */
+  user: string;
   /** Keeps what one person looked at apart from the next one on this device. */
   person: string;
 };
@@ -99,13 +103,19 @@ export const MOST_BESIDE = 4;
 export function gather(
   catalogue: LibraryFood[],
   desk: LibraryDesk | null,
+  /** On one gym's page: foods nobody checked are shown only once it is known whose they are. */
+  gym = false,
 ): LibraryFood[] {
   const team = new Map((desk?.team ?? []).map((row) => [row.food.id, row]));
   const mine = new Set(desk?.mine ?? []);
+  const ours = new Set(desk?.ours ?? []);
+  const elsewhere = new Set(desk?.elsewhere ?? []);
   const seen = new Set<string>();
   const out: LibraryFood[] = [];
   for (const food of catalogue) {
     seen.add(food.id);
+    if (elsewhere.has(food.id) || (gym && !desk && food.slug === null))
+      continue;
     const row = team.get(food.id);
     out.push({
       ...(row ? { ...food, ...row.food } : food),
@@ -120,6 +130,7 @@ export function gather(
           }
         : {}),
       ...(row?.mine || mine.has(food.id) ? { mine: true as const } : {}),
+      ...(ours.has(food.id) ? { ours: true as const } : {}),
     });
   }
   for (const row of desk?.team ?? [])
@@ -133,10 +144,13 @@ export function gather(
           workspace: row.workspace,
         },
         ...(row.mine ? { mine: true as const } : {}),
+        ...(ours.has(row.food.id) ? { ours: true as const } : {}),
       });
   for (const food of desk?.hidden ?? []) out.push({ ...food, hidden: true });
   return out;
 }
+
+const offered = (food: LibraryFood) => !food.hidden;
 
 export class LibraryStore {
   private state: State;
@@ -156,13 +170,26 @@ export class LibraryStore {
   };
 
   fill(foods: LibraryFood[], deskFailed = false) {
-    const offered = foods.filter((food) => !food.hidden);
+    this.filling++;
+    this.show(foods, buildSearchIndex(foods.filter(offered)), deskFailed);
+  }
+  private filling = 0;
+  /** The same for a whole list: made ready in short turns, so nobody waits beside it. False when a newer one came. */
+  async fillInTurns(foods: LibraryFood[], deskFailed = false) {
+    const mine = ++this.filling;
+    const wanted = () => mine === this.filling;
+    const index = await inTurns(indexing(foods.filter(offered)), wanted);
+    if (!index || !wanted()) return false;
+    this.show(foods, index, deskFailed);
+    return true;
+  }
+  private show(foods: LibraryFood[], index: SearchIndex, deskFailed: boolean) {
     this.set((s) => ({
       status: 'ready',
       foods,
       byId: new Map(foods.map((food) => [food.id, food])),
-      index: buildSearchIndex(offered),
-      twoWay: twoWayFamilies(offered),
+      index,
+      twoWay: twoWayFamilies(foods.filter(offered)),
       deskFailed,
       open: s.open && foods.some((food) => food.id === s.open) ? s.open : null,
       beside:
@@ -259,7 +286,9 @@ const onShelf = (food: LibraryFood, shelf: Shelf) =>
           ? Boolean(food.team)
           : shelf === 'mine'
             ? food.mine === true
-            : true);
+            : shelf === 'ours'
+              ? food.ours === true
+              : true);
 export const shelfCounts = remember((foods: LibraryFood[]) => {
   const count = (shelf: Shelf) =>
     foods.filter((food) => onShelf(food, shelf)).length;
@@ -269,6 +298,7 @@ export const shelfCounts = remember((foods: LibraryFood[]) => {
     team: count('team'),
     hidden: count('hidden'),
     mine: count('mine'),
+    ours: count('ours'),
   };
 });
 const shelfIndex = remember((foods: LibraryFood[], shelf: Shelf) =>

@@ -21,7 +21,6 @@ export const s92RecordAr = {
   's92.rec.f.expiry': 'بينتهي',
   's92.rec.f.trainer': 'المدرب',
   's92.rec.f.goal': 'نوع الهدف',
-  's92.rec.f.code': 'كود العميل',
   's92.rec.f.joined': 'تاريخ الانضمام',
   's92.rec.none': 'مش محدد',
   's92.rec.daysLeft': 'فاضل {n} يوم',
@@ -106,13 +105,13 @@ export const s92RecordAr = {
   's92.rec.err.permTitle': 'مفيش صلاحية',
   's92.rec.exp.activeTitle': 'اشتراك نشط',
   's92.rec.exp.activeBody':
-    'فاضل {remaining_days} يوم على انتهاء اشتراك العميل، وهينتهي يوم {expiry_date}.',
+    'فاضل {remaining_days} يوم في اشتراك العميل، وآخر يوم {expiry_date}.',
   's92.rec.exp.expiringTitle': 'الاشتراك قرب ينتهي',
   's92.rec.exp.expiringBody':
-    'فاضل {remaining_time} على انتهاء اشتراك العميل، تواصل معاه عشان يجدد',
+    'فاضل {remaining_time} في اشتراك العميل، تواصل معاه عشان يجدد',
   's92.rec.exp.expiredTitle': 'الاشتراك منتهي',
   's92.rec.exp.expiredBody':
-    'اشتراك العميل انتهى من {elapsed_time}، يوم {expiry_date}.',
+    'اشتراك العميل انتهى من {elapsed_time}، وآخر يوم كان {expiry_date}.',
   's92.rec.exp.frozenTitle': 'الاشتراك مجمد',
   's92.rec.exp.frozenBody':
     'اشتراك العميل متجمد من {elapsed_time}، وهيرجع يتفعل يوم {resumption_date}.',

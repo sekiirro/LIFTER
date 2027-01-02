@@ -269,10 +269,6 @@ export function relax(all: readonly Fact[], conds: readonly Cond[]): Relax[] {
     .slice(0, 5);
 }
 
-/** How many would be left: said beside every choice before it is made. */
-export const wouldKeep = (left: readonly Found[], c: Cond) =>
-  left.reduce((n, x) => n + Number(keeps(x.f, c)), 0);
-
 /** The numbers two programs differ in, of those that were asked about. */
 export type Gap = { m: string | 'time' | 'days' | 'sets'; by: number };
 export function gaps(from: Fact, to: Fact, conds: readonly Cond[]): Gap[] {

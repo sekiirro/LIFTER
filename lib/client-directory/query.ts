@@ -40,7 +40,7 @@ export const DIRECTORY_MAX_PAGE = 200;
 export type DirectoryQuery = {
   search: string | null;
   approvalState: ApprovalState | null;
-  subscriptionStatus: SubscriptionStatus | 'expiring' | 'home_expiry' | null;
+  subscriptionStatus: SubscriptionStatus | 'expiring' | null;
   /** Honoured only for callers passing {@link canUseAssignment}; see there. */
   assignment: AssignmentFilter | null;
   expiry?: ExpiryFilter | null;

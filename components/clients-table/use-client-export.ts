@@ -7,7 +7,7 @@
  */
 import { useCallback, useRef, useState } from 'react';
 import type { Locale } from '../../lib/design/preferences';
-import { exportSelectedClientsAction } from '../../app/(app)/clients/actions';
+import { useListPort } from './port';
 import {
   EMPTY_SUMMARY,
   chunkIds,
@@ -61,6 +61,7 @@ export function useClientExport({
   resolveWorkspaceId?: (clientId: string) => string | undefined;
 }) {
   const [state, setState] = useState<ExportState>({ phase: 'idle' });
+  const port = useListPort();
   const running = useRef(false);
 
   const run = useCallback(
@@ -85,7 +86,7 @@ export function useClientExport({
         let summary: ExportSummary = EMPTY_SUMMARY;
         for (const [wsId, wsClientIds] of byWorkspace) {
           for (const ids of chunkIds(wsClientIds)) {
-            const result = await exportSelectedClientsAction({
+            const result = await port.plans({
               workspaceId: wsId,
               clientIds: ids,
               kind,
@@ -124,7 +125,7 @@ export function useClientExport({
         running.current = false;
       }
     },
-    [locale, resolveWorkspaceId, workspaceId],
+    [locale, port, resolveWorkspaceId, workspaceId],
   );
 
   const dismiss = useCallback(() => setState({ phase: 'idle' }), []);

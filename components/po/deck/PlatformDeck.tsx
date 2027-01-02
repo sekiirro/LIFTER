@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { signOut } from '../../../app/(app)/actions';
 import {
   findDeckWorkspacesAction,
   readDeckDecisionsAction,
@@ -9,9 +8,8 @@ import {
 } from '../../../app/(app)/po-deck-actions';
 import { markPoPriorityReadAction } from '../../../app/(app)/po-priorities-actions';
 import { searchClientsForPaletteAction } from '../../../app/(app)/shell-actions';
-import { clearPendingClientNotes } from '../../auth/SignOutForm';
-import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
 import { DeckShell } from './DeckView';
+import { leave } from './leave';
 import type { DeckBoot, DeckPort } from './port';
 
 /** The shell on the portal's own data. */
@@ -25,12 +23,7 @@ const port: DeckPort = {
     const found = await searchClientsForPaletteAction(workspaceId, term);
     return found.status === 'ok' ? found.clients : null;
   },
-  signOut: async () => {
-    if (!(await signOut())) return false;
-    clearPendingClientNotes();
-    clearAllPaletteRecents();
-    return true;
-  },
+  signOut: leave,
 };
 
 export function PlatformDeck({

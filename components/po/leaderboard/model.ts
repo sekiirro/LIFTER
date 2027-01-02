@@ -47,6 +47,17 @@ export type Result = {
   /** Whether the rule behind each place was kept when the month was prepared. */
   reasons: boolean;
 };
+/** What became of a decision nobody answered, by the state the database is in now. */
+export const settledOf = (
+  ledger: { results: readonly Pick<Result, 'id' | 'state'>[] },
+  id: string,
+  v: 'approve' | 'reject',
+): 'done' | 'conflict' | 'unsaved' | 'failed' => {
+  const now = ledger.results.find((r) => r.id === id)?.state;
+  if (!now) return 'failed';
+  if (now === 'waiting') return 'unsaved';
+  return (now === 'approved') === (v === 'approve') ? 'done' : 'conflict';
+};
 export type Ledger = {
   /** First month with a result, or the running one. */
   since: string;

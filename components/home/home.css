@@ -1,16 +1,4 @@
-/* P03 WO Home text roles and motion. Apple HIG text styles from canonical tokens; no legacy sizes. */
-.home-title {
-  font-size: var(--type-title-1-size);
-  line-height: var(--type-title-1-leading);
-  font-weight: var(--type-title-1-weight-em);
-  letter-spacing: var(--type-title-1-tracking);
-}
-.home-section {
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+/* Text roles, card and motion shared by the figure cards of Money and Payments, and by the page that loads for coaches and Sales. */
 .home-kpi {
   font-size: var(--type-title-1-size);
   line-height: var(--type-title-1-leading);
@@ -19,17 +7,6 @@
   font-variant-numeric: tabular-nums;
   /* D01-001: a formatted amount (EGP 222,390.00) must never split at the decimal point. */
   white-space: nowrap;
-}
-.home-row-name {
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
-}
-.home-metric {
-  font-size: var(--type-title-2-size);
-  line-height: var(--type-title-2-leading);
-  font-weight: var(--type-title-2-weight-em);
-  letter-spacing: var(--type-title-2-tracking);
-  font-variant-numeric: tabular-nums;
 }
 .home-body {
   font-size: var(--type-subheadline-size);
@@ -45,9 +22,6 @@
   font-size: var(--type-caption-1-size);
   line-height: var(--type-caption-1-leading);
 }
-[dir='rtl'] .home-title,
-[dir='rtl'] .home-section,
-[dir='rtl'] .home-metric,
 [dir='rtl'] .home-kpi,
 [dir='rtl'] .home-body,
 [dir='rtl'] .home-note {
@@ -55,129 +29,6 @@
 }
 .home-num {
   font-variant-numeric: tabular-nums;
-}
-
-.home-approval-dialog {
-  --approval-gutter: clamp(12px, 3vw, 24px);
-}
-.home-approval-header {
-  flex: none;
-  padding: 16px var(--approval-gutter) 12px;
-}
-.home-approval-title:focus {
-  outline: none;
-}
-.home-approval-close {
-  inline-size: 32px;
-  block-size: 32px;
-  min-inline-size: 32px;
-  border-radius: 50%;
-  padding: 0;
-  color: var(--label-2-solid);
-}
-.home-approval-scroll {
-  min-block-size: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding: 2px var(--approval-gutter) 12px;
-}
-.home-approval-batch {
-  display: grid;
-  gap: 6px;
-  margin-block-end: 12px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-grouped-tertiary);
-  padding: 8px 12px;
-}
-.home-approval-batch-date,
-.home-approval-row-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.home-approval-row-actions > :last-child {
-  flex: 1 1 260px;
-}
-.home-approval-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--separator-opaque);
-  border-radius: var(--radius-lg);
-}
-.home-approval-row {
-  display: grid;
-  gap: 4px;
-  min-inline-size: 0;
-  padding: 10px 12px 6px;
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-.home-approval-row:first-child {
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
-}
-.home-approval-row:last-child {
-  border-end-start-radius: inherit;
-  border-end-end-radius: inherit;
-}
-.home-approval-row + .home-approval-row {
-  border-block-start: 1px solid var(--separator-opaque);
-}
-.home-approval-row[data-confirmed] {
-  background: var(--fill-4);
-}
-.home-receipt-date {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-block-size: var(--control-lg);
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-md);
-  background: var(--bg-grouped-secondary);
-  padding-inline: 9px;
-  color: var(--label);
-  font-size: var(--type-footnote-size);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-.home-receipt-date svg {
-  flex: none;
-  color: var(--label-2-solid);
-}
-.home-receipt-date:hover:not(:disabled),
-.home-receipt-date[aria-expanded='true'] {
-  background: var(--fill-4);
-}
-.home-receipt-date:disabled {
-  opacity: 0.5;
-}
-.home-approval-footer {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  border-block-start: 1px solid var(--separator-opaque);
-  padding: 12px var(--approval-gutter);
-}
-.home-approval-footer p {
-  flex: 1 1 180px;
-}
-.home-approval-submit {
-  inline-size: min(100%, 200px);
-  margin-inline-start: auto;
-}
-@media (pointer: coarse) {
-  .home-approval-close,
-  .home-receipt-date {
-    min-block-size: var(--hit-min);
-  }
-  .home-approval-close {
-    min-inline-size: var(--hit-min);
-  }
 }
 
 /* Grouped cards: separated by surface contrast, no hairline. */
@@ -224,195 +75,6 @@
   .home-dashboard-card:hover {
     box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
   }
-  .home-row:hover {
-    background: var(--fill-quaternary);
-  }
-  .home-row:hover .home-row-text {
-    transform: translateX(4px);
-  }
-  [dir='rtl'] .home-row:hover .home-row-text {
-    transform: translateX(-4px);
-  }
-  .home-row:hover .home-row-cue,
-  .home-cue-link:hover .home-row-cue {
-    opacity: 1;
-    transform: none;
-  }
-}
-.home-row {
-  border-radius: var(--radius-lg);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-.home-row-text {
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.home-row-cue {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-[dir='rtl'] .home-row-cue {
-  transform: translateX(4px);
-}
-.home-row:focus-within .home-row-cue,
-.home-cue-link:focus-visible .home-row-cue {
-  opacity: 1;
-  transform: none;
-}
-
-/* Collections bars grow from the baseline once. `scale` composes with the hover transform. */
-@keyframes home-grow-y {
-  from {
-    scale: 1 0;
-  }
-}
-.home-grow-y {
-  transform-origin: bottom;
-  animation: home-grow-y 0.6s var(--ease-out) backwards;
-}
-
-/* Payments table: rows are separated by space and a rounded hover fill. */
-.home-pay-table {
-  border-collapse: separate;
-  border-spacing: 0 2px;
-}
-.home-payments-row > td {
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-.home-payments-row > td:first-child,
-.home-pay-detail > td {
-  border-start-start-radius: var(--radius-lg);
-  border-end-start-radius: var(--radius-lg);
-}
-.home-payments-row > td:last-child,
-.home-pay-detail > td {
-  border-start-end-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-}
-@media (hover: hover) and (pointer: fine) {
-  .home-payments-row:hover > td {
-    background: var(--fill-quaternary);
-  }
-}
-.home-payments-row[data-selected='true'] > td {
-  background: var(--tinted-blue);
-}
-.home-payments-row[data-open='true'] > td {
-  background: var(--fill-quaternary);
-}
-.home-payments-row[data-open='true'] > td:first-child {
-  border-end-start-radius: 0;
-}
-.home-payments-row[data-open='true'] > td:last-child {
-  border-end-end-radius: 0;
-}
-.home-pay-detail > td {
-  background: var(--fill-quaternary);
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-.home-pay-reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-  animation: home-reveal 0.28s var(--ease-out) backwards;
-}
-.home-pay-reveal > div {
-  min-height: 0;
-  overflow: hidden;
-}
-@keyframes home-reveal {
-  from {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-row-text,
-  .home-row-cue {
-    transition: none;
-  }
-  .home-row:hover .home-row-text {
-    transform: none;
-  }
-  .home-grow-y,
-  .home-pay-reveal {
-    animation: none;
-  }
-}
-
-/* Keep all twelve annual bars visible on narrow screens with the original hit targets. */
-.mini-chart-scroll {
-  container-type: inline-size;
-}
-@container (max-width: 400px) {
-  .mini-chart-scroll {
-    overflow-x: clip;
-  }
-  .mini-chart-plot {
-    display: grid !important;
-    grid-template-columns: repeat(6, minmax(44px, 1fr));
-    grid-auto-rows: 124px;
-    height: auto !important;
-    min-width: 0 !important;
-    align-items: stretch;
-    gap: 12px 4px;
-    border-bottom: 0;
-  }
-  .mini-chart-column {
-    overflow: clip;
-    border-bottom: 1px solid var(--separator-opaque);
-  }
-  .mini-chart-column > button {
-    max-block-size: 100%;
-    padding-block-start: 6px;
-  }
-  .mini-chart-column > button > span:first-child {
-    max-block-size: 86px;
-  }
-}
-@container (max-width: 300px) {
-  .mini-chart-plot {
-    grid-template-columns: repeat(4, minmax(44px, 1fr));
-  }
-}
-
-@media (max-width: 1023px) {
-  [data-home-dashboard] :is(button, a[href]) {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-  }
-}
-@media (max-width: 1023px), (pointer: coarse) {
-  .home-payments-select {
-    position: relative;
-  }
-  .home-payments-select::after {
-    content: '';
-    position: absolute;
-    inset: -13px;
-  }
-}
-
-.home-hbar {
-  transition: inline-size var(--duration-slow) var(--ease-out);
-}
-@keyframes home-grow-x {
-  from {
-    inline-size: 0;
-  }
-}
-.home-grow-x {
-  animation: home-grow-x var(--duration-base) var(--ease-out) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-hbar {
-    transition: none;
-  }
-  .home-grow-x {
-    animation: none;
-  }
 }
 
 /* C09 Table Loading Skeleton (sean0205): extracted upstream 2s cubic-bezier(0.4, 0, 0.6, 1) opacity pulse (P03-05). */
@@ -430,18 +92,6 @@
   }
 }
 
-/* Canonical Apple callout role on compact/touch (16px on iOS prevents Safari zoom); subheadline on sm+ (P03-17). */
-.home-field {
-  font-size: var(--type-callout-size);
-  line-height: var(--type-callout-leading);
-}
-@media (min-width: 640px) {
-  .home-field {
-    font-size: var(--type-subheadline-size);
-    line-height: var(--type-subheadline-leading);
-  }
-}
-
 /* Canonical Apple press feedback scale 0.97 (DESIGN.md §9, P03-17). */
 .home-press {
   transition: transform var(--duration-instant) var(--ease-out);
@@ -450,105 +100,15 @@
   transform: scale(0.97);
 }
 
-/* Approved Wensity table controls: circular selection state with visible indeterminate feedback. */
-.home-payments-select {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid var(--label-2-solid);
-  border-radius: 50%;
-  background: var(--bg-grouped-secondary);
-  display: inline-grid;
-  place-content: center;
-}
-.home-payments-select::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transform: scale(0);
-  transition: transform var(--duration-fast) var(--ease-out);
-  background: var(--on-color);
-}
-.home-payments-select:checked,
-.home-payments-select:indeterminate {
-  border-color: var(--tint-fill);
-  background: var(--tint-fill);
-}
-.home-payments-select:checked::before {
-  transform: scale(1);
-}
-.home-payments-select:indeterminate::before {
-  width: 8px;
-  height: 2px;
-  border-radius: 2px;
-  transform: scale(1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-payments-select::before {
-    transition: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .home-press:active {
     transform: none;
   }
 }
 
-.home-chart-title {
-  font-size: var(--type-title-2-size);
-  line-height: var(--type-title-2-leading);
-  font-weight: 700;
-}
-
 /* KPI cards lift with a deeper shadow; no tinted box behind the rounded card. */
 @media (hover: hover) and (pointer: fine) {
   .group:hover > .home-dashboard-card {
     box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
-  }
-}
-
-/* Dashboard top controls float on the canvas: no bar, each with its own surface. */
-[data-shell-topbar][data-floating] {
-  pointer-events: none;
-  padding: 0.75rem 1.5rem;
-}
-[data-shell-topbar][data-floating] > button,
-[data-shell-topbar][data-floating] [data-shell-control] {
-  pointer-events: auto;
-}
-[data-shell-topbar][data-floating] [data-shell-controls] {
-  gap: 0.75rem;
-}
-[data-shell-topbar][data-floating] > button {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: 9999px;
-  background: var(--bg-grouped-secondary);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
-}
-[data-shell-topbar][data-floating] > button svg {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-}
-[data-shell-topbar][data-floating] [data-shell-control] {
-  border-radius: 9999px;
-  background: var(--bg-grouped-secondary);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
-}
-[data-shell-topbar][data-floating]
-  :is([data-shell-control='notifications'], [data-shell-control='search'])
-  button {
-  background: transparent;
-}
-[data-shell-topbar][data-floating]
-  :is([data-shell-control='notifications'], [data-shell-control='search'])
-  button:hover {
-  background: var(--fill-tertiary);
-}
-@media (max-width: 1023px), (pointer: coarse) {
-  [data-shell-topbar][data-floating] > button {
-    inline-size: var(--hit-min);
-    block-size: var(--hit-min);
   }
 }

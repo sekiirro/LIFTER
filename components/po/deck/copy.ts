@@ -78,6 +78,10 @@ const en = {
   inside: 'Inside a workspace',
   enterOpens: 'Enter opens {name}',
   swipeHint: 'Switch workspace, now {name}',
+  opening: 'Opening',
+  stay: 'Stay in {name}',
+  nowIn: 'You’re now in {name}',
+  undo: 'Go back',
   toDark: 'Use dark appearance',
   toLight: 'Use light appearance',
   toArabic: 'العربية',
@@ -110,6 +114,12 @@ const en = {
   waitingIn: 'Waiting now',
   nothingWaiting: 'Nothing is waiting in any workspace.',
   countsFailed: 'What’s waiting didn’t load.',
+  switchTo: 'Switch to',
+  gRegistration: 'Registration',
+  gCoaches: 'Coaches',
+  waitingYou: '{n} waiting for you',
+  withCoaches: '{n} with your coaches',
+  cantOpen: '{name} is suspended. Contact LIFTER to open it again.',
 };
 type DeckCopy = typeof en;
 
@@ -190,6 +200,10 @@ const ar: DeckCopy = {
   inside: 'جوه مساحة',
   enterOpens: 'Enter هيفتح {name}',
   swipeHint: 'غيّر المساحة، دلوقتي {name}',
+  opening: 'بنفتح',
+  stay: 'خليك في {name}',
+  nowIn: 'إنت دلوقتي في {name}',
+  undo: 'رجّعني',
   toDark: 'شغّل المظهر الغامق',
   toLight: 'شغّل المظهر الفاتح',
   toArabic: 'English',
@@ -222,6 +236,12 @@ const ar: DeckCopy = {
   waitingIn: 'مستني دلوقتي',
   nothingWaiting: 'مفيش حاجة مستنية في أي مساحة.',
   countsFailed: 'اللي مستني قرارك ما اتحمّلش.',
+  switchTo: 'روح لـ',
+  gRegistration: 'التسجيل',
+  gCoaches: 'المدربين',
+  waitingYou: '{n} مستنيينك',
+  withCoaches: '{n} عند المدربين',
+  cantOpen: '{name} موقوفة. كلّم LIFTER عشان ترجع تشتغل.',
 };
 
 export const deckCopy = (locale: Locale): DeckCopy =>
@@ -274,18 +294,23 @@ export function decisionText(kind: string, n: number, locale: Locale): string {
   }
 }
 
+/** A count as the frame writes it: Western digits and a separator from 1,000 in both languages. */
+const figures = new Intl.NumberFormat('en');
+export const figure = (n: number) => figures.format(n);
+
 export function clientsText(n: number, locale: Locale): string {
-  if (locale === 'en') return n === 1 ? '1 client' : `${n} clients`;
+  if (locale === 'en') return n === 1 ? '1 client' : `${figure(n)} clients`;
   if (n === 1) return 'عميل واحد';
   if (n === 2) return 'عميلين';
   const tail = n % 100;
-  return `${n} ${tail >= 3 && tail <= 10 ? 'عملاء' : 'عميل'}`;
+  return `${figure(n)} ${tail >= 3 && tail <= 10 ? 'عملاء' : 'عميل'}`;
 }
 
 export function workspacesText(n: number, locale: Locale): string {
-  if (locale === 'en') return n === 1 ? '1 workspace' : `${n} workspaces`;
+  if (locale === 'en')
+    return n === 1 ? '1 workspace' : `${figure(n)} workspaces`;
   if (n === 1) return 'مساحة واحدة';
   if (n === 2) return 'مساحتين';
   const tail = n % 100;
-  return `${n} ${tail >= 3 && tail <= 10 ? 'مساحات' : 'مساحة'}`;
+  return `${figure(n)} ${tail >= 3 && tail <= 10 ? 'مساحات' : 'مساحة'}`;
 }

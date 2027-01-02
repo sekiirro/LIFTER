@@ -47,7 +47,6 @@ export const ROAD = spring(0.5, 0);
 /** The list finding its order again under an answer that is still being typed. */
 export const SETTLE = spring(0.3, 0);
 export const SNAP = spring(0.3, 0.2);
-export const POUR = { duration: 620, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
 export const LEAVE = {
   duration: 150,
   easing: 'cubic-bezier(0.23, 1, 0.32, 1)',

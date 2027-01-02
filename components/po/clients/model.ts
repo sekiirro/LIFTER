@@ -61,6 +61,8 @@ export type Checkin = {
   /** The last moment the client has to send it. */
   until: string | null;
   sent: string | null;
+  /** When its review is due. After a change of coach it is later than 24 hours from sending. Left out: those 24 hours. */
+  due?: string | null;
   seen: string | null;
   by: string | null;
   /** What became of the coach's mark: the owner confirms or refuses it. */
@@ -232,6 +234,7 @@ export type Client = {
   events: Event[];
   twins: { id: string; ws: string; wsName: string; username: string | null }[];
   refund: { on: string; minor: number; cur: string } | null;
+  past: Past;
   sub: {
     id: string;
     freezeRev: number;
@@ -264,6 +267,38 @@ export type Client = {
   } | null;
 };
 
+/**
+ * What is older than what the page holds, and what all of it comes to. Every sum here was made by the database over the whole
+ * history, so no figure depends on how much of it was read so far.
+ */
+export type Past = {
+  /** Subscriptions before the first one here. */
+  terms: number;
+  /** All of them, and the first day of the first one. */
+  count: number;
+  since: string | null;
+  /** Received and not given back, over every subscription. A client who paid in two currencies has two. */
+  money: { cur: string; minor: number }[];
+  /** Still open in what is not here. */
+  pays: number;
+  reviews: number;
+  /** The frozen days of older subscriptions: the weekly count needs them. */
+  ice: [on: string, days: number][];
+  /** Readings before this day are not here. Null: all of them are. */
+  readings: string | null;
+};
+export type TermPage = {
+  terms: Omit<Term, 'cells' | 'checkins'>[];
+  weeks: Omit<Checkin, 'k'>[];
+  more: number;
+  /** The subscription that was looked for. */
+  at: string | null;
+};
+export type ReadingPage = {
+  points: Record<string, Reading[]>;
+  from: string | null;
+};
+
 export type WeekState = 'answered' | 'waiting' | 'late' | 'missed';
 export type Cell =
   | {
@@ -280,10 +315,17 @@ export type Cell =
     }
   | { type: 'ice'; k: number; from: string; to: string; len: number };
 
+/** When the review of one that was sent is due. */
+export const dueOf = (x: Pick<Checkin, 'sent' | 'due'>) =>
+  x.due ? Date.parse(x.due) : Date.parse(x.sent!) + DAY;
+/** How much of the 24 hours a review has is used up. Over 1: late. */
+export const spentOf = (x: Pick<Checkin, 'sent' | 'due'>, now: number) =>
+  Math.max(0, 1 + (now - dueOf(x)) / DAY);
+
 export function weekState(x: Checkin, now: number): WeekState | 'now' {
   if (!x.sent) return x.until && Date.parse(x.until) > now ? 'now' : 'missed';
   if (x.seen && x.mark !== 'rejected') return 'answered';
-  return now - Date.parse(x.sent) > DAY ? 'late' : 'waiting';
+  return now > dueOf(x) ? 'late' : 'waiting';
 }
 /** Somebody still has to review it. One the Platform Owner has judged as not reviewed is settled: it stays red, and asks for nothing. */
 export const isOwed = (x: Checkin, now: number) =>
@@ -384,20 +426,152 @@ export function cellsFor(
   close(add(t.end, -1), count % 7 === 0 && byDay.has(t.end) ? t.end : null);
   return { cells, checkins };
 }
+/**
+ * Puts one check-in that has no ask day into the weeks of a subscription: into the week it falls into, or the nearest one that has
+ * none. A settled one goes no further than the week beside it. Only where there is no room at all does one that waits for a review
+ * take the place of one that does not.
+ */
+function place(
+  into: Pick<Term, 'cells' | 'checkins'>,
+  raw: Omit<Checkin, 'k'>,
+  today: string,
+  now: number,
+) {
+  const weeks = into.cells.filter((c) => c.type === 'week'),
+    found = weeks.findIndex((w) => raw.on >= w.from && raw.on <= w.to),
+    at = found < 0 ? weeks.length - 1 : found,
+    owed = isOwed({ ...raw, k: 0 }, now),
+    /* The nearest first, and of two as near the earlier one. */
+    near = weeks
+      .map((w, i) => ({ w, far: Math.abs(i - at), i }))
+      .sort((p, q) => p.far - q.far || p.i - q.i),
+    week = (
+      near.find(
+        ({ w, far }) => !w.x && (owed || (far < 2 && w.from <= today)),
+      ) ?? (owed ? near.find(({ w }) => !isOwed(w.x!, now)) : undefined)
+    )?.w;
+  if (!week) return;
+  const x = { ...raw, k: week.k };
+  if (week.x) into.checkins.splice(into.checkins.indexOf(week.x), 1);
+  Object.assign(week, { x, part: 1, state: weekState(x, now) });
+  into.checkins.push(x);
+  into.checkins.sort((p, q) => p.k - q.k);
+}
+/**
+ * Check-ins asked on a day that is not an ask day any more: the subscription was frozen later that same day, a freeze was taken back,
+ * or it was renewed on that day. The client has them and somebody may still have to review them, so none that waits is lost: each
+ * stands in the subscription it was asked in, or in the last one before it.
+ */
+function strays(
+  terms: Pick<Term, 'start' | 'end' | 'cells' | 'checkins'>[],
+  asked: Omit<Checkin, 'k'>[],
+  today: string,
+  now: number,
+) {
+  const has = new Set(terms.flatMap((t) => t.checkins.map((x) => x.id))),
+    begun = terms.filter((t) => t.start && t.end);
+  for (const raw of asked.filter((x) => !has.has(x.id)).sort(byDay)) {
+    const home =
+      begun.find((t) => raw.on > t.start! && raw.on <= t.end!) ??
+      begun.find((t) => raw.on === t.start) ??
+      (isOwed({ ...raw, k: 0 }, now)
+        ? begun.filter((t) => t.start! < raw.on).at(-1)
+        : undefined);
+    if (home) place(home, raw, today, now);
+  }
+}
+/** One subscription as the lists draw it, with the check-ins that have no ask day. The file settles all of them together. */
+export function weeksOfTerm(
+  t: Pick<Term, 'start' | 'end' | 'pack'>,
+  from: string | null,
+  ice: Ice,
+  asked: Omit<Checkin, 'k'>[],
+  today: string,
+  now: number,
+) {
+  const one = {
+    start: t.start,
+    end: t.end,
+    ...cellsFor(t, from, ice, asked, today, now),
+  };
+  strays([one], asked, today, now);
+  return { cells: one.cells, checkins: one.checkins };
+}
 export const iceOf = (terms: Pick<Term, 'freezes'>[]): Ice =>
   terms.flatMap((t) => t.freezes.map((f): [string, number] => [f.on, f.held]));
 /** Puts every check-in into its week. Called whenever the facts are new. */
 export function settle(
   c: Omit<Client, 'terms'> & { terms: Omit<Term, 'cells' | 'checkins'>[] },
 ): Client {
-  const ice = iceOf(c.terms);
-  return {
-    ...c,
-    terms: c.terms.map((t) => ({
+  const ice = [...c.past.ice, ...iceOf(c.terms)],
+    terms = c.terms.map((t) => ({
       ...t,
       ...cellsFor(t, c.from, ice, c.weeks, c.today, c.now),
+    }));
+  strays(terms, c.weeks, c.today, c.now);
+  return { ...c, terms };
+}
+
+/* ---- a long history, in pieces */
+const byDay = (a: { on: string; id: string }, b: { on: string; id: string }) =>
+  a.on < b.on || (a.on === b.on && a.id < b.id) ? -1 : 1;
+const together = <T extends { id: string; on: string }>(
+  old: T[],
+  fresh: T[],
+): T[] => {
+  const ids = new Set(fresh.map((x) => x.id));
+  return [...old.filter((x) => !ids.has(x.id)), ...fresh].sort(byDay);
+};
+/** Older subscriptions in front of the ones the page has. */
+export function withTerms(c: Client, page: TermPage): Client {
+  const first = page.terms.find((t) => t.start)?.start;
+  return settle({
+    ...c,
+    terms: [...page.terms, ...c.terms],
+    weeks: together(page.weeks, c.weeks),
+    past: {
+      ...c.past,
+      terms: page.more,
+      ice: first ? c.past.ice.filter(([on]) => on < first) : [],
+    },
+  });
+}
+export function withReadings(c: Client, page: ReadingPage): Client {
+  return {
+    ...c,
+    metrics: c.metrics.map((m) => ({
+      ...m,
+      points: together(page.points[m.type] ?? [], m.points),
     })),
+    past: { ...c.past, readings: page.from },
   };
+}
+/** The file as it was read now, with the older pieces that were opened before. What the new reading brings always wins. */
+export function joined(fresh: Client, was: Client): Client {
+  if (fresh.id !== was.id) return fresh;
+  let c = fresh;
+  const first = fresh.terms.find((t) => t.start)?.start,
+    ids = new Set(fresh.terms.map((t) => t.id)),
+    old = first
+      ? was.terms.filter((t) => t.start && t.start < first && !ids.has(t.id))
+      : [];
+  /* More than there can be: subscriptions were put together since. The old ones are read again when they are asked for. */
+  if (old.length && old.length <= fresh.past.terms)
+    c = withTerms(c, {
+      terms: old,
+      weeks: was.weeks.filter((w) => w.on < first!),
+      more: fresh.past.terms - old.length,
+      at: null,
+    });
+  const from = fresh.past.readings;
+  if (from && (!was.past.readings || was.past.readings < from))
+    c = withReadings(c, {
+      points: Object.fromEntries(
+        was.metrics.map((m) => [m.type, m.points.filter((p) => p.on < from)]),
+      ),
+      from: was.past.readings,
+    });
+  return c;
 }
 
 /* ---- reading a file */
@@ -411,6 +585,22 @@ export const iceNow = (c: Client): Freeze | null =>
     .find(
       (f) => f.held > 0 && f.on <= c.today && c.today < add(f.on, f.held),
     ) ?? null;
+/**
+ * How many days are left, today included, once the end is near: the last seven, and the last three are urgent (owner, 2026-12-28).
+ * Null while nothing ends soon, while it is frozen, and when a renewal already follows.
+ */
+export function endingIn(c: Client): number | null {
+  const t = c.terms[c.terms.length - 1];
+  if (
+    !['active', 'expiring'].includes(c.life) ||
+    !t?.end ||
+    !t.start ||
+    t.start > c.today
+  )
+    return null;
+  const left = between(c.today, t.end);
+  return left >= 1 && left <= 7 ? left : null;
+}
 export const lastEnd = (c: Client) => c.terms[c.terms.length - 1]?.end ?? null;
 /** What is left of one subscription alone. */
 export function termLeft(c: Client, t: Term): number {

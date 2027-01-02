@@ -40,6 +40,8 @@ export function ghostOf(el: HTMLElement | null, into: HTMLElement | null) {
   copy.ariaHidden = 'true';
   copy.classList.add('lrs-ghost');
   for (const x of copy.querySelectorAll('[id]')) x.removeAttribute('id');
+  /* A copied choice with the same name would take the mark off the real one. */
+  for (const x of copy.querySelectorAll('[name]')) x.removeAttribute('name');
   return (frames: Keyframe[], timing: KeyframeAnimationOptions) => {
     const b = into.getBoundingClientRect();
     Object.assign(copy.style, {

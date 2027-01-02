@@ -145,6 +145,7 @@ describe('one visit', () => {
     stories: [],
   } as unknown as Reading;
   const port = (): ReviewPort => ({
+    ways: { resume: true, seats: true, correct: true },
     list: vi.fn(async () => reading),
     detail: vi.fn(async () => null),
     approve: vi.fn(async () => ({ status: 'ok' }) as never),

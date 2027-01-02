@@ -16,32 +16,30 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useMemo, useRef, useState } from 'react';
-import { kindOf } from '../../lib/forms/engine/kinds';
 import {
   ago,
   clientsCount,
   count,
   friendly,
   midway,
+  waiting,
 } from '../../lib/forms-studio/dates';
 import { upcoming } from '../../lib/forms-studio/delivery';
 import type { StudioForm } from '../../lib/forms-studio/model';
-import { standouts, type Entry } from '../../lib/forms-studio/review';
+import type { Entry } from '../../lib/forms-studio/review';
+import { longestWaiting } from '../../lib/forms-studio/waiting';
 import { useLibrary } from './shared/library';
 import { usePhone } from './shared/kit';
 import { useStudio } from './shared/studio';
 import { about } from './effort';
-import { FAMILY, Glyph, StudioTile } from './glyphs';
+import { StudioTile } from './glyphs';
 import { hand } from './shared/handoff';
 import { travel } from './move';
-import { said, valueOf, why } from './read';
 import { tell } from './saying';
 import { useGo } from './Room';
 import { Starter } from './Starter';
-import { Strand, wordsOf } from './Strand';
+import { Strand } from './Strand';
 import { Btn, Face, Icon, Pop } from './ui';
-
-const RANK = { opened: 0, down: 1, wrote: 2, skipped: 3, up: 4 } as const;
 
 export function Library() {
   const {
@@ -53,6 +51,7 @@ export function Library() {
     retryLoad,
     createForm,
     masterIntake,
+    unread,
   } = useStudio();
   const go = useGo();
   const lib = useLibrary();
@@ -66,6 +65,8 @@ export function Library() {
   const news = entries.filter(
     (e) => e.state === 'new' && forms.some((f) => f.draft.id === e.formId),
   );
+  // The database counts them; what is listed here is only the newest.
+  const unheard = unread();
   const start = (text: string) => {
     const id = createForm();
     hand(id, text);
@@ -91,12 +92,12 @@ export function Library() {
                   'استمارة شغالة',
                 ],
               )}
-              {news.length ? (
+              {unheard ? (
                 <>
                   {' '}
                   ·{' '}
                   {count(
-                    news.length,
+                    unheard,
                     lang,
                     ['new reply', 'new replies'],
                     ['رد جديد', 'ردّين جداد', 'ردود جديدة', 'رد جديد'],
@@ -181,7 +182,7 @@ export function Library() {
             />
           )}
           {!lib.find && !lib.old && news.length ? (
-            <Arrived news={news} />
+            <Arrived news={news} all={unheard} />
           ) : null}
           {forms.length ? (
             <section
@@ -240,62 +241,23 @@ export function Library() {
   );
 }
 
-/** What came back since the coach last looked. Clients who said the same thing stand together, so five replies about food are one story. */
-function Arrived({ news }: { news: Entry[] }) {
-  const { ar, lang, forms, entries, clients, today, askedIn } = useStudio();
+/** Who has waited longest to be read. What they wrote stays closed until somebody opens it: others may see this screen. */
+function Arrived({ news, all: total }: { news: Entry[]; all: number }) {
+  const { ar, lang, forms, personOf, today } = useStudio();
   const go = useGo();
   const most = usePhone() ? 2 : 4;
-  const list = useMemo(() => {
-    const all = news.flatMap((e) => {
-      const form = forms.find((f) => f.draft.id === e.formId)!;
-      const asked =
-        askedIn(e)?.questions ?? (form.live ?? form.draft).questions;
-      const before = entries
-        .filter(
-          (x) =>
-            x.formId === e.formId &&
-            x.clientId === e.clientId &&
-            x.answeredOn &&
-            x.sentOn < e.sentOn,
-        )
-        .sort((a, b) => b.sentOn.localeCompare(a.sentOn))[0];
-      const client = clients.find((c) => c.id === e.clientId)!;
-      return standouts(asked, e.answers, before?.answers ?? null)
-        .filter((x) => form.role === 'checkin' || x.why !== 'opened')
-        .map((s) => ({
-          e,
-          s,
-          q: asked.find((x) => x.id === s.questionId)!,
-          before,
-          client,
-        }));
-    });
-    const by = new Map<string, typeof all>();
-    for (const x of all) {
-      const key = x.s.why === 'wrote' ? `${x.e.id}w` : `${x.q.id}${x.s.why}`;
-      by.set(key, [...(by.get(key) ?? []), x]);
-    }
-    const told = new Set<string>();
-    return [...by.values()]
-      .sort(
-        (a, b) => RANK[a[0]!.s.why] - RANK[b[0]!.s.why] || b.length - a.length,
-      )
-      .filter((g) => {
-        if (g.every((x) => told.has(x.client.id))) return false;
-        g.forEach((x) => told.add(x.client.id));
-        return true;
-      })
-      .slice(0, most);
-  }, [news, forms, entries, clients, most, askedIn]);
+  const list = useMemo(
+    () =>
+      longestWaiting(
+        news.filter((e) => personOf(e.clientId)),
+        most,
+      ),
+    [news, personOf, most],
+  );
   if (!list.length) return null;
-  const shown = new Set(list.flatMap((g) => g.map((x) => x.e.id)));
-  const rest = news.length - shown.size;
+  const rest = total - list.length;
   return (
-    <section
-      className="fr-ar-in"
-      data-calm="70"
-      data-f={FAMILY[kindOf(list[0]![0]!.q).id]}
-    >
+    <section className="fr-ar-in" data-calm="70">
       <header>
         <h2>{ar ? 'ابدأ بالردود دي' : 'Start with these replies'}</h2>
         {rest > 0 ? (
@@ -303,7 +265,7 @@ function Arrived({ news }: { news: Entry[] }) {
             type="button"
             className="fr-ar-rest"
             onClick={() =>
-              go({ view: 'answers', form: list[0]![0]!.e.formId, client: null })
+              go({ view: 'answers', form: list[0]!.formId, client: null })
             }
           >
             {ar
@@ -313,83 +275,22 @@ function Arrived({ news }: { news: Entry[] }) {
         ) : null}
       </header>
       <ul>
-        {list.map((g) => {
-          const { e, s, q, before, client } = g[0]!;
-          const nums = g
-            .map((x) => x.e.answers[q.id])
-            .filter((v): v is number => typeof v === 'number');
-          const lo = Math.min(...nums),
-            hi = Math.max(...nums);
-          const head =
-            s.why === 'opened'
-              ? nums.length && lo !== hi
-                ? ar
-                  ? `من ${lo} لـ ${said(q, hi, lang)}`
-                  : `${lo} to ${said(q, hi, lang)}`
-                : said(q, e.answers[q.id], lang)
-              : g.length > 1
-                ? s.why === 'down'
-                  ? ar
-                    ? 'نزل عن المرة اللي فاتت'
-                    : 'Lower than last time'
-                  : s.why === 'up'
-                    ? ar
-                      ? 'طلع عن المرة اللي فاتت'
-                      : 'Higher than last time'
-                    : why(q, s, e, before, lang)
-                : why(q, s, e, before, lang);
+        {list.map((e) => {
+          const client = personOf(e.clientId)!;
+          const { title } = forms.find((f) => f.draft.id === e.formId)!.draft;
           return (
-            <li key={`${e.id}${s.questionId}`}>
+            <li key={e.id}>
               <button
                 type="button"
-                className="fr-gl-live"
                 onClick={() =>
                   go({ view: 'answers', form: e.formId, client: e.clientId })
                 }
-                data-f={FAMILY[kindOf(q).id]}
               >
-                <Glyph
-                  kind={kindOf(q).id}
-                  size={36}
-                  value={valueOf(q, nums.length ? lo : e.answers[q.id])}
-                />
-                {s.why === 'wrote' ? (
-                  <b data-quote dir="auto">
-                    {head}
-                  </b>
-                ) : (
-                  <>
-                    <b>{head}</b>
-                    <small>{wordsOf(q, lang)}</small>
-                  </>
-                )}
-                <span className="fr-ar-who">
-                  {g.length > 1 ? (
-                    <>
-                      <span className="fr-faces">
-                        {g.slice(0, 4).map((x) => (
-                          <Face
-                            key={x.client.id}
-                            name={x.client.name[lang]}
-                            seed={x.client.id}
-                            size={26}
-                          />
-                        ))}
-                      </span>
-                      <bdi>{clientsCount(g.length, lang)}</bdi>
-                    </>
-                  ) : (
-                    <>
-                      <Face
-                        name={client.name[lang]}
-                        seed={client.id}
-                        size={26}
-                      />
-                      <bdi>{client.name[lang]}</bdi>
-                      <time>{ago(e.answeredOn!, today, lang)}</time>
-                    </>
-                  )}
-                </span>
+                <Face name={client.name[lang]} seed={client.id} size={36} />
+                {/* The line that is cut has the direction, so a long name gives way at its own end. */}
+                <b dir="auto">{client.name[lang]}</b>
+                <small dir="auto">{title[lang] || title.ar || title.en}</small>
+                <time>{waiting(e.answeredOn!, today, lang)}</time>
               </button>
             </li>
           );
@@ -408,7 +309,7 @@ function Row({
   inside: string | null;
   news: number;
 }) {
-  const { ar, lang, clients, today, entries } = useStudio();
+  const { ar, lang, clients, personOf, today, entries } = useStudio();
   const go = useGo();
   const { draft } = form;
   const title =
@@ -422,8 +323,9 @@ function Row({
       : undefined;
   const who = entries
     .filter((e) => e.formId === draft.id && e.state === 'new')
-    .slice(0, 4)
-    .map((e) => clients.find((c) => c.id === e.clientId)!);
+    .flatMap((e) => personOf(e.clientId) ?? [])
+    .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i)
+    .slice(0, 4);
   const open = () => go({ view: 'edit', form: draft.id });
   return (
     <motion.article
@@ -454,6 +356,12 @@ function Row({
               {ar ? 'فيها: ' : 'Has: '}
               {inside}
             </>
+          ) : form.shut ? (
+            <strong className="fr-shut">
+              {ar
+                ? 'العملاء مش قادرين يفتحوها. انشرها تاني.'
+                : 'Clients cannot open it. Publish it again.'}
+            </strong>
           ) : form.live ? (
             tell(form.rule, clients, today, lang)
           ) : ar ? (

@@ -5,12 +5,14 @@
 import { cairoIso, shiftDay } from '../../approvals/inbox/format';
 import {
   PAGE,
+  WAYS,
   type Detail,
   type Item,
   type Part,
   type Query,
   type Reading,
   type Receipt,
+  type Ways,
 } from '../../../lib/platform-owner/registration-approvals';
 import type { DeckWorkspace } from '../deck/core';
 import type { Approval } from '../approvals/store';
@@ -21,6 +23,7 @@ export const SCENES = [
   'full',
   'taken',
   'unsure',
+  'changed',
   'suspended',
   'failed',
   'slow',
@@ -219,6 +222,17 @@ function people(scene: Scene): Detail[] {
   ];
 }
 
+/** The people of a second gym, so nobody from the first can be mistaken for one of them. */
+const others = () =>
+  people('day')
+    .filter((p) => p.tab === 'pending' && !p.leaving)
+    .slice(0, 3)
+    .map((p, i) => ({
+      ...p,
+      id: p.id.replace('20000000', '30000000'),
+      name: ['Dina Ashraf', 'شريف نبيل', 'Omar Khaled'][i]!,
+    }));
+
 const plain = (s: string) =>
   s
     .toLowerCase()
@@ -240,13 +254,19 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** What the prototype did, for the checks: every request that went out and what was recorded. */
 export type Log = { op: string; id: string; key: string; recorded: boolean }[];
 
-export function sampleServer(scene: Scene): ReviewPort & { log: Log } {
-  const all = people(scene);
+export function sampleServer(
+  scene: Scene,
+  /** Another gym of the same owner has other people. */
+  branch = false,
+  ways: Ways = WAYS.platform_owner,
+): ReviewPort & { log: Log; waiting: () => Detail[] } {
+  const all = branch ? others() : people(scene);
   const sent = new Map<string, Receipt>();
   const log: Log = [];
   const asked = new Map<string, number>();
   let broken = scene === 'failed';
   let silent = scene === 'unsure';
+  let moved = false;
   const find = (who: string) => all.find((p) => p.id === who);
   const taken = (p: Detail) => {
     /* Someone else decides while this page is open. */
@@ -267,6 +287,8 @@ export function sampleServer(scene: Scene): ReviewPort & { log: Log } {
   };
   return {
     log,
+    ways,
+    waiting: () => all.filter((p) => p.tab === 'pending'),
     async about(who) {
       await wait(160);
       const me = find(who);
@@ -381,6 +403,16 @@ export function sampleServer(scene: Scene): ReviewPort & { log: Log } {
         return (note(false), { status: 'workspace_suspended' });
       if (p.leaving || p.tab !== (a.again ? 'rejected' : 'pending'))
         return (note(false), { status: 'stale_state' });
+      /* The price was corrected while this page was open. */
+      if (scene === 'changed' && !moved) {
+        moved = true;
+        p.parts = p.parts.map((x) =>
+          x.seq === 1 ? { ...x, minor: '180000' } : x,
+        );
+        p.total = sum(p.parts);
+      }
+      if (a.minor !== p.parts[0]!.minor)
+        return (note(false), { status: 'invalid_input' } as never);
       const got: Receipt = {
         id: p.id,
         minor: a.minor,

@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -23,7 +24,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Tooltip } from 'radix-ui';
-import { ChevronDown, GripVertical, Upload } from 'lucide-react';
+import { ChevronDown, Download, GripVertical, Upload } from 'lucide-react';
 import type { Locale } from '../../lib/design/preferences';
 import type {
   ClientDirectoryRow,
@@ -36,29 +37,20 @@ import {
   URGENCY_TONE,
   displayName,
   durationParts,
-  durationUnits,
   expiryState,
   nextSort,
   packageTone,
   statusKey,
   urgencyDetail,
-  type ExpiryState,
 } from '../../lib/client-directory/table-model';
 import {
   clientsTableCopy,
   countUnit,
   fill,
-  formatSpan,
   type ClientsTableCopy,
 } from '../../lib/client-directory/table-copy';
 import { numberingLocale } from '../../lib/i18n/format';
 import { formatCalendarDate, formatPublishedAt } from '../client-portal/format';
-import {
-  loadClientFilterOptionsAction,
-  loadClientTrainerFacetsAction,
-  loadClientsDirectoryAction,
-  reassignClientTrainerAction,
-} from '../../app/(app)/clients/actions';
 import {
   clientsActionsCopy,
   type ClientsActionsCopy,
@@ -71,6 +63,7 @@ import {
 import {
   EMPTY_FILTERS,
   activeFilterCount,
+  addSearchToken,
   removeFilter,
   selectAllState,
   toRequestFilters,
@@ -79,12 +72,18 @@ import {
   toggleSelected,
   type FilterCategory,
   type FilterState,
-  type StatusFilter,
 } from '../../lib/client-directory/table-filters';
+import {
+  countsFrom,
+  startsFrom,
+  type PageStarts,
+} from '../../lib/client-directory/page-starts';
 import {
   COLUMN_IDS,
   GRID_GAP,
   PINNED_COLUMN,
+  fitColumns,
+  fitTemplate,
   gridTemplate,
   tableMinWidth,
   type ClientTablePreferencesShape,
@@ -97,7 +96,7 @@ import { ClientsToolbar } from './ClientsToolbar';
 import { RowActions } from './RowActions';
 import { SelectionBar } from './SelectionBar';
 import { ExportStatus } from './ExportStatus';
-import { CsvImportDialog } from './CsvImportDialog';
+import { useAddPeople } from '../people-in/add/ask';
 import { TrainerReassign } from './TrainerReassign';
 import { useClientExport } from './use-client-export';
 import MorphingPageDots from '../ui/MorphingPageDots';
@@ -125,17 +124,35 @@ import {
   PoUrgency,
   PoWorkspace,
 } from './po-cells';
-import { placeClientsAction } from '../../app/(app)/po-clients';
+import { useListPort } from './port';
 import {
   writeListAddress,
   type ListAddress,
 } from '../../lib/client-directory/list-address';
+import { accessEnd } from '../../lib/client-record/shape';
+import { expiryCard } from '../../lib/client-directory/expiry-card';
 import { DEFAULT_SORT } from '../../lib/client-directory/table-model';
+import { Pager } from './Pager';
+import { SearchWords } from './SearchWords';
+import { PhoneTools } from './PhoneTools';
 import './clients-table.css';
-import './po-look.css';
 
 type Sort = { field: DirectorySort; direction: SortDirection };
 
+/** What the list shows, with everything needed to show it again. */
+export type ListShown = {
+  address: ListAddress;
+  rows: ClientDirectoryRow[];
+  page: number;
+  /** Where this page begins and the next one, to turn from here. */
+  start: string | null;
+  after: string | null;
+  total: number;
+  /** This question has no answer: nothing here is a result. */
+  failed: boolean;
+  /** Somebody the list held a moment ago and no longer does. */
+  gone: { id: string; name: string } | null;
+};
 export type ClientsTableProps = {
   /** The Platform Owner's reading of the same table: names first, quiet facts, rows instead of a clipped table on a phone. */
   look?: 'po';
@@ -147,17 +164,24 @@ export type ClientsTableProps = {
   initialLook?: ClientTablePreferencesShape;
   /** The list as its address described it: search, filters and the page it was left on. `rows` is that page. */
   start?: Omit<ListAddress, 'sort'> & {
-    cursors: (string | null)[];
-    counts: number[];
+    total: number;
+    start: string | null;
+    after: string | null;
   };
   /** Tells who is on the screen now, so their drawings can be read together. */
   onRows?: (ids: string[]) => void;
+  /** Tells what the list shows now, so the page can say how many and find it again. */
+  onShown?: (shown: ListShown) => void;
+  /** An answer takes long enough to be noticed. */
+  onSlow?: (slow: boolean) => void;
+  /** The rows come from before something was changed on a client: ask again, quietly, and keep the place. */
+  recheck?: boolean;
+  /** The address belongs to an answer that is still coming: leave it alone. */
+  hold?: boolean;
+  /** Turns the page from outside; the first or the last client of the new one gets the focus. */
+  onSteps?: (turn: ((d: 1 | -1) => boolean) | null) => void;
   /** Clients can be taken out as CSV. */
   canExport?: boolean;
-  /** Deep link (Team Overview): `rows` were already loaded with this trainer filter. */
-  initialTrainerId?: string | null;
-  /** The states a link asked for, already applied to `rows`. */
-  initialStatus?: StatusFilter[];
   /** Overview links count "ending soon" over 14 days; the list keeps that window while it is open. */
   expiringHours?: number;
   rows: ClientDirectoryRow[];
@@ -208,6 +232,22 @@ function rowIsMine(row: ClientDirectoryRow): boolean {
 
 type TrainerMarker = { copy: ClientsTrainerViewCopy; mineScope: boolean };
 
+/** Who was opened, and how high they stood on the screen. */
+/** Writing an address while another page is on its way would call that page off. */
+let leaving = 0;
+function remember(id: string, from: Element) {
+  leaving = Date.now();
+  sessionStorage.setItem('clients:last', id);
+  sessionStorage.setItem(
+    'clients:y',
+    String(
+      Math.round(
+        from.closest('.ct-row')?.getBoundingClientRect().top ?? Number.NaN,
+      ),
+    ),
+  );
+}
+
 /* ---------- formatting ---------- */
 
 const MONTH_DATE = (locale: Locale) =>
@@ -222,33 +262,7 @@ function dateOnly(value: string | null, locale: Locale): string {
   if (!value) return '—';
   if (/^\d{4}-\d{2}-\d{2}$/.test(value))
     return formatCalendarDate(value, locale);
-  return formatPublishedAt(value, locale);
-}
-
-function expiryCard(
-  row: ClientDirectoryRow,
-  state: ExpiryState,
-  copy: ClientsTableCopy,
-  locale: Locale,
-) {
-  const card = copy.tooltip[state];
-  const expiryDate = dateOnly(row.effectiveExpiry, locale);
-  const values: Record<string, string | number> = {
-    remaining_days: Math.floor((row.remainingSeconds ?? 0) / 86_400),
-    remaining_time: formatSpan(
-      durationUnits(row.remainingSeconds ?? 0),
-      copy,
-      locale,
-    ),
-    elapsed_time: formatSpan(
-      durationUnits(row.elapsedSeconds ?? 0),
-      copy,
-      locale,
-    ),
-    expiry_date: expiryDate,
-    resumption_date: dateOnly(row.resumptionDate, locale),
-  };
-  return { title: card.title, body: fill(card.body, values) };
+  return MONTH_DATE(locale).format(new Date(value));
 }
 
 function urgencySentence(
@@ -322,7 +336,7 @@ function ClientCell({
       {look.po ? <PoFace row={row} name={name} /> : null}
       <div className="ct-client" data-twin={look.twins.has(name) || undefined}>
         <span className="tw-under">
-          {look.po && row.workspaceName && !showWorkspaceSubtext ? (
+          {look.many && row.workspaceName && !showWorkspaceSubtext ? (
             <span className="tw-gym" title={row.workspaceName}>
               <i aria-hidden>
                 {row.workspaceName
@@ -341,13 +355,18 @@ function ClientCell({
               aria-pressed={flip.pinned}
               onClick={(event) => {
                 // detail 0 = keyboard (Enter/Space) or AT activation; pointer keeps hover / tap behaviour.
-                if (event.detail === 0) flip.toggle();
+                if (look.po || event.detail === 0) flip.toggle();
                 else flip.tap();
               }}
             >
               <Flip
-                active={flip.active}
-                front={<span dir="ltr">{username}</span>}
+                /* The username tells two people of one name apart: here it only turns when somebody asks it to. */
+                active={look.po ? flip.pinned : flip.active}
+                front={
+                  <span dir="ltr">
+                    {look.po ? inParts(username) : username}
+                  </span>
+                }
                 back={
                   telegram ? (
                     <span dir="ltr">@{telegram.replace(/^@/, '')}</span>
@@ -377,7 +396,7 @@ function ClientCell({
             href={look.client(row.clientId, row.workspaceId)}
             onClick={(event) => {
               if (!look.po) return;
-              sessionStorage.setItem('clients:last', row.clientId);
+              remember(row.clientId, event.currentTarget);
               if (
                 !look.leave ||
                 event.metaKey ||
@@ -415,6 +434,15 @@ function ClientCell({
     </div>
   );
 }
+
+/** On a narrow phone a username goes on in a second line after a dot or a dash, not in the middle of a word. */
+const inParts = (name: string) =>
+  name.split(/(?<=[._-])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
 
 function WorkspaceCell({
   row,
@@ -603,6 +631,7 @@ function TrainerCell({
   }
   return (
     <div role="cell" data-col="trainer" className="ct-cell">
+      {face?.(row, 30)}
       {row.responsibleTrainerName ? (
         <span className="ct-trainer" title={row.responsibleTrainerName}>
           <bdi>{row.responsibleTrainerName}</bdi>
@@ -637,10 +666,12 @@ function ExpiryCell({
         <PoTerm row={row} locale={locale} />
       </div>
     );
-  const card = expiryCard(row, state, copy, locale);
-  const date = row.effectiveExpiry
-    ? MONTH_DATE(locale).format(new Date(row.effectiveExpiry))
-    : null;
+  const card = expiryCard(row, state, copy, locale, (value) =>
+    dateOnly(value, locale),
+  );
+  // The last day with access, as in the client's own file.
+  const end = accessEnd(row.effectiveExpiry);
+  const date = end ? MONTH_DATE(locale).format(new Date(end.lastDay)) : null;
   return (
     <div role="cell" data-col="expiry" className="ct-cell">
       <ExpiryTooltip
@@ -807,7 +838,8 @@ const rowVariants = {
   },
 } as const;
 
-function Row({
+/** Drawn again only when something of its own changed: a tick or a letter touches one row, not fifteen. */
+const Row = memo(function Row({
   row,
   preview,
   columnIds,
@@ -821,7 +853,7 @@ function Row({
   reduced,
   allowRowIntro,
   selected,
-  onToggleSelected,
+  onToggle,
   showWorkspaceSubtext = false,
 }: {
   row: ClientDirectoryRow;
@@ -841,9 +873,10 @@ function Row({
   reduced: boolean;
   allowRowIntro: boolean;
   selected: boolean;
-  onToggleSelected: () => void;
+  onToggle: (id: string) => void;
   showWorkspaceSubtext?: boolean;
 }) {
+  const onToggleSelected = () => onToggle(row.clientId);
   const router = useRouter();
   const look = useListLook();
   const [hovered, setHovered] = useState(false);
@@ -912,7 +945,9 @@ function Row({
         row={row}
         locale={locale}
         active={hovered || focused || menuOpen || coarse}
-        action={rowAction ? rowAction(row, onMenuOpenChange) : null}
+        action={
+          rowAction && !showActionsCol ? rowAction(row, onMenuOpenChange) : null
+        }
         reduced={reduced}
         key="joined"
       />
@@ -928,14 +963,7 @@ function Row({
           ? undefined
           : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
       }
-      layout={look.po && !reduced ? 'position' : false}
-      transition={
-        look.po
-          ? { layout: { type: 'spring', bounce: 0, duration: 0.45 } }
-          : allowRowIntro
-            ? undefined
-            : { duration: 0 }
-      }
+      transition={allowRowIntro ? undefined : { duration: 0 }}
     >
       <div
         role="row"
@@ -961,7 +989,7 @@ function Row({
           );
           if (control && event.currentTarget.contains(control)) return;
           if (preview) return;
-          if (look.po) sessionStorage.setItem('clients:last', row.clientId);
+          if (look.po) remember(row.clientId, event.currentTarget);
           const go = () =>
             router.push(look.client(row.clientId, row.workspaceId));
           if (look.leave) look.leave(event.currentTarget, go);
@@ -988,9 +1016,25 @@ function Row({
       </div>
     </motion.div>
   );
-}
+});
 
 type Phase = 'idle' | 'loading' | 'error';
+
+/** What this list calls its columns, its filters and the time that is left. One word for one thing. */
+const WAIT = ['Waiting', 'مستني إيه'],
+  TERM = ['Subscription', 'الاشتراك'];
+const wordsOf = (i: 0 | 1) => ({
+  column: { urgency: WAIT[i]!, expiry: TERM[i]! },
+  category: { urgency: WAIT[i]!, expiry: TERM[i]! },
+  urgency: {
+    HIGH: ['Late, or due in 24 hours', 'متأخر، أو خلال 24 ساعة'][i]!,
+    MID: ['Due in 3 days', 'خلال 3 أيام'][i]!,
+    LOW: ['Later, or nothing', 'بعدين، أو مفيش'][i]!,
+  },
+});
+const WORDS = [wordsOf(0), wordsOf(1)] as const;
+const wordsIn = (ar: boolean) => WORDS[ar ? 1 : 0];
+const PHONE_PARTS = ['status', 'urgency', 'expiry'] as const;
 
 const NARROW = '(max-width: 767px)';
 function useMediaQuery(query: string): boolean {
@@ -1104,9 +1148,7 @@ export function ClientsTable({
   initialTrainerFacets = null,
   canAdd = false,
   canReassignTrainer = false,
-  initialTrainerId = null,
-  initialStatus,
-  expiringHours,
+  expiringHours: askedHours,
   viewer = null,
   initialMine = false,
   preview = false,
@@ -1117,8 +1159,14 @@ export function ClientsTable({
   initialLook,
   start,
   onRows,
+  onShown,
+  onSlow,
+  recheck = false,
+  hold = false,
+  onSteps,
   canExport = false,
 }: ClientsTableProps) {
+  const port = useListPort();
   const baseCopy = clientsTableCopy(locale);
   const trainerViewCopy = viewer ? clientsTrainerViewCopy(locale) : null;
   const copy = useMemo<ClientsTableCopy>(
@@ -1139,25 +1187,35 @@ export function ClientsTable({
     [baseCopy, trainerViewCopy],
   );
   const actionsCopy = clientsActionsCopy(locale);
+  const ar = locale === 'ar';
+  const columnLabels = useMemo(
+    () =>
+      look === 'po' ? { ...copy.columns, ...wordsIn(ar).column } : copy.columns,
+    [ar, copy.columns, look],
+  );
   const coarse = useCoarsePointer();
   const narrow = useMediaQuery(NARROW);
   const rowsRef = useRef<ClientDirectoryRow[]>(initialRows);
+  const gymOf = useCallback(
+    (clientId: string) =>
+      rowsRef.current.find((item) => item.clientId === clientId)?.workspaceId,
+    [],
+  );
   const exporter = useClientExport({
     workspaceId,
     locale,
-    resolveWorkspaceId: (clientId) =>
-      rowsRef.current.find((item) => item.clientId === clientId)?.workspaceId,
+    resolveWorkspaceId: gymOf,
   });
-  const [importing, setImporting] = useState(false);
-  const importBtnRef = useRef<HTMLButtonElement>(null);
+  /** null where nobody can be added from this list. */
+  const adding = useAddPeople();
   const [selectingAll, setSelectingAll] = useState(false);
   const [selectAllNotice, setSelectAllNotice] = useState<string | null>(null);
   const fmt = useCallback(
     (n: number) =>
       new Intl.NumberFormat(numberingLocale(locale), {
-        useGrouping: false,
+        useGrouping: look === 'po',
       }).format(n),
-    [locale],
+    [locale, look],
   );
   const reducedMotion = useReducedMotion();
   const hydrated = useSyncExternalStore(
@@ -1173,38 +1231,67 @@ export function ClientsTable({
       typeof window !== 'undefined' &&
       !!sessionStorage.getItem('clients:last'),
   );
-  const allowRowIntro = hydrated && reducedMotion === false && !returning;
+  /* The owners' list is opened all day long: its rows are simply there. */
+  const allowRowIntro =
+    look !== 'po' && hydrated && reducedMotion === false && !returning;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const [rows, setRows] = useState(initialRows);
   useEffect(() => {
     rowsRef.current = rows;
   }, [rows]);
   const [pageIndex, setPageIndex] = useState(start?.page ?? 0);
-  const [pageCursors, setPageCursors] = useState<(string | null)[]>(() =>
-    start ? start.cursors : initialCursor ? [null, initialCursor] : [null],
+  const [pageCursors, setPageCursors] = useState<PageStarts>(() =>
+    start ? startsFrom(start) : initialCursor ? [null, initialCursor] : [null],
   );
-  const [pageCounts, setPageCounts] = useState<number[]>(
-    () => start?.counts ?? [initialRows.length],
+  const [pageCounts, setPageCounts] = useState<number[]>(() =>
+    start ? countsFrom(start.total) : [initialRows.length],
   );
   const [hasMoreBeyond, setHasMoreBeyond] = useState<boolean>(
     start ? false : Boolean(initialCursor),
   );
   const [phase, setPhase] = useState<Phase>('idle');
+  /* A page that did not come. The one before it stays: its question is still the same. */
+  const [lostPage, setLostPage] = useState<number | null>(null);
+  const [gone, setGone] = useState<ListShown['gone']>(null);
+  const [exporting, setExporting] = useState(false);
+  const exportFrom = useRef<HTMLElement | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  /** Who gets the focus once the answer is there. */
+  const land = useRef<'first' | 'last' | null>(null);
+  const landAt = useRef<number | null>(null);
   const [sort, setSort] = useState<Sort>(initialSort);
-  const [tokens, setTokens] = useState<string[]>(start?.tokens ?? []);
+  const [chips, setChips] = useState<string[]>(start?.tokens ?? []);
+  /* What is being typed counts as a word after a short rest. */
+  const [typed, setTyped] = useState('');
+  const tokens = useMemo(() => addSearchToken(chips, typed), [chips, typed]);
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setTokens = useCallback((next: string[]) => {
+    if (rest.current) clearTimeout(rest.current);
+    setTyped('');
+    setChips(next);
+  }, []);
+  const onType = useCallback((text: string) => {
+    if (rest.current) clearTimeout(rest.current);
+    rest.current = setTimeout(() => setTyped(text.trim()), 250);
+  }, []);
+  useEffect(
+    () => () => {
+      if (rest.current) clearTimeout(rest.current);
+    },
+    [],
+  );
   const [filters, setFilters] = useState<FilterState>(() =>
     start
       ? start.filters
-      : viewer
-        ? initialMine
-          ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
-          : EMPTY_FILTERS
-        : {
-            ...EMPTY_FILTERS,
-            trainerIds: initialTrainerId ? [initialTrainerId] : [],
-            status: initialStatus ?? [],
-          },
+      : viewer && initialMine
+        ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
+        : EMPTY_FILTERS,
   );
+  /* The longer window belongs to the filter it came with. */
+  const expiringHours =
+    look !== 'po' || filters.status.includes('expiring')
+      ? askedHours
+      : undefined;
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => {
     if (
       look !== 'po' ||
@@ -1280,7 +1367,8 @@ export function ClientsTable({
     if (preview || !workspaceId) return;
     if (options) return;
     let live = true;
-    loadClientFilterOptionsAction({ workspaceId })
+    port
+      .packages({ workspaceId })
       .then((result) => {
         if (live && result.status === 'ok')
           setOptions({ packages: result.packages, trainers: result.trainers });
@@ -1289,13 +1377,14 @@ export function ClientsTable({
     return () => {
       live = false;
     };
-  }, [options, preview, workspaceId]);
+  }, [options, port, preview, workspaceId]);
 
   useEffect(() => {
     if (preview || !workspaceId) return;
     if (trainerState.status === 'ok') return;
     let live = true;
-    loadClientTrainerFacetsAction({ workspaceId })
+    port
+      .coaches({ workspaceId })
       .then((result) => {
         if (!live) return;
         if (result.status === 'ok') {
@@ -1318,28 +1407,44 @@ export function ClientsTable({
     return () => {
       live = false;
     };
-  }, [preview, trainerState.status, workspaceId]);
+  }, [port, preview, trainerState.status, workspaceId]);
+
+  useEffect(() => {
+    leaving = 0;
+  }, []);
 
   /* One request path for query changes and server page changes; a sequence number drops stale answers. */
   const seq = useRef(0);
   const pageSeq = useRef(0);
   const request = useCallback(
     (cursorValue: string | null) => ({
-      /* A chosen "ending soon" window is read by the platform directory, held to this one workspace. */
-      workspaceId: expiringHours || look === 'po' ? null : workspaceId,
+      /* The Platform Owner asks over every gym and may hold the question to one; everybody else asks about their own. */
+      workspaceId: look === 'po' && port.can.gyms ? null : workspaceId,
       searchTokens: tokens,
       filters: {
         ...toRequestFilters(filters, packageGroups),
         ...(expiringHours ? { expiringHours } : {}),
-        ...((expiringHours || look === 'po') && workspaceId
+        ...(look === 'po' && port.can.gyms && workspaceId
           ? { workspaceIds: [workspaceId] }
           : {}),
       },
       sort,
       page: { limit: CLIENTS_PAGE_SIZE, cursor: cursorValue },
     }),
-    [expiringHours, filters, look, packageGroups, sort, tokens, workspaceId],
+    [
+      expiringHours,
+      filters,
+      look,
+      packageGroups,
+      port,
+      sort,
+      tokens,
+      workspaceId,
+    ],
   );
+
+  /* The question the rows answer. For a moment after a letter it is still the one before. */
+  const [answered, setAnswered] = useState(() => JSON.stringify(request(null)));
 
   const discoverPages = useCallback(
     async (
@@ -1355,7 +1460,7 @@ export function ClientsTable({
       const MAX_PROBE_PAGES = 10;
       while (next && cursors.length <= MAX_PROBE_PAGES) {
         try {
-          const result = await loadClientsDirectoryAction(request(next));
+          const result = await port.page(request(next));
           if (querySeq !== seq.current) return;
           if (result.status !== 'ok') return;
           counts[cursors.length - 1] = result.rows.length;
@@ -1370,7 +1475,7 @@ export function ClientsTable({
       setPageCounts(counts);
       setHasMoreBeyond(Boolean(next));
     },
-    [preview, request],
+    [port, preview, request],
   );
 
   useEffect(() => {
@@ -1391,6 +1496,8 @@ export function ClientsTable({
     const mine = ++seq.current;
     pageSeq.current += 1;
     setPhase('loading');
+    setLostPage(null);
+    setGone(null);
     setSelectAllNotice(null);
     setPageIndex(0);
     setPageCursors([null]);
@@ -1398,44 +1505,61 @@ export function ClientsTable({
     setHasMoreBeyond(false);
     try {
       const question = request(null);
-      /* The platform list is told once where all its pages begin; the others look ahead page by page. */
-      const [result, place] = await Promise.all([
-        loadClientsDirectoryAction(question),
-        look === 'po' ? placeClientsAction(question).catch(() => null) : null,
-      ]);
+      /* The owners' list knows at once how many pages there are; the trainer's looks ahead page by page. */
+      const opened = look === 'po' ? await port.open(question, 0) : null,
+        place = opened?.status === 'ok' ? opened : null,
+        result = !opened
+          ? await port.page(question)
+          : opened.status === 'ok'
+            ? {
+                status: opened.status,
+                rows: opened.rows,
+                nextCursor: opened.after,
+              }
+            : { status: opened.status };
       if (mine !== seq.current) return;
+      setAnswered(JSON.stringify(question));
       if (result.status !== 'ok') {
         setPhase('error');
         return;
       }
-      const nextCursors = place
-        ? [null, ...place.cursors]
-        : result.nextCursor
-          ? [null, result.nextCursor]
-          : [null];
-      const nextCounts = place
-        ? nextCursors.map((_, i) =>
-            Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-          )
-        : [result.rows.length];
+      const nextCursors: (string | null)[] = result.nextCursor
+        ? [null, result.nextCursor]
+        : [null];
+      const nextCounts = place ? countsFrom(place.total) : [result.rows.length];
       setRows(result.rows);
       setPageIndex(0);
-      setPageCursors(nextCursors);
+      setPageCursors(place ? startsFrom(place) : nextCursors);
       setPageCounts(nextCounts);
       setHasMoreBeyond(!place && Boolean(result.nextCursor));
       setPhase('idle');
+      const many = place?.total ?? result.rows.length;
       setAnnounce(
-        fill(copy.grid.resultsUpdated, {
-          n: fmt(place?.total ?? result.rows.length),
-        }),
+        many === 1 && look === 'po'
+          ? ar
+            ? 'لقينا عميل واحد'
+            : '1 client found'
+          : fill(copy.grid.resultsUpdated, { n: fmt(many) }),
       );
       if (result.nextCursor && !place) {
         void discoverPages(mine, result.nextCursor, nextCursors, nextCounts);
       }
     } catch {
-      if (mine === seq.current) setPhase('error');
+      if (mine === seq.current) {
+        setAnswered(JSON.stringify(request(null)));
+        setPhase('error');
+      }
     }
-  }, [copy.grid.resultsUpdated, discoverPages, fmt, look, preview, request]);
+  }, [
+    ar,
+    copy.grid.resultsUpdated,
+    discoverPages,
+    fmt,
+    look,
+    port,
+    preview,
+    request,
+  ]);
 
   /* Asks again only when the question is another one: not on opening, where the page brought its own answer. */
   const asked = useRef(JSON.stringify(request(null)));
@@ -1447,20 +1571,71 @@ export function ClientsTable({
     // loadFirst changes with the query; this effect is the single "query changed" trigger
   }, [loadFirst, request]);
 
+  /* Somebody was added from the window over this list: the same page of the same question again, without a word. What is
+     selected, where one stands and where the hand is stay as they are. */
+  const came = adding?.came ?? 0;
+  const had = useRef(came);
+  const reload = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    reload.current = async () => {
+      const mine = seq.current,
+        page = pageSeq.current;
+      const now = await port.open(request(null), pageIndex).catch(() => null);
+      if (
+        now?.status !== 'ok' ||
+        mine !== seq.current ||
+        page !== pageSeq.current
+      )
+        return;
+      setRows(now.rows);
+      setPageIndex(now.page);
+      setPageCursors((prev) => startsFrom(now, prev));
+      setPageCounts(countsFrom(now.total));
+    };
+  });
+  useEffect(() => {
+    if (had.current === came || preview) return;
+    had.current = came;
+    void reload.current();
+  }, [came, preview]);
+
   const goToPage = useCallback(
     async (targetIndex: number) => {
       if (preview) return;
       if (phase === 'loading' || targetIndex === pageIndex) return;
       if (targetIndex < 0 || targetIndex >= pageCursors.length) return;
-      const targetCursor = pageCursors[targetIndex] ?? null;
+      const targetCursor = pageCursors[targetIndex];
       const queryMine = seq.current;
       const pageMine = ++pageSeq.current;
+      const lose = () => {
+        land.current = null;
+        if (look === 'po') {
+          setLostPage(targetIndex);
+          setPhase('idle');
+        } else setPhase('error');
+      };
       setPhase('loading');
+      setLostPage(null);
       try {
-        const result = await loadClientsDirectoryAction(request(targetCursor));
+        /* A page nobody stood beside yet is asked for by its number, and says where it begins. */
+        if (targetCursor === undefined) {
+          const far = await port.open(request(null), targetIndex);
+          if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
+          if (far.status !== 'ok') {
+            lose();
+            return;
+          }
+          setRows(far.rows);
+          setPageIndex(far.page);
+          setPageCursors((prev) => startsFrom(far, prev));
+          setPageCounts(countsFrom(far.total));
+          setPhase('idle');
+          return;
+        }
+        const result = await port.page(request(targetCursor));
         if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
         if (result.status !== 'ok') {
-          setPhase('error');
+          lose();
           return;
         }
         setRows(result.rows);
@@ -1482,12 +1657,83 @@ export function ClientsTable({
         }
         setPhase('idle');
       } catch {
-        if (queryMine === seq.current && pageMine === pageSeq.current)
-          setPhase('error');
+        if (queryMine === seq.current && pageMine === pageSeq.current) lose();
       }
     },
-    [pageCursors, pageIndex, phase, preview, request],
+    [look, pageCursors, pageIndex, phase, port, preview, request],
   );
+  /* From under the list to the new page's first client. */
+  const turnTo = useCallback(
+    (index: number) => {
+      void goToPage(index);
+      if ((top.current?.getBoundingClientRect().top ?? 0) < 0)
+        top.current?.scrollIntoView({ block: 'start' });
+    },
+    [goToPage],
+  );
+  useEffect(() => {
+    if (!onSteps) return;
+    onSteps((d) => {
+      const to = pageIndex + d;
+      if (phase !== 'idle' || to < 0 || to >= pageCursors.length) return false;
+      land.current = d > 0 ? 'first' : 'last';
+      void goToPage(to);
+      return true;
+    });
+    return () => onSteps(null);
+  }, [goToPage, onSteps, pageCursors.length, pageIndex, phase]);
+  const step = useCallback(() => {
+    const all = top.current?.querySelectorAll<HTMLElement>(
+      '.ct-body .ct-row .ct-name',
+    );
+    (land.current === 'last' ? all?.[all.length - 1] : all?.[0])?.focus();
+    land.current = null;
+  }, []);
+  const question = JSON.stringify(request(null));
+  useEffect(() => {
+    const n = landAt.current;
+    if (n === null) return;
+    landAt.current = null;
+    const all = top.current?.querySelectorAll<HTMLElement>('.ct-body .ct-name');
+    all?.[Math.min(n, all.length - 1)]?.focus({ preventScroll: true });
+  }, [rows]);
+  useEffect(() => {
+    if (land.current && phase === 'idle' && asked.current === question) step();
+  }, [phase, question, rows, step]);
+
+  /* The same page, asked again. Whoever left the list is named, and the focus goes to who stands there now. */
+  const again = useCallback(async () => {
+    const mine = seq.current,
+      pageMine = pageSeq.current,
+      was = rowsRef.current;
+    /* When the list got shorter than this page, its last one answers. */
+    const place = await port.open(request(null), pageIndex).catch(() => null);
+    if (
+      mine !== seq.current ||
+      pageMine !== pageSeq.current ||
+      place?.status !== 'ok'
+    )
+      return;
+    const fresh = place.rows,
+      at = place.page;
+    const marked = document.querySelector<HTMLElement>('.ct-po [data-back]'),
+      id = marked?.dataset.clientId,
+      n = was.findIndex((x) => x.clientId === id);
+    const left = n >= 0 && !fresh.some((x) => x.clientId === id);
+    setRows(fresh);
+    setPageIndex(at);
+    setPageCursors(startsFrom(place));
+    setPageCounts(countsFrom(place.total));
+    if (left) {
+      setGone({ id: id!, name: displayName(was[n]!) });
+      landAt.current = n;
+    }
+  }, [pageIndex, port, request]);
+  useEffect(() => {
+    if (recheck) void again();
+    // Once, on coming back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* Select every client that matches the current search + filters, across pages (capped), keeping what is already selected. */
   const selectAllMatching = useCallback(async () => {
@@ -1503,7 +1749,7 @@ export function ClientsTable({
       let capped = false;
       const MAX_PAGES = 20;
       for (let page = 0; page < MAX_PAGES; page += 1) {
-        const result = await loadClientsDirectoryAction(request(next));
+        const result = await port.page(request(next));
         if (queryMine !== seq.current) return;
         if (result.status !== 'ok') {
           partial = true;
@@ -1541,6 +1787,7 @@ export function ClientsTable({
     actionsCopy.bar.selectAllPartial,
     fmt,
     phase,
+    port,
     preview,
     request,
     selectingAll,
@@ -1552,7 +1799,7 @@ export function ClientsTable({
       const targetWorkspaceId = row.workspaceId ?? workspaceId;
       if (!targetWorkspaceId) return false;
       try {
-        const result = await reassignClientTrainerAction({
+        const result = await port.reassign({
           workspaceId: targetWorkspaceId,
           clientId: row.clientId,
           trainerUserId: trainer.id,
@@ -1570,9 +1817,10 @@ export function ClientsTable({
         return false;
       }
     },
-    [preview, workspaceId],
+    [port, preview, workspaceId],
   );
 
+  const runExport = exporter.run;
   const rowAction = useCallback(
     (row: ClientDirectoryRow, onOpenChange: (open: boolean) => void) =>
       preview ? null : (
@@ -1584,13 +1832,17 @@ export function ClientsTable({
           dir={dir}
           copy={actionsCopy}
           tableCopy={copy}
-          onExport={(id, kind, format) => void exporter.run([id], kind, format)}
+          onExport={(id, kind, format) => void runExport([id], kind, format)}
           onOpenChange={onOpenChange}
         />
       ),
-    [actionsCopy, copy, dir, exporter, locale, preview],
+    [actionsCopy, copy, dir, locale, preview, runExport],
   );
 
+  const toggleRow = useCallback(
+    (id: string) => setSelected((current) => toggleSelected(current, id)),
+    [],
+  );
   const reassign = useMemo<Reassign | undefined>(
     () =>
       canReassignTrainer && trainerState.trainers.length > 0
@@ -1625,22 +1877,25 @@ export function ClientsTable({
     [look, preview],
   );
 
-  const renderedColumns = useMemo(
-    () =>
+  const fits = look === 'po' && !!initialLook;
+  const renderedColumns = useMemo(() => {
+    const columns =
       narrow && platformMode
         ? layout.columns.filter((column) => column.id !== 'workspace')
-        : layout.columns,
-    [layout.columns, narrow, platformMode],
-  );
+        : layout.columns;
+    return fits ? fitColumns(columns, initialLook!) : columns;
+  }, [fits, initialLook, layout.columns, narrow, platformMode]);
   const columnIds = useMemo(
     () => renderedColumns.map((column) => column.id),
     [renderedColumns],
   );
-  const showActionsCol = !columnIds.includes('joined');
+  /* The trainer's list opens a row's actions over the day somebody joined; the owners' keeps them in their own place at the end. */
+  const showActionsCol = look === 'po' || !columnIds.includes('joined');
   const template = useMemo(() => {
+    if (fits) return fitTemplate(renderedColumns, showActionsCol);
     const base = gridTemplate(renderedColumns);
     return showActionsCol ? `${base} minmax(108px, auto)` : base;
-  }, [renderedColumns, showActionsCol]);
+  }, [fits, renderedColumns, showActionsCol]);
   const minWidth = useMemo(
     () =>
       tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
@@ -1650,6 +1905,18 @@ export function ClientsTable({
   const allState = selectAllState(selected, rowIds);
   const filtered = tokens.length > 0 || activeFilterCount(filters) > 0;
   const busy = phase === 'loading';
+  useEffect(() => {
+    if (!busy) return;
+    const wait = setTimeout(() => onSlow?.(true), 350);
+    return () => {
+      clearTimeout(wait);
+      onSlow?.(false);
+    };
+  }, [busy, onSlow]);
+  const loading = useRef(busy);
+  useEffect(() => {
+    loading.current = busy;
+  }, [busy]);
   const totalPages = Math.max(1, pageCursors.length);
   const knownTotal = pageCounts.reduce((sum, n) => sum + (n ?? 0), 0);
   const { start: rangeStart, end: rangeEnd } = clientPageRange(
@@ -1661,7 +1928,7 @@ export function ClientsTable({
   const clearAll = useCallback(() => {
     setTokens([]);
     setFilters(EMPTY_FILTERS);
-  }, []);
+  }, [setTokens]);
 
   /* TP-PO-1 R1: trainer mode — "My clients" is the self-only Assignment filter, also exposed as a scope switch. */
   const address = useMemo(
@@ -1669,7 +1936,8 @@ export function ClientsTable({
     [expiringHours, filters, pageIndex, sort, tokens],
   );
   useEffect(() => {
-    if (look !== 'po' || preview) return;
+    if (look !== 'po' || preview || hold) return;
+    if (Date.now() - leaving < 8_000) return;
     const params = writeListAddress(
       new URLSearchParams(window.location.search),
       address,
@@ -1678,7 +1946,32 @@ export function ClientsTable({
     const next = `${window.location.pathname}${params ? `?${params}` : ''}`;
     if (next !== window.location.pathname + window.location.search)
       window.history.replaceState(null, '', next);
-  }, [address, look, preview]);
+  }, [address, hold, look, preview]);
+  useEffect(() => {
+    if (phase === 'loading' || hold || answered !== question) return;
+    onShown?.({
+      failed: phase === 'error',
+      address,
+      rows,
+      page: pageIndex,
+      start: pageCursors[pageIndex] ?? null,
+      after: pageCursors[pageIndex + 1] ?? null,
+      total: pageCounts.reduce((sum, n) => sum + (n ?? 0), 0),
+      gone,
+    });
+  }, [
+    address,
+    answered,
+    gone,
+    hold,
+    onShown,
+    pageCounts,
+    pageCursors,
+    pageIndex,
+    phase,
+    question,
+    rows,
+  ]);
   const links = useMemo<ListLook>(() => {
     if (look !== 'po') return PLAIN;
     const list = writeListAddress(
@@ -1689,6 +1982,7 @@ export function ClientsTable({
     const names = rows.map((row) => displayName(row));
     return {
       po: true,
+      many: !workspaceId,
       picture,
       face,
       leave,
@@ -1725,6 +2019,11 @@ export function ClientsTable({
     );
     link?.closest('.ct-row')?.setAttribute('data-back', '');
     link?.focus({ preventScroll: true });
+    const y = Number(sessionStorage.getItem('clients:y') ?? NaN);
+    sessionStorage.removeItem('clients:y');
+    const row = link?.closest('.ct-row');
+    if (row && Number.isFinite(y))
+      window.scrollBy(0, row.getBoundingClientRect().top - y);
     link?.scrollIntoView({ block: 'nearest' });
   }, [look]);
 
@@ -1770,9 +2069,11 @@ export function ClientsTable({
           copy.unassigned,
       ),
       ...filters.expiry.map((v) => copy.toolbar.expiryOption[v]),
-      ...filters.urgency.map((v) => copy.urgencyLevel[v]),
+      ...filters.urgency.map((v) =>
+        look === 'po' ? wordsIn(ar).urgency[v] : copy.urgencyLevel[v],
+      ),
     ],
-    [copy, filters, options, trainerState.trainers, workspaces],
+    [ar, copy, filters, look, options, trainerState.trainers, workspaces],
   );
   const scopeSwitch = trainerViewCopy ? (
     <div
@@ -1803,13 +2104,62 @@ export function ClientsTable({
   return (
     <ListLookContext.Provider value={links}>
       <Tooltip.Provider delayDuration={120} skipDelayDuration={300}>
-        <div className={look === 'po' ? 'ct-po' : 'contents'}>
+        <div className={look === 'po' ? 'ct-po' : 'contents'} ref={top}>
           <ClientsToolbar
             copy={copy}
             locale={locale}
             dir={dir}
-            tokens={tokens}
+            tokens={chips}
             onTokensChange={setTokens}
+            {...(look === 'po'
+              ? {
+                  search: (
+                    <SearchWords
+                      words={chips}
+                      onWords={setTokens}
+                      onType={onType}
+                      onDone={() => {
+                        land.current = 'first';
+                        /* The answer may be here already. */
+                        setTimeout(() => {
+                          if (land.current && !loading.current) step();
+                        }, 0);
+                      }}
+                      hint={ar ? 'اسم أو يوزر' : 'Name or username'}
+                      copy={copy}
+                    />
+                  ),
+                  words: wordsIn(ar),
+                  soonDays: expiringHours && Math.round(expiringHours / 24),
+                  phone: (
+                    <PhoneTools
+                      locale={locale}
+                      sort={sort}
+                      onSort={onSort}
+                      parts={PHONE_PARTS}
+                      labels={columnLabels}
+                      isVisible={layout.isVisible}
+                      onToggle={layout.toggleVisible}
+                      onReset={() => void layout.reset()}
+                      resetDisabled={layout.isDefault}
+                      resetLabel={copy.toolbar.resetLayout}
+                      onImport={
+                        canAdd && adding && workspaceId && !preview
+                          ? (from) => adding?.open('sheet', from)
+                          : undefined
+                      }
+                      onExport={
+                        canExport && !preview
+                          ? (from) => {
+                              exportFrom.current = from;
+                              setExporting(true);
+                            }
+                          : undefined
+                      }
+                    />
+                  ),
+                }
+              : {})}
             filters={filters}
             onToggleFilter={(category: FilterCategory, value: string) =>
               setFilters((current) => toggleFilter(current, category, value))
@@ -1832,32 +2182,33 @@ export function ClientsTable({
             actionsExtra={
               scopeSwitch ?? (
                 <>
-                  {canAdd && Boolean(workspaceId) && !preview ? (
+                  {canAdd && adding && Boolean(workspaceId) && !preview ? (
                     <button
-                      ref={importBtnRef}
                       type="button"
                       className="ct-tool"
-                      onClick={() => setImporting(true)}
+                      aria-haspopup="dialog"
+                      onPointerEnter={adding.near}
+                      onClick={(e) =>
+                        adding.open('sheet', e.currentTarget, !e.detail)
+                      }
                     >
                       <Upload size={16} aria-hidden="true" />
                       {actionsCopy.import.button}
                     </button>
                   ) : null}
                   {canExport && !preview ? (
-                    <ExportClients
-                      locale={locale}
-                      request={request(null)}
-                      pageIds={rowIds}
-                      selectedIds={selected}
-                      chips={filterLabels}
-                      tokens={tokens}
-                      scopeName={
-                        workspaceId
-                          ? (workspaces?.find((w) => w.id === workspaceId)
-                              ?.name ?? null)
-                          : null
-                      }
-                    />
+                    <button
+                      type="button"
+                      className="ct-tool"
+                      data-export
+                      onClick={(event) => {
+                        exportFrom.current = event.currentTarget;
+                        setExporting(true);
+                      }}
+                    >
+                      <Download size={16} aria-hidden="true" />
+                      {ar ? 'تصدير CSV' : 'Export CSV'}
+                    </button>
                   ) : null}
                 </>
               )
@@ -1881,11 +2232,15 @@ export function ClientsTable({
               aria-rowcount={rows.length + 1}
               className="ct-table"
               data-loc={locale}
+              data-long={
+                rows.some((r) => r.lifecycleState === 'awaiting_activation') ||
+                undefined
+              }
               dir={dir}
               style={
                 {
                   '--ct-cols': template,
-                  '--ct-min': `${minWidth}px`,
+                  '--ct-min': fits ? 'min-content' : `${minWidth}px`,
                   '--ct-gap': `${GRID_GAP}px`,
                 } as CSSProperties
               }
@@ -1893,16 +2248,7 @@ export function ClientsTable({
               <div role="rowgroup">
                 <div role="row" className="ct-row ct-head">
                   {renderedColumns.map((column, index) => {
-                    const label =
-                      look === 'po' && column.id === 'urgency'
-                        ? locale === 'ar'
-                          ? 'مستني إيه'
-                          : 'Waiting'
-                        : look === 'po' && column.id === 'expiry'
-                          ? locale === 'ar'
-                            ? 'الاشتراك'
-                            : 'Subscription'
-                          : copy.columns[column.id];
+                    const label = columnLabels[column.id];
                     const active = column.sort === sort.field;
                     const pinned = column.id === PINNED_COLUMN;
                     const dragging = layout.dragId === column.id;
@@ -2058,11 +2404,7 @@ export function ClientsTable({
                       allowRowIntro={allowRowIntro}
                       showWorkspaceSubtext={narrow && platformMode}
                       selected={selected.has(row.clientId)}
-                      onToggleSelected={() =>
-                        setSelected((current) =>
-                          toggleSelected(current, row.clientId),
-                        )
-                      }
+                      onToggle={toggleRow}
                     />
                   </Fragment>
                 ))}
@@ -2071,7 +2413,13 @@ export function ClientsTable({
             {phase === 'error' ? (
               <div className="ct-state" role="alert" data-testid="table-error">
                 <p className="ct-state-title">{copy.fetchErrorTitle}</p>
-                <p className="ct-state-body">{copy.grid.fetchError}</p>
+                <p className="ct-state-body">
+                  {look === 'po'
+                    ? ar
+                      ? 'البحث والفلاتر زي ما هي.'
+                      : 'Your search and filters are still here.'
+                    : copy.grid.fetchError}
+                </p>
                 <button
                   type="button"
                   className="ct-more"
@@ -2096,7 +2444,15 @@ export function ClientsTable({
                 <p className="ct-state-body">{copy.grid.noResultsBody}</p>
                 {filtered ? (
                   <button type="button" className="ct-more" onClick={clearAll}>
-                    {copy.toolbar.clearFilters}
+                    {look !== 'po' || !tokens.length
+                      ? copy.toolbar.clearFilters
+                      : activeFilterCount(filters)
+                        ? ar
+                          ? 'امسح البحث والفلاتر'
+                          : 'Clear search and filters'
+                        : ar
+                          ? 'امسح البحث'
+                          : 'Clear the search'}
                   </button>
                 ) : null}
               </div>
@@ -2138,7 +2494,27 @@ export function ClientsTable({
                 </span>
               ) : null}
             </span>
-            {phase !== 'error' && totalPages > 1 ? (
+            {lostPage !== null ? (
+              <span className="ct-lost" role="alert">
+                {ar
+                  ? `صفحة ${fmt(lostPage + 1)} ما اتحملتش.`
+                  : `Page ${fmt(lostPage + 1)} didn’t load.`}
+                <button type="button" onClick={() => turnTo(lostPage)}>
+                  {copy.retry}
+                </button>
+              </span>
+            ) : null}
+            {look === 'po' ? (
+              phase !== 'error' && totalPages > 1 ? (
+                <Pager
+                  page={pageIndex}
+                  pages={totalPages}
+                  busy={busy}
+                  onPage={turnTo}
+                  locale={locale}
+                />
+              ) : null
+            ) : phase !== 'error' && totalPages > 1 ? (
               <MorphingPageDots
                 total={totalPages}
                 page={pageIndex}
@@ -2154,6 +2530,25 @@ export function ClientsTable({
               />
             ) : null}
           </div>
+          {exporting ? (
+            <ExportClients
+              locale={locale}
+              request={request(null)}
+              pageIds={rowIds}
+              selectedIds={selected}
+              chips={filterLabels}
+              tokens={tokens}
+              scopeName={
+                workspaceId
+                  ? (workspaces?.find((w) => w.id === workspaceId)?.name ??
+                    null)
+                  : null
+              }
+              open
+              onOpenChange={setExporting}
+              returnTo={exportFrom}
+            />
+          ) : null}
           <ExportStatus
             state={exporter.state}
             copy={actionsCopy}
@@ -2161,6 +2556,8 @@ export function ClientsTable({
             onDismiss={exporter.dismiss}
           />
           <SelectionBar
+            wide={look === 'po'}
+            allLabel={fmt(displayTotal)}
             plansLabel={
               look === 'po'
                 ? locale === 'ar'
@@ -2186,18 +2583,6 @@ export function ClientsTable({
               if (!preview) void exporter.run([...selected], kind, format);
             }}
           />
-          {canAdd && workspaceId ? (
-            <CsvImportDialog
-              open={importing}
-              onOpenChange={setImporting}
-              workspaceId={workspaceId}
-              dir={dir}
-              copy={actionsCopy}
-              fmt={fmt}
-              onImported={() => void loadFirst()}
-              returnFocusRef={importBtnRef}
-            />
-          ) : null}
           <div className="sr-only" role="status" aria-live="polite">
             {busy ? copy.updating : announce} {layout.message}
             {layout.saveState === 'error' ? copy.toolbar.layoutSaveError : ''}

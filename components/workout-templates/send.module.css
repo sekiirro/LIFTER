@@ -16,6 +16,10 @@
   color: inherit;
   font: inherit;
 }
+/* Below 16 px an iPhone zooms the page when the field is touched. */
+.window input {
+  font-size: max(16px, 1em);
+}
 .window button {
   cursor: pointer;
 }

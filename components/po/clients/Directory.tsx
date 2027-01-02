@@ -1,10 +1,16 @@
 'use client';
 /* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here; these hold what is heavy to draw */
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
+import { Plus, X } from 'lucide-react';
 import Link from 'next/link';
-import { clientRowsAction } from '../../../app/(app)/po-clients';
 import type { ClientDirectoryRow } from '../../../lib/client-directory/directory-v2';
 import type { PackageFilterGroup } from '../../../lib/client-directory/filter-options';
 import type { ClientTablePreferencesShape } from '../../../lib/client-directory/table-layout';
@@ -14,8 +20,13 @@ import {
 } from '../../../lib/client-directory/list-address';
 import { ClientsEmptyState } from '../../clients-table/ClientsEmptyState';
 import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
-import { ClientsTable } from '../../clients-table/ClientsTable';
+import { ClientsTable, type ListShown } from '../../clients-table/ClientsTable';
+import { orderIn } from '../../clients-table/PhoneTools';
+import { useListPort } from '../../clients-table/port';
+import { useAddPeople } from '../../people-in/add/ask';
+import { useDeckPage } from '../deck/context';
 import { useShellCopy } from '../../shell/wo/hooks';
+import type { Gone } from './back';
 import { KeysSheet } from './Keys';
 import { LangProvider, sayIn } from './kit';
 import type { RowFacts } from './rows';
@@ -23,14 +34,19 @@ import { arrive, travel } from './travel';
 import { Face, isImeKey, useKeys } from './vis';
 import './cx.css';
 import './tide.css';
+/* Last: the owners' reading of the table is written over the table and over both of these. */
+import '../../clients-table/po-look.css';
 
 export type ListStart = {
   rows: ClientDirectoryRow[];
   page: number;
   total: number;
-  cursors: (string | null)[];
-  counts: number[];
+  /** Where this page begins and the next one. */
+  start: string | null;
+  after: string | null;
   facts: RowFacts | null;
+  /** Somebody who was open and is no longer in this list. */
+  gone: Gone | null;
   /** When the server answered: another answer is another table. */
   stamp: number;
 };
@@ -45,9 +61,9 @@ export const FIRST_LOOK: ClientTablePreferencesShape = {
   columns: (
     [
       ['name', 306],
+      ['urgency', 216],
       ['status', 172],
       ['expiry', 480],
-      ['urgency', 200],
       ['trainer', 210],
       ['package', 200],
       ['workspace', 168],
@@ -63,17 +79,30 @@ export const FIRST_LOOK: ClientTablePreferencesShape = {
 const rows = () => [
   ...document.querySelectorAll<HTMLElement>('.ct-po .ct-body .ct-name'),
 ];
-const move = (d: number) => {
+type Steps = RefObject<((d: 1 | -1) => boolean) | null>;
+const move = (d: 1 | -1, steps: Steps) => {
   const l = rows(),
     i = l.findIndex((x) =>
       x.closest('.ct-row')!.contains(document.activeElement),
     );
+  /* Over the end of a page the next one opens. */
+  if (i >= 0 && !l[i + d] && steps.current?.(d)) return;
   l[Math.max(0, Math.min(l.length - 1, i < 0 ? 0 : i + d))]?.focus();
 };
 const press = (q: string) => () =>
   document.querySelector<HTMLElement>(q)?.click();
 const same = (a: ListAddress, b: ListAddress) =>
-  JSON.stringify(a) === JSON.stringify(b);
+  JSON.stringify({ ...a, at: 0 }) === JSON.stringify({ ...b, at: 0 });
+/** What the list showed last, for the browser's Back. `from`: the server's answer it grew out of. One visit, one list. */
+let kept: {
+  from: number;
+  search: string;
+  address: ListAddress;
+  start: ListStart;
+} | null = null;
+
+const isNarrow = (a: ListAddress) =>
+  a.tokens.length > 0 || Object.values(a.filters).some((x) => x.length);
 
 export function Directory({
   address,
@@ -92,11 +121,25 @@ export function Directory({
   const { locale } = useShellCopy(),
     { t, n } = sayIn(locale),
     router = useRouter(),
-    q = useSearchParams();
-  /* The browser's Back can bring an old answer: for another address, or from before something was changed on a client. Then the list
-     is asked again, and until it has answered the rows wait. */
+    q = useSearchParams(),
+    port = useListPort(),
+    frame = useDeckPage(),
+    adding = useAddPeople();
+  /* The browser's Back brings the answer this page once opened with. What the list showed last is kept here, so it stands there
+     again at once: the same page, search and rows. Without it the address is asked again, and the rows wait. */
+  const [back] = useState(() =>
+      typeof window !== 'undefined' &&
+      start &&
+      kept?.from === start.stamp &&
+      kept.search === window.location.search
+        ? { ...kept, changed: sessionStorage.getItem('clients:stale') !== null }
+        : null,
+    ),
+    mine = back && back.from === start?.stamp ? back : null,
+    list = mine?.start ?? start,
+    shownAddress = mine?.address ?? address;
   const [old, setOld] = useState(() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined' || back) return false;
     const o: Record<string, string[]> = {};
     for (const [k, v] of q) (o[k] ??= []).push(v);
     return (
@@ -119,8 +162,8 @@ export function Directory({
 
   const [more, setMore] = useState<RowFacts['rows']>({}),
     facts = useMemo(
-      () => ({ ...start?.facts?.rows, ...more }),
-      [more, start?.facts],
+      () => ({ ...list?.facts?.rows, ...more }),
+      [more, list?.facts],
     ),
     known = useRef(facts);
   useEffect(() => {
@@ -147,24 +190,77 @@ export function Directory({
     },
     [facts],
   );
-  const onRows = useCallback((ids: string[]) => {
-    const want = ids.filter((id) => !known.current[id]);
-    if (!want.length) return;
-    void clientRowsAction(want)
-      .catch(() => null)
-      .then((got) =>
-        setMore((m) => ({
-          ...m,
-          /* One that could not be read is drawn as nothing, not as something still coming. */
-          ...Object.fromEntries(
-            want.map((id) => [
-              id,
-              got?.rows[id] ?? { picture: null, coach: null },
-            ]),
-          ),
-        })),
-      );
-  }, []);
+  const onRows = useCallback(
+    (ids: string[]) => {
+      const want = ids.filter((id) => !known.current[id]);
+      if (!want.length) return;
+      void port
+        .facts(want, port.can.gyms ? null : (ws?.id ?? null))
+        .catch(() => null)
+        .then((got) =>
+          setMore((m) => ({
+            ...m,
+            /* One that could not be read is drawn as nothing, not as something still coming. */
+            ...Object.fromEntries(
+              want.map((id) => [
+                id,
+                got?.rows[id] ?? { picture: null, coach: null },
+              ]),
+            ),
+          })),
+        );
+    },
+    [port, ws?.id],
+  );
+  const steps: Steps = useRef(null),
+    onSteps = useCallback((turn: Steps['current']) => {
+      steps.current = turn;
+    }, []);
+  const [shown, setShown] = useState<{
+      total: number | null;
+      narrowed: boolean;
+      order: ListAddress['sort'];
+      gone: { id: string; name: string } | null;
+    } | null>(null),
+    [slow, setSlow] = useState(false),
+    [heard, setHeard] = useState<string | null>(null);
+  const onShown = useCallback(
+    (x: ListShown) => {
+      setShown({
+        total: x.failed ? null : x.total,
+        narrowed: isNarrow(x.address),
+        order: x.address.sort,
+        gone: x.gone,
+      });
+      if (start && !x.failed)
+        kept = {
+          from: start.stamp,
+          search: window.location.search,
+          address: x.address,
+          start: {
+            ...start,
+            rows: x.rows,
+            page: x.page,
+            total: x.total,
+            start: x.start,
+            after: x.after,
+            gone: null,
+            facts: start.facts
+              ? {
+                  ...start.facts,
+                  rows: Object.fromEntries(
+                    x.rows.flatMap((c) => {
+                      const f = known.current[c.clientId];
+                      return f ? [[c.clientId, f]] : [];
+                    }),
+                  ),
+                }
+              : null,
+          },
+        };
+    },
+    [start],
+  );
   useKeys({
     Slash: () =>
       document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
@@ -172,10 +268,10 @@ export function Directory({
       document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
     KeyF: press('.ct-po .ct-toolbar-actions [aria-haspopup=menu]'),
     KeyE: press('.ct-po [data-export]'),
-    ArrowDown: () => move(1),
-    ArrowUp: () => move(-1),
-    KeyJ: () => move(1),
-    KeyK: () => move(-1),
+    ArrowDown: () => move(1, steps),
+    ArrowUp: () => move(-1, steps),
+    KeyJ: () => move(1, steps),
+    KeyK: () => move(-1, steps),
     KeyX: () =>
       document.activeElement
         ?.closest('.ct-row')
@@ -214,10 +310,10 @@ export function Directory({
     window.addEventListener('keydown', down);
     return () => window.removeEventListener('keydown', down);
   }, []);
-  const total = start?.total ?? 0,
-    narrowed =
-      address.tokens.length > 0 ||
-      Object.values(address.filters).some((x) => x.length),
+  const total = shown ? shown.total : (list?.total ?? 0),
+    narrowed = shown?.narrowed ?? isNarrow(shownAddress),
+    order = shown?.order ?? shownAddress.sort,
+    left = shown?.gone ?? list?.gone ?? null,
     many = (v: number) =>
       t(
         `${n(v)} ${v === 1 ? 'client' : 'clients'}`,
@@ -227,7 +323,19 @@ export function Directory({
             ? 'عميلين'
             : `${n(v)} ${v % 100 >= 3 && v % 100 <= 10 ? 'عملاء' : 'عميل'}`,
       ),
-    gyms = options.workspaces.length;
+    found = (v: number) =>
+      t(
+        v === 0 ? 'No results' : `${n(v)} ${v === 1 ? 'result' : 'results'}`,
+        v === 0
+          ? 'مفيش نتايج'
+          : v === 1
+            ? 'نتيجة واحدة'
+            : v === 2
+              ? 'نتيجتين'
+              : `${n(v)} ${v % 100 >= 3 && v % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
+      ),
+    gyms = options.workspaces.length,
+    nobody = !!ws && !!list && !list.total && !isNarrow(shownAddress);
   return (
     <LangProvider value={locale}>
       <main className="cx cx-list" data-tour="wo-clients-title">
@@ -245,38 +353,63 @@ export function Directory({
           <div>
             <h1>{t('Clients', 'العملاء')}</h1>
             <p>
-              {ws && <bdi>{ws.name}</bdi>}
-              {start && !narrowed && (
-                <>
-                  {ws ? ' · ' : ''}
-                  {ws
-                    ? many(total)
-                    : t(
-                        `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
-                        `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
-                      )}
-                </>
+              {/* The frame says which gym. Here stands how many, and it follows the search. */}
+              {start && total !== null && (
+                <span role="status">
+                  {slow
+                    ? t('Looking…', 'بندوّر…')
+                    : narrowed
+                      ? found(total)
+                      : ws
+                        ? many(total)
+                        : t(
+                            `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
+                            `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
+                          )}
+                </span>
+              )}
+              {start && total !== null && total > 1 && (
+                <span className="cx-order">{orderIn(order, locale)}</span>
               )}
             </p>
           </div>
-          <ul
-            className="tw-key"
-            aria-label={t('How to read a row', 'إزاي تقرا الصف')}
-          >
-            <li data-k="top">
-              <i aria-hidden />
-              {t('check-in sent', 'متابعة اتبعتت')}
-            </li>
-            <li data-k="low">
-              <i aria-hidden />
-              {t('reviewed', 'اتراجعت')}
-            </li>
-            <li data-k="line" data-m="weight">
-              <i aria-hidden />
-              {t('weight', 'الوزن')}
-            </li>
-          </ul>
-          {ws && (
+          {total ? (
+            <ul
+              className="tw-key"
+              aria-label={t('How to read a row', 'إزاي تقرا الصف')}
+            >
+              <li data-k="top">
+                <i aria-hidden />
+                {t('check-in sent', 'متابعة اتبعتت')}
+              </li>
+              <li data-k="low">
+                <i aria-hidden />
+                {t('reviewed', 'اتراجعت')}
+              </li>
+              <li data-k="line" data-m="weight">
+                <i aria-hidden />
+                {t('weight', 'الوزن')}
+              </li>
+            </ul>
+          ) : null}
+          {/* An empty gym is offered it once, in the middle of the page. */}
+          {!ws || (start && nobody) ? null : adding ? (
+            /* It opens over this page. A link would be asked about unsaved work each time somebody comes back to it. */
+            <button
+              type="button"
+              className="cx-go cx-add"
+              aria-haspopup="dialog"
+              onPointerEnter={adding.near}
+              onClick={(e) =>
+                adding.open(undefined, e.currentTarget, !e.detail)
+              }
+            >
+              <Plus size={17} aria-hidden />
+              <span data-words>
+                {adding.resume ?? t('Add client', 'ضيف عميل')}
+              </span>
+            </button>
+          ) : (
             <Link
               className="cx-go cx-add"
               href={`/clients/add?workspace=${ws.id}`}
@@ -285,11 +418,30 @@ export function Directory({
               {t('Add client', 'ضيف عميل')}
             </Link>
           )}
-          <KeysSheet where="list" />
+          <KeysSheet where="list" exports={port.can.data} />
         </header>
-        {!start ? (
+        {left && heard !== left.id && (
+          <p className="cx-left" role="status">
+            <span>
+              {t('No longer in this list: ', 'مابقاش في القايمة دي: ')}
+              <Link
+                href={`/clients/${left.id}?${new URLSearchParams(ws ? { workspace: ws.id } : {})}`}
+              >
+                <bdi>{left.name}</bdi>
+              </Link>
+            </span>
+            <button
+              type="button"
+              aria-label={t('Close', 'اقفل')}
+              onClick={() => setHeard(left.id)}
+            >
+              <X size={16} aria-hidden />
+            </button>
+          </p>
+        )}
+        {!start || !list ? (
           <ClientsLoadError locale={locale} />
-        ) : ws && !total && !narrowed ? (
+        ) : nobody ? (
           <ClientsEmptyState locale={locale} workspaceId={ws.id} canAdd />
         ) : (
           <div className="contents" aria-busy={old || undefined}>
@@ -300,26 +452,33 @@ export function Directory({
               face={face}
               leave={travel}
               onRows={onRows}
+              onShown={onShown}
+              onSlow={setSlow}
+              onSteps={onSteps}
+              /* The frame is on its way to another gym: this list no longer speaks for the address. */
+              hold={old || (!!ws && !!frame.ws && frame.ws.id !== ws.id)}
+              recheck={!!mine?.changed}
               initialLook={FIRST_LOOK}
               initialPreferences={preferences ?? FIRST_LOOK}
-              canExport
+              canExport={port.can.data}
               platformMode={!ws}
               workspaces={options.workspaces}
-              rows={start.rows}
+              rows={list.rows}
               nextCursor={null}
               start={{
-                tokens: address.tokens,
-                filters: address.filters,
-                page: start.page,
-                cursors: start.cursors,
-                counts: start.counts,
+                tokens: shownAddress.tokens,
+                filters: shownAddress.filters,
+                page: list.page,
+                total: list.total,
+                start: list.start,
+                after: list.after,
               }}
-              expiringHours={address.within}
-              sort={address.sort}
+              expiringHours={shownAddress.within}
+              sort={shownAddress.sort}
               locale={locale}
               workspaceId={ws?.id ?? null}
               canAdd={!!ws}
-              canReassignTrainer
+              canReassignTrainer={port.can.reassign}
               filterOptions={{
                 packages: options.packages,
                 trainers: options.trainers,

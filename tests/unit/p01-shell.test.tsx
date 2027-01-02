@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,7 +38,7 @@ import {
   GhostNotFound,
   PermissionDenied,
 } from '../../components/shell/wo/states';
-import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
+import { stateWords } from '../../components/system-states/words';
 import { searchClientsForPaletteAction } from '../../app/(app)/shell-actions';
 
 const ws = 'f8fc82f2-1d99-44a9-a4a6-a75047018adb';
@@ -50,8 +50,8 @@ describe('P01 shell states (ERR-01, ERR-02)', () => {
     const error = renderToStaticMarkup(<FetchError retry={() => {}} />);
     expect(new Set([notFound, denied, error]).size).toBe(3);
     expect(notFound).toContain('ghost-404.png');
-    expect(denied).not.toContain(s91ShellAr.errorRetry);
-    expect(error).toContain(s91ShellAr.errorRetry);
+    expect(denied).not.toContain(stateWords.ar.failed.act);
+    expect(error).toContain(stateWords.ar.failed.act);
     expect(error).toContain('role="alert"');
   });
 });
@@ -69,7 +69,12 @@ describe('P01 loading coverage (RCA R5)', () => {
     };
     walk(root);
     expect(pages.length).toBeGreaterThan(10);
-    for (const dir of pages) {
+    /* An address that only leads on draws nothing. A loading page would answer 200 before it could say where to. */
+    const leadsOn = resolve(root, 'clients/add');
+    expect(readFileSync(resolve(leadsOn, 'page.tsx'), 'utf8')).not.toMatch(
+      /return \(/,
+    );
+    for (const dir of pages.filter((x) => x !== leadsOn)) {
       let d = dir;
       let found = false;
       while (d.length >= root.length) {

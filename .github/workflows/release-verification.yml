@@ -1,0 +1,386 @@
+name: Release Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - release/wo-portal-redesign
+      - release/trainer-portal-redesign
+
+concurrency:
+  group: release-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+  LIFTER_SUPABASE_STACK: a
+  SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
+
+jobs:
+  reverse-order-db:
+    if: startsWith(github.head_ref, 'release/')
+    name: release reverse-order db ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - name: Set local recovery site URL for the send-email hook
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          text = config.read_text()
+          marker = "[auth]\n"
+          if text.count(marker) != 1 or "site_url =" in text.split(marker, 1)[1].split("\n[", 1)[0]:
+              raise SystemExit("expected one local [auth] section without site_url")
+          config.write_text(text.replace(marker, marker + 'site_url = "http://localhost:3000"\n', 1))
+          PY
+      - name: Provision ephemeral local send-email hook secret
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import re
+          import secrets
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          text = config.read_text()
+          marker = "[auth.hook.send_email]"
+          start = text.index(marker) + len(marker)
+          end = text.find("\n[", start)
+          if end < 0:
+              end = len(text)
+          section = text[start:end]
+          secret = "v1,whsec_" + base64.b64encode(secrets.token_bytes(32)).decode()
+          if section.count("secrets =") != 1:
+              raise SystemExit("expected one send-email hook secret")
+          section = re.sub(
+              r'(?m)^secrets\s*=\s*"[^"]*"\s*$',
+              'secrets = "' + secret + '"',
+              section,
+              count=1,
+          )
+          text = text[:start] + section + text[end:]
+          config.write_text(text)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
+          print("::add-mask::" + secret)
+          PY
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export app server environment
+        run: |
+          SMTP_PORT=$(node -e "const fs=require('fs');const t=fs.readFileSync('supabase/config.toml','utf8');const m=t.match(/smtp_port\s*=\s*(\d+)/);console.log(m?m[1]:54325)")
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=$SMTP_PORT" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Start local staff-reset hook receiver
+        shell: bash
+        run: |
+          nohup npm run dev -- --hostname 0.0.0.0 --port 3104 > "$RUNNER_TEMP/staff-reset-hook.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3104/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -n 60 "$RUNNER_TEMP/staff-reset-hook.log"
+          exit 1
+      - name: Run integration suite in verified reverse order (shard ${{ matrix.shard }}/3)
+        run: >-
+          node scripts/ci/run-vitest-reverse.mjs
+          --shard=${{ matrix.shard }}/3
+          --output="$RUNNER_TEMP/reverse-vitest-${{ matrix.shard }}.json"
+          --summary="$RUNNER_TEMP/reverse-summary-${{ matrix.shard }}.json"
+      - name: Upload reverse-order shard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-reverse-db-shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/reverse-vitest-${{ matrix.shard }}.json
+            ${{ runner.temp }}/reverse-summary-${{ matrix.shard }}.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  seeded-db:
+    if: startsWith(github.head_ref, 'release/')
+    name: release seeded db ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - name: Set local recovery site URL for the send-email hook
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          text = config.read_text()
+          marker = "[auth]\n"
+          if text.count(marker) != 1 or "site_url =" in text.split(marker, 1)[1].split("\n[", 1)[0]:
+              raise SystemExit("expected one local [auth] section without site_url")
+          config.write_text(text.replace(marker, marker + 'site_url = "http://localhost:3000"\n', 1))
+          PY
+      - name: Provision ephemeral local send-email hook secret
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import re
+          import secrets
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          text = config.read_text()
+          marker = "[auth.hook.send_email]"
+          start = text.index(marker) + len(marker)
+          end = text.find("\n[", start)
+          if end < 0:
+              end = len(text)
+          section = text[start:end]
+          secret = "v1,whsec_" + base64.b64encode(secrets.token_bytes(32)).decode()
+          if section.count("secrets =") != 1:
+              raise SystemExit("expected one send-email hook secret")
+          section = re.sub(
+              r'(?m)^secrets\s*=\s*"[^"]*"\s*$',
+              'secrets = "' + secret + '"',
+              section,
+              count=1,
+          )
+          text = text[:start] + section + text[end:]
+          config.write_text(text)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
+          print("::add-mask::" + secret)
+          PY
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export app server environment
+        run: |
+          SMTP_PORT=$(node -e "const fs=require('fs');const t=fs.readFileSync('supabase/config.toml','utf8');const m=t.match(/smtp_port\s*=\s*(\d+)/);console.log(m?m[1]:54325)")
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=$SMTP_PORT" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Start local staff-reset hook receiver
+        shell: bash
+        run: |
+          nohup npm run dev -- --hostname 0.0.0.0 --port 3104 > "$RUNNER_TEMP/staff-reset-hook.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3104/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -n 60 "$RUNNER_TEMP/staff-reset-hook.log"
+          exit 1
+      - name: Seed representative deterministic synthetic dataset
+        run: node scripts/ci/seed-representative-db.mjs
+      - name: Run integration suite on seeded DB (shard ${{ matrix.shard }}/3)
+        run: >-
+          npm run test:integration --
+          --shard=${{ matrix.shard }}/3
+          --reporter=json
+          --outputFile="$RUNNER_TEMP/seeded-vitest-${{ matrix.shard }}.json"
+      - name: Upload seeded DB shard report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-seeded-db-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/seeded-vitest-${{ matrix.shard }}.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  migration-rehearsal-and-perf:
+    if: startsWith(github.head_ref, 'release/')
+    name: release migration rehearsal & 10k benchmark
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL client tools (psql / pg_dump)
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Run migration rehearsal, up/down/up parity, and 10k search benchmark
+        run: node scripts/ci/migration-rehearsal-and-perf.mjs "$RUNNER_TEMP/migration-rehearsal-and-perf.json"
+      - name: Upload migration & 10k benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-migration-and-10k-perf
+          path: ${{ runner.temp }}/migration-rehearsal-and-perf.json
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()
+
+  release-browser-and-tours:
+    if: startsWith(github.head_ref, 'release/')
+    name: release browser matrix (Chromium/Firefox/WebKit) & tours
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Login to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+      - name: Start isolated local Supabase stack
+        run: node scripts/ci/start-isolated-supabase.mjs
+      - run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Export production app environment
+        run: |
+          echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "APP_ORIGIN=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+          echo "LIFTER_SHOWCASE=0" >> "$GITHUB_ENV"
+      - run: node tests/integration/client-accounts-provision.mjs
+      - run: node scripts/wait-storage-ready.mjs
+      - name: Install Chromium, Firefox, and WebKit for Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Build production Next.js app
+        run: npm run build
+      - name: Start production server (LIFTER_SHOWCASE=0) and run cross-browser release checks
+        shell: bash
+        run: |
+          LIFTER_SHOWCASE=0 nohup npx next start -H 127.0.0.1 -p 3000 > "$RUNNER_TEMP/next-start.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          RELEASE_BROWSER_OUT="$RUNNER_TEMP/release-browser-evidence" node scripts/ci/release-browser-verify.mjs
+      - name: Upload cross-browser release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-browser-evidence
+          path: ${{ runner.temp }}/release-browser-evidence
+          retention-days: 7
+      - name: Verify product tour anchors, saved tours, and visual diffs (no continue-on-error)
+        shell: bash
+        run: |
+          LIFTER_SHOWCASE=1 nohup npx next start -H 127.0.0.1 -p 3001 > "$RUNNER_TEMP/next-tours.log" 2>&1 &
+          TOURS_PID=$!
+          trap 'kill $TOURS_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3001/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 RELEASE_TOURS_OUT="$RUNNER_TEMP/release-tours-evidence" node scripts/ci/release-tours-verify.mjs
+      - name: Upload product tours & visual diff evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-tours-evidence
+          path: ${{ runner.temp }}/release-tours-evidence
+          retention-days: 7
+      - run: supabase stop --no-backup
+        if: always()

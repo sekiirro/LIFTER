@@ -26,6 +26,8 @@ export function SelectionBar({
   canSelectAll,
   plansLabel,
   selectingAll,
+  wide = false,
+  allLabel = '',
   onSelectAll,
   onClear,
   onExport,
@@ -40,11 +42,22 @@ export function SelectionBar({
   /** Says that this one exports plans, where a client file stands beside it. */
   plansLabel?: string;
   selectingAll: boolean;
+  /** One row over the whole width of a phone, above whatever the frame keeps at the bottom. */
+  wide?: boolean;
+  /** How many "all" are. */
+  allLabel?: string;
   onSelectAll: () => void;
   onClear: () => void;
   onExport: (kind: ExportKind, format: ExportFormat) => void;
 }) {
   const reduced = Boolean(useReducedMotion());
+  /* A short way and no blur: on a slow phone the blur held up the tick that called it. */
+  const away = wide
+      ? { y: 24, opacity: 0 }
+      : { y: 100, opacity: 0, filter: 'blur(8px)' },
+    here = wide
+      ? { y: 0, opacity: 1 }
+      : { y: 0, opacity: 1, filter: 'blur(0px)' };
   return (
     <AnimatePresence>
       {count > 0 ? (
@@ -53,19 +66,9 @@ export function SelectionBar({
           role="region"
           aria-label={copy.bar.region}
           data-testid="selection-bar"
-          initial={
-            reduced
-              ? { opacity: 0 }
-              : { y: 100, opacity: 0, filter: 'blur(8px)' }
-          }
-          animate={
-            reduced ? { opacity: 1 } : { y: 0, opacity: 1, filter: 'blur(0px)' }
-          }
-          exit={
-            reduced
-              ? { opacity: 0 }
-              : { y: 100, opacity: 0, filter: 'blur(8px)' }
-          }
+          initial={reduced ? { opacity: 0 } : away}
+          animate={reduced ? { opacity: 1 } : here}
+          exit={reduced ? { opacity: 0 } : away}
           transition={{
             type: 'spring',
             stiffness: 400,
@@ -73,6 +76,7 @@ export function SelectionBar({
             mass: 0.8,
           }}
           className="ct-bar"
+          data-wide={wide || undefined}
           dir={dir}
         >
           <div className="ct-bar-inner">
@@ -87,9 +91,22 @@ export function SelectionBar({
                   onClick={onSelectAll}
                   disabled={selectingAll}
                 >
-                  {selectingAll
-                    ? copy.bar.selectingAll
-                    : copy.bar.selectAllMatching}
+                  {selectingAll ? (
+                    copy.bar.selectingAll
+                  ) : wide ? (
+                    <>
+                      <span className="ct-bar-long">
+                        {copy.bar.selectAllMatching}
+                      </span>
+                      <span className="ct-bar-short" aria-hidden="true">
+                        {dir === 'rtl'
+                          ? `اختار الـ${allLabel}`
+                          : `Select all ${allLabel}`}
+                      </span>
+                    </>
+                  ) : (
+                    copy.bar.selectAllMatching
+                  )}
                 </button>
               ) : null}
               <NestedMenu

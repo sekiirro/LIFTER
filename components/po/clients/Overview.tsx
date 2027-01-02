@@ -1,13 +1,17 @@
 'use client';
 /* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here; these hold what is heavy to draw */
 import {
+  AlarmClock,
   ArrowUpRight,
   Check,
   ChevronDown,
   Clock,
   Coins,
   Dumbbell,
+  Hourglass,
+  Plus,
   Salad,
+  Snowflake,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -31,13 +35,15 @@ import {
   scaleOf,
   usableDays,
   usualHours,
+  spentOf,
   weekState,
   type Client,
 } from './model';
+import { Disc } from './Disc';
 import { firstName, useFile, useSay } from './kit';
 import { airOf, Horizon, skyAt } from './Sky';
 import { calmOf, type Step, type Tab } from './steps';
-import { curve, DAY, Face, Roll, round, runs, SPRING } from './vis';
+import { curve, Face, Roll, round, runs, SPRING, useSeen } from './vis';
 import { CopyText } from './Record';
 
 export const GOAL = {
@@ -62,10 +68,12 @@ export function Overview({
 }) {
   const say = useSay(),
     { t, n, date, lang } = say,
-    { answers } = useFile(),
+    { answers, port } = useFile(),
     { today: TODAY, now: NOW } = c,
     term = currentTerm(c),
     first = steps[0],
+    /* The second thing that cannot wait is seen together with the first, not below the picture. */
+    also = steps.slice(1).find((s) => /^(last|ended|pay|late)/.test(s.id)),
     calm = calmOf(c, say);
   const [metric, setMetric] = useState<string | null>(null);
   const has = term?.start
@@ -97,8 +105,8 @@ export function Overview({
   /* A plan that is ahead of its client says so where the plan stands. */
   const rest = steps
     .slice(1)
-    .filter((s) => s.id !== 'nutrition' && s.id !== 'workout');
-  const spent = x?.sent ? (NOW - Date.parse(x.sent)) / DAY : 0;
+    .filter((s) => s !== also && s.id !== 'nutrition' && s.id !== 'workout');
+  const spent = x?.sent ? spentOf(x, NOW) : 0;
   return (
     <div className="ov2">
       <section
@@ -111,7 +119,21 @@ export function Overview({
         <i className="sky-far" aria-hidden />
         <div className="sky-top">
           <div className="sky-lead">
-            {x?.sent && <Clock24 part={spent} late={spent > 1} />}
+            {x?.sent ? (
+              <Clock24 part={spent} late={spent > 1} />
+            ) : first?.id === 'last' ? (
+              <span className="sky-mark" aria-hidden>
+                <AlarmClock size={30} strokeWidth={2.25} />
+              </span>
+            ) : first?.id === 'ice' ? (
+              <span className="sky-mark" aria-hidden>
+                <Snowflake size={30} strokeWidth={2} />
+              </span>
+            ) : first?.id === 'ending' ? (
+              <span className="sky-mark" aria-hidden>
+                <Hourglass size={28} strokeWidth={2} />
+              </span>
+            ) : null}
             <div>
               <h2 id="ov-now">{first ? first.say : calm.say}</h2>
               <p>{first ? first.why : calm.why}</p>
@@ -123,6 +145,29 @@ export function Overview({
                   onClick={() => act(first)}
                 >
                   {first.act.label}
+                </button>
+              )}
+              {also && (
+                <button
+                  type="button"
+                  className="sky-also"
+                  data-late={also.id.startsWith('late') || undefined}
+                  onClick={() => act(also)}
+                >
+                  <i aria-hidden>
+                    {also.id.startsWith('pay') ? (
+                      <Coins size={17} />
+                    ) : also.id === 'last' ? (
+                      <AlarmClock size={17} />
+                    ) : (
+                      <Clock size={17} />
+                    )}
+                  </i>
+                  <span>
+                    <b>{also.say}</b>
+                    <small>{also.why}</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden className="cx-flip" />
                 </button>
               )}
             </div>
@@ -215,35 +260,42 @@ export function Overview({
         </div>
         {term && c.approved && (
           <>
-            {has.length > 0 && (
-              <div
-                className="sky-pick"
-                role="group"
-                aria-label={t(
-                  'Measurement in the picture',
-                  'القياس اللي في الرسم',
-                )}
-              >
-                {has.map((k) => (
-                  <button
-                    key={k.key}
-                    type="button"
-                    data-m={k.hue}
-                    aria-pressed={k === m}
-                    onClick={() => setMetric(k.key)}
-                  >
-                    {k === m && (
-                      <motion.i
-                        layoutId="sky-pick"
-                        transition={SPRING}
-                        aria-hidden
-                      />
-                    )}
-                    <span>{k.name[lang]}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="sky-row">
+              {has.length > 1 && (
+                <div
+                  className="sky-pick"
+                  role="group"
+                  aria-label={t(
+                    'Measurement in the picture',
+                    'القياس اللي في الرسم',
+                  )}
+                >
+                  {has.map((k) => (
+                    <button
+                      key={k.key}
+                      type="button"
+                      data-m={k.hue}
+                      aria-pressed={k === m}
+                      onClick={() => setMetric(k.key)}
+                    >
+                      {k === m && (
+                        <motion.i
+                          layoutId="sky-pick"
+                          transition={SPRING}
+                          aria-hidden
+                        />
+                      )}
+                      <span>{k.name[lang]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {term.start && term.checkins.length > 0 && (
+                <Halved
+                  late={term.checkins.some((x) => weekState(x, NOW) === 'late')}
+                />
+              )}
+            </div>
             {term.start ? (
               <Horizon
                 c={c}
@@ -275,7 +327,7 @@ export function Overview({
                     <Dumbbell size={18} />
                   ) : s.id === 'goal' ? (
                     <Target size={18} />
-                  ) : s.id.startsWith('pay') || s.id.startsWith('ci') ? (
+                  ) : /^(pay|ci|late)/.test(s.id) ? (
                     <Clock size={18} />
                   ) : (
                     <Sparkles size={18} />
@@ -292,11 +344,26 @@ export function Overview({
         </ul>
       )}
       {c.approved && (
-        <Halves c={c} open={open} change={() => setAsk('coach')} />
+        <Halves
+          c={c}
+          open={open}
+          change={port.coach ? () => setAsk('coach') : undefined}
+        />
       )}
       {c.terms.length > 0 && <Money c={c} open={open} />}
       <About c={c} setAsk={setAsk} />
     </div>
+  );
+}
+/** What the two halves of a week mean, where they stand. */
+export function Halved({ late }: { late: boolean }) {
+  const { t } = useSay();
+  return (
+    <p className="halved">
+      <Disc s="answered" size={16} />
+      {t('top: sent, bottom: reviewed', 'فوق: اتبعتت، تحت: اتراجعت')}
+      {late && t(', red: late', '، أحمر: متأخرة')}
+    </p>
   );
 }
 /** Two plans stand between the client and the first day. Both have to be there before any week begins. */
@@ -411,8 +478,10 @@ export function Clock24({
       {children ?? (
         <span aria-hidden>
           <b>
-            {late ? '+' : ''}
-            {n(h >= 48 ? Math.floor(h / 24) : h)}
+            <bdi dir="ltr">
+              {late ? '+' : ''}
+              {n(h >= 48 ? Math.floor(h / 24) : h)}
+            </bdi>
           </b>
           <small>{h >= 48 ? t('d', 'ي') : t('h', 'س')}</small>
         </span>
@@ -428,13 +497,16 @@ function Halves({
 }: {
   c: Client;
   open: Open;
-  change: () => void;
+  change?: () => void;
 }) {
   const { t } = useSay(),
+    [box, seen] = useSeen<HTMLDivElement>(),
     who = firstName(c);
   return (
     <div
       className="hv"
+      ref={box}
+      data-wait={seen ? undefined : ''}
       role="group"
       aria-label={t(
         `What ${who} brings and what the coach gives`,
@@ -453,6 +525,8 @@ function Halves({
 /** Every measurement as a hill on the seam, all on one stretch of time. */
 function Body({ c, open }: { c: Client; open: Open }) {
   const { t, n, date, signed, lang } = useSay(),
+    { draft } = useFile(),
+    first = c.approved && !c.closed ? c.asked[0] : undefined,
     { today: TODAY } = c,
     id = useId().replace(/\W/g, '');
   const list = c.metrics.filter((m) => m.points.length),
@@ -496,6 +570,22 @@ function Body({ c, open }: { c: Client; open: Open }) {
             </li>
           ))}
         </ul>
+        {first && (
+          <button
+            type="button"
+            className="cx-soft"
+            onClick={() => {
+              draft(
+                `${c.id}:reading`,
+                JSON.stringify({ id: null, on: TODAY, text: '', m: first.key }),
+              );
+              open('progress', { metric: first.key });
+            }}
+          >
+            <Plus size={16} aria-hidden />
+            {t('Add a reading now', 'ضيف قراءة دلوقتي')}
+          </button>
+        )}
       </section>
     );
   return (
@@ -653,7 +743,7 @@ function Coach({
 }: {
   c: Client;
   open: Open;
-  change: () => void;
+  change?: () => void;
 }) {
   const { t, n, unit, date } = useSay(),
     { now: NOW } = c,
@@ -698,7 +788,7 @@ function Coach({
                   `${who}: المراجعة عادةً في ${unit(usual.hours, 'hour')}`,
                 )}
         </p>
-        {!c.closed && (
+        {!c.closed && change && (
           <button type="button" className="cx-text" onClick={change}>
             {by
               ? t('Change coach', 'غيّر المدرب')
@@ -972,10 +1062,8 @@ function Money({ c, open }: { c: Client; open: Open }) {
         .filter((x) => x[1] > 0),
     said = (l: ReturnType<typeof of>) =>
       l.map(([q, v]) => money(v, q)).join(' + '),
-    got = of(
-      all.filter((p) => p.paid),
-      (p) => p.minor - p.back,
-    ),
+    /* The database adds this up over every subscription, also the ones that are not here. */
+    got = c.past.money.map((m) => [m.cur, m.minor] as const),
     paid = got.length,
     late = of(
       all.filter((p) => isLate(c, p)),
@@ -996,14 +1084,14 @@ function Money({ c, open }: { c: Client; open: Open }) {
       </b>
       <small>
         {t(
-          c.terms.length === 1
+          c.past.count === 1
             ? 'received in one subscription'
-            : `received in ${n(c.terms.length)} subscriptions`,
-          c.terms.length === 1
+            : `received in ${n(c.past.count)} subscriptions`,
+          c.past.count === 1
             ? 'وصلوا في اشتراك واحد'
-            : c.terms.length === 2
+            : c.past.count === 2
               ? 'وصلوا في اشتراكين'
-              : `وصلوا في ${n(c.terms.length)} اشتراكات`,
+              : `وصلوا في ${n(c.past.count)} ${c.past.count <= 10 ? 'اشتراكات' : 'اشتراك'}`,
         )}
       </small>
       {late.length ? (

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T01:55:02.007Z",
+  "updatedAt": "2026-12-29T19:23:35.571Z",
   "authority": "RC2 design skills registry (docs/lifter-design/resources/skills-registry.json) — owner-approved global install 2026-12-22",
   "hashSpec": "sha256-lf-folder-manifest-v1: SHA-256 of sorted lines '<file-lf-sha256>  <relative-posix-path>' joined by '\\n' with trailing '\\n'. Binary files hashed raw.",
   "providers": {
@@ -70,11 +70,11 @@
       "repository": "emilkowalski/skills",
       "repoUrl": "https://github.com/emilkowalski/skills",
       "path": "skills/break-ui",
-      "commit": "d7c60cc8e0dc39d0ac3109cb31cbb6dacd177a5d",
-      "commitDate": "2026-12-16T19:12:58+01:00",
-      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "4d18fa4f080c007f8cee0c3f09ada306857c364a",
+      "commitDate": "2026-12-25T23:36:33+01:00",
+      "repoHeadCommit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "fileCount": 2,
-      "contentHash": "14561234c87f87f5b580c917f57e192df599ba3f8322722750b586fa3b089f9f",
+      "contentHash": "175600272dd16abcb84cc465ef39f9b91dba5bcd6d72bd97c8ce261f2a7f922a",
       "hashAlgorithm": "sha256-lf-folder-manifest-v1",
       "expectedLocations": {
         "globalAgents": "~/.agents/skills/break-ui",

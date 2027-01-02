@@ -80,8 +80,7 @@ test.describe('local-stack authenticated package acceptance (required for review
       })),
     );
   }
-  // S91-PO-5 item 2 moves P12 to a WO-facing read-only pricing plan with
-  // In Egypt / Outside Egypt switching. Specs 009 FR-020/FR-029 keep terms
+  // The gym owner reads and sells; specs 009 FR-020/FR-029 keep terms
   // creation and pricing mutations PO-only.
   test('workspace owner sees read-only market pricing and cannot publish terms', async ({
     page,
@@ -119,45 +118,15 @@ test.describe('local-stack authenticated package acceptance (required for review
     await page.goto(`/packages?workspace=${fixture.wsA.id}`);
     const m = getMessages('en');
     await expect(
-      page.getByRole('heading', { name: m['wo.packages'], exact: true }),
+      page.getByRole('heading', { name: 'Packages', exact: true }),
     ).toBeVisible();
-    const marketSwitch = page.getByRole('switch', {
-      name: m['s91.pkg.market.switch'],
-    });
-    const initialMarket = await marketSwitch.getAttribute('data-state');
-    const publishedCard = page
-      .locator('li')
-      .filter({ hasText: 'read-only-pricing-fixture' });
-    expect(['checked', 'unchecked']).toContain(initialMarket);
-    if (initialMarket === 'checked') {
-      await expect(
-        page.getByRole('heading', {
-          name: 'read-only-pricing-fixture',
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(publishedCard).toContainText(/123\.45\s*USD|USD\s*123\.45/);
-    }
-    await marketSwitch.click();
-    await expect(marketSwitch).toHaveAttribute(
-      'data-state',
-      initialMarket === 'checked' ? 'unchecked' : 'checked',
-    );
-    if (initialMarket === 'unchecked') {
-      await expect(
-        page.getByRole('heading', {
-          name: 'read-only-pricing-fixture',
-          exact: true,
-        }),
-      ).toBeVisible();
-      await expect(publishedCard).toContainText(/123\.45\s*USD|USD\s*123\.45/);
-    } else {
-      await expect(
-        page
-          .locator('p[role="status"]:not(.sr-only)')
-          .filter({ hasText: m['s91.pkg.marketEmpty.egypt'] }),
-      ).toBeVisible();
-    }
+    // The package stands on the page under its own name, with its exact price and the way to its link.
+    const held = page.locator('.of-place[data-hand]');
+    await expect(held).toContainText('read-only-pricing-fixture');
+    await expect(held).toContainText(/123\.45\s*USD/);
+    await expect(
+      page.getByRole('button', { name: /^Create a link 123\.45 USD/ }),
+    ).toBeVisible();
     await expect(
       page.getByRole('button', { name: m['packages.publish'], exact: true }),
     ).toHaveCount(0);

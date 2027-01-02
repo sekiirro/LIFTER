@@ -15,6 +15,7 @@ import {
 import { looksLikeList } from '../../../../lib/nutrition-lab/search';
 import { Request } from './request/Request';
 import { ToastProvider } from '../../../ui/Toast';
+import { useWhereabouts } from '../../../workout-lab/whereabouts';
 import type { Submission } from './client-words';
 import { internalCopy, onKey, pasteFoods } from './commands';
 import { DayPanel, MealsRail } from './Day';
@@ -185,6 +186,7 @@ function Desk({ waiting }: { waiting: boolean }) {
   }, [lab, focus]);
 
   useKeyboard(lab);
+  useWhereabouts(focus);
   useAskBeforeLinks(lab);
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-nx-focus', focus);
@@ -202,6 +204,16 @@ function Desk({ waiting }: { waiting: boolean }) {
       data-focus={focus || undefined}
       data-waiting={waiting || undefined}
     >
+      {waiting && (
+        <div className="nx-first" aria-hidden>
+          <i style={{ blockSize: 32, inlineSize: 180 }} />
+          <i style={{ blockSize: 62, marginBlockStart: 12 }} />
+          <i style={{ blockSize: 38, marginBlockStart: 16 }} />
+          <i style={{ blockSize: 34, marginBlockStart: 18, inlineSize: 250 }} />
+          <i style={{ blockSize: 386, marginBlockStart: 14 }} />
+          <i style={{ blockSize: 386, marginBlockStart: 10 }} />
+        </div>
+      )}
       <Request />
       <Columns
         width={width}
@@ -305,11 +317,12 @@ function useKeyboard(lab: Lab) {
         lab.set({ dialog: { kind: 'paste', text, mealId: lab.get().mealId } });
       }
     };
-    window.addEventListener('keydown', key);
+    /* One step before the app's own keys: inside the lab H is the lab's list, whoever opened the page. */
+    document.addEventListener('keydown', key);
     window.addEventListener('keydown', help, true);
     window.addEventListener('paste', paste);
     return () => {
-      window.removeEventListener('keydown', key);
+      document.removeEventListener('keydown', key);
       window.removeEventListener('keydown', help, true);
       window.removeEventListener('paste', paste);
     };

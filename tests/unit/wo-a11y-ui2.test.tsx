@@ -168,7 +168,7 @@ describe('D02-013 client details dialog keeps Tab inside', () => {
   });
 });
 
-/* ---------- D02-012 / D02-015 / D02-002 / D01-001 / D02-006: contracts ---------- */
+/* ---------- D02-012 / D02-015 / D02-002 / D01-001: contracts ---------- */
 describe('structural contracts', () => {
   it('D02-012: Priorities dialog focuses on open, is modal and contains Tab', () => {
     const src = read('components/priorities/BellPanel.tsx');
@@ -199,61 +199,10 @@ describe('structural contracts', () => {
     expect(src).toContain('flex-wrap');
     expect(src).toContain('min-w-[min(100%,max-content)]');
   });
-
-  it('D02-006: client overview actions extend to a 44px hit area', () => {
-    expect(read('components/client-record/overview.module.css')).toMatch(
-      /\.attnAction::after \{[^}]*inset-block: -8px/s,
-    );
-  });
 });
 
 /* ---------- D02-005 / F01-003 / F02-*: token contrast ---------- */
 describe('text token contrast (WCAG 1.4.3)', () => {
-  const studio = read('components/approvals/studio/studio.css');
-  const token = (block: string, name: string) =>
-    new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(
-      block,
-    )?.[1] as `#${string}`;
-  const light = studio.slice(
-    studio.indexOf('--text:'),
-    studio.indexOf('--text:') + 400,
-  );
-  const darkStart = studio.indexOf("data-theme='dark']");
-  const dark = studio.slice(
-    studio.indexOf('--text:', darkStart),
-    studio.indexOf('--text:', darkStart) + 400,
-  );
-
-  it('approvals studio light text2/text3 pass on the tab pill, filter and panel surfaces', () => {
-    for (const bg of ['#e3e3e5', '#f0f0f2', '#ffffff'] as const) {
-      expect(contrastRatio(token(light, 'text2'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-      expect(contrastRatio(token(light, 'text3'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-    }
-  });
-
-  it('approvals studio dark text3 passes on panel surfaces', () => {
-    for (const bg of ['#161618', '#1a1a1b'] as const)
-      expect(contrastRatio(token(dark, 'text3'), bg)).toBeGreaterThanOrEqual(
-        4.5,
-      );
-  });
-
-  it('app --text3 passes on revenue radio surfaces in both themes', () => {
-    const m = /--text3: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/i.exec(
-      read('app/globals.css'),
-    )!;
-    expect(
-      contrastRatio(m[1] as `#${string}`, '#f1f1f1'),
-    ).toBeGreaterThanOrEqual(4.5);
-    expect(
-      contrastRatio(m[2] as `#${string}`, '#2e2e32'),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-
   it('registration-links amber badge and neutral badge pass on their 9% tint', () => {
     const css = read('components/registration-links/links.module.css');
     const amber = /--amber: light-dark\((#[0-9a-f]{6})/i.exec(
@@ -262,39 +211,5 @@ describe('text token contrast (WCAG 1.4.3)', () => {
     expect(contrastRatio(amber, '#e9e2dd')).toBeGreaterThanOrEqual(4.5);
     expect(css).toContain('var(--badge, var(--sys-gray-text))');
     expect(contrastRatio('#636366', '#e4e4e6')).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('F02-007: filled check-in action keeps white-on-tint text in light theme', () => {
-    expect(read('components/workforce/checkins-board/Panel.tsx')).toContain(
-      "'text-on-tint!'",
-    );
-    expect(contrastRatio('#ffffff', '#0071e3')).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('F03-006: dark USD chart green sits in the dataviz band without touching the shared token', () => {
-    const css = read('components/reports-wo/board.module.css');
-    expect(css).toContain('--chart-usd: #28b84a');
-    expect(css).toContain('--tone: var(--chart-usd)');
-    // L of #28B84A (OKLCH) < 0.70, below the previous #30D158 (0.756).
-    const lin = (c: number) =>
-      c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    const oklabL = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((i) =>
-        lin(parseInt(hex.slice(i, i + 2), 16) / 255),
-      ) as [number, number, number];
-      const l = Math.cbrt(
-        0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
-      );
-      const m = Math.cbrt(
-        0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
-      );
-      const s = Math.cbrt(
-        0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
-      );
-      return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-    };
-    expect(oklabL('#28b84a')).toBeLessThanOrEqual(0.7);
-    expect(oklabL('#28b84a')).toBeGreaterThanOrEqual(0.48);
-    expect(oklabL('#30d158')).toBeGreaterThan(0.7);
   });
 });

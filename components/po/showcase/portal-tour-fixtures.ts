@@ -1,8 +1,4 @@
-import type { ExpiringItem } from '../../home/Renewals';
-import type { CoachWorkloadRow } from '../../../lib/owner-operations/team-workload';
-import type { WorkspacePaymentQueueItem } from '../../../lib/registration-approval/read';
 import type { ClientDirectoryRow } from '../../../lib/client-directory/directory-v2';
-import type { LedgerRow } from '../../../lib/registration-approval/ledger';
 import type {
   LinkListData,
   LinkOffer,
@@ -101,98 +97,6 @@ export const TOUR_CLIENT_ROWS: ClientDirectoryRow[] = [
   },
 ];
 
-export const TOUR_PAYMENT_ROWS: LedgerRow[] = [
-  {
-    client_id: '10000000-0000-4000-8000-000000000001',
-    subscription_id: '50000000-0000-4000-8000-000000000001',
-    name: 'Mariam Adel',
-    approval_state: 'approved',
-    registered_at: '2026-10-23T10:00:00.000Z',
-    package_name: 'Strength · 12 weeks',
-    price_minor: '125000',
-    currency: 'EGP',
-    obligations: [
-      {
-        obligation_id: 'obligation-demo-1a',
-        seq: 1,
-        amount_minor: '62500',
-        currency: 'EGP',
-        due_on: '2026-11-23',
-        paid: true,
-        collected_on: '2026-11-23',
-        revision: 0,
-        tail_event_id: null,
-        refunded_minor: '0',
-        cancelled: false,
-        payable: false,
-      },
-      {
-        obligation_id: 'obligation-demo-1b',
-        seq: 2,
-        amount_minor: '62500',
-        currency: 'EGP',
-        due_on: '2026-12-20',
-        paid: false,
-        collected_on: null,
-        revision: 0,
-        tail_event_id: null,
-        refunded_minor: '0',
-        cancelled: false,
-        payable: true,
-      },
-    ],
-    events: [
-      {
-        seq: 1,
-        kind: 'collection',
-        amount_minor: '62500',
-        currency: 'EGP',
-        effective_on: '2026-11-23',
-        recorded_at: '2026-11-23T12:00:00.000Z',
-      },
-    ],
-  },
-  {
-    client_id: '10000000-0000-4000-8000-000000000002',
-    subscription_id: '50000000-0000-4000-8000-000000000002',
-    name: 'Nour Hassan',
-    approval_state: 'approved',
-    registered_at: '2026-11-28T10:00:00.000Z',
-    package_name: 'Starter · 8 weeks',
-    price_minor: '90000',
-    currency: 'EGP',
-    obligations: [
-      {
-        obligation_id: 'obligation-demo-2a',
-        seq: 1,
-        amount_minor: '90000',
-        currency: 'EGP',
-        due_on: '2026-12-12',
-        paid: false,
-        collected_on: null,
-        revision: 0,
-        tail_event_id: null,
-        refunded_minor: '0',
-        cancelled: false,
-        payable: true,
-      },
-    ],
-    events: [],
-  },
-  {
-    client_id: '10000000-0000-4000-8000-000000000003',
-    subscription_id: null,
-    name: 'Omar Samy',
-    approval_state: 'pending-approval',
-    registered_at: '2026-12-10T10:00:00.000Z',
-    package_name: 'Monthly · 4 weeks',
-    price_minor: '45000',
-    currency: 'EGP',
-    obligations: [],
-    events: [],
-  },
-];
-
 const makeLink = (
   id: string,
   name: string,
@@ -277,64 +181,5 @@ export const TOUR_REGISTRATION_OFFERS: LinkOffer[] = [
     priceMinor: '125000',
     currency: 'EGP',
     commissionBp: 500,
-  },
-];
-
-export const TOUR_TEAM: CoachWorkloadRow[] = [
-  ['Nadine Farouk', 14, 11, 23, 1, 2, 1],
-  ['Youssef Kamal', 9, 8, 17, 0, 1, 0],
-  ['Salma Fathy', 6, 5, 12, 1, 0, 0],
-].map(([name, clients, plans, follow, latePlans, lateFollow, open], i) => ({
-  id: `20000000-0000-4000-8000-00000000000${i + 1}`,
-  name: name as string,
-  assignedClients: clients as number,
-  completedPlans: plans as number,
-  completedFollowUps: follow as number,
-  latePlans: latePlans as number,
-  lateFollowUps: lateFollow as number,
-  openLateFollowUps: open as number,
-  periodStart: '2026-12-01',
-  periodEnd: '2026-12-31',
-}));
-
-/** Counted from now, because the page itself counts down. */
-export const tourExpiring = (): ExpiringItem[] => {
-  const day = 86_400_000;
-  const now = Date.now();
-  return [
-    ['Omar Samy', 2.4],
-    ['Nour Hassan', 5.3],
-    ['Habiba Tarek', 8.6],
-  ].map(([name, days], i) => ({
-    subscriptionId: `50000000-0000-4000-8000-0000000000e${i + 1}`,
-    clientId: `10000000-0000-4000-8000-0000000000e${i + 1}`,
-    name: name as string,
-    expiresAt: new Date(now + (days as number) * day).toISOString(),
-    state: 'expiring' as const,
-  }));
-};
-
-export const TOUR_PAYMENT_ITEMS: WorkspacePaymentQueueItem[] = [
-  {
-    client_id: '10000000-0000-4000-8000-000000000002',
-    subscription_id: '50000000-0000-4000-8000-000000000002',
-    name: 'Nour Hassan',
-    package_name: 'Starter · 8 weeks',
-    approval_state: 'approved',
-    payment_status: 'installment',
-    price_minor: '90000',
-    currency: 'EGP',
-    unpaid_by_currency: [{ currency: 'EGP', unpaid_minor: '90000' }],
-  },
-  {
-    client_id: '10000000-0000-4000-8000-000000000001',
-    subscription_id: '50000000-0000-4000-8000-000000000001',
-    name: 'Mariam Adel',
-    package_name: 'Strength · 12 weeks',
-    approval_state: 'approved',
-    payment_status: 'installment',
-    price_minor: '125000',
-    currency: 'EGP',
-    unpaid_by_currency: [{ currency: 'EGP', unpaid_minor: '62500' }],
   },
 ];

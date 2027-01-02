@@ -237,6 +237,7 @@
   color: inherit;
   cursor: inherit;
   font: inherit;
+  font-size: max(16px, 1em);
   font-variant-numeric: tabular-nums;
   outline: none;
   text-align: center;

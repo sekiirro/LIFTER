@@ -1,9 +1,13 @@
 'use client';
 
 /** One place that decides who is next, what stands out, and what to compare with. Both readers use it. */
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioForm } from '../../../lib/forms-studio/model';
-import { standouts, type Entry } from '../../../lib/forms-studio/review';
+import {
+  standingOf,
+  standouts,
+  type Entry,
+} from '../../../lib/forms-studio/review';
 import type { DeliveryClient } from '../../../lib/forms-studio/delivery';
 import { useStudio } from './studio';
 
@@ -15,9 +19,11 @@ export const SILENT: ReadonlySet<string> = new Set([
 ]);
 
 export type Person = {
-  client: DeliveryClient;
+  client: Pick<DeliveryClient, 'id' | 'name'>;
   entries: Entry[];
   last: Entry;
+  /** `new` while any of their replies waits to be read. */
+  state: Entry['state'];
   loud: number;
 };
 const RANK: Record<Entry['state'], number> = {
@@ -27,44 +33,74 @@ const RANK: Record<Entry['state'], number> = {
   seen: 3,
 };
 
+/** Every reply of theirs that nobody read yet: reading a person reads all of them. */
+export const unreadOf = (p: Person) =>
+  p.entries.filter((e) => e.state === 'new').map((e) => e.id);
+
 export function useAnswers(form: StudioForm) {
-  const { entries, clients, clientId, go, markSeen, askedIn } = useStudio();
+  const {
+    entries,
+    personOf,
+    clientId,
+    go,
+    markSeen,
+    askedIn,
+    tally,
+    moreUnread,
+  } = useStudio();
   const newest = (form.live ?? form.draft).questions;
   const people = useMemo<Person[]>(() => {
     const by = new Map<string, Entry[]>();
-    for (const e of entries)
-      if (e.formId === form.draft.id)
-        by.set(e.clientId, [...(by.get(e.clientId) ?? []), e]);
+    for (const e of entries) {
+      if (e.formId !== form.draft.id) continue;
+      const list = by.get(e.clientId);
+      if (list) list.push(e);
+      else by.set(e.clientId, [e]);
+    }
     return [...by]
-      .map(([id, list]) => {
+      .flatMap(([id, list]): Person[] => {
+        const client = personOf(id);
+        if (!client) return [];
         const sorted = list.sort((a, b) => a.sentOn.localeCompare(b.sentOn));
         const last = sorted.at(-1)!;
         const before = sorted.slice(0, -1).findLast((e) => e.answeredOn);
-        return {
-          client: clients.find((c) => c.id === id)!,
-          entries: sorted,
-          last,
-          loud: last.answeredOn
-            ? standouts(
-                askedIn(last)?.questions ?? newest,
-                last.answers,
-                before?.answers ?? null,
-              ).length
-            : 0,
-        };
+        return [
+          {
+            client,
+            entries: sorted,
+            last,
+            state: standingOf(sorted),
+            loud:
+              last.answeredOn && !last.brief
+                ? standouts(
+                    askedIn(last)?.questions ?? newest,
+                    last.answers,
+                    before?.answers ?? null,
+                  ).length
+                : 0,
+          },
+        ];
       })
       .sort(
         (a, b) =>
-          RANK[a.last.state] - RANK[b.last.state] ||
+          RANK[a.state] - RANK[b.state] ||
           b.loud - a.loud ||
           a.client.name.en.localeCompare(b.client.name.en),
       );
-  }, [entries, clients, form.draft.id, askedIn, newest]);
-  // The order is fixed while reading: marking one as read must not shuffle the queue under the coach.
-  const order = useMemo(() => people.map((p) => p.client.id), [people.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [entries, personOf, form.draft.id, askedIn, newest]);
+  // The order is fixed while reading: marking one as read must not shuffle the queue under the coach, and more people
+  // arriving stand after those already there.
+  const [order, setOrder] = useState<readonly string[]>([]);
+  const byId = useMemo(
+    () => new Map(people.map((p) => [p.client.id, p])),
+    [people],
+  );
+  const known = new Set(order);
+  const late = people.filter((p) => !known.has(p.client.id));
+  if (late.length) setOrder([...order, ...late.map((p) => p.client.id)]);
   const queue = useMemo(
-    () => order.flatMap((id) => people.find((p) => p.client.id === id) ?? []),
-    [order, people],
+    () => order.flatMap((id) => byId.get(id) ?? []),
+    [order, byId],
   );
   const now = queue.find((p) => p.client.id === clientId) ?? null;
   // A reply is read beside the questions it answered, whatever the form asks today.
@@ -86,12 +122,21 @@ export function useAnswers(form: StudioForm) {
     },
     [at, queue, show],
   );
+  const listed = queue.filter((p) => p.state === 'new').length;
+  const left = tally?.new ?? listed;
+  /* More people wait than are listed, and those are nearly read: the next ones are fetched before they are needed. */
+  const asking = useRef(-1);
+  useEffect(() => {
+    if (left <= listed || listed > 5 || asking.current === left) return;
+    asking.current = left;
+    moreUnread();
+  }, [left, listed, moreUnread]);
   /** Read, and on to the next one still waiting to be read. */
   const done = useCallback(() => {
     if (!now) return null;
-    markSeen(now.last.id);
+    markSeen(unreadOf(now));
     const next = [...queue.slice(at + 1), ...queue.slice(0, at)].find(
-      (p) => p.last.state === 'new',
+      (p) => p.state === 'new',
     );
     if (next) show(next.client.id);
     return next ?? null;
@@ -104,7 +149,8 @@ export function useAnswers(form: StudioForm) {
     show,
     step,
     done,
-    left: queue.filter((p) => p.last.state === 'new').length,
+    /** Clients whose reply waits to be read, also those not listed yet. */
+    left,
   };
 }
 export function useOpenFirst(

@@ -1,6 +1,8 @@
 'use client';
 
 import { PageSkeleton, type PageSkeletonVariant } from '../../ds/PageSkeleton';
+import { Slow } from '../../system-states/StateView';
+import { reach } from '../../system-states/reach';
 import { useShellCopy } from './hooks';
 
 /**
@@ -17,6 +19,11 @@ export function RouteLoading({
   return (
     <main>
       <PageSkeleton variant={variant} label={s.loadingPage} />
+      <Slow
+        again={async () => {
+          if (await reach()) window.location.reload();
+        }}
+      />
     </main>
   );
 }

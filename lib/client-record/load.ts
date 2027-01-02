@@ -20,8 +20,8 @@ export type ClientRecordResult =
       row: ClientDirectoryRow;
       clientCode: string | null;
       /** Neighbours in the directory order, from the same read. */
-      prev: ClientDirectoryRow | null;
-      next: ClientDirectoryRow | null;
+      prev: { clientId: string } | null;
+      next: { clientId: string } | null;
       /** 1-based index and loaded count for position cue. */
       position: number;
       total: number;
@@ -152,54 +152,35 @@ function dayKey(t: number) {
     .join('-');
 }
 
-/** Last 90 Cairo days of check-ins for one client, from the existing get_trainer_checkins contract. */
+/** Last 90 Cairo days of check-ins for one client. The database is asked for this client, never for the whole gym. */
 export async function loadClientCheckins(
   session: SessionRpc,
   target: { clientId: string; workspaceId: string },
   now = Date.now(),
-  scope: 'owner' | 'trainer' = 'owner',
 ): Promise<ClientCheckinsResult> {
   const from = dayKey(now - 89 * 86_400_000);
   const to = dayKey(now);
-  let returned: Record<string, unknown>[] = [];
+  const returned: Record<string, unknown>[] = [];
   let capped = false;
-  if (scope === 'trainer') {
-    // get_client_checkins is owner-only; trainers read the workspace check-in projection
-    // (get_trainer_checkins, gated by read_form_answers) and keep this client's rows.
-    const PAGE = 100;
-    const MAX_PAGES = 20;
-    for (let page = 0; page < MAX_PAGES; page += 1) {
-      const result = await session.rpc('get_trainer_checkins', {
-        p_workspace_id: target.workspaceId,
-        p_from: from,
-        p_to: to,
-        p_limit: PAGE,
-        p_offset: page * PAGE,
-      });
-      if (result.error)
-        return { status: result.error.code === '42501' ? 'denied' : 'error' };
-      const batch = Array.isArray(result.data)
-        ? (result.data as Record<string, unknown>[])
-        : [];
-      returned.push(
-        ...batch.filter((row) => row.client_id === target.clientId),
-      );
-      if (batch.length < PAGE) break;
-      if (page === MAX_PAGES - 1) capped = true;
-    }
-  } else {
-    const result = await session.rpc('get_client_checkins', {
+  const PAGE = 100;
+  const MAX_PAGES = 5;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const result = await session.rpc('get_staff_checkins', {
       p_workspace_id: target.workspaceId,
-      p_client_id: target.clientId,
       p_from: from,
       p_to: to,
+      p_limit: PAGE,
+      p_offset: page * PAGE,
+      p_client_id: target.clientId,
     });
     if (result.error)
       return { status: result.error.code === '42501' ? 'denied' : 'error' };
-    returned = Array.isArray(result.data)
+    const batch = Array.isArray(result.data)
       ? (result.data as Record<string, unknown>[])
       : [];
-    capped = returned.length === 100;
+    returned.push(...batch);
+    if (batch.length < PAGE) break;
+    if (page === MAX_PAGES - 1) capped = true;
   }
   const rows = returned
     .filter((row) => row.client_id === target.clientId)

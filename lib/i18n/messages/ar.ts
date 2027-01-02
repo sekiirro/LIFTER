@@ -1,11 +1,9 @@
-import { p08wPrioritiesAr } from './p08w-priorities.ar';
 import { s92RecordAr } from './s92-record.ar';
 import { s92LabAr } from './s92-lab.ar';
 import { s92WlabAr } from './s92-wlab.ar';
 import { s93ApprAr } from './s93-appr.ar';
 import { s93FormsAr } from './s93-forms.ar';
 import { s93ApprwAr } from './s93-apprw.ar';
-import { s93InboxAr } from './s93-inbox.ar';
 import { s93NlabAr } from './s93-nlab.ar';
 import { s93LinksAr } from './s93-links.ar';
 import { s93TeamAr } from './s93-team.ar';
@@ -19,14 +17,10 @@ import { s93SettingsAr } from './s93-settings.ar';
 import { s93P19wAr } from './s93-p19w.ar';
 import { s93P20wAr } from './s93-p20w.ar';
 import { s93RevAr } from './s93-rev.ar';
-import { s100RevAr } from './s100-rev.ar';
 import { s93FoodAr } from './s93-food.ar';
 import { s93ExAr } from './s93-exercise.ar';
 import { s93LbAr } from './s93-lb.ar';
-import { s89KpiAr } from './s89-kpi.ar';
-import { s90DashAr } from './s90-dash.ar';
 import { s91AuthAr } from './s91-auth.ar';
-import { s91PackagesAr } from './s91-packages.ar';
 
 export const ar = {
   'wo.home': 'الرئيسية',
@@ -39,7 +33,7 @@ export const ar = {
   'wo.revenue': 'الإيرادات',
   'wo.revenueSummary': 'الملخص',
   'wo.team': 'الفريق',
-  'wo.leaderboard': 'الترتيب',
+  'wo.leaderboard': 'لوحة الصدارة',
   'wo.settings': 'الإعدادات',
   'wo.needsApproval': 'محتاج موافقة',
   'wo.checkIns': 'المتابعات',
@@ -337,9 +331,6 @@ export const ar = {
   'auth.workspace_suspended':
     'مساحة العمل موقوفة. دخول العملاء متوقف لحد ما ترجع تشتغل.',
   'auth.unavailable': 'الخدمة غير متاحة الآن. يرجى المحاولة مرة أخرى.',
-  'workspace.suspended.title': 'مساحة العمل موقوفة',
-  'workspace.suspended.body':
-    'الدخول لمساحة العمل متوقف مؤقتًا. تواصل مع مالك المنصة علشان يرجّع الدخول.',
   'auth.continue': 'متابعة',
   'auth.newPassword': 'كلمة السر الجديدة',
   'auth.confirmPassword': 'تأكيد كلمة السر',
@@ -597,23 +588,9 @@ export const ar = {
   'branding.uploadDimensionSuffix':
     ' بكسل. أبقِ العناصر المهمة داخل هامش آمن واسع في الوسط؛ ويُحدد عرض اللافتة على سطح المكتب بنسبة تقارب ',
   'branding.uploadGuidanceSuffix': '.',
-  'branding.nameArabic': 'اسم مساحة العمل بالعربية',
-  'branding.nameEnglish': 'اسم مساحة العمل بالإنجليزية',
-  'branding.invalidFields':
-    'بعض بيانات العلامة التجارية غير صالحة. راجع القيم وحاول مرة أخرى.',
   'branding.bannerAltArabic': 'وصف اللافتة بالعربية',
-  'branding.bannerAltEnglish': 'وصف اللافتة بالإنجليزية',
-  'branding.colorField': 'لون العلامة',
-  'branding.clash.title': '{who} نشر تغيير وإنت بتعدّل',
-  'branding.clash.why':
-    'إنتوا الاتنين غيّرتوا نفس الحاجة. لسه مفيش حاجة من عندك اتنشرت. اختار الناس تشوف إيه.',
   'branding.clash.live': 'المنشور دلوقتي',
   'branding.clash.mine': 'بتاعك',
-  'branding.clash.go': 'انشر الاختيار',
-  'branding.clash.took': 'مفيش حاجة اتغيّرت. المنشور زي ما هو.',
-  'branding.clash.colour': 'اللون',
-  'branding.clash.logo': 'اللوجو',
-  'branding.clash.banner': 'البانر',
   'branding.staleRevision':
     'تغيّرت هذه المسودة في مكان آخر. أعد تحميل أحدث مسودة قبل المتابعة.',
   'branding.showcaseNotice':
@@ -1415,7 +1392,6 @@ export const ar = {
   'branding.uploadingImage': 'جارٍ رفع الصورة…',
   'branding.removingImage': 'جارٍ إزالة الصورة…',
   'branding.imageAttached': 'تم إرفاق الصورة بالمسودة.',
-  'branding.imageRemoved': 'تمت إزالة الصورة من المسودة.',
   'branding.identityOnlyConfirm':
     'أؤكد أن صورة الغلاف تحتوي على محتوى الهوية فقط، دون أسعار أو بيانات اتصال أو دعوات لاتخاذ إجراء أو روابط.',
   'branding.identityOnlyRequired': 'أكد محتوى الغلاف قبل الرفع.',
@@ -1474,11 +1450,6 @@ export const ar = {
   'client.portal.inbox.notice.expired.body': 'اشتراكك انتهى يوم {expiryDate}.',
   'staff.clientDirectory.title': 'العملاء',
   'staff.clientDirectory.add': 'ضيف عميل',
-  'staff.clientDirectory.manual': 'ضيف يدوي',
-  'staff.clientDirectory.manualHint':
-    'سجّل العميل للمراجعة. أكّد أول دفعة قبل الموافقة.',
-  'staff.clientDirectory.linkHint':
-    'ابعت لينك تسجيل عشان العميل يكتب بياناته بنفسه.',
   'staff.clientDirectory.empty': 'لسه مفيش عملاء',
   'staff.clientDetails.title': 'بيانات العميل',
   'staff.clientDetails.nutrition': 'معمل التغذية',
@@ -1566,7 +1537,6 @@ export const ar = {
   'workforce.salary.currencyHint': 'مصر: EGP. دولي: EGP أو USD أو SAR.',
   'workforce.salary.saved': 'اتحفظ المرتب الأساسي.',
   'workforce.payroll.input.reasonRequired': 'اكتب السبب الأول.',
-  'workforce.payroll.review.denied': 'مش مسموح لك تشوف المرتبات.',
   'workforce.compensation.own.title': 'مرتبي',
   'workforce.compensation.own.basicSalary': 'المرتب الأساسي',
   'workforce.compensation.own.adjustments': 'مرتبك اتغيّر ليه',
@@ -1587,8 +1557,7 @@ export const ar = {
   'staff.notifications.errorDescription': 'حدث خطأ. يرجى المحاولة مرة أخرى.',
   'staff.notifications.retry': 'إعادة المحاولة',
   'staff.notifications.markRead': 'اعتبره مقروء',
-  'staff.notices.expiryT3':
-    'اشتراك {clientName} هينتهي كمان 3 أيام ({expiryDate})',
+  'staff.notices.expiryT3': 'اشتراك {clientName} هينتهي يوم {expiryDate}',
   'staff.notices.expiryT3ShortLead':
     'اشتراك {clientName} قرب ينتهي ({expiryDate})',
   'staff.notices.clientAssigned': '{clientName} بقى من عملائك',
@@ -1654,25 +1623,11 @@ export const ar = {
   // S88 Lane 3: Settings
   'settings.title': 'الإعدادات',
   'settings.navLabel': 'أقسام الإعدادات',
-  'settings.group.branding': 'مساحة العمل والهوية',
   'settings.group.preferences': 'التفضيلات',
   'settings.group.account': 'الحساب',
-  'settings.item.identity': 'هوية مساحة العمل',
-  'settings.item.assets': 'اللوجو والبانر',
   'settings.item.themeLocale': 'المظهر واللغة',
-  'settings.item.session': 'الحساب والجلسة',
-  'settings.publishedSuccess': 'تم نشر الهوية.',
-  'settings.toastInitial': 'فيه تعديلات مش محفوظة في الهوية',
-  'settings.toastLoading': 'بنحفظ المسودة…',
-  'settings.toastSuccess': 'المسودة اتحفظت',
-  'settings.toastError': 'مقدرناش نحفظ المسودة. حدّث الصفحة وحاول تاني.',
-  'settings.toastReset': 'تراجع',
-  'settings.toastSave': 'حفظ',
-  'settings.revisionLabel': 'نسخة المسودة',
-  'settings.publishedRevisionLabel': 'النسخة المنشورة',
   'settings.noWorkspace': 'مفيش مساحة عمل متاحة للإعدادات.',
   'settings.accountRole': 'الدور',
-  'settings.accountRoleWo': 'مالك مساحة العمل',
   'settings.accountEmail': 'الإيميل المسجّل',
   // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
   'wo.ops.greeting': 'أهلاً يا {name}',
@@ -1737,18 +1692,13 @@ export const ar = {
   'staff.clientDirectory.empty.description':
     'ضيف عميل بإيدك أو ابعت لينك التسجيل عشان تجيب أول عميل.',
   'builder.dragHandle': 'اسحب عشان ترتب التمرين {name}',
-  ...s89KpiAr,
-  ...s91PackagesAr,
-  ...s90DashAr,
   ...s91AuthAr,
   ...s92RecordAr,
   ...s92LabAr,
   ...s92WlabAr,
-  ...p08wPrioritiesAr,
   ...s93ApprAr,
   ...s93FormsAr,
   ...s93ApprwAr,
-  ...s93InboxAr,
   ...s93NlabAr,
   ...s93LinksAr,
   ...s93TeamAr,
@@ -1762,7 +1712,6 @@ export const ar = {
   ...s93P19wAr,
   ...s93P20wAr,
   ...s93RevAr,
-  ...s100RevAr,
   ...s93FoodAr,
   ...s93ExAr,
   ...s93LbAr,

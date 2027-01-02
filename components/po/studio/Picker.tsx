@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { parseHex, type Hex } from '../../../lib/design/color';
 import { css } from './parts';
-import { useStudio } from './store';
+import { useWords } from './desk';
 
 type Hsv = [h: number, s: number, v: number];
 function toHsv(hex: Hex): Hsv {
@@ -50,7 +50,7 @@ export function Picker({
   value: Hex;
   onChange: (v: Hex) => void;
 }) {
-  const { w } = useStudio();
+  const { w } = useWords();
   /* The hue is kept while the colour passes through grey or black, where it has none. */
   const [hsv, setHsv] = useState<Hsv>(() => toHsv(value));
   const [typed, setTyped] = useState<string | null>(null);

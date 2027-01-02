@@ -31,7 +31,9 @@ export function Tips({ dir }: { dir: string }) {
         () => {
           if (!el.isConnected) return;
           const r = el.getBoundingClientRect();
-          const rail = !!el.closest('.dk-side') && !el.matches('.dk-card');
+          /* In the folded menu every tip lies beside it: a card at the foot of the window has no room below, and a
+             gym's name can be any length. */
+          const rail = !!el.closest('.dk-side, .dk-card, .dk-pocket');
           warm.current = true;
           setTip({
             text: el.dataset.tip!,
@@ -40,13 +42,18 @@ export function Tips({ dir }: { dir: string }) {
             rail,
             x: rail
               ? rtl
-                ? window.innerWidth - 72 - 4
+                ? document.documentElement.clientWidth - 72 - 4
                 : 76
               : Math.min(
                   window.innerWidth - 110,
                   Math.max(110, r.left + r.width / 2),
                 ),
-            y: rail ? r.top + Math.min(r.height, 44) / 2 : r.bottom + 8,
+            y: rail
+              ? Math.min(
+                  window.innerHeight - 24,
+                  r.top + Math.min(r.height, 48) / 2,
+                )
+              : r.bottom + 8,
           });
         },
         now || warm.current ? 0 : WAIT,

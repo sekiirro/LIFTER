@@ -191,6 +191,46 @@ export type PastPay = {
   paid: string | null;
 };
 
+export type BoundedDayRow = {
+  ws: string;
+  day: string;
+  gross: number;
+  back: number;
+  net: number;
+  share: number;
+  count: number;
+};
+
+export type BoundedWaitingFxRow = {
+  ws: string;
+  cur: 'USD' | 'SAR';
+  day: string;
+  minor: number;
+  share: number;
+  bankMay: boolean;
+  count: number;
+};
+
+export type BoundedMonthSummary = {
+  totalLines: number;
+  totals: Sum;
+  byWorkspace: Record<string, Sum>;
+  byDay: BoundedDayRow[];
+  waitingFx: BoundedWaitingFxRow[];
+};
+
+export type BoundedLateSummary = {
+  count: number;
+  oldestId: string | null;
+  byCurrency: { cur: Cur; share: number }[];
+};
+
+export type BoundedOpenSummary = {
+  totalDues: number;
+  lateByWorkspace: Record<string, BoundedLateSummary>;
+  dueByDay: { ws: string; day: string; count: number }[];
+};
+
 export type Book = {
   today: string;
   /** Nothing happened before this month. */
@@ -201,6 +241,8 @@ export type Book = {
   payments: Payment[];
   refunds: Refund[];
   dues: Due[];
+  /** Exact server-aggregated open dues summary when open dues exceed 1,000. */
+  openSummary?: BoundedOpenSummary;
   staff: Staff[];
   /** By person and salary month. */
   points: Record<string, Points>;
@@ -209,6 +251,8 @@ export type Book = {
   reviews: Record<string, number>;
   /** The months whose lines are here. Without a list, all of them. */
   months?: string[];
+  /** Exact server-aggregated totals for bounded large months (>2,000 lines). */
+  monthSummaries?: Record<string, BoundedMonthSummary>;
   /** Totals of the months whose lines are not here. */
   pastMoney?: PastMoney[];
   pastPay?: PastPay[];
@@ -380,6 +424,10 @@ export type View = Sum & {
   refunds: Refund[];
   byWs: (Sum & { ws: Workspace; waiting: Waiting[] })[];
   waiting: Waiting[];
+  /** Exact server-aggregated daily totals when the month is in bounded mode (>2,000 lines). */
+  boundedDays?: BoundedDayRow[];
+  /** Exact global/per-workspace late dues summary (server-aggregated when open dues > 1,000). */
+  lateSummary?: BoundedLateSummary;
   dues: Due[];
   salaries: {
     rows: SalaryRow[];
@@ -616,8 +664,65 @@ export function read(
       .reduce((n, x) => n + (x.net ?? 0), 0);
     return m ? [{ cur, minor: m }] : [];
   });
-  const s = sumOf(pays, refunds),
-    of = new Map<string, { ps: Payment[]; rs: Refund[] }>();
+  const bounded = book.monthSummaries?.[month];
+  const zeroSum = (): Sum => ({
+    net: 0,
+    gross: 0,
+    back: 0,
+    share: 0,
+    count: 0,
+  });
+  const sumBoundedDays = (
+    rows: readonly BoundedDayRow[],
+    wsFilter: string | null,
+  ): Sum => {
+    const out = zeroSum();
+    for (const d of rows) {
+      if (d.day > last) continue;
+      if (wsFilter && d.ws !== wsFilter) continue;
+      out.gross += d.gross;
+      out.back += d.back;
+      out.net += d.net;
+      out.share += d.share;
+      out.count += d.count;
+    }
+    return out;
+  };
+  const waitingFromBounded = (wsFilter: string | null): Waiting[] => {
+    if (!bounded) return [];
+    const by = new Map<string, Waiting>();
+    for (const row of bounded.waitingFx) {
+      if (row.day > last) continue;
+      if (wsFilter && row.ws !== wsFilter) continue;
+      const id = `${row.cur}-${row.day}`;
+      let w = by.get(id);
+      if (!w) {
+        w = {
+          id,
+          cur: row.cur,
+          day: row.day,
+          minor: 0,
+          share: 0,
+          pays: [],
+          undone: [],
+          bankMay: false,
+        };
+        by.set(id, w);
+      }
+      w.minor += row.minor;
+      w.share += row.share;
+      if (row.bankMay) w.bankMay = true;
+    }
+    return [...by.values()].sort((x, y) => x.id.localeCompare(y.id));
+  };
+  const s = bounded
+    ? until
+      ? sumBoundedDays(bounded.byDay, ws)
+      : ws
+        ? (bounded.byWorkspace[ws] ?? zeroSum())
+        : bounded.totals
+    : sumOf(pays, refunds);
+  const of = new Map<string, { ps: Payment[]; rs: Refund[] }>();
   const at = (id: string) => {
     let q = of.get(id);
     if (!q) of.set(id, (q = { ps: [], rs: [] }));
@@ -625,6 +730,59 @@ export function read(
   };
   for (const p of pays) at(p.ws).ps.push(p);
   for (const x of refunds) at(x.ws).rs.push(x);
+  const filteredDues = book.dues
+    .filter((d) => !ws || d.ws === ws)
+    .sort(
+      (a, b) =>
+        (a.on ?? '9').localeCompare(b.on ?? '9') || a.id.localeCompare(b.id),
+    );
+  const lateSummary: BoundedLateSummary = (() => {
+    if (book.openSummary) {
+      if (ws) {
+        return (
+          book.openSummary.lateByWorkspace[ws] ?? {
+            count: 0,
+            oldestId: null,
+            byCurrency: [],
+          }
+        );
+      }
+      let count = 0;
+      let oldestId: string | null = null;
+      const byCur = new Map<Cur, number>();
+      for (const entry of Object.values(book.openSummary.lateByWorkspace)) {
+        count += entry.count;
+        if (!oldestId && entry.oldestId) oldestId = entry.oldestId;
+        for (const c of entry.byCurrency) {
+          byCur.set(c.cur, (byCur.get(c.cur) ?? 0) + c.share);
+        }
+      }
+      const byCurrency = [...byCur.entries()]
+        .map(([cur, share]) => ({ cur, share }))
+        .sort((a, b) =>
+          a.cur === 'EGP'
+            ? -1
+            : b.cur === 'EGP'
+              ? 1
+              : a.cur.localeCompare(b.cur),
+        );
+      return { count, oldestId, byCurrency };
+    }
+    const lateDues = filteredDues.filter((d) => d.on && d.on < book.today);
+    const byCur = new Map<Cur, number>();
+    for (const d of lateDues)
+      byCur.set(d.cur, (byCur.get(d.cur) ?? 0) + d.share);
+    const byCurrency = [...byCur.entries()]
+      .map(([cur, share]) => ({ cur, share }))
+      .sort((a, b) =>
+        a.cur === 'EGP' ? -1 : b.cur === 'EGP' ? 1 : a.cur.localeCompare(b.cur),
+      );
+    return {
+      count: lateDues.length,
+      oldestId: lateDues[0] ? lateDues[0].id.replace(/^d-/, '') : null,
+      byCurrency,
+    };
+  })();
   return {
     ...s,
     month,
@@ -632,20 +790,28 @@ export function read(
     ws,
     pays,
     refunds,
-    waiting: wait(pays, refunds),
+    waiting: bounded ? waitingFromBounded(ws) : wait(pays, refunds),
+    boundedDays: bounded
+      ? bounded.byDay.filter((d) => d.day <= last && (!ws || d.ws === ws))
+      : undefined,
+    lateSummary,
     byWs: book.workspaces
       .filter((w) => !ws || w.id === ws)
       .map((w) => {
         const q = of.get(w.id) ?? { ps: [], rs: [] };
-        return { ws: w, waiting: wait(q.ps, q.rs), ...sumOf(q.ps, q.rs) };
+        const wsSum = bounded
+          ? until
+            ? sumBoundedDays(bounded.byDay, w.id)
+            : (bounded.byWorkspace[w.id] ?? zeroSum())
+          : sumOf(q.ps, q.rs);
+        return {
+          ws: w,
+          waiting: bounded ? waitingFromBounded(w.id) : wait(q.ps, q.rs),
+          ...wsSum,
+        };
       })
       .sort((a, b) => b.net - a.net),
-    dues: book.dues
-      .filter((d) => !ws || d.ws === ws)
-      .sort(
-        (a, b) =>
-          (a.on ?? '9').localeCompare(b.on ?? '9') || a.id.localeCompare(b.id),
-      ),
+    dues: filteredDues,
     salaries: {
       rows,
       total,
@@ -667,7 +833,7 @@ export function before(book: Book, month: string, ws: string | null) {
     ws,
     month === monthOf(book.today) ? `${m}-${book.today.slice(8)}` : undefined,
   );
-  return v.pays.length ? v : null;
+  return v.count > 0 || v.pays.length > 0 ? v : null;
 }
 /** One salary in one month, whether its lines are here or only what it came to. */
 export function salaryIn(
@@ -744,9 +910,13 @@ export function daysOf(v: View): Day[] {
   for (const p of v.pays) {
     const q = at(p.on);
     q.pays.push(p);
-    q.share += mineOf(p) ?? 0;
+    if (!v.boundedDays) q.share += mineOf(p) ?? 0;
   }
-  for (const x of v.refunds) at(x.on).share -= mineOf(x) ?? 0;
+  if (!v.boundedDays) {
+    for (const x of v.refunds) at(x.on).share -= mineOf(x) ?? 0;
+  } else {
+    for (const d of v.boundedDays) at(d.day).share += d.share;
+  }
   for (const d of v.dues) if (d.on) at(d.on).dues.push(d);
   let sum = 0;
   return Array.from({ length: lengthOf(v.month) }, (_, i) => {

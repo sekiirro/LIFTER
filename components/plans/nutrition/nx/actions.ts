@@ -12,10 +12,11 @@ import {
   readClientNutritionProfile,
   readCoachPresets,
   readCoachSettings,
-  readLabCatalogue,
+  readFoodsSince,
   readLabMemory,
   readPublishReadiness,
 } from '../../../../lib/nutrition-lab/server';
+import type { Have } from '../../../../lib/nutrition-lab/food-parts';
 import type { NutritionSnapshotEntry } from '../../../../lib/plans/nutrition/macros';
 import { validateNutritionDocument } from '../../../../lib/plans/nutrition/schema';
 import type { NutritionDocumentV1 } from '../../../../lib/plans/nutrition/types';
@@ -43,17 +44,22 @@ async function coach(workspaceId: unknown) {
     : null;
 }
 
-/** Everything that is the same for every client of this coach. The catalogue is skipped when unchanged. */
-export async function loadLabResources(workspaceId: string, known?: string) {
+/** Everything that is the same for every client of this coach. Of the foods, what this device does not have. */
+export async function loadLabResources(workspaceId: string, have: Have) {
   const ok = await coach(workspaceId);
   if (!ok) return null;
-  const [catalogue, memory, settings, presets] = await Promise.all([
-    readLabCatalogue(known),
+  const [foods, memory, settings, presets] = await Promise.all([
+    readFoodsSince(have),
     readLabMemory(workspaceId).catch(() => null),
     readCoachSettings(workspaceId),
     readCoachPresets(),
   ]);
-  return { catalogue, memory, settings, presets };
+  return { person: ok.actor.userId, foods, memory, settings, presets };
+}
+
+/** The next piece of a long list of foods. The database decides who is offered what. */
+export async function loadMoreFoods(have: Have) {
+  return readFoodsSince(have);
 }
 
 /** One recorded read of the client's answers. */

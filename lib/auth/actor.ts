@@ -2,6 +2,7 @@ import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Actor } from './authorize';
 import type { Role } from './capabilities';
+import { askSession, inTime } from './session';
 
 export function actorFromRows(
   userId: string,
@@ -69,31 +70,46 @@ export async function loadActorRows(
   );
 }
 
-export async function getActor(): Promise<Actor | null> {
+/** The person, `null` for nobody signed in, `unknown` when it could not be asked. */
+async function askActor(): Promise<Actor | null | 'unknown'> {
   try {
     const { createSessionClient } = await import('../supabase/server');
     const client = await createSessionClient();
     if (!client) return null;
-    const { data, error } = await client.auth.getUser();
-    if (error || !data.user) return null;
-    return await loadActorRows(client, data.user.id);
+    const session = await askSession(client);
+    if (session.status !== 'in')
+      return session.status === 'out' ? null : 'unknown';
+    return (await inTime(loadActorRows(client, session.user.id))) ?? 'unknown';
   } catch {
-    return null;
+    return 'unknown';
+  }
+}
+const askCachedActor = cache(askActor);
+
+/** The page's own error view answers it. Nothing of the page has been read by then. */
+export class ActorUnavailable extends Error {
+  constructor() {
+    super('actor_unavailable');
+    this.name = 'ActorUnavailable';
   }
 }
 
-export async function requireActor(): Promise<Actor> {
-  const actor = await getActor();
-  if (actor) return actor;
+async function certain(asked: Actor | null | 'unknown'): Promise<Actor> {
+  if (asked === 'unknown') throw new ActorUnavailable();
+  if (asked) return asked;
   const { redirect } = await import('next/navigation');
   return redirect('/login');
 }
+const known = (asked: Actor | null | 'unknown') =>
+  asked === 'unknown' ? null : asked;
 
-export const getCachedActor = cache(getActor);
+/** null whenever nobody is known for certain, whatever the reason: whoever gets null opens nothing. */
+export const getActor = async (): Promise<Actor | null> =>
+  known(await askActor());
+export const getCachedActor = async (): Promise<Actor | null> =>
+  known(await askCachedActor());
 
-export async function requireCachedActor(): Promise<Actor> {
-  const actor = await getCachedActor();
-  if (actor) return actor;
-  const { redirect } = await import('next/navigation');
-  return redirect('/login');
-}
+export const requireActor = async (): Promise<Actor> =>
+  certain(await askActor());
+export const requireCachedActor = async (): Promise<Actor> =>
+  certain(await askCachedActor());

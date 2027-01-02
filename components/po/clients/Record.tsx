@@ -3,6 +3,7 @@ import {
   Activity,
   CalendarCheck,
   Check,
+  CircleHelp,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -15,6 +16,7 @@ import {
   Target,
   Ticket,
   UsersRound,
+  X,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import Link from 'next/link';
@@ -22,9 +24,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { DropdownMenu } from 'radix-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clientsTableCopy } from '../../../lib/client-directory/table-copy';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { coachOf, isOwed, type Client, type Life } from './model';
 import { Act, Ask, useFile, useSay, type File, type Say } from './kit';
+import type { Done } from './port';
+import { aimed, coached } from './proof';
 import { stepsOf, type Step, type Tab } from './steps';
 import { Checkins } from './Checkins';
 import { Progress } from './Progress';
@@ -33,10 +37,14 @@ import { Subscription } from './Subscription';
 import { GOAL, Overview } from './Overview';
 import { KeysSheet } from './Keys';
 import { airOf } from './Sky';
+import { backToList } from '../../../lib/client-directory/list-address';
+import { useReach } from './reach';
 import { Face, useKeys } from './vis';
 import { arrive, travelBack } from './travel';
 import './cx.css';
 import './tide.css';
+import './gym.css';
+import './file.css';
 
 export const TABS: Tab[] = [
   'overview',
@@ -101,14 +109,28 @@ export const sectionNames = (
   nutrition: t('Nutrition Lab', 'معمل التغذية'),
   workout: t('Workout Lab', 'معمل التمرين'),
 });
-/** The address of a section of one client. The list they were opened from goes along. */
-export const fileHref = (id: string, ws: string, tab: Tab, list: string) => {
+/** Where this client was opened from, when that was not the clients list. */
+export type From = 'priority' | null;
+/** The address of a section of one client. Where they were opened from goes along. */
+export const fileHref = (
+  id: string,
+  ws: string,
+  tab: Tab,
+  list: string,
+  from: From = null,
+) => {
   const p = new URLSearchParams();
   if (tab !== 'overview') p.set('tab', tab);
   p.set('workspace', ws);
   if (list) p.set('list', list);
+  if (from) p.set('from', from);
   return `/clients/${id}?${p}`;
 };
+/** The way back, and how it is called. Priorities finds the person and the place again by itself. */
+export const wayBack = (list: string, ws: string, id: string, from: From) =>
+  from === 'priority'
+    ? `/priority?${new URLSearchParams({ workspace: ws, at: 'back' })}`
+    : backToList(list, ws, id);
 export const listHref = (list: string, ws: string) =>
   `/clients?${list || new URLSearchParams({ workspace: ws })}`;
 /** A list that was searched or filtered: what it holds is a result, not everybody. */
@@ -121,14 +143,16 @@ export function Record({
   c,
   tab,
   list,
+  from,
   place,
 }: {
   c: Client;
   tab: Tab;
   list: string;
+  from: From;
   place: PlaceInList | null;
 }) {
-  const { drafts, act: change, port } = useFile(),
+  const { drafts, act: change, port, told, tell, doubt } = useFile(),
     say = useSay(),
     { t, n, ar } = say,
     life = c.life,
@@ -141,24 +165,30 @@ export function Record({
     total = place?.total ?? 0;
   const go = (
       x: { id: string; ws: string; name: string } | null | undefined,
-    ) => (x ? { href: fileHref(x.id, x.ws, tab, list), name: x.name } : null),
+    ) =>
+      x ? { href: fileHref(x.id, x.ws, tab, list, from), name: x.name } : null,
     prev = go(place?.prev),
     next = go(place?.next);
   const twin = c.twins[0];
   const open = (to: Tab, more: { [k: string]: string | null } = {}) => {
     if (to === 'nutrition' || to === 'workout')
-      return router.push(fileHref(c.id, c.ws, to, list), { scroll: false });
+      return router.push(fileHref(c.id, c.ws, to, list, from), {
+        scroll: false,
+      });
     q.set({
       tab: to === 'overview' ? null : to,
       week: null,
       term: null,
       pay: null,
+      checkin: null,
       ...more,
     });
   };
   const home = () => {
-    sessionStorage.setItem('clients:last', c.id);
-    travelBack(() => router.push(listHref(list, c.ws)));
+    const go = () => router.push(wayBack(list, c.ws, c.id, from));
+    /* The face and the drawing travel to a row of the list. Priorities has no such row. */
+    if (from) go();
+    else travelBack(go);
   };
   const step1 = useRef<(() => void) | undefined>(undefined);
   useKeys({
@@ -193,6 +223,10 @@ export function Record({
           }
         : undefined,
   });
+  /* The list marks who was on the screen last, also after J and K. */
+  useEffect(() => {
+    sessionStorage.setItem('clients:last', c.id);
+  }, [c.id]);
   /* The page arrives by itself the first time. Only a change of section fades. */
   const [entered, setEntered] = useState(false);
   useEffect(() => {
@@ -201,9 +235,9 @@ export function Record({
     setEntered(true);
   }, []);
   const names = sectionNames(t),
-    owed = c.terms
-      .flatMap((x) => x.checkins)
-      .filter((x) => isOwed(x, c.now)).length;
+    owed =
+      c.terms.flatMap((x) => x.checkins).filter((x) => isOwed(x, c.now))
+        .length + c.past.reviews;
   const Back = ar ? ChevronRight : ChevronLeft,
     Fwd = ar ? ChevronLeft : ChevronRight;
   const [recovery, setRecovery] = useState(false);
@@ -224,7 +258,19 @@ export function Record({
     o.observe(head.current);
     return () => o.disconnect();
   }, []);
-  const steps = stepsOf(c, say);
+  /* While a press is unknown the page may not say that nothing was recorded, nor offer it again. */
+  const steps = stepsOf(c, say, { coach: !!port.coach }).map((s) =>
+    doubt && s.act?.ask === 'renew'
+      ? {
+          ...s,
+          act: undefined,
+          why: t(
+            'First check what the last press recorded.',
+            'الأول اتأكد آخر ضغطة سجّلت إيه.',
+          ),
+        }
+      : s,
+  );
   const [ask, setAsk] = useState<null | 'goal' | 'coach'>(null);
   const act = (s: Step) => {
     if (!s.act) return;
@@ -339,7 +385,7 @@ export function Record({
   const back = (
     <Link
       className="cx-back"
-      href={listHref(list, c.ws)}
+      href={from ? wayBack(list, c.ws, c.id, from) : listHref(list, c.ws)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         e.preventDefault();
@@ -347,21 +393,28 @@ export function Record({
       }}
     >
       <Back size={18} aria-hidden />
-      {narrowed && total
-        ? t(
-            `${n(total)} ${total === 1 ? 'result' : 'results'}`,
-            total === 1
-              ? 'نتيجة واحدة'
-              : total === 2
-                ? 'نتيجتين'
-                : `${n(total)} ${total % 100 >= 3 && total % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
-          )
-        : t('Clients', 'العملاء')}
+      {from === 'priority'
+        ? t('Priorities', 'الأولويات')
+        : narrowed && total
+          ? t(
+              `${n(total)} ${total === 1 ? 'result' : 'results'}`,
+              total === 1
+                ? 'نتيجة واحدة'
+                : total === 2
+                  ? 'نتيجتين'
+                  : `${n(total)} ${total % 100 >= 3 && total % 100 <= 10 ? 'نتايج' : 'نتيجة'}`,
+            )
+          : t('Clients', 'العملاء')}
     </Link>
   );
   return (
     <MotionConfig reducedMotion="user">
-      <main className="cx" data-tab={tab} data-tour="client-record">
+      <main
+        className="cx"
+        data-tab={tab}
+        data-one={port.abroad ? undefined : ''}
+        data-tour="client-record"
+      >
         <div
           className="cx-stick"
           data-on={gone || undefined}
@@ -372,7 +425,7 @@ export function Record({
               <bdi>{c.name}</bdi>
             </b>
             {c.username && <bdi dir="ltr">@{c.username}</bdi>}
-            <bdi>{c.wsName}</bdi>
+            {port.abroad && <bdi>{c.wsName}</bdi>}
           </div>
         </div>
         <div className="cx-top">
@@ -402,16 +455,18 @@ export function Record({
                 <i aria-hidden />
                 {words[life]}
               </span>
-              <Link className="cx-ws" href={`/clients?workspace=${c.ws}`}>
-                <i aria-hidden>
-                  {c.wsName
-                    .split(' ')
-                    .slice(0, 2)
-                    .map((w) => w[0])
-                    .join('')}
-                </i>
-                <bdi>{c.wsName}</bdi>
-              </Link>
+              {port.abroad && (
+                <Link className="cx-ws" href={`/clients?workspace=${c.ws}`}>
+                  <i aria-hidden>
+                    {c.wsName
+                      .split(' ')
+                      .slice(0, 2)
+                      .map((w) => w[0])
+                      .join('')}
+                  </i>
+                  <bdi>{c.wsName}</bdi>
+                </Link>
+              )}
               {c.approved && !c.closed && (
                 <button
                   type="button"
@@ -438,7 +493,11 @@ export function Record({
                   {t('Same name:', 'نفس الاسم:')}{' '}
                   <Link href={fileHref(twin.id, twin.ws, 'overview', '')}>
                     {twin.username && <bdi dir="ltr">@{twin.username}</bdi>}{' '}
-                    {t('in', 'في')} <bdi>{twin.wsName}</bdi>
+                    {twin.ws !== c.ws && (
+                      <>
+                        {t('in', 'في')} <bdi>{twin.wsName}</bdi>
+                      </>
+                    )}
                   </Link>
                   {c.twins.length > 1 &&
                     t(
@@ -486,23 +545,26 @@ export function Record({
                     </small>
                   </span>
                 </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => setAsk('coach')}
-                  disabled={!c.approved || c.closed}
-                >
-                  <UsersRound size={16} aria-hidden />
-                  <span>
-                    {t('Change coach', 'غيّر المدرب')}
-                    <small>
-                      <bdi>{coach?.name ?? t('None yet', 'لسه مفيش')}</bdi>
-                    </small>
-                  </span>
-                </DropdownMenu.Item>
+                {port.coach && (
+                  <DropdownMenu.Item
+                    onSelect={() => setAsk('coach')}
+                    disabled={!c.approved || c.closed}
+                  >
+                    <UsersRound size={16} aria-hidden />
+                    <span>
+                      {t('Change coach', 'غيّر المدرب')}
+                      <small>
+                        <bdi>{coach?.name ?? t('None yet', 'لسه مفيش')}</bdi>
+                      </small>
+                    </span>
+                  </DropdownMenu.Item>
+                )}
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
         </header>
         {nav}
+        <Told line={told} close={() => tell(null)} doubt={doubt} />
         <motion.div
           key={tab}
           className="cx-body"
@@ -585,6 +647,77 @@ export function CopyText({
   );
 }
 
+/** What the last press came to, when that is worth saying. It stays until it is closed or the next thing is done. */
+function Told({
+  line,
+  doubt,
+  close,
+}: {
+  line: string | null;
+  doubt: (() => Promise<Done>) | null;
+  close: () => void;
+}) {
+  const { t } = useSay(),
+    [busy, setBusy] = useState(false),
+    box = useRef<HTMLDivElement>(null);
+  /* An open question is what somebody has to see next, wherever on the page they were. */
+  useReach(box, !!doubt);
+  const text = doubt
+    ? t(
+        'We still can’t tell whether your last press was recorded. Don’t do it again yet.',
+        'لسه مش عارفين آخر ضغطة اتسجلت ولا لأ. ما تعملهاش تاني دلوقتي.',
+      )
+    : line;
+  return (
+    <div className="told" ref={box} data-doubt={doubt ? '' : undefined}>
+      <div>
+        <p role="status">
+          {text && (
+            <>
+              {doubt ? (
+                <CircleHelp size={18} aria-hidden />
+              ) : (
+                <Check size={18} aria-hidden />
+              )}
+              <span>{text}</span>
+            </>
+          )}
+        </p>
+        {doubt ? (
+          <button
+            type="button"
+            className="cx-soft"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await doubt();
+              setBusy(false);
+            }}
+          >
+            {busy
+              ? t('Checking', 'بنتأكد')
+              : t('Check what was recorded', 'اتأكد اتسجّل إيه')}
+          </button>
+        ) : line ? (
+          <button
+            type="button"
+            className="cx-icon"
+            aria-label={t('Close', 'اقفل')}
+            onClick={() => {
+              close();
+              document
+                .querySelector<HTMLElement>('.cx-tabs [aria-current]')
+                ?.focus();
+            }}
+          >
+            <X size={16} aria-hidden />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function Recovery({
   open,
   close,
@@ -644,7 +777,9 @@ function Recovery({
             busyLabel={t('Making it', 'بنعمله')}
             close={() => {}}
             go={async () => {
-              const r = await port.recovery();
+              const r = await port
+                .recovery()
+                .catch(() => ({ ok: false as const, why: 'nolink' as const }));
               if (!r.ok) return r;
               setLink(r.link);
               return { ok: true };
@@ -737,9 +872,12 @@ function Choose({
         disabled={!v || v === was}
         close={close}
         go={() =>
-          change(() =>
-            goal ? port.goal(v as NonNullable<Client['goal']>) : port.coach(v!),
-          )
+          goal
+            ? change(
+                () => port.goal(v as NonNullable<Client['goal']>),
+                aimed(v as Client['goal']),
+              )
+            : change(() => port.coach!(v!), coached(v!))
         }
       />
     </Ask>

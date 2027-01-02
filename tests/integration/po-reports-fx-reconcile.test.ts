@@ -133,9 +133,9 @@ it('returns named platform aggregate rows beyond 1,000 and reconciles their conv
         from x4_scale_fixture`;
       await tx`insert into public.payment_events(id,workspace_id,subscription_id,obligation_id,
       installment_seq,revision,kind,amount_minor,currency,commission_minor,effective_on,
-      collected_on,recorded_by,operation_id)
+      collected_on,recorded_at,recorded_by,operation_id)
       select event_id,workspace_id,subscription_id,obligation_id,1,1,'collection',100,'USD',0,
-        '2026-12-15','2026-12-15',${f.po.userId},operation_id from x4_scale_fixture`;
+        '2026-12-15','2026-12-15','2026-12-15T12:00:00+02:00'::timestamptz,${f.po.userId},operation_id from x4_scale_fixture`;
       await tx`insert into app_private.package_reporting_fx_snapshots(
       workspace_id,payment_event_id,status,source_currency,provider_key,rate,
       publication_date,transaction_at,exact_egp_minor)

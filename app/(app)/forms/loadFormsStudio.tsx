@@ -70,7 +70,10 @@ export async function loadFormsStudio(
 
   const [facts, replies, brand] = await Promise.all([
     readStudio(client, workspace.id).catch(() => null),
-    readReplies(client, workspace.id, null).catch(() => null),
+    // Who replied and since when. What they wrote is asked for when somebody opens it, and only that is logged.
+    readReplies(client, workspace.id, null, { answers: false }).catch(
+      () => null,
+    ),
     // Owners and trainers already work inside their workspace's colours.
     role === 'po' ? readWorkspaceBrand(client, workspace.id) : null,
   ]);
@@ -78,6 +81,7 @@ export async function loadFormsStudio(
     <LiveStudio
       key={workspace.id}
       workspaceId={workspace.id}
+      person={actor.userId}
       role={role}
       first={{ facts, replies }}
       phoneStyle={

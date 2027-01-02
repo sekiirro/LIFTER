@@ -12,11 +12,9 @@ vi.mock('../../lib/priorities/actions', () => ({
 import {
   dueInfo,
   formatDueDays,
-  formatPriorityAnnouncement,
   groupOf,
   itemHref,
   relativeTime,
-  stageLabel,
 } from '../../lib/priorities/present';
 import {
   invalidatePriorities,
@@ -26,12 +24,8 @@ import {
   peekPriorities,
   setPriorityRead,
 } from '../../lib/priorities/store';
-import { p08wPrioritiesEn } from '../../lib/i18n/messages/p08w-priorities.en';
-import { p08wPrioritiesAr } from '../../lib/i18n/messages/p08w-priorities.ar';
-import {
-  PRIORITY_STAGE_KEYS,
-  type PriorityItem,
-} from '../../lib/priorities/contract';
+import type { PriorityItem } from '../../lib/priorities/contract';
+import { subscribeReadMarks } from '../../lib/priorities/invalidate';
 
 const WS = '11111111-1111-4111-8111-111111111111';
 const item = (key: string, over: Partial<PriorityItem> = {}): PriorityItem => ({
@@ -106,7 +100,7 @@ describe('Priorities presentation (FR-009: derived from existing signals only)',
     expect(itemHref(item('z', { display: undefined }), WS)).toBeNull();
   });
 
-  it('formats Egyptian AR due days, relative time, safe stage fallback, and announcements (P08W-08/14)', () => {
+  it('formats Egyptian AR due days and relative time (P08W-14)', () => {
     expect(formatDueDays(1, 'overdue', 'ar')).toBe('متأخرة يوم');
     expect(formatDueDays(2, 'overdue', 'ar')).toBe('متأخرة يومين');
     expect(formatDueDays(5, 'overdue', 'ar')).toBe('متأخرة 5 أيام');
@@ -116,37 +110,6 @@ describe('Priorities presentation (FR-009: derived from existing signals only)',
     expect(relativeTime('2026-12-09T09:00:00Z', 'ar', now.getTime())).toBe(
       'امبارح',
     );
-    expect(stageLabel('client_owners_immediate', p08wPrioritiesAr)).toBe(
-      p08wPrioritiesAr['priorities.stage.fallback'],
-    );
-    expect(stageLabel('client_owners_immediate', p08wPrioritiesEn)).toBe(
-      p08wPrioritiesEn['priorities.stage.fallback'],
-    );
-    for (const stage of PRIORITY_STAGE_KEYS) {
-      for (const messages of [p08wPrioritiesAr, p08wPrioritiesEn]) {
-        const label = stageLabel(stage, messages);
-        expect(label).not.toBe('');
-        expect(label).not.toBe(stage);
-      }
-    }
-    expect(stageLabel('new_stage_example', p08wPrioritiesAr)).toBe(
-      p08wPrioritiesAr['priorities.stage.fallback'],
-    );
-    const byKey = new Map([['approval:1', item('approval:1')]]);
-    expect(
-      formatPriorityAnnouncement(
-        { seq: 1, kind: 'read', key: 'approval:1' },
-        byKey,
-        p08wPrioritiesEn,
-      ),
-    ).toBe('Mona marked as read');
-    expect(
-      formatPriorityAnnouncement(
-        { seq: 2, kind: 'all-partial', failedCount: 3 },
-        byKey,
-        p08wPrioritiesEn,
-      ),
-    ).toBe('3 priorities couldn’t be marked as read. Try again.');
   });
 });
 
@@ -248,6 +211,29 @@ describe('Priorities shared store (spec 033 T010-T012)', () => {
     expect(peekPriorities(WS).unreadCount).toBe(0);
     expect(peekPriorities(WS).totalCount).toBe(8);
     expect(peekPriorities(WS).announcement.kind).toBe('all');
+  });
+
+  it('tells the page behind the bell that marks changed, also when the answer was lost', async () => {
+    const W = '99999999-9999-4999-8999-999999999999';
+    const told = vi.fn();
+    const off = subscribeReadMarks(told);
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await loadPriorities(W);
+    expect(told).not.toHaveBeenCalled();
+    setRead.mockResolvedValueOnce({ status: 'ok' });
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await setPriorityRead(W, 'approval:1', true);
+    expect(told.mock.calls).toEqual([[W]]);
+    await vi.waitFor(() => expect(peekPriorities(W).unreadCount).toBe(1));
+    markAll.mockResolvedValueOnce({ status: 'unavailable' });
+    read.mockResolvedValueOnce(page([item('approval:1')], 1));
+    await markAllPrioritiesRead(W);
+    expect(told).toHaveBeenCalledTimes(2);
+    markAll.mockResolvedValueOnce({ status: 'ok', affectedCount: 1 });
+    read.mockResolvedValueOnce(page([item('approval:1')], 0));
+    await markAllPrioritiesRead(W);
+    expect(told).toHaveBeenCalledTimes(3);
+    off();
   });
 
   it('keeps a failed bulk mutation honest and does not announce all-done (P08W-01)', async () => {

@@ -5,6 +5,7 @@
  * but never saved. The calculators are read from whichever of the two is on screen, so interface and numbers cannot
  * disagree.
  */
+import type { DayChange } from '../../lib/workout-lab/diff';
 import type { PublishStop } from '../../lib/plans/client-contract';
 import { createContext, useContext, useRef, useSyncExternalStore } from 'react';
 import {
@@ -65,11 +66,18 @@ export type Live = {
   changed(): void;
   publish(): Promise<
     | { v: number; id: string }
-    | { why: Block | PublishStop | 'stale' | 'failed' }
+    | { why: Block | PublishStop | 'stale' | 'lost' | 'failed' }
   >;
   /** Plans and habits from outside this client. Asked for when the lab is open, not before. */ more(): void;
   /** The plan was changed somewhere else: what is here goes on as a plan of its own, or the newer one is opened. */ keepMine(): void;
   openNewest(): void;
+  /** Whether it is this plan that was changed somewhere else, and when this coach left what is shown of it. */
+  behind(plan: Id): boolean;
+  leftAt(plan: Id): number | null;
+  /** When the other version was written, and how much differs from this one. Null when only the server knows. */
+  newest(
+    plan: Id,
+  ): { at: number; changes: number; differ: readonly DayChange[] } | null;
   again(): void;
   print(revision: string): void;
   excel(
@@ -147,6 +155,10 @@ export type State = {
   side: Side;
   review: boolean;
   save: SaveState;
+  /** False when what is not saved could not be kept on this device either. */
+  kept?: boolean;
+  /** Work left behind is being made a plan of its own. */
+  copying?: boolean;
   publishing: 'no' | 'busy' | 'done';
   settings: Settings;
   /** What the coach set for the panels. Remembered on this device, for the coach and not for the client. */
@@ -685,7 +697,7 @@ export function createLab(data: SceneData, scene: string, locale: Locale) {
     /** The same coach changed something on another device. */ showMine,
     /** The number the client has now, or why they do not have it. */
     async publish(): Promise<
-      { v: number } | { why: Block | PublishStop | 'stale' | 'failed' }
+      { v: number } | { why: Block | PublishStop | 'stale' | 'lost' | 'failed' }
     > {
       const { program, planId, name } = state;
       if (live) {

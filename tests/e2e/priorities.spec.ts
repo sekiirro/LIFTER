@@ -1,7 +1,6 @@
 /*
- * Priorities workspace (spec 033). Runs against a seeded local stack with the synthetic
- * "P9 Cairo Studio" (populated) and "P9 Alexandria Studio" (empty) workspaces.
- * The one write (read, then unread again) restores the row it touched.
+ * Priorities of a gym's owner on The Line. Runs against a local stack with two synthetic workspaces, one with
+ * registrations that wait and an empty one, both of the same owner. The only writes are read marks.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
@@ -73,108 +72,109 @@ test.beforeEach(async ({ context }) => {
   );
 });
 
-const main = (page: Page) => page.locator('main.pr.prio');
-const rows = (page: Page) => main(page).locator('.list .row');
-const badge = (page: Page) => page.getByTestId('staff-notifications-badge');
+/** While the page streams in, the server's copy can wait hidden beside the one on screen for a moment. */
+const line = (page: Page) => page.locator('main.ln').filter({ visible: true });
+const rows = (page: Page) => line(page).locator('.ln-row [data-key]');
+const card = (page: Page) => page.locator('.ln-dialog[open]');
+const people = (page: Page) => card(page).locator('.ln-go-line');
+/** Desktop and phone header are both in the page; one is seen. The name says how much is unread. */
+const bell = (page: Page) =>
+  page.locator('.dk-bell button').filter({ visible: true });
+const unread = async (page: Page) =>
+  Number(
+    /\d+/.exec((await bell(page).getAttribute('aria-label')) ?? '')?.[0] ?? 0,
+  );
 
 async function open(page: Page, workspace: string, extra = '') {
   const id = workspace === populatedName ? fixture.wsA.id : fixture.wsB.id;
   await page.goto(`/priority?workspace=${id}${extra}`);
   await expect(
-    main(page).locator('.list .row, .lstate h2').first(),
+    line(page).locator('.ln-row, .ln-calm, .ln-empty, h2').first(),
   ).toBeVisible({ timeout: 60_000 });
 }
 
 test('a foreign workspace id reveals nothing', async ({ page }) => {
   await page.goto('/priority?workspace=00000000-0000-4000-8000-000000000000');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('.list .row')).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(0);
+  await expect(line(page)).toHaveCount(0);
 });
 
 test('switching workspace never shows the previous one', async ({ page }) => {
   await open(page, populatedName);
-  const name = await rows(page).first().locator('.nm').innerText();
+  await expect(rows(page).first()).toBeVisible();
+  await rows(page).first().click();
+  const name = await people(page).first().locator('bdi').nth(1).innerText();
+  await page.keyboard.press('Escape');
   await open(page, emptyName);
-  await expect(main(page).locator('.lstate h2')).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText(name, { exact: true })).toHaveCount(0);
-  await expect(badge(page)).toHaveCount(0);
-  await page.getByTestId('staff-notifications-bell').click();
-  await expect(page.locator('.bpanel .brow')).toHaveCount(0);
+  await expect(bell(page).locator('.dk-dot')).toHaveCount(0);
 });
 
-test('read state persists and stays in step with the bell', async ({
+test('opening a card reads it, settles nothing, and the bell agrees', async ({
   page,
 }) => {
   await open(page, populatedName);
-  const before = Number(await badge(page).innerText());
-  expect(before).toBeGreaterThan(0);
-  const key = await main(page)
-    .locator('.list .it:has(.row:not(.read)) .hit')
-    .first()
-    .getAttribute('data-hit');
-  const row = main(page).locator(`.list .it:has([data-hit="${key}"]) .row`);
-  try {
-    await row.hover();
-    await row.locator('button.mr').click();
-    await expect(row).toHaveClass(/\bread\b/);
-    await expect(badge(page)).toHaveText(String(before - 1));
-    // The row flips optimistically; reload only after the write has landed.
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1500);
-    await page.reload();
-    await expect(row).toHaveClass(/\bread\b/, { timeout: 60_000 });
-    await expect(badge(page)).toHaveText(String(before - 1));
-  } finally {
-    // Restore only what this test actually changed.
-    if (await row.evaluate((e) => e.classList.contains('read'))) {
-      await row.locator('.hit').click();
-      await page
-        .locator('.insp')
-        .getByRole('button', { name: 'Mark as unread' })
-        .click();
-      await expect(row).not.toHaveClass(/\bread\b/);
-      await expect(badge(page)).toHaveText(String(before));
-      // Optimistic again: prove the restore reached the server.
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(1500);
-      await page.reload();
-      await expect(row).not.toHaveClass(/\bread\b/, { timeout: 60_000 });
-    }
-  }
+  await expect.poll(() => unread(page)).toBeGreaterThan(0);
+  const before = await unread(page);
+  const needs = await line(page).locator('.ln-fact').first().innerText();
+  const row = line(page).locator('[data-key="registration:you"]');
+  await row.click();
+  const shown = await people(page).count();
+  expect(shown).toBeGreaterThan(0);
+  /* One spelling of an amount and one of a person, here and in the frame. */
+  expect(await card(page).innerText()).not.toMatch(/\d\.00\b/);
+  expect(await line(page).locator('[data-you]').first().textContent()).toBe(
+    await page.locator('.dk-avatar').first().textContent(),
+  );
+  await expect.poll(() => unread(page)).toBeLessThan(before);
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toHaveCount(0);
+  await expect(row).toBeFocused();
+  const after = await unread(page);
+  await page.reload();
+  await expect(row).toBeVisible({ timeout: 60_000 });
+  await expect.poll(() => unread(page)).toBe(after);
+  expect(await line(page).locator('.ln-fact').first().innerText()).toBe(needs);
 });
 
-test('filters, search, keyboard and deep links', async ({ page }) => {
+test('search, keys, deep links and the way back', async ({ page }) => {
   await open(page, populatedName);
+  await expect(rows(page).first()).toBeVisible();
   const all = await rows(page).count();
-  const chip = main(page).locator('.chips .chip:not(.all):not([disabled])');
-  await chip.first().click();
-  await expect(chip.first()).toHaveAttribute('aria-pressed', 'true');
-  await chip.first().click();
-
   await page.keyboard.press('/');
-  await expect(
-    main(page).locator('input[type="search"], .search input'),
-  ).toBeFocused();
+  const field = line(page).locator('input[type="search"]');
+  await expect(field).toBeFocused();
   await page.keyboard.type('zzzz-no-match');
   await expect(rows(page)).toHaveCount(0);
+  await expect(line(page).locator('.ln-nobody')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(rows(page)).toHaveCount(all);
+  await field.blur();
+  await page.keyboard.press('j');
+  await expect(rows(page).first()).toBeFocused();
 
-  const first = rows(page).first().locator('.hit');
-  await first.click();
-  await first.focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(rows(page).nth(1).locator('.hit')).toBeFocused();
-  await page.keyboard.press('k');
-  await expect(first).toBeFocused();
+  /* The exact record, and back on the same person. */
+  await line(page).locator('[data-key="registration:you"]').click();
+  const last = people(page).last();
+  const href = (await last.getAttribute('href'))!;
+  expect(href).toMatch(/^\/registration-approvals\/[0-9a-f-]{36}\?/);
+  await last.click();
+  await page.waitForURL(/registration-approvals/);
+  await page.goBack();
+  await expect(card(page).locator(`a[href="${href}"]`)).toBeFocused();
 
-  const key = await rows(page).nth(1).locator('.hit').getAttribute('data-hit');
-  await open(page, populatedName, `&item=${encodeURIComponent(key!)}`);
-  await expect(main(page).locator(`[data-hit="${key}"]`)).toHaveAttribute(
-    'aria-current',
-    'true',
+  /* An address names a person; one that is gone is said. */
+  const id = /approvals\/([0-9a-f-]{36})/.exec(href)![1]!;
+  await open(page, populatedName, `&item=approval:${id}`);
+  await expect(card(page).locator(`a[href*="${id}"]`)).toBeFocused();
+  await open(
+    page,
+    populatedName,
+    '&item=approval:00000000-0000-4000-8000-000000000000',
   );
+  await expect(page.locator('.ln-snack')).toBeVisible();
   await expect(page).not.toHaveURL(/item=/);
 });
 
@@ -187,18 +187,27 @@ for (const theme of ['light', 'dark'] as const)
       ]);
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
       await open(page, populatedName);
+      await expect(rows(page).first()).toBeVisible();
       const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-      const list = await new AxeBuilder({ page })
-        .include('main.pr')
+      const board = await new AxeBuilder({ page })
+        .include('main.ln')
         .withTags(tags)
         .analyze();
-      expect(list.passes.length).toBeGreaterThan(0);
-      expect(list.violations).toEqual([]);
-      await page.getByTestId('staff-notifications-bell').click();
+      expect(board.passes.length).toBeGreaterThan(0);
+      expect(board.violations).toEqual([]);
+      await rows(page).first().click();
+      const inside = await new AxeBuilder({ page })
+        .include('.ln-dialog')
+        .withTags(tags)
+        .analyze();
+      expect(inside.violations).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(card(page)).toHaveCount(0);
+      await bell(page).click();
       await expect(page.locator('.bpanel .brow').first()).toBeVisible();
-      const bell = await new AxeBuilder({ page })
+      const panel = await new AxeBuilder({ page })
         .include('.bpanel')
         .withTags(tags)
         .analyze();
-      expect(bell.violations).toEqual([]);
+      expect(panel.violations).toEqual([]);
     });

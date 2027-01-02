@@ -21,6 +21,7 @@ import {
   scaleOf,
   usualHours,
   isOwed,
+  spentOf,
   type Cell,
   type Checkin,
   type Client,
@@ -28,26 +29,46 @@ import {
 } from './model';
 import { Disc, stateOf } from './Disc';
 import { Act, Ask, firstName, Pick, useFile, useSay } from './kit';
+import { formed, reviewed } from './proof';
 import { Clock24, Mark } from './Overview';
 import { useQuery } from './Record';
 import { DAY, Face, isImeKey, SPRING, useDrag, useKeys, useWide } from './vis';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Stands in the list of subscriptions for the ones that are not here yet. */
+const MORE = 'more';
 export function Checkins({ c }: { c: Client }) {
   const s = useSay(),
     { t, n, date, unit } = s,
-    { port, act, answers, ask: want, unread } = useFile(),
+    {
+      port,
+      act,
+      answers,
+      ask: want,
+      unread,
+      past,
+      olderTerms,
+      olderReadings,
+    } = useFile(),
     q = useQuery();
   const now = currentTerm(c),
     terms = c.terms.filter((x) => x.start);
+  /* A link can name the check-in itself, in whichever subscription it was. */
+  const named = q.get('checkin'),
+    home = named
+      ? terms.find((x) => x.checkins.some((y) => y.id === named))
+      : undefined,
+    link = home?.checkins.find((y) => y.id === named);
   const term =
-    terms.find((x) => x.id === q.get('term')) ?? (now?.start ? now : null);
+    home ??
+    terms.find((x) => x.id === q.get('term')) ??
+    (now?.start ? now : null);
   const all = term?.cells ?? NONE,
     cells = useMemo(
       () => all.filter((x): x is WeekCell => x.type === 'week'),
       [all],
     );
-  const asked = Number(q.get('week'));
+  const asked = link ? link.k : Number(q.get('week'));
   const owed = term?.checkins.find((x) => isOwed(x, c.now)),
     lastSent = [...(term?.checkins ?? [])].reverse().find((x) => x.sent);
   const k = cells.some((x) => x.k === asked && x.state !== 'ahead')
@@ -84,6 +105,35 @@ export function Checkins({ c }: { c: Client }) {
   useEffect(() => {
     if (needed) want(needed.split(','));
   }, [needed, want]);
+  /* What the team measured, or corrected, stands beside the answers: an older subscription brings its own readings. */
+  const start = term?.start;
+  useEffect(() => {
+    if (start && c.past.readings && start < c.past.readings)
+      void olderReadings(start);
+  }, [start, c.past.readings, olderReadings]);
+  /* Whoever came for one check-in is told when it is not what they expected. */
+  const [came, setCame] = useState<{ id: string; done: boolean } | null>(null);
+  if (link && came?.id !== link.id)
+    setCame({
+      id: link.id,
+      done: !!link.seen && link.mark !== 'rejected',
+    });
+  const say2 =
+    named && !link
+      ? past.terms === 'busy' || (c.past.terms > 0 && past.terms !== 'failed')
+        ? t('Opening the check-in', 'بنفتح المتابعة')
+        : past.terms === 'failed'
+          ? t(
+              'That check-in could not be read. These are the newest ones.',
+              'مقدرناش نقرا المتابعة دي. اللي تحت أحدث المتابعات.',
+            )
+          : t(
+              'That check-in is not here any more. These are the ones there are.',
+              'المتابعة دي مش موجودة دلوقتي. اللي تحت هي الموجودة.',
+            )
+      : link && came?.id === link.id && came.done
+        ? t('This one is reviewed already.', 'المتابعة دي اتراجعت خلاص.')
+        : null;
   const [dir, setDir] = useState(1);
   const go = (to: { term: Term; k: number } | undefined) => {
     if (!to) return;
@@ -93,7 +143,11 @@ export function Checkins({ c }: { c: Client }) {
         : 1,
     );
     q.set(
-      { week: String(to.k), term: to.term.id === now?.id ? null : to.term.id },
+      {
+        week: String(to.k),
+        term: to.term.id === now?.id ? null : to.term.id,
+        checkin: null,
+      },
       'replace',
     );
   };
@@ -103,7 +157,7 @@ export function Checkins({ c }: { c: Client }) {
     [fresh, setFresh] = useState<string | null>(null),
     who = firstName(c);
   useKeys({
-    Comma: () => go(line[at - 1]),
+    Comma: () => (at > 0 ? go(line[at - 1]) : void olderTerms()),
     Period: () => go(line[at + 1]),
     KeyR: x && isOwed(x, c.now) ? () => setAsk(true) : undefined,
   });
@@ -187,6 +241,11 @@ export function Checkins({ c }: { c: Client }) {
     peek !== null && peek !== k ? cells.find((w) => w.k === peek) : null;
   return (
     <div className="ck">
+      {say2 && (
+        <p className="ck-came" role="status">
+          {say2}
+        </p>
+      )}
       <section className="ck-top" aria-labelledby="ck-h">
         <header>
           <div>
@@ -239,7 +298,7 @@ export function Checkins({ c }: { c: Client }) {
           >
             <li data-k="top">
               <i aria-hidden />
-              {who} {t('sent it', 'بعت')}
+              {t('Sent', 'اتبعتت')}
             </li>
             <li data-k="low">
               <i aria-hidden />
@@ -250,25 +309,45 @@ export function Checkins({ c }: { c: Client }) {
               {t('Waiting', 'مستنية')}
             </li>
           </ul>
-          {terms.length > 1 && (
+          {(terms.length > 1 || c.past.terms > 0) && (
             <Pick
               label={t('Subscription', 'الاشتراك')}
               value={term.id}
               set={(v) => {
+                if (v === MORE) return void olderTerms();
                 const y = terms.find((z) => z.id === v)!;
                 go({
                   term: y,
                   k: [...y.checkins].reverse().find((z) => z.sent)?.k ?? 1,
                 });
               }}
-              options={[...terms].reverse().map((y) => ({
-                id: y.id,
-                label:
-                  y.id === now?.id
-                    ? t('This subscription', 'الاشتراك الحالي')
-                    : y.pack.name,
-                about: `${date(y.start!, 'long')}`,
-              }))}
+              options={[
+                ...[...terms].reverse().map((y) => ({
+                  id: y.id,
+                  label:
+                    y.id === now?.id
+                      ? t('This subscription', 'الاشتراك الحالي')
+                      : y.pack.name,
+                  about: `${date(y.start!, 'long')}`,
+                })),
+                ...(c.past.terms > 0
+                  ? [
+                      {
+                        id: MORE,
+                        label:
+                          past.terms === 'busy'
+                            ? t('Opening', 'بنفتح')
+                            : past.terms === 'failed'
+                              ? t(
+                                  'Earlier ones could not be read. Try again',
+                                  'مقدرناش نقرا اللي قبلهم. جرّب تاني',
+                                )
+                              : t('Earlier ones', 'اللي قبلهم'),
+                        about: n(c.past.terms),
+                      },
+                    ]
+                  : []),
+              ]}
             />
           )}
         </header>
@@ -331,7 +410,7 @@ export function Checkins({ c }: { c: Client }) {
           close={() => setAsk(false)}
           go={() => {
             setFresh(x!.id);
-            return act(() => port.reviewed(x!.id));
+            return act(() => port.reviewed(x!.id), reviewed(x!.id));
           }}
         />
       </Ask>
@@ -609,6 +688,7 @@ function One({
 }) {
   const s = useSay(),
     { t, n, date, time, ago, unit, lang } = s,
+    { port } = useFile(),
     who = firstName(c),
     by = coachOf(c),
     NOW = c.now;
@@ -678,7 +758,9 @@ function One({
       </div>
     );
   const done = !!x.seen && x.mark !== 'rejected',
-    spent = ((done ? Date.parse(x.seen!) : NOW) - Date.parse(x.sent)) / DAY,
+    spent = done
+      ? (Date.parse(x.seen!) - Date.parse(x.sent)) / DAY
+      : spentOf(x, NOW),
     h = Math.max(1, Math.round(spent * 24)),
     marked = faceOf(c, x.by),
     sentOn = dayOf(x.sent),
@@ -837,10 +919,15 @@ function One({
             : x.mark === 'rejected'
               ? t('Not reviewed', 'ما اتراجعتش')
               : spent > 1
-                ? t(
-                    `Review is ${late(spent, unit)} late`,
-                    `المراجعة متأخرة ${late(spent, unit)}`,
-                  )
+                ? by
+                  ? t(
+                      `${firstName(by)}’s review is ${late(spent, unit)} late`,
+                      `مراجعة ${firstName(by)} متأخرة ${late(spent, unit)}`,
+                    )
+                  : t(
+                      `Review is ${late(spent, unit)} late`,
+                      `المراجعة متأخرة ${late(spent, unit)}`,
+                    )
                 : t(
                     `${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} left to review`,
                     `فاضل ${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} على المراجعة`,
@@ -870,10 +957,15 @@ function One({
         </p>
         {x.mark === 'rejected' && (
           <p className="ck-mark" data-tone="red">
-            {t(
-              'You said this review did not happen',
-              'إنت قلت إن المراجعة دي ما حصلتش',
-            )}
+            {port.judges
+              ? t(
+                  'You said this review did not happen',
+                  'إنت قلت إن المراجعة دي ما حصلتش',
+                )
+              : t(
+                  'LIFTER counted this review as not done',
+                  'LIFTER حسبت إن المراجعة دي ما حصلتش',
+                )}
             {x.why ? (
               <>
                 : <q dir="auto">{x.why}</q>
@@ -883,11 +975,19 @@ function One({
             )}
           </p>
         )}
-        {x.open && (
+        {port.judges && x.open && (
           <p className="ck-mark" data-tone="orange">
             {t(
               'Somebody objected to how this one was counted. It is open in Team.',
               'فيه اعتراض على حساب المتابعة دي، ولسه مفتوح في الفريق.',
+            )}
+          </p>
+        )}
+        {!done && x.mark !== 'rejected' && by && by.id !== c.me && (
+          <p className="ck-whose">
+            {t(
+              `Waiting for ${firstName(by)}. Press only if you did it instead: it is recorded under your name.`,
+              `مستنية ${firstName(by)}. اضغط بس لو إنت اللي عملتها بداله: بتتسجل باسمك.`,
             )}
           </p>
         )}
@@ -1016,7 +1116,12 @@ function Intake({ close, c }: { close: () => void; c: Client }) {
         label={t('Send this form', 'ابعت الفورم ده')}
         busyLabel={t('Sending', 'بنبعت')}
         close={close}
-        go={() => act(() => port.intake(forms[v]!.id, forms[v]!.version))}
+        go={() =>
+          act(
+            () => port.intake(forms[v]!.id, forms[v]!.version),
+            formed(forms[v]!.title.en),
+          )
+        }
       />
     </Ask>
   );

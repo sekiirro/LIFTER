@@ -76,4 +76,4 @@ it('restores an abandoned committed function mutant from its migration and fails
       expect(restored?.md5).toBe(original?.md5);
     }
   }
-});
+}, /* Every guarded function is put back once: about 25 s on a quiet computer. */ 90_000);

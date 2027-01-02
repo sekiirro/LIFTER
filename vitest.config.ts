@@ -9,6 +9,7 @@ export default defineConfig({
       'tests/unit/**/*.test.tsx',
       'tests/golden/**/*.ts',
       'tests/contracts/**/*.test.ts',
+      'tests/contract/**/*.test.ts',
     ],
     passWithNoTests: false,
   },

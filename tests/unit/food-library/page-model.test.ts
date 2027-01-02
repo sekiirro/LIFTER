@@ -62,6 +62,7 @@ const store = (
     locale: 'ar',
     role: 'platform_owner',
     workspaceId: null,
+    user: 'u',
     person: 'x',
   });
   it.fill(foods);
@@ -296,12 +297,39 @@ describe('what each person is given', () => {
       id: '11111111-1111-4111-8111-111111111111',
       names: { ar: 'مخفية', en: 'Hidden' },
     });
-    const foods = gather([food()], { hidden: [hidden], team: [], mine: [] });
+    const foods = gather([food()], {
+      hidden: [hidden],
+      team: [],
+      mine: [],
+      ours: [],
+      elsewhere: [],
+    });
     expect(foods.filter((one) => one.hidden)).toHaveLength(1);
     const it = store(foods);
     expect(
       it.get().index.some((entry) => JSON.stringify(entry).includes('مخفية')),
     ).toBe(false);
     expect(gather([food()], null)).toHaveLength(1);
+  });
+});
+
+describe('a whole list made ready in short turns', () => {
+  it('is the same as one made at once', async () => {
+    const at = store();
+    const turned = store([]);
+    expect(await turned.fillInTurns(at.get().foods)).toBe(true);
+    expect(turned.get().index).toEqual(at.get().index);
+    expect(turned.get().foods).toEqual(at.get().foods);
+  });
+  it('gives way to a food that was changed meanwhile', async () => {
+    const at = store();
+    const many = Array.from({ length: 3000 }, (_, i) =>
+      food({ id: `${ID}${i}`, names: { ar: `عيش ${i}`, en: `Bread ${i}` } }),
+    );
+    const filling = at.fillInTurns(many);
+    at.put(food({ version: 4 }));
+    expect(await filling).toBe(false);
+    expect(at.get().foods).toHaveLength(2);
+    expect(at.get().byId.get(ID)!.version).toBe(4);
   });
 });

@@ -1,0 +1,876 @@
+/* When a page can't be shown: one small drawing, one sentence, one act, in the middle of the place where the page would be.
+   Scale and colour approved by the owner (Direction v2, 2026-12-29). Shared by every role: the gym's colour where there is
+   one, the ordinary tint elsewhere. */
+.sy,
+.sy-part,
+.sy-leaving {
+  --k: 1;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --paper: #fff;
+  --paper-2: #e3e3e3;
+  --c-mid: var(--gym-mid, var(--tint-fill));
+  --c-deep: var(--gym-deep, var(--tint-fill));
+  --c-lit: var(--gym-lit, var(--tint-fill));
+  /* On the white of the drawings: the same in light and dark. */
+  --tint-1: color-mix(in oklab, var(--c-mid) 88%, #fff);
+  --tint-2: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--c-deep) 50%, var(--c-mid)) 92%,
+    #fff
+  );
+}
+.sy {
+  /* On the page itself. */
+  --digit-1: color-mix(in oklab, var(--c-mid) 76%, var(--bg));
+  --digit-2: color-mix(in oklab, var(--c-deep) 82%, var(--bg));
+  --shade: color-mix(in oklab, var(--c-mid) 34%, transparent);
+  --s-title: 700 32px/40px var(--font-sans);
+  --s-body: 400 17px/26px var(--font-sans);
+  --s-act: 600 17px/24px var(--font-sans);
+  display: grid;
+  place-items: center;
+  min-block-size: calc(100svh - 56px);
+  box-sizing: border-box;
+  padding: 24px;
+  color: var(--label);
+  overflow: clip;
+}
+.sy a {
+  text-decoration: none;
+}
+.sy a.sy-contact {
+  text-decoration: underline;
+}
+/* Large white pieces are toned down in the dark; the ghost is a picture and small enough to stay as it is. */
+[data-theme='dark'] :is(.sy, .sy-part) {
+  --paper: #bebec4;
+  --paper-2: #9b9ba2;
+}
+[data-theme='dark'] .sy {
+  --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
+  --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
+  --shade: color-mix(in oklab, var(--c-lit) 34%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) :is(.sy, .sy-part) {
+    --paper: #bebec4;
+    --paper-2: #9b9ba2;
+  }
+  html:not([data-theme='light']) .sy {
+    --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
+    --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
+    --shade: color-mix(in oklab, var(--c-lit) 34%, transparent);
+  }
+}
+.sy:lang(ar) {
+  --s-title: 700 34px/48px var(--font-sans);
+  --s-body: 400 19px/32px var(--font-sans);
+  --s-act: 600 19px/28px var(--font-sans);
+}
+.sy[data-alone] {
+  position: relative;
+  min-block-size: 100svh;
+}
+.sy-within {
+  min-block-size: 0;
+  padding-block: 48px;
+}
+
+.sy-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-block-end: 5vh;
+  text-align: center;
+}
+.sy-within .sy-stack {
+  margin-block-end: 0;
+}
+.sy-art {
+  margin-block-end: 28px;
+}
+/* Two drawings take turns here; they stand on one line. */
+.sy[data-kind='failed'] .sy-art {
+  display: grid;
+  place-items: end center;
+  min-block-size: calc(128px * var(--k));
+}
+.sy h1,
+.sy h2 {
+  margin: 0;
+  font: var(--s-title);
+  letter-spacing: 0;
+  text-wrap: balance;
+  outline: none;
+}
+.sy h2 {
+  font-size: 24px;
+  line-height: 36px;
+}
+.sy h1 > span {
+  display: block;
+}
+.sy p {
+  margin: 6px 0 0;
+  max-inline-size: 27em;
+  font: var(--s-body);
+  color: var(--label-2);
+  text-wrap: balance;
+}
+.sy-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 26px;
+}
+.sy-act,
+.sy-other {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font: var(--s-act);
+  transition:
+    scale 160ms var(--out),
+    background-color 150ms;
+}
+.sy-act {
+  max-inline-size: 100%;
+  background: var(--c-mid);
+  color: var(--gym-ink, var(--on-tint));
+}
+.sy-act[aria-disabled] {
+  opacity: 0.86;
+}
+.sy-act svg {
+  flex: none;
+}
+.sy-other {
+  padding-inline: 16px;
+  color: var(--label);
+}
+@media (hover: hover) {
+  .sy-act:hover {
+    background: color-mix(in oklab, var(--c-mid) 90%, var(--c-deep));
+  }
+  .sy-other:hover {
+    background: color-mix(in oklab, var(--label) 7%, transparent);
+  }
+}
+.sy-act:not([aria-disabled]):active,
+.sy-other:not([aria-disabled]):active {
+  scale: 0.96;
+}
+.sy-act:focus-visible,
+.sy-other:focus-visible,
+.sy-part-act:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.sy-two {
+  display: grid;
+}
+.sy-two > span {
+  grid-area: 1/1;
+  transition:
+    opacity 130ms 30ms,
+    translate 220ms var(--out);
+}
+.sy-two[data-on='a'] > span:last-child,
+.sy-two[data-on='b'] > span:first-child {
+  transition:
+    opacity 110ms,
+    translate 160ms var(--out);
+}
+.sy-two[data-on='a'] > span:last-child {
+  opacity: 0;
+  translate: 0 8px;
+}
+.sy-two[data-on='b'] > span:first-child {
+  opacity: 0;
+  translate: 0 -8px;
+}
+/* Its place is kept, so nothing moves under the finger when it comes. */
+.sy-when {
+  display: block;
+  block-size: 24px;
+  margin-block-start: 12px;
+  font: 400 15px/24px var(--font-sans);
+  color: var(--label-2);
+}
+.sy-when:lang(ar) {
+  font-size: 16px;
+}
+.sy-back,
+.sy-new {
+  animation: sy-new 220ms var(--out) backwards;
+}
+.sy-when strong {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--label);
+  text-wrap: balance;
+}
+@keyframes sy-new {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* ---- the drawings */
+.sy-form {
+  position: relative;
+  inline-size: calc(var(--w) * var(--k) * 1px);
+  block-size: calc(var(--h) * var(--k) * 1px);
+}
+.sy-form svg {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.sy-tint-a {
+  stop-color: var(--tint-1);
+}
+.sy-tint-b {
+  stop-color: var(--tint-2);
+}
+.sy-b {
+  fill: var(--paper);
+}
+.sy-s {
+  fill: var(--paper-2);
+}
+.sy-inside {
+  fill: #c3c8c3;
+}
+.sy-ink {
+  fill: #484848;
+}
+:is(.sy-o, .sy-l, .sy-tube-i, .sy-tube-w, .sy-tube-c) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sy-o {
+  stroke: #484848;
+  stroke-width: calc(1.6px * var(--line, 1));
+}
+.sy-o:not(.sy-b):not([fill]) {
+  fill: none;
+}
+.sy-l {
+  fill: none;
+  stroke: #484848;
+  stroke-width: calc(1.5px * var(--line, 1));
+}
+.sy-thin {
+  stroke-width: 1.3;
+}
+.sy-on {
+  stroke: #fff;
+}
+.sy-tube-i,
+.sy-tube-w,
+.sy-tube-c {
+  fill: none;
+}
+.sy-tube-i {
+  stroke: #484848;
+  stroke-width: 7.4;
+}
+.sy-tube-w {
+  stroke: var(--paper);
+  stroke-width: 3.9;
+}
+.sy-tube-c {
+  stroke: var(--tint-1);
+  stroke-width: 3.9;
+}
+.sy-strip {
+  opacity: 0;
+}
+.sy-dash {
+  stroke: var(--tint-1);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 5;
+}
+.sy-dash[data-asking] {
+  animation: sy-march 600ms linear infinite;
+}
+@keyframes sy-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+/* A soft shadow in the gym's colour, only as wide as what stands on it. */
+.sy-shade {
+  position: absolute;
+  inset-inline: 16%;
+  inset-block-end: -13px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--shade);
+  filter: blur(4px);
+}
+[data-form='closed'] .sy-shade,
+[data-form='next-door'] .sy-shade,
+[data-form='drawers'] .sy-shade {
+  inset-inline: 4%;
+  inset-block-end: -8px;
+}
+[data-form='sheet-small'] {
+  --k: 0.42;
+  --line: 1.7;
+  margin-inline-end: 4px;
+}
+
+/* ---- 4, ghost, 4 */
+.sy-404 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(16px * var(--k));
+  margin-block-end: 4px;
+  font: 700 96px/1 var(--font-sans);
+}
+.sy-digit {
+  display: block;
+  background: linear-gradient(165deg, var(--digit-1) 22%, var(--digit-2) 82%);
+  background-clip: text;
+  color: transparent;
+}
+.sy-ghost-place {
+  position: relative;
+  inline-size: 80px;
+}
+.sy-ghost,
+.sy-float {
+  display: block;
+}
+.sy-ghost img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  user-select: none;
+}
+.sy-ghost {
+  position: relative;
+}
+.sy-blink {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  animation: sy-blink 6.4s 2.6s step-end infinite;
+}
+.sy-blink .sy-b {
+  fill: #fff;
+}
+.sy-blink .sy-l {
+  stroke-width: 3;
+}
+.sy-ghost:active .sy-blink {
+  opacity: 1;
+  animation: none;
+}
+@keyframes sy-blink {
+  0% {
+    opacity: 1;
+  }
+  2.1% {
+    opacity: 0;
+  }
+  4.6% {
+    opacity: 1;
+  }
+  6.4% {
+    opacity: 0;
+  }
+}
+/* The chosen component's own movement: it floats, and its shadow knows. */
+.sy-float {
+  animation: sy-float 2s ease-in-out infinite alternate;
+}
+.sy-ghost-place > .sy-shade {
+  animation: sy-under 2s ease-in-out infinite alternate;
+}
+@keyframes sy-float {
+  from {
+    translate: 0 -4px;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+@keyframes sy-under {
+  from {
+    scale: 0.84;
+    opacity: 0.66;
+  }
+}
+/* And its entrance: the fours come from their sides, the ghost grows into its place. */
+.sy-in-left {
+  animation: sy-left 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
+}
+.sy-in-right {
+  animation: sy-right 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
+}
+.sy-ghost-place {
+  animation: sy-grow 600ms cubic-bezier(0.43, 0.13, 0.23, 0.96) 100ms backwards;
+}
+@keyframes sy-left {
+  from {
+    opacity: 0;
+    transform: translate(-40px, 15px) rotate(-5deg);
+  }
+}
+@keyframes sy-right {
+  from {
+    opacity: 0;
+    transform: translate(40px, 15px) rotate(5deg);
+  }
+}
+@keyframes sy-grow {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.8) rotate(-5deg);
+  }
+}
+
+/* ---- first seen. In CSS, so it begins with the first paint and not when the script has come. Weight is in the numbers:
+   it passes its rest, comes back, and each time less. */
+.sy-lets-go,
+.sy-swings-in {
+  transform-box: view-box;
+  transform-origin: 38px 20px;
+  animation: sy-lets-go 1700ms 260ms ease-in-out backwards;
+}
+@keyframes sy-lets-go {
+  from {
+    transform: rotate(-17deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  26% {
+    transform: rotate(8deg);
+  }
+  48% {
+    transform: rotate(-4.4deg);
+  }
+  68% {
+    transform: rotate(2.2deg);
+  }
+  86% {
+    transform: rotate(-0.8deg);
+  }
+}
+.sy-swings-in {
+  transform-origin: 65px 4px;
+  animation: sy-swings-in 1500ms ease-in-out backwards;
+}
+@keyframes sy-swings-in {
+  from {
+    transform: rotate(-12deg);
+  }
+  24% {
+    transform: rotate(6.4deg);
+  }
+  46% {
+    transform: rotate(-3.4deg);
+  }
+  68% {
+    transform: rotate(1.6deg);
+  }
+  86% {
+    transform: rotate(-0.6deg);
+  }
+}
+.sy-comes-down {
+  animation: sy-comes-down 760ms 120ms backwards;
+}
+@keyframes sy-comes-down {
+  from {
+    transform: translateY(-76px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+  54% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translateY(-5px);
+    animation-timing-function: ease-in;
+  }
+  84% {
+    transform: none;
+  }
+}
+.sy-goes-up {
+  animation: sy-goes-up 620ms 220ms var(--out) backwards;
+}
+@keyframes sy-goes-up {
+  from {
+    transform: translateY(54px);
+  }
+}
+.sy-slides-out {
+  animation: sy-slides-out 520ms 240ms cubic-bezier(0.34, 1.35, 0.64, 1)
+    backwards;
+}
+@keyframes sy-slides-out {
+  from {
+    transform: translateY(-9px);
+  }
+}
+.sy-lies-down {
+  animation: sy-lies-down 620ms 260ms var(--out) backwards;
+}
+@keyframes sy-lies-down {
+  from {
+    opacity: 0;
+    transform: translate(18px, -26px);
+  }
+}
+.sy-leaving * {
+  animation: none !important;
+}
+
+/* A copy of the state, over the page that is already there. */
+.sy-leaving-frame {
+  position: fixed;
+  z-index: 28;
+  overflow: clip;
+  pointer-events: none;
+}
+.sy-leaving-frame > i {
+  position: absolute;
+  inset: 0;
+}
+.sy.sy-leaving {
+  position: absolute;
+  inset: 0 auto auto 0;
+  min-block-size: 0;
+  margin: 0;
+}
+
+/* ---- alone on the window */
+.sy-top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 32px;
+}
+.sy-top span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sy-top img {
+  border-radius: 8px;
+}
+.sy-top b {
+  font: 700 17px/22px var(--font-sans);
+}
+.sy-top small {
+  font: 400 15px/22px var(--font-sans);
+  min-inline-size: 0;
+  color: var(--label);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/* ---- the page takes longer than it should */
+.sy-slow {
+  position: fixed;
+  z-index: 20;
+  inset-block-end: 32px;
+  inset-inline: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 32px);
+  margin-inline: auto;
+  padding-block: 6px;
+  padding-inline: 20px 8px;
+  border-radius: 28px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+  box-shadow: var(--shadow-popover, 0 8px 30px rgb(0 0 0 / 0.18));
+  font: 400 15px/22px var(--font-sans);
+  animation: sy-slow 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+.sy-slow:lang(ar) {
+  font: 400 17px/28px var(--font-sans);
+}
+@keyframes sy-slow {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* ---- one part of a page */
+.sy-part {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 16px 20px;
+}
+.sy-part p {
+  flex: 1;
+  margin: 0;
+  font: 650 17px/28px var(--font-sans);
+  color: var(--label);
+}
+.sy-part p > span {
+  display: grid;
+  font: 400 15px/22px var(--font-sans);
+  color: var(--label-2);
+}
+.sy-part-act {
+  flex: none;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 22px;
+  font: 600 16px/25px var(--font-sans);
+  color: var(--gym-text, var(--tint-text));
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms;
+}
+.sy-part-act:not([aria-disabled]):active {
+  scale: 0.96;
+}
+@media (hover: hover) {
+  .sy-part-act:hover {
+    background: var(--gym-wash, var(--fill-4));
+  }
+}
+
+/* ---- the phone has its own proportions */
+@media (max-width: 1023px) {
+  .sy,
+  .sy-leaving {
+    --k: 0.86;
+  }
+  .sy:not(.sy-within, [data-alone]) {
+    min-block-size: calc(100svh - 56px - 64px);
+  }
+  .sy {
+    --s-title: 700 25px/32px var(--font-sans);
+    --s-act: 600 17px/24px var(--font-sans);
+    padding: 20px;
+  }
+  .sy:lang(ar) {
+    --s-title: 700 26px/38px var(--font-sans);
+    --s-body: 400 18px/28px var(--font-sans);
+    --s-act: 600 18px/28px var(--font-sans);
+  }
+  .sy h2 {
+    font-size: 22px;
+    line-height: 34px;
+  }
+  .sy-art {
+    margin-block-end: 24px;
+  }
+  .sy p {
+    margin-block-start: 4px;
+  }
+  .sy-stack {
+    max-inline-size: 350px;
+  }
+  .sy-acts {
+    margin-block-start: 22px;
+  }
+  .sy-act {
+    padding-inline: 20px;
+  }
+  .sy[data-kind='other'] .sy-act {
+    padding-inline: 16px;
+  }
+  .sy[data-kind='other'] .sy-fwd {
+    display: none;
+  }
+  .sy-404 {
+    font-size: 76px;
+  }
+  .sy-ghost-place {
+    inline-size: 66px;
+  }
+  .sy-top {
+    padding: 16px 20px;
+  }
+  .sy-slow {
+    inset-block-end: calc(64px + 16px + env(safe-area-inset-bottom));
+  }
+}
+/* A very short phone: the drawing and the air give way, never the words or the act. */
+@media (max-width: 1023px) and (max-height: 620px) {
+  .sy,
+  .sy-leaving {
+    --k: 0.62;
+  }
+  .sy-404 {
+    font-size: 58px;
+  }
+  .sy-ghost-place {
+    inline-size: 50px;
+  }
+  .sy-art {
+    margin-block-end: 16px;
+  }
+  .sy-acts {
+    margin-block-start: 14px;
+  }
+  .sy-when {
+    margin-block-start: 4px;
+  }
+  .sy-stack {
+    margin-block-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sy *,
+  .sy-part *,
+  .sy-slow {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Sample page around a failed part, and one around an empty one (showcase only). */
+.sy-sample-part {
+  padding: 32px;
+}
+.sy-sample-part h1 {
+  margin: 0 0 24px;
+  font: 700 32px/44px var(--font-sans);
+}
+.sy-sample-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 20px;
+  max-inline-size: 1240px;
+}
+.sy-sample-grid > section,
+.sy-sample-grid ul {
+  margin: 0;
+  padding: 0;
+  border-radius: 20px;
+  background: var(--bg-grouped-secondary);
+  list-style: none;
+}
+.sy-sample-grid li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  font: 400 17px/28px var(--font-sans);
+}
+.sy-sample-grid li + li {
+  border-block-start: 1px solid var(--separator);
+}
+.sy-sample-grid li span {
+  color: var(--label-2);
+}
+@media (max-width: 1023px) {
+  .sy-sample-part {
+    padding: 20px;
+  }
+  .sy-sample-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- the same page after another fruitless try: nothing enters a second time */
+.sy[data-again] :is(.sy-art, .sy-art *) {
+  animation-delay: -10s;
+}
+
+/* ---- pressed without a net: the page stays where it is, only out of sight. The mark is set beside it (live.tsx): a rule
+   that asks `:has()` of every element makes the browser restyle the whole page whenever anything is added to it. */
+[data-nonet] > :not(.sy-nonet) {
+  display: none !important;
+}
+.sy-nonet {
+  display: contents;
+}
+
+/* ---- LIFTER's own number, once there is one: the quietest act on the page */
+.sy-contact {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 4px;
+  padding-inline: 12px;
+  border-radius: 22px;
+  font: 500 15px/24px var(--font-sans);
+  color: var(--label-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+.sy-contact:lang(ar) {
+  font-size: 16px;
+}
+.sy-contact:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .sy-contact:hover {
+    color: var(--label);
+  }
+}
+.sy-nonet-over {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  pointer-events: auto;
+}
+
+/* ---- no gym's own light here (a coach's frame, or nobody's): the same family, made from the one colour there is */
+@supports (color: oklch(from red l c h)) {
+  .sy,
+  .sy-part,
+  .sy-leaving {
+    --c-deep: var(
+      --gym-deep,
+      oklch(from var(--tint-fill) calc(l - 0.16) calc(c * 0.86) h)
+    );
+    --c-lit: var(
+      --gym-lit,
+      oklch(from var(--tint-fill) calc(l + 0.16) calc(c * 0.84) h)
+    );
+  }
+  .sy[data-alone] {
+    --c-deep: oklch(
+      from var(--tint-fill) calc(l - 0.16) calc(c * 0.86) calc(h + 11)
+    );
+    --c-lit: oklch(
+      from var(--tint-fill) calc(l + 0.16) calc(c * 0.84) calc(h - 17)
+    );
+  }
+}

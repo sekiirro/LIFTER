@@ -709,3 +709,9 @@
     transition: none;
   }
 }
+
+/* What waits now stands under the month's own numbers, apart from them. */
+.tp-mw-kpi-apart {
+  padding-block-start: 6px;
+  border-block-start: 0.5px solid var(--separator);
+}

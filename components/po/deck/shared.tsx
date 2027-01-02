@@ -45,16 +45,12 @@ import { useDocumentTheme } from '../../ui/useDocumentTheme';
 import { initialsOf } from '../../shell/wo/types';
 import { useCompactViewport } from '../../shell/wo/hooks';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ds/Overlays';
-import { decisionText } from './copy';
 import {
   ACTIONS,
-  altitude,
-  decisionPlace,
   fold,
-  LETTER,
-  pageLabel,
   platformPlace,
   search,
+  toldApart,
   workspaceTerm,
   type DeckClient,
   type DeckKey,
@@ -62,6 +58,8 @@ import {
   type Place,
   type Result,
 } from './core';
+import { figure } from './copy';
+import { skin } from './skin';
 import { changeTheme } from './ThemeToggle';
 import type { Deck } from './useDeck';
 
@@ -77,20 +75,43 @@ export function WsTile({ w, size = 24 }: { w?: DeckWorkspace; size?: number }) {
         className="dk-tile"
       />
     );
+  const own = skin(w);
   return (
     <span
       aria-hidden
       className="dk-tile dk-tile-ws"
-      data-scope-theme="light"
-      data-finish={w.finish}
+      {...own}
       style={{
+        ...own.style,
         inlineSize: size,
         blockSize: size,
         fontSize: size * 0.4,
       }}
     >
-      <bdi>{initialsOf(w.label)}</bdi>
+      {w.look?.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the workspace's own published mark
+        <img src={w.look.logo} alt="" />
+      ) : (
+        <bdi>{initialsOf(w.label)}</bdi>
+      )}
     </span>
+  );
+}
+
+/** The name of an own workspace where it may not fit: the part that tells it from the others is never the part cut. */
+export function OwnName({ shell, w }: { shell: Deck; w: DeckWorkspace }) {
+  const parts = shell.plan.whole
+    ? undefined
+    : toldApart(
+        w.label,
+        shell.workspaces.filter((o) => o.id !== w.id).map((o) => o.label),
+      );
+  return parts ? (
+    <bdi className="dk-own-name">
+      <span>{parts[0]}</span> <span>{parts[1]}</span>
+    </bdi>
+  ) : (
+    <bdi>{w.label}</bdi>
   );
 }
 
@@ -113,6 +134,7 @@ export function DeckDialog({
   label,
   className,
   style,
+  more,
   children,
 }: {
   open: boolean;
@@ -120,6 +142,8 @@ export function DeckDialog({
   label: string;
   className?: string;
   style?: CSSProperties;
+  /** The phone's list of pages: all of them, or those the tab bar does not show. */
+  more?: 'all' | 'rest';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -129,7 +153,11 @@ export function DeckDialog({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) {
+      el.showModal();
+      /* The browser takes the first button; a question names the safe one. */
+      el.querySelector<HTMLElement>('[data-focus-first]')?.focus();
+    }
     if (open || !kept) return;
     if (el.open) el.close();
     let live = true;
@@ -146,6 +174,7 @@ export function DeckDialog({
     <dialog
       ref={ref}
       aria-label={label}
+      data-more={more}
       className={`dk-dialog ${className ?? ''}`}
       style={style}
       onClose={onClose}
@@ -263,7 +292,7 @@ const NO_CLIENTS: readonly DeckClient[] = [];
 function useFar(shell: Deck, q: string) {
   const { port, ws } = shell;
   const wsId = ws?.id;
-  const spaces = useFarWorkspaces(shell, workspaceTerm(q));
+  const spaces = useFarWorkspaces(shell, workspaceTerm(q, shell.plan.find));
   const term = q.trim();
   const ask = wsId && term.length > 1 ? `${wsId}:${term}` : '';
   const [got, setGot] = useState({
@@ -304,13 +333,18 @@ const ACTION_ICON = {
   masterIntake: LayoutTemplate,
 };
 
+/** The workspace a place has to name. Where there is no platform, the one you are in goes without saying. */
+const namedWs = (shell: Deck, place: Place) =>
+  place.ws && (shell.plan.whole || place.ws !== shell.ws?.id)
+    ? shell.byId.get(place.ws)
+    : undefined;
 /** "Payments in Nile Strength Club": the one way the shell writes a place. */
 export function PlaceText({ shell, place }: { shell: Deck; place: Place }) {
-  const w = place.ws ? shell.byId.get(place.ws) : undefined;
+  const w = namedWs(shell, place);
   return (
     <span className="dk-place">
       <span className="dk-place-page">
-        {pageLabel(place.key, shell.locale)}
+        {shell.plan.label(place.key, shell.locale)}
       </span>
       {w ? (
         <>
@@ -332,7 +366,7 @@ export function CommandPanel({
   onClose: () => void;
   icon: (key: DeckKey) => ReactNode;
 }) {
-  const { c, locale, workspaces, byId, ws, recents, decisions } = shell;
+  const { c, locale, workspaces, byId, ws, recents, decisions, plan } = shell;
   const t = poCopy(locale);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -341,37 +375,31 @@ export function CommandPanel({
   const far = useFar(shell, q);
   const sections = useMemo(
     () =>
-      search(q, {
-        workspaces,
-        ws: ws?.id,
-        recents,
-        decisions,
-        clients: far.clients,
-      }),
-    [q, workspaces, ws?.id, recents, decisions, far.clients],
+      search(
+        q,
+        {
+          workspaces,
+          ws: ws?.id,
+          recents,
+          decisions,
+          clients: far.clients,
+        },
+        plan.find,
+      ),
+    [q, workspaces, ws?.id, recents, decisions, far.clients, plan],
   );
   const flat = sections.flatMap((s) => s.results);
   const current = Math.min(at, Math.max(0, flat.length - 1));
   useEffect(() => input.current?.focus(), []);
-  /* One highlight that moves, and one surface: it lands as a bar, unfolds to its suggestions, then keeps
-     fitting its answers. Sizes are read once the dialog is on screen, and again whenever the content changes. */
+  /* One highlight that moves, on a surface that is as tall as its answers from its first picture on. Rows are read
+     once the dialog is on screen, and again whenever the content changes. */
   const list = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const foot = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<'opening' | 'open' | 'typed'>('opening');
+  const [typedOnce, setTypedOnce] = useState(false);
   const [mark, setMark] = useState<{ y: number; h: number; still: boolean }>();
-  const [size, setSize] = useState({ tall: 0, less: false });
   const lastQ = useRef(q);
   const measure = useCallback(() => {
-    const need = inner.current?.offsetHeight;
-    if (!need || !body.current || !list.current) return;
-    const most = parseFloat(getComputedStyle(body.current).maxHeight);
-    const under = foot.current?.offsetHeight ?? 0;
-    const tall = Math.min(need + under, most || Infinity);
-    setSize((old) =>
-      old.tall === tall ? old : { tall, less: tall < old.tall },
-    );
+    if (!inner.current?.offsetHeight || !list.current) return;
     const row = document.getElementById(`${id}-${current}`);
     const typed = lastQ.current !== q;
     lastQ.current = q;
@@ -381,14 +409,14 @@ export function CommandPanel({
     setMark((old) =>
       old && old.y === y && old.h === h ? old : { y, h, still: !old || typed },
     );
-    /* Scrolled against the size it is heading for, so arrows work while it is still unfolding. */
-    const view = most ? tall - under : list.current.clientHeight;
+    const view = list.current.clientHeight;
     const at = list.current.scrollTop;
     if (typed || !current) list.current.scrollTop = 0;
     else if (y - 40 < at) list.current.scrollTop = y - 40;
     else if (y + h + 8 > at + view) list.current.scrollTop = y + h + 8 - view;
   }, [id, current, q]);
   useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read from the laid-out rows, before they are painted
     measure();
     const seen = new ResizeObserver(measure);
     if (inner.current) seen.observe(inner.current);
@@ -398,13 +426,6 @@ export function CommandPanel({
       window.removeEventListener('resize', measure);
     };
   }, [measure, sections]);
-  useEffect(() => {
-    const done = window.setTimeout(
-      () => setStage((s) => (s === 'opening' ? 'open' : s)),
-      640,
-    );
-    return () => window.clearTimeout(done);
-  }, []);
 
   const run = (r: Result | undefined) => {
     if (!r) return;
@@ -426,7 +447,7 @@ export function CommandPanel({
       });
     else if (r.type === 'decision') {
       void shell.markRead([r.decision.eventKey]);
-      shell.visit(decisionPlace(r.decision));
+      shell.visit(plan.itemPlace(r.decision));
     } else shell.visit(ACTIONS[r.action].to);
   };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -445,8 +466,10 @@ export function CommandPanel({
       ? ''
       : top.type === 'place'
         ? [
-            pageLabel(top.place.key, locale),
-            ...(top.place.ws ? [c.in, byId.get(top.place.ws)?.label] : []),
+            plan.label(top.place.key, locale),
+            ...(namedWs(shell, top.place)
+              ? [c.in, namedWs(shell, top.place)?.label]
+              : []),
           ].join(' ')
         : top.type === 'workspace'
           ? (byId.get(top.ws)?.label ?? '')
@@ -465,11 +488,7 @@ export function CommandPanel({
     do: c.secDo,
   };
   return (
-    <div
-      className="dk-cmd"
-      data-fresh={stage === 'opening' || undefined}
-      data-typed={stage === 'typed' || undefined}
-    >
+    <div className="dk-cmd" data-typed={typedOnce || undefined}>
       <div className="dk-cmd-field">
         <Search size={20} aria-hidden />
         <span className="dk-cmd-ghosted">
@@ -490,7 +509,7 @@ export function CommandPanel({
             onChange={(e) => {
               setQ(e.target.value);
               setAt(0);
-              setStage('typed');
+              setTypedOnce(true);
             }}
           />
           {ghost ? (
@@ -521,12 +540,7 @@ export function CommandPanel({
             ? `${fill(c.results, { n: flat.length })}${far.failed ? `. ${c.searchFailed}` : ''}`
             : ''}
       </span>
-      <div
-        ref={body}
-        className="dk-cmd-body"
-        data-less={size.less || undefined}
-        style={{ blockSize: size.tall }}
-      >
+      <div className="dk-cmd-body">
         <div
           ref={list}
           className="dk-cmd-list"
@@ -562,13 +576,18 @@ export function CommandPanel({
                       r.type === 'action' ? ACTION_ICON[r.action] : null;
                     const target =
                       r.type === 'decision'
-                        ? decisionPlace(r.decision)
+                        ? plan.itemPlace(r.decision)
                         : r.type === 'place'
                           ? r.place
                           : null;
                     const wsId =
                       target?.ws ?? (r.type === 'workspace' ? r.ws : undefined);
-                    const w = wsId ? byId.get(wsId) : undefined;
+                    const w =
+                      r.type === 'workspace' || !target
+                        ? wsId
+                          ? byId.get(wsId)
+                          : undefined
+                        : namedWs(shell, target);
                     return (
                       <div
                         key={r.id}
@@ -606,11 +625,7 @@ export function CommandPanel({
                           ) : (
                             <span className="dk-place">
                               <span className="dk-place-page">
-                                {decisionText(
-                                  r.decision.kind,
-                                  r.decision.quantity,
-                                  locale,
-                                )}
+                                {plan.itemText(r.decision, locale)}
                               </span>
                               {w ? (
                                 <>
@@ -630,12 +645,10 @@ export function CommandPanel({
                             aria-hidden
                             className="dk-cmd-enter"
                           />
-                        ) : r.type === 'place' &&
-                          !r.place.ws &&
-                          shell.single ? (
+                        ) : r.type === 'place' && !w && shell.single ? (
                           <span className="dk-keys" aria-hidden>
                             <Kbd>G</Kbd>
-                            <Kbd>{LETTER[r.place.key]}</Kbd>
+                            <Kbd>{plan.letters[r.place.key]}</Kbd>
                           </span>
                         ) : null}
                       </div>
@@ -659,7 +672,7 @@ export function CommandPanel({
           </div>
         </div>
         {flat.length ? (
-          <div ref={foot} className="dk-cmd-foot" aria-hidden>
+          <div className="dk-cmd-foot" aria-hidden>
             <span>
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd> {c.move}
@@ -811,9 +824,12 @@ export function AccountPanel({
   shell,
   onClose,
   prefs = true,
+  extra,
 }: {
   shell: Deck;
   onClose: () => void;
+  /** A line of its own for this portal, such as What's New. */
+  extra?: ReactNode;
   /** Off where the toolbar already shows language and appearance. */
   prefs?: boolean;
 }) {
@@ -876,6 +892,7 @@ export function AccountPanel({
         </>
       ) : null}
       <GlideList className="dk-account-links">
+        {extra}
         <button
           type="button"
           onClick={() => {
@@ -934,8 +951,12 @@ export function ShortcutSheet({
   const rows: [string, string[]][] = [
     [c.scSearch, [mod, 'K']],
     [c.scSidebar, [mod, 'B']],
-    [c.scChoose, ['W']],
-    [c.scStep, ['[', ']']],
+    ...(shell.several
+      ? ([
+          [c.scChoose, ['W']],
+          [c.scStep, ['[', ']']],
+        ] as [string, string[]][])
+      : []),
     [c.scHelp, ['H', '?']],
   ];
   return (
@@ -1009,9 +1030,9 @@ export function ShortcutSheet({
               <dl key={g.label}>
                 {g.items.map((k) => (
                   <div key={k}>
-                    <dt>{pageLabel(k, locale)}</dt>
+                    <dt>{shell.plan.label(k, locale)}</dt>
                     <dd>
-                      <Kbd>{LETTER[k]}</Kbd>
+                      <Kbd>{shell.plan.letters[k]}</Kbd>
                     </dd>
                   </div>
                 ))}
@@ -1037,7 +1058,8 @@ export function WorkspaceList({
   const { c, key, locale, workspaces, ws, waits, total } = shell;
   const [q, setQ] = useState('');
   const far = useFarWorkspaces(shell, q);
-  const alt = altitude(key);
+  const { plan } = shell;
+  const alt = plan.find.altitude(key);
   const f = fold(q);
   const rows = f
     ? workspaces.filter((w) => fold(w.label).includes(f)).slice(0, 8)
@@ -1063,7 +1085,7 @@ export function WorkspaceList({
         />
       ) : null}
       <ul>
-        {q ? null : (
+        {q || !plan.whole ? null : (
           <li>
             <button
               type="button"
@@ -1092,12 +1114,15 @@ export function WorkspaceList({
                 type="button"
                 className="dk-wsrow"
                 aria-current={ws?.id === w.id ? 'true' : undefined}
+                aria-disabled={(!plan.whole && !!w.status) || undefined}
                 onClick={() => choose(w.id)}
               >
                 <WsTile w={w} size={32} />
                 <bdi className="dk-wsrow-name">{w.label}</bdi>
                 {n ? (
-                  <span className="dk-wsrow-n">{fill(c.waiting, { n })}</span>
+                  <span className="dk-wsrow-n">
+                    {fill(c.waiting, { n: figure(n) })}
+                  </span>
                 ) : null}
                 {ws?.id === w.id ? <Check size={18} aria-hidden /> : null}
               </button>
@@ -1116,26 +1141,28 @@ export function WorkspaceList({
       ) : null}
       {alt !== 'never' && ws && shell.deck.length > 1 ? (
         <p className="dk-wsnote">
-          {fill(c.stays, { page: pageLabel(key, locale) })}
+          {fill(c.stays, { page: plan.label(key, locale) })}
         </p>
       ) : null}
-      <button
-        type="button"
-        className="dk-wsrow dk-wsnew"
-        onClick={() => {
-          onClose();
-          shell.setSelecting({});
-        }}
-      >
-        <span className="dk-tile dk-tile-new" aria-hidden>
-          <Layers size={18} />
-        </span>
-        {total
-          ? fill(c.seeAll, { n: total })
-          : shell.unreadable
-            ? c.wsFailed
-            : c.noWsYet}
-      </button>
+      {!plan.whole && total <= rows.length ? null : (
+        <button
+          type="button"
+          className="dk-wsrow dk-wsnew"
+          onClick={() => {
+            onClose();
+            shell.setSelecting({});
+          }}
+        >
+          <span className="dk-tile dk-tile-new" aria-hidden>
+            <Layers size={18} />
+          </span>
+          {total
+            ? fill(c.seeAll, { n: figure(total) })
+            : shell.unreadable
+              ? c.wsFailed
+              : c.noWsYet}
+        </button>
+      )}
     </div>
   );
 }

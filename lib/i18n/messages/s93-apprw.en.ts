@@ -10,27 +10,7 @@ export const s93ApprwEn = {
   's93.apw.kbd.enter': 'Enter',
   's93.apw.row.open': 'Open {name}',
   's93.apw.back': 'Back to Needs approval',
-  's93.apw.decision.pending': 'Approve this registration',
-  's93.apw.decision.pendingBody':
-    'Confirm you received the first payment and when it arrived. Approving creates the subscription from the issued terms.',
-  's93.apw.decision.rejected': 'This registration was rejected',
-  's93.apw.decision.rejectedStaff':
-    'The client has no access. You can reconsider it: it stays rejected until you approve it.',
-  's93.apw.decision.reconsider': 'Reconsider',
-  's93.apw.decision.keepRejected': 'Keep it rejected',
-  's93.apw.decision.approved': 'This registration is approved',
-  's93.apw.decision.approvedBody':
-    'The first payment is recorded. Later installments are recorded below once the plans are delivered.',
-  's93.apw.decision.approvedSuccess':
-    'Registration approved and first payment recorded.',
-  's93.apw.paymentContext.unavailable':
-    'Could not load payment history right now. Refresh to try again.',
-  's93.apw.paymentContext.retry': 'Refresh',
-  's93.apw.firstPayment': 'First payment, due now',
   's93.apw.details': 'Details',
-  's93.apw.schedule': 'Payment schedule',
-  's93.apw.schedule.body':
-    'Installment amounts and dates are fixed from the issued package terms.',
   's93.apw.step.dueAtApproval': 'Collected when you approve',
   's93.apw.step.dueAfter': '{n} days after activation',
   's93.apw.step.dueAfterOne': '1 day after activation',

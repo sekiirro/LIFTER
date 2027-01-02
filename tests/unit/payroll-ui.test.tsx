@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Page from '../../app/(app)/(gated)/(finance)/payroll/page';
-import { getMessages } from '../../lib/i18n';
+import { stateWords } from '../../components/system-states/words';
 
 const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
@@ -17,6 +17,7 @@ vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
   usePathname: () => '/payroll',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe('/payroll', () => {
@@ -35,8 +36,9 @@ describe('/payroll', () => {
       activeWorkspaceIds: ['ws-1'],
     });
     const html = renderToStaticMarkup(await Page());
+    const words = stateWords[locale];
     expect(html).toContain(
-      getMessages(locale)['workforce.payroll.review.denied'],
+      (role === 'workspace_owner' ? words.denied : words.closed).title,
     );
     expect(html).toContain('data-testid="payroll-denied"');
     expect(html).toContain(`dir="${locale === 'ar' ? 'rtl' : 'ltr'}"`);

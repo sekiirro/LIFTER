@@ -83,7 +83,7 @@ export function valuesFor(
   return {
     workspace: apart(workspace),
     package: apart(nameOf(link)),
-    days: t.days(link.duration_days),
+    days: t.term(link.duration_days, link.duration_months),
     price: moneyIn(link.price_minor, link.currency),
     first: moneyIn(parts[0]!.amount, link.currency),
     plan: parts

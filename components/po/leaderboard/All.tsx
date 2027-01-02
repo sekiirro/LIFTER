@@ -198,7 +198,7 @@ export function All({
             ? [c.nobody, reasons(out)].filter(Boolean).join(' ')
             : a === 'off'
               ? c.isOff
-              : put(c.prepFail, { month }),
+              : put(a === 'lost' ? c.prepLost : c.prepFail, { month }),
       }));
   };
   const middle = (r: Row) => {

@@ -1,8 +1,5 @@
 import { currentTermsPolicyVersion } from '../integration/terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
@@ -16,27 +13,9 @@ import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 test.use({ reducedMotion: 'reduce' });
-const locales = ['en', 'ar'] as const;
-const themes = ['light', 'dark'] as const;
-const viewports = {
-  desktop: { width: 1440, height: 900 },
-  mobile: { width: 390, height: 844 },
-} as const;
 
-type Locale = (typeof locales)[number];
-type Theme = (typeof themes)[number];
-type Viewport = keyof typeof viewports;
-
-function screenshotsDir(): string {
-  const custom = process.env.LIFTER_SCREENSHOT_DIR;
-  if (custom) {
-    mkdirSync(custom, { recursive: true });
-    return custom;
-  }
-  const dir = join(tmpdir(), 'lifter-workforce-checkins');
-  mkdirSync(dir, { recursive: true });
-  return dir;
-}
+type Locale = 'en' | 'ar';
+type Theme = 'light' | 'dark';
 
 async function signIn(
   context: BrowserContext,
@@ -201,154 +180,32 @@ async function axeClean(page: Page, part = 'body') {
   return results;
 }
 
-test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
-  test('Trainer follow-up happy path and Sales denial', async ({
+test.describe('The whole gym’s check-ins are not a coach’s page (T01-3)', () => {
+  test('a coach is led to their own review, Sales is refused', async ({
     page,
     context,
   }) => {
     test.setTimeout(120_000);
     const { f, assignmentId } = await seedCheckinFixture();
-
-    // 1. Trainer A logs in and visits check-ins page
+    const checkinsUrl = `/workforce/check-ins?workspace=${encodeURIComponent(f.wsA.id)}`;
     await signIn(context, f.trainerA.client);
     await setPreferences(context, 'en', 'light');
-
-    const checkinsUrl = `/workforce/check-ins?workspace=${encodeURIComponent(f.wsA.id)}`;
     await page.goto(checkinsUrl);
+    await expect(page).toHaveURL(
+      new RegExp(`/trainer-check-ins\\?workspace=${f.wsA.id}`),
+    );
 
     const enMessages = getMessages('en');
-    await expect(
-      page.getByRole('heading', {
-        name: enMessages['workforce.checkin.title'],
-      }),
-    ).toBeVisible();
-
-    // Verify client row and status
-    const row = page.getByTestId(`checkin-row-${assignmentId}`);
-    await expect(row).toBeVisible();
-    await expect(
-      row.getByText(enMessages['workforce.checkin.formStatus.submitted'], {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(
-      row.getByText(enMessages['workforce.checkin.followStatus.late'], {
-        exact: true,
-      }),
-    ).toBeVisible();
-
-    // Verify late warning is displayed since submission was 26 hours ago
-    await expect(page.getByTestId('late-warning')).toBeVisible();
-
-    // Click "Mark followed up"
-    const markBtn = row.getByRole('button', {
-      name: enMessages['workforce.checkin.followUp.action'],
-    });
-    await expect(markBtn).toBeVisible();
-    await markBtn.click();
-
-    // Confirm dialog opens
-    await expect(
-      page.getByRole('heading', {
-        name: enMessages['workforce.checkin.followUp.confirmTitle'],
-      }),
-    ).toBeVisible();
-
-    // Confirm action
-    const confirmBtn = page.getByRole('button', {
-      name: enMessages['dialog.confirm'],
-    });
-    await confirmBtn.click();
-
-    // Success toast appears
-    await expect(
-      page.getByText(enMessages['workforce.checkin.followUp.success']),
-    ).toBeVisible();
-
-    await page.getByRole('tab', { name: /Reviewed \(/ }).click();
-
-    // Row updates to "Followed up" badge
-    await expect(
-      row.getByText(enMessages['workforce.checkin.followStatus.followedUp'], {
-        exact: true,
-      }),
-    ).toBeVisible();
-
-    // 2. Sales A logs in and visits check-ins page -> Access denied without disclosure
     await signIn(context, f.salesA.client);
     await page.goto(checkinsUrl);
-
-    // Sales sees denied message
     await expect(
       page.getByText(enMessages['workforce.checkin.denied']),
     ).toBeVisible();
-
-    // Data table is NOT disclosed
+    await expect(page.getByTestId(`checkin-row-${assignmentId}`)).toHaveCount(
+      0,
+    );
     await expect(page.locator('table')).not.toBeVisible();
     await expect(page.getByTestId('followup-disputes')).toHaveCount(0);
-    await expect(
-      page.getByRole('button', {
-        name: enMessages['workforce.checkin.followUp.action'],
-      }),
-    ).not.toBeVisible();
-  });
-
-  test('Screenshot and Axe matrix across {AR, EN} x {light, dark} x {mobile, desktop}', async ({
-    page,
-    context,
-  }) => {
-    test.setTimeout(180_000);
-    const { f, assignmentId } = await seedCheckinFixture();
-    const dir = screenshotsDir();
-
-    await signIn(context, f.trainerA.client);
-
-    for (const locale of locales) {
-      for (const theme of themes) {
-        for (const [vpName, vp] of Object.entries(viewports) as [
-          Viewport,
-          (typeof viewports)[Viewport],
-        ][]) {
-          await page.setViewportSize(vp);
-          await setPreferences(context, locale, theme);
-
-          const checkinsUrl = `/workforce/check-ins?workspace=${encodeURIComponent(f.wsA.id)}`;
-          await page.goto(checkinsUrl);
-
-          const messages = getMessages(locale);
-          await expect(
-            page.getByRole('heading', {
-              name: messages['workforce.checkin.title'],
-            }),
-          ).toBeVisible();
-          const checkinRow = page
-            .getByRole('list', {
-              name: messages['s93.checkins.resultLabel'],
-            })
-            .getByTestId(`checkin-row-${assignmentId}`);
-          await expect(checkinRow).not.toContainText(f.trainerA.userId);
-
-          // Axe accessibility check
-          const axe = await axeClean(page);
-          expect(axe.violations).toEqual([]);
-          writeFileSync(
-            join(dir, `checkins-${locale}-${theme}-${vpName}-axe.json`),
-            JSON.stringify(
-              { violations: axe.violations.length, passes: axe.passes.length },
-              null,
-              2,
-            ),
-          );
-
-          // Take screenshot
-          const shotPath = join(
-            dir,
-            `workforce-checkins-${locale}-${theme}-${vpName}.png`,
-          );
-          await page.screenshot({ path: shotPath, fullPage: true });
-        }
-      }
-    }
   });
 });
 

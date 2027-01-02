@@ -151,7 +151,7 @@ function Look({
   onFill: () => void;
   onTitle: () => void;
 }) {
-  const { ar, lang, clients, today, publish, entries, clearToast } =
+  const { ar, lang, clients, today, publish, tally, entries, clearToast } =
     useStudio();
   const { issues, missing, changes } = health;
   const [busy, setBusy] = useState(false);
@@ -161,9 +161,10 @@ function Look({
   const next = form.rule
     ? upcoming(form.rule, clients, today, 370)[0]
     : undefined;
-  const answering = entries.filter(
-    (e) => e.formId === form.draft.id && e.state === 'waiting',
-  ).length;
+  const answering =
+    tally?.waiting ??
+    entries.filter((e) => e.formId === form.draft.id && e.state === 'waiting')
+      .length;
   const split = form.live
     ? freshIdentities(form.live, form.draft, form.role === 'checkin').renamed
         .size > 0
@@ -254,7 +255,9 @@ function Look({
             ? 'أول مرة تتنشر'
             : 'Its first time out'}
       </h3>
-      <Diff form={form} changes={changes} />
+      {form.shut && !changes.length ? null : (
+        <Diff form={form} changes={changes} />
+      )}
       {form.live ? (
         changes.length ? (
           <ul className="fr-pb-changes">
@@ -279,7 +282,15 @@ function Look({
             ) : null}
           </ul>
         ) : (
-          <p>{ar ? 'الأسماء بس اللي اتغيرت' : 'Only names changed'}</p>
+          <p>
+            {form.shut
+              ? ar
+                ? 'الأسئلة زي ما هي، والعملاء هيقدروا يفتحوها.'
+                : 'The questions stay as they are, and clients can open it.'
+              : ar
+                ? 'الأسماء بس اللي اتغيرت'
+                : 'Only names changed'}
+          </p>
         )
       ) : null}
       {choice ? (

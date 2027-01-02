@@ -1,0 +1,599 @@
+.gfo-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  margin-block-end: -12px;
+}
+.gfo-arrow {
+  rotate: 180deg;
+}
+
+/* ---- the whole and its part */
+.gla-ratio {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 420px) auto;
+  align-items: center;
+  gap: 18px;
+  justify-content: start;
+  font: var(--t-body);
+}
+.gla-ratio b {
+  font: 700 30px/36px var(--font-sans);
+}
+.gla-ratio > i {
+  display: block;
+  block-size: 12px;
+  overflow: clip;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--label) 16%, transparent);
+}
+.gla-ratio > i > i {
+  display: block;
+  block-size: 100%;
+  border-radius: 6px;
+  background: var(--gym-data);
+  transform: translateX(calc((1 - var(--p)) * 100%));
+  transition: transform var(--gym-move) var(--gym-settle);
+}
+.gla-ratio > i:dir(rtl) > i {
+  transform: translateX(calc((var(--p) - 1) * 100%));
+}
+.gla-ratio > span:last-child b {
+  color: var(--gym-text);
+}
+.gla-clear {
+  max-inline-size: 22em;
+  padding-block: 12px;
+  font: var(--t-big);
+  text-wrap: balance;
+}
+
+/* ---- lanes */
+.gla-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 300px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  color: var(--soft);
+}
+.gla-find:focus-within {
+  outline: 2px solid var(--ring);
+}
+.gla-find input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  outline: none;
+}
+/* Below 16 px an iPhone zooms the page when the field is touched. Arabic is larger already. */
+.gla-find input:not(:lang(ar)) {
+  font-size: 16px;
+}
+.gla-heads {
+  display: none;
+}
+.gla-lane:not(:has(li)) > header {
+  padding-block-end: 6px;
+}
+.gla-lane li {
+  scroll-margin-block: 90px 24px;
+}
+:root[data-theme='dark'] .gla {
+  --open: color-mix(in srgb, var(--label) 8%, var(--card));
+}
+.gla {
+  --open: color-mix(in srgb, var(--label) 4%, var(--card));
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  transition: grid-template-columns var(--gym-move) var(--gym-settle);
+}
+.gla-lane {
+  min-inline-size: 0;
+  padding: 18px 10px 12px;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.gla-lane > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 58px;
+  padding: 0 10px 12px;
+}
+.gla-lane > header .gec-face {
+  inline-size: 52px;
+  block-size: 52px;
+}
+.gla-lane h2 {
+  font: var(--t-name);
+}
+.gla-lane li,
+.gla-open {
+  display: grid;
+}
+.gla-lane li > div,
+.gla-open > div {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.gla-lane li[data-lit] > div {
+  border-radius: var(--radius-2xl);
+  background: var(--open);
+}
+/* The one being worked on, when two are open. */
+.gla-lane li[data-last] > div {
+  box-shadow: inset 0 0 0 2px var(--gym-data);
+}
+.gla-lane li > div > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 4px 12px;
+  border-radius: var(--radius-2xl);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gla-lane li:not([data-lit]) > div > button:hover {
+    background: var(--quiet);
+  }
+}
+/* The wait as a length under its own age, on one scale for all the lanes: a backlog has a shape, and no name has anything
+   behind it. */
+.gla-lane strong > i {
+  display: block;
+  inline-size: max(4px, calc(var(--d) * 54px));
+  block-size: 4px;
+  margin-block-start: 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--label) 30%, transparent);
+}
+.gla-lane li[data-late] strong > i {
+  background: color-mix(in srgb, var(--gym-data) 42%, transparent);
+}
+.gla-lane li[data-late]:is([data-oldest], [data-lit]) strong > i {
+  background: var(--gym-data);
+}
+.gla-lane li > div > button {
+  background: transparent;
+}
+.gla-lane li[data-soon] > div > button {
+  background: var(--gym-wash);
+  transition:
+    background-color 240ms var(--gym-ease) 180ms,
+    scale 140ms var(--gym-ease);
+}
+.gla-lane li > div > button > span {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+  font: var(--t-body);
+}
+.gla-lane li[data-lit] > div > button {
+  padding-block: 12px 6px;
+}
+.gla-lane li[data-lit] > div > button > span {
+  font: var(--t-h);
+}
+.gla-lane strong {
+  color: var(--soft);
+  font: var(--t-link);
+  white-space: nowrap;
+}
+/* One voice per lane: the oldest one speaks in the gym's colour, the others only say their age. */
+.gla-lane li[data-late] strong {
+  color: var(--label);
+}
+.gla-lane li[data-late]:is([data-oldest], [data-lit]) strong {
+  color: var(--gym-text);
+}
+/* How much stands here, before any name: a lane that stops at nine must not look like one of nine. */
+.gla-lane > header > strong {
+  margin-inline-start: auto;
+  color: var(--label);
+  font: 700 32px/40px var(--font-sans);
+}
+.gla-heads[data-many] b {
+  display: grid;
+  line-height: 20px;
+}
+.gla-heads[data-many] small {
+  font: 400 13px/16px var(--font-sans);
+}
+/* Whose names these are stays in sight, however deep the lane is. */
+.gla-lane > header {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: var(--stick, 56px);
+  background: var(--card);
+}
+.gla-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 12px;
+}
+.gla-more[aria-expanded='true'] svg,
+.gla-past > button[aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+.gla-past {
+  margin-block-start: 8px;
+  border-block-start: 1px solid var(--hair);
+}
+.gla-lane > ul:empty + .gla-past {
+  margin: 0;
+  border: 0;
+}
+.gla-past > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 46px;
+  padding-inline: 12px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.gla[data-five] .gla-past > button {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding-block: 6px;
+}
+.gla[data-five] .gla-past em {
+  order: 1;
+  inline-size: 100%;
+  margin: 0;
+}
+.gla-past > button > svg {
+  margin-inline-start: auto;
+}
+/* In a narrow lane the two parts stand under each other, never a word under its number. */
+.gla-past > button > :is(span, em) {
+  white-space: nowrap;
+}
+.gla-past em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 6px;
+  color: var(--sys-red-text);
+  font-style: normal;
+}
+.gla-past ul {
+  min-block-size: 0;
+  overflow: clip;
+}
+.gla-past li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  padding: 8px 12px;
+  font: var(--t-small);
+}
+.gla-past li bdi {
+  justify-self: start;
+  font: var(--t-link);
+}
+.gla-past li > span {
+  color: var(--soft);
+}
+.gla-past li[data-state='rejected'] > span {
+  color: var(--sys-red-text);
+}
+.gla-past li :is(small, p) {
+  grid-column: 1 / -1;
+}
+.gla-past q {
+  quotes: none;
+}
+.gla-line {
+  padding: 14px 12px 6px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+/* A lane is narrow: the receipt keeps each of its two parts on one line. */
+.gla-in .gec-receipt {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font: var(--t-link);
+}
+.gla-in .gec-receipt b,
+.gla-in .gec-receipt .gec-do {
+  white-space: nowrap;
+}
+.gla-in .gec-receipt .gec-do {
+  padding-inline: 18px;
+  font: var(--t-link);
+}
+.gla-in {
+  display: grid;
+  gap: 18px;
+  padding: 8px 16px 18px;
+}
+.gla-sent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.gla-none {
+  padding: 8px 10px 16px;
+  color: var(--soft);
+}
+
+/* One coach: nobody to stand beside, so the open answer does. The list keeps its place while one reads. */
+@container gec (min-width: 881px) {
+  .gla[data-one] ul {
+    position: relative;
+    min-block-size: 400px;
+    padding-inline-end: calc(64% + 20px);
+  }
+  .gla[data-one] li .gla-open {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 64%;
+    border-radius: var(--radius-2xl);
+    background: var(--open);
+  }
+  .gla[data-one] .gla-past ul {
+    min-block-size: 0;
+    padding: 0;
+  }
+  .gla[data-one] .gla-in {
+    padding: 22px 26px 26px;
+  }
+  .gla[data-one] li[data-last] > div {
+    box-shadow: none;
+  }
+  .gla[data-one] .gec-answer dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Five beside each other are narrow: whichever is being read gets more room. */
+.gla[data-five] {
+  grid-template-columns: var(--cols);
+}
+/* More than five: rows of four lanes, and everybody's face stays above them. */
+.gla[data-many] {
+  --stick: 126px;
+}
+.gla-lane {
+  scroll-margin-block-start: calc(var(--stick, 56px) + 14px);
+}
+.gla-heads[data-many] {
+  position: sticky;
+  z-index: 5;
+  inset-block-start: 56px;
+  display: flex;
+  gap: 0;
+  margin-inline: -12px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: var(--workspace-canvas);
+  scrollbar-width: none;
+}
+.gla-heads[data-many] button {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 52px;
+  padding-inline: 8px 12px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-link);
+}
+.gla-heads[data-many] .gec-face {
+  inline-size: 36px;
+  block-size: 36px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gla-heads[data-many] button:hover {
+    background: var(--quiet);
+  }
+}
+.gla-heads[data-many] {
+  --a: 0px;
+  --z: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--a),
+    #000 calc(100% - var(--z)),
+    transparent
+  );
+}
+.gla-heads[data-many]:dir(rtl) {
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    #000 var(--a),
+    #000 calc(100% - var(--z)),
+    transparent
+  );
+}
+.gla-heads[data-before] {
+  --a: 72px;
+}
+.gla-heads[data-after] {
+  --z: 72px;
+}
+.gla-heads button[data-late] > span {
+  color: var(--gym-text);
+}
+
+/* ---- the small pile */
+
+/* Where a lane is too narrow to read in, the one that is open takes more. */
+@container gec (max-width: 1240px) {
+  .gla-lane {
+    padding-inline: 6px;
+  }
+  .gla-lane > header {
+    align-items: start;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .gla-lane > header .gec-face {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .gla-lane li > div > button {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .gla-lane small {
+    overflow-wrap: anywhere;
+  }
+  .gla-in {
+    padding-inline: 12px;
+  }
+  .gla {
+    grid-template-columns: var(--cols);
+  }
+  .gla:is([data-many], [data-five]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+/* No room for all of them beside each other: one lane at a time, everybody's face and count above it. */
+@container gec (max-width: 880px) {
+  .gla-heads {
+    position: sticky;
+    z-index: 5;
+    inset-block-start: 56px;
+    display: grid;
+    grid-auto-columns: minmax(76px, 1fr);
+    grid-auto-flow: column;
+    margin-inline: -16px;
+    padding: 6px 12px;
+    overflow-x: auto;
+    background: var(--workspace-canvas);
+    scrollbar-width: none;
+  }
+  .gla-heads button {
+    display: grid;
+    justify-items: center;
+    padding: 8px 4px;
+    border-radius: var(--radius-2xl);
+    font: var(--t-link);
+  }
+  .gla-heads button[aria-pressed='true'] {
+    background: var(--gym-wash-strong);
+  }
+  .gla,
+  .gla:is([data-many], [data-five]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gla-lane {
+    scroll-margin-block-start: 190px;
+  }
+  .gla-lane:not(:has(li, .gla-past)),
+  .gla-lane:not([data-shown]),
+  .gla-lane > header {
+    display: none;
+  }
+  .gla-lane li {
+    scroll-margin-block: 190px 90px;
+  }
+}
+@media (max-width: 767px) {
+  .gec-side:has(.gla-find),
+  .gla-find {
+    inline-size: 100%;
+  }
+  .gla-ratio {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    font: var(--t-small);
+  }
+  .gla-ratio b {
+    display: block;
+    font-size: 26px;
+  }
+  .gla-clear {
+    font: var(--t-h);
+  }
+}
+/* A name in the other script still starts where its line starts. */
+.gla-lane bdi {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+/* One coach needs no choice of coaches: the lane says whose it is. */
+.gla-heads:not(:has(button + button)) {
+  display: none;
+}
+@container gec (max-width: 880px) {
+  .gla[data-one] .gla-lane > header {
+    position: static;
+    display: flex;
+  }
+}
+
+/* A lane for clients without a coach has nobody's face. */
+.gla-nobody {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+.gla-lost {
+  padding: 8px 12px;
+  color: var(--sys-red-text);
+  font: var(--t-small);
+}
+/* What the address asked for is not waiting: said once, with the way to where it is. */
+.gla-told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-block-size: 52px;
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+  font: var(--t-small);
+}
+.gla-told:dir(rtl) {
+  padding: 8px 18px 8px 8px;
+}
+.gla-told > svg {
+  color: var(--gym-text);
+}
+.gla-x {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-inline-start: auto;
+  border-radius: var(--radius-capsule);
+}
+/* The names that are here already, while the whole list is being asked. */
+.gla[aria-busy='true'] {
+  opacity: 0.7;
+  transition: opacity 160ms var(--gym-ease) 200ms;
+}

@@ -48,6 +48,8 @@ const PREPARED: Partial<Record<CandidateStatus, Answer>> = {
   pending_exists: 'taken',
   no_eligible_clients: 'nobody',
   feature_disabled: 'off',
+  /* The database was asked and did not answer: it may have done it. */
+  unavailable: 'lost',
 };
 export async function prepareMonthAction(ws: string): Promise<Changed> {
   if (!isUuid(ws)) return { answer: 'failed', read: null };
@@ -70,6 +72,7 @@ const DECIDED: Partial<Record<DecisionStatus, Answer>> = {
   conflict: 'conflict',
   names_changed: 'changed',
   feature_disabled: 'off',
+  unavailable: 'lost',
 };
 /** `shown`: the public names on the screen of whoever approves. The database refuses if they are not the real ones. */
 export async function decideMonthAction(

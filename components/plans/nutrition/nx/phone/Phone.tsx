@@ -86,6 +86,7 @@ import {
   MacroLine,
   mainMacro,
   MACROS,
+  NoFoods,
   SplitBar,
   stateText,
   unitAlone,
@@ -120,7 +121,8 @@ export function Phone() {
   const lab = useLabStore();
   const t = useT();
   const router = useRouter();
-  const { locale, base, clientId, clientName, workspaceId } = lab.get().init;
+  const { locale, base, home, clientId, clientName, workspaceId } =
+    lab.get().init;
   const template = useIsTemplate();
   const save = useLab((s) => s.save);
   const [page, setPage] = useState<Page>(null);
@@ -261,7 +263,8 @@ export function Phone() {
               router.push(
                 template
                   ? base
-                  : `/clients/${clientId}?workspace=${encodeURIComponent(workspaceId)}`,
+                  : (home ??
+                      `/clients/${clientId}?workspace=${encodeURIComponent(workspaceId)}`),
               );
             }}
           >
@@ -278,7 +281,10 @@ export function Phone() {
                   ? t('قالب جديد', 'New template')
                   : t('خطة من غير اسم', 'Untitled plan'))}
             </strong>
-            <SaveMark />
+            <span className="nxp-whose">
+              {!template && clientName && <bdi>{clientName}</bdi>}
+              <SaveMark />
+            </span>
           </button>
           <button
             type="button"
@@ -1055,14 +1061,13 @@ function Composer({
               </ul>
               {!offers.length && (
                 <p className="nx-quiet">
-                  {catalogue === 'loading'
-                    ? t('بنجهز مكتبة الأكل…', 'Getting the food library ready…')
-                    : catalogue === 'failed'
-                      ? t(
-                          'مكتبة الأكل مش متاحة. أعد فتح الصفحة.',
-                          'The food library is unavailable. Reopen the page.',
-                        )
-                      : t('مفيش أكلة بالاسم ده.', 'No food by that name.')}
+                  {catalogue === 'loading' ? (
+                    t('بنجهز مكتبة الأكل…', 'Getting the food library ready…')
+                  ) : catalogue === 'failed' ? (
+                    <NoFoods />
+                  ) : (
+                    t('مفيش أكلة بالاسم ده.', 'No food by that name.')
+                  )}
                 </p>
               )}
             </div>

@@ -1,7 +1,5 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { createManualClient } from '../../../lib/client-accounts/manual-create';
-import type { ManualClientResult } from '../../../lib/client-accounts/manual-create';
 import {
   loadClientDirectoryV2,
   loadPlatformClientDirectoryV2,
@@ -17,19 +15,12 @@ import {
 } from '../../../lib/client-directory/preferences';
 import { loadClientFilterOptions } from '../../../lib/client-directory/filter-options';
 import { isUuid } from '../../../lib/client-access/portal-projection';
-import { exportSelectedClients } from '../../../lib/client-directory/bulk-export';
+import type { ClientDirectoryRow } from '../../../lib/client-directory/directory-v2';
 import {
-  commitClientCsv,
-  previewClientCsv,
-} from '../../../lib/client-directory/csv-import-service';
-
-export async function createManualClientAction(
-  input: unknown,
-): Promise<ManualClientResult> {
-  const result = await createManualClient(input);
-  if (result.status === 'ok') revalidatePath('/clients');
-  return result;
-}
+  readListFacts,
+  readListPlace,
+} from '../../../lib/client-directory/owner-list.server';
+import { exportSelectedClients } from '../../../lib/client-directory/bulk-export';
 
 export async function loadClientsDirectoryAction(input: unknown) {
   const actor = await getActor();
@@ -44,6 +35,59 @@ export async function loadClientsDirectoryAction(input: unknown) {
     return loadPlatformClientDirectoryV2(client, actor, input);
   }
   return loadClientDirectoryV2(client, actor, input);
+}
+
+/** A question of an owner's list, answered at once: how many, and the page asked for. One pass, one call. */
+export async function openClientsAction(
+  input: unknown,
+  page: number,
+): Promise<
+  | {
+      status: 'ok';
+      total: number;
+      page: number;
+      start: string | null;
+      after: string | null;
+      rows: ClientDirectoryRow[];
+    }
+  | { status: 'not_permitted' | 'unavailable' }
+> {
+  const actor = await getActor(),
+    client = actor ? await createSessionClient() : null;
+  if (!actor || !client) return { status: 'not_permitted' };
+  const q = (
+      input && typeof input === 'object' && !Array.isArray(input) ? input : {}
+    ) as Record<string, unknown>,
+    place = await readListPlace(
+      client,
+      actor,
+      typeof q.workspaceId === 'string' ? q.workspaceId : null,
+      {
+        searchTokens: q.searchTokens,
+        filters: (q.filters ?? {}) as Record<string, unknown>,
+        sort: q.sort,
+      },
+      null,
+      Number.isSafeInteger(page) && page >= 0 ? Math.min(page, 100_000) : 0,
+    );
+  return place?.opened
+    ? {
+        status: 'ok',
+        total: place.total,
+        ...place.opened,
+      }
+    : { status: 'unavailable' };
+}
+/** What the rows on the screen draw. `workspaceId`: the gym of a gym's owner; the Platform Owner needs none. */
+export async function clientRowsAction(
+  ids: string[],
+  workspaceId: string | null,
+) {
+  const actor = await getActor(),
+    client = actor ? await createSessionClient() : null;
+  return client && Array.isArray(ids)
+    ? readListFacts(client, actor, workspaceId, ids)
+    : null;
 }
 
 export async function loadClientFilterOptionsAction(input: unknown) {
@@ -127,18 +171,4 @@ export async function exportSelectedClientsAction(input: unknown) {
   const client = await createSessionClient();
   if (!client) return { status: 'unavailable' as const };
   return exportSelectedClients(client, actor, input);
-}
-
-export async function previewClientCsvAction(input: unknown) {
-  return previewClientCsv(input);
-}
-
-export async function commitClientCsvAction(input: unknown) {
-  const result = await commitClientCsv(input);
-  if (
-    result.status === 'ok' &&
-    result.rows.some((row) => row.status === 'created')
-  )
-    revalidatePath('/clients');
-  return result;
 }

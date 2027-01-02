@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { Locale } from '../../../lib/design/preferences';
 import {
   BUCKETS,
-  countBuckets,
   trainerLoads,
   type Bucket,
   type BoardRow,
@@ -18,9 +17,11 @@ import s from './board.module.css';
 
 const grow = { duration: 0.5, ease: [0.32, 0.72, 0, 1] as const };
 
+/** The numbers come counted from the database: they are never those of the rows that happen to be loaded. */
 export function StatusCard({
-  rows,
-  now,
+  counts: c,
+  whose,
+  disputed,
   locale,
   t,
   tip,
@@ -29,17 +30,19 @@ export function StatusCard({
   onTab,
   onBucket,
 }: {
-  rows: BoardRow[];
-  now: number;
+  counts: Record<Bucket, number>;
+  /** Whose numbers these are, and of which time. */
+  whose: string;
+  /** In nobody's hands here: counted beside the five, never among those that wait. */
+  disputed: { label: string; n: number; on: boolean; press: () => void };
   locale: Locale;
   t: T;
   tip: Tip;
-  tab: Tab;
+  tab: Tab | null;
   bucket: Bucket | null;
   onTab: (tab: Tab) => void;
   onBucket: (bucket: Bucket) => void;
 }) {
-  const c = countBuckets(rows, now);
   const done = c.onTime + c.late;
   const metrics: { tab: Tab; label: string; value: number; note: string }[] = [
     {
@@ -70,7 +73,7 @@ export function StatusCard({
     {
       tab: 'all',
       label: t('s95.ci.all'),
-      value: rows.length,
+      value: BUCKETS.reduce((n, key) => n + c[key], disputed.n),
       note: t('s95.ci.allNote', { n: num(c.missing, locale) }),
     },
   ];
@@ -79,6 +82,9 @@ export function StatusCard({
       <h2 id="ci-status" className="sr-only">
         {t('s95.ci.status')}
       </h2>
+      <p className={s.whose} data-testid="checkins-whose">
+        {whose}
+      </p>
       <div className={s.metrics}>
         {metrics.map((m) => (
           <button
@@ -125,6 +131,19 @@ export function StatusCard({
             </button>
           </li>
         ))}
+        {disputed.n ? (
+          <li>
+            <button
+              type="button"
+              aria-pressed={disputed.on}
+              onClick={disputed.press}
+            >
+              <i data-b="rest" aria-hidden="true" />
+              {disputed.label}
+              <b>{num(disputed.n, locale)}</b>
+            </button>
+          </li>
+        ) : null}
       </ul>
     </section>
   );

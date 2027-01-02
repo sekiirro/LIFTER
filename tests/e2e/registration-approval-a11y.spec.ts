@@ -210,6 +210,11 @@ test('pending clients and non-approver staff cannot enter approvals, and only Sa
       const response = await page.goto(route);
       expect(response?.status()).toBe(404);
     }
+    /* A link to one person's review is closed the same way. */
+    const review = await page.goto(
+      `/registration-approvals/${fixture.target.id}?workspace=${encodeURIComponent(fixture.context.wsA.id)}`,
+    );
+    expect(review?.status()).toBe(404);
     if (target.label === 'sales') {
       await page.goto('/payments');
       await expect(

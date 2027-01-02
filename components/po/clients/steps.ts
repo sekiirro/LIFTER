@@ -4,10 +4,12 @@ import {
   between,
   coachOf,
   currentTerm,
+  endingIn,
   iceNow,
   isLate,
   lastEnd,
   isOwed,
+  dueOf,
   weekState,
   type Client,
 } from './model';
@@ -40,7 +42,29 @@ export type Step = {
   checkin?: string;
   term?: string;
 };
-export function stepsOf(c: Client, s: Say): Step[] {
+/**
+ * What comes first when several things are wrong: what can still be saved today, then what is already lost, then somebody else's
+ * delay. The same for every reader (Astra A1).
+ */
+const RANK: [RegExp, number][] = [
+  [/^(approve|start|ice)$/, 0],
+  [/^last$/, 1],
+  [/^ended$/, 2],
+  [/^(old)?pay/, 3],
+  [/^late/, 4],
+  [/^coach$/, 5],
+  [/^ending$/, 6],
+  [/^(old)?ci/, 7],
+  [/^(nutrition|workout)$/, 8],
+  [/^goal$/, 9],
+];
+const rank = (id: string) => RANK.find(([r]) => r.test(id))?.[1] ?? 9;
+export function stepsOf(
+  c: Client,
+  s: Say,
+  /** What this reader can do about it. Without the power, the step says who can. */
+  may: { coach: boolean } = { coach: true },
+): Step[] {
   const { t, unit, date, money, ago } = s,
     out: Step[] = [];
   const who = firstName(c),
@@ -66,12 +90,12 @@ export function stepsOf(c: Client, s: Say): Step[] {
     .flatMap((y) => y.checkins.map((x) => ({ ...x, term: y.id })))
     .filter((x) => isOwed(x, NOW));
   for (const x of owed) {
-    const left = Date.parse(x.sent!) + 86_400_000 - NOW,
+    const left = dueOf(x) - NOW,
       h = Math.max(1, Math.floor(Math.abs(left) / 3_600_000)),
       late = weekState(x, NOW) === 'late',
       long = h >= 48 ? unit(Math.floor(h / 24), 'day') : unit(h, 'hour');
     out.push({
-      id: `ci${x.id}`,
+      id: `${late ? 'late' : 'ci'}${x.id}`,
       week: x.k,
       checkin: x.id,
       term: x.term === term?.id ? undefined : x.term,
@@ -125,21 +149,39 @@ export function stepsOf(c: Client, s: Say): Step[] {
         tab: 'subscription',
       },
     });
-  if (life === 'expiring')
+  const days = endingIn(c);
+  if (days !== null) {
+    const last = add(end!, -1),
+      soon = days <= 3;
     out.push({
-      id: 'ending',
+      id: soon ? 'last' : 'ending',
       tone: 'orange',
-      say: t(
-        `${who}’s last day is ${date(add(end!, -1))}`,
-        `آخر يوم لـ ${who}: ${date(add(end!, -1))}`,
+      say:
+        days === 1
+          ? t(
+              `${who}’s subscription ends today`,
+              `اشتراك ${who} بيخلص النهارده`,
+            )
+          : days === 2
+            ? t(
+                `${who}’s subscription ends tomorrow`,
+                `اشتراك ${who} بيخلص بكرة`,
+              )
+            : t(
+                `${who}’s subscription ends in ${unit(days - 1, 'day')}`,
+                `اشتراك ${who} بيخلص بعد ${unit(days - 1, 'day')}`,
+              ),
+      why: t(
+        `The last day is ${date(last)}. No renewal has been recorded yet.`,
+        `آخر يوم ${date(last)}، ولسه مفيش تجديد متسجّل.`,
       ),
-      why: t('No renewal has been recorded yet.', 'لسه مفيش تجديد متسجّل.'),
       act: {
         label: t('Record a renewal', 'سجّل تجديد'),
         ask: 'renew',
         tab: 'subscription',
       },
     });
+  }
   if (life === 'awaiting_activation') {
     const w = !!c.workout?.rev,
       n = !!c.nutrition?.rev;
@@ -185,6 +227,19 @@ export function stepsOf(c: Client, s: Say): Step[] {
         'مفيش متابعات مطلوبة طول ما الاشتراك متجمد.',
       ),
       act: { label: t('See the freeze', 'شوف التجميد'), tab: 'subscription' },
+    });
+  else if (life === 'frozen')
+    out.push({
+      id: 'ice',
+      say: t(`${who} is frozen`, `اشتراك ${who} متجمد`),
+      why: t(
+        'No return day is recorded. No check-in is due until then.',
+        'مفيش يوم رجوع متسجّل، ومفيش متابعات مطلوبة لحد ساعتها.',
+      ),
+      act: {
+        label: t('See the subscription', 'شوف الاشتراك'),
+        tab: 'subscription',
+      },
     });
   for (const x of c.terms)
     for (const p of x.payments)
@@ -232,17 +287,63 @@ export function stepsOf(c: Client, s: Say): Step[] {
           tab: k,
         },
       });
+  /* So long ago that it is not on this page yet, and still open. */
+  if (c.past.reviews > 0)
+    out.push({
+      id: 'oldci',
+      say: t(
+        c.past.reviews === 1
+          ? 'An old check-in was never reviewed'
+          : `${s.n(c.past.reviews)} old check-ins were never reviewed`,
+        c.past.reviews === 1
+          ? 'فيه متابعة قديمة ما اتراجعتش'
+          : `فيه ${s.n(c.past.reviews)} متابعات قديمة ما اتراجعتش`,
+      ),
+      why: t('From subscriptions a long time ago.', 'من اشتراكات قديمة.'),
+      act: { label: t('See the check-ins', 'شوف المتابعات'), tab: 'checkins' },
+    });
+  if (c.past.pays > 0)
+    out.push({
+      id: 'oldpay',
+      tone: 'orange',
+      say: t(
+        c.past.pays === 1
+          ? 'An old payment is still open'
+          : `${s.n(c.past.pays)} old payments are still open`,
+        c.past.pays === 1
+          ? 'فيه دفعة قديمة لسه مفتوحة'
+          : `فيه ${s.n(c.past.pays)} دفعات قديمة لسه مفتوحة`,
+      ),
+      why: t('From subscriptions a long time ago.', 'من اشتراكات قديمة.'),
+      act: {
+        label: t('See the subscriptions', 'شوف الاشتراكات'),
+        tab: 'subscription',
+      },
+    });
   const running = c.approved && !c.closed && life !== 'refunded';
-  if (!c.coach && running)
+  if (!c.coach && running) {
+    const any = c.weeks.some((w) => w.sent);
     out.push({
       id: 'coach',
-      say: t(`Nobody coaches ${who}`, `مفيش مدرب مع ${who}`),
-      why: t(
-        'Check-ins have no one to review them.',
-        'المتابعات ملهاش حد يراجعها.',
-      ),
-      act: { label: t('Choose a coach', 'اختار مدرب'), ask: 'coach' },
+      say: may.coach
+        ? t(`Nobody coaches ${who}`, `مفيش مدرب مع ${who}`)
+        : t(`${who} has no coach`, `${who} لسه من غير مدرب`),
+      why: may.coach
+        ? t(
+            'Check-ins have no one to review them.',
+            'المتابعات ملهاش حد يراجعها.',
+          )
+        : t(
+            'LIFTER chooses the coach. Until then you can review the check-ins yourself.',
+            'LIFTER هي اللي بتحدد المدرب. لحد ساعتها تقدر تراجع المتابعات بنفسك.',
+          ),
+      act: may.coach
+        ? { label: t('Choose a coach', 'اختار مدرب'), ask: 'coach' }
+        : any
+          ? { label: t('See the check-ins', 'شوف المتابعات'), tab: 'checkins' }
+          : undefined,
     });
+  }
   if (!c.goal && running)
     out.push({
       id: 'goal',
@@ -253,7 +354,10 @@ export function stepsOf(c: Client, s: Say): Step[] {
       ),
       act: { label: t('Set the goal', 'حدد الهدف'), ask: 'goal' },
     });
-  return out;
+  return out
+    .map((x, i) => [rank(x.id), i, x] as const)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map((x) => x[2]);
 }
 /** When nothing waits: what comes next, said calmly. */
 export function calmOf(c: Client, s: Say): { say: string; why: string } {

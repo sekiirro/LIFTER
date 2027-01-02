@@ -1,4 +1,5 @@
-/* Hold to decide. The button fills with a deeper shade of itself, so the words on it only ever get easier to read. */
+/* Hold to decide. The button fills with a shade of itself that moves away from its words: deeper under light words, lit
+   under dark ones. So whatever colour a gym has, they only ever get easier to read. */
 .hd {
   --full: color-mix(in oklab, var(--tint-fill) 77%, var(--shade));
   overflow: hidden;
@@ -7,6 +8,18 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+.hd.ap-go[data-ink='dark'] {
+  --full: var(--gym-lit, color-mix(in oklab, var(--tint-fill) 70%, white));
+}
+/* Under way: light passes over it. Under dark words it is light as well, never a shadow. */
+.hd.ap-go[data-ink='dark'][data-busy]::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, white 42%, transparent),
+    transparent
+  );
 }
 .hd.ap-stop {
   --full: color-mix(in oklab, var(--sys-red-text) 75%, var(--label));
@@ -97,6 +110,12 @@
     box-shadow: 0 0 0 14px color-mix(in srgb, var(--full) 0%, transparent);
   }
 }
+/* The seal comes down larger than the button and lands on it. The arrival's rule that shortens long words would cut it
+   off, so the answer itself is never shortened. The fill keeps its own round edge. */
+.hd[data-won] > .hd-text {
+  overflow: visible;
+  text-overflow: clip;
+}
 .hd-seal {
   flex: none;
   inline-size: 23px;
@@ -115,6 +134,61 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   animation: jr-draw 260ms 170ms ease-out backwards;
+}
+
+/* No answer came. The same button in the same place asks what became of it. */
+.hd-again {
+  touch-action: manipulation;
+}
+/* What was held empties again: it isn't known to be done. */
+.hd-again[data-fell]:not([data-won])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--full);
+  animation: hd-fall 320ms var(--in) forwards;
+}
+.hd-again:dir(rtl) {
+  --out: 101%;
+}
+@keyframes hd-fall {
+  to {
+    transform: translateX(var(--out, -101%));
+  }
+}
+.ap-go.hd-again[aria-disabled='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  cursor: progress;
+}
+.ap-go.hd-again[data-won] {
+  background: var(--full);
+}
+.hd-again [data-turning] {
+  animation: ap-turn 900ms linear infinite;
+}
+.hd-unheard {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  color: var(--strong);
+  font: var(--t-small);
+  animation: ar-said 180ms ease-out backwards;
+}
+.hd-unheard > svg {
+  flex: none;
+  margin-block-start: 0.12em;
+  color: var(--sys-orange-text);
+}
+.hd-unheard :is(b, span) {
+  display: block;
+  text-wrap: pretty;
+}
+.hd-unheard b {
+  color: var(--label);
+  font: var(--t-card);
 }
 
 /* Under the button, so the button never moves away from the finger. */
@@ -197,6 +271,8 @@
   .hd-same > span,
   .hd-seal,
   .hd-seal > :last-child,
+  .hd-again::before,
+  .hd-unheard,
   .hd-says > * {
     animation: none;
   }

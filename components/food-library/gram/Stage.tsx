@@ -282,7 +282,7 @@ export function Amounts({
         <Figure
           className="gm-amount-figure"
           value={Number(quantity.value)}
-          label={`${t('الكمية', 'Amount')}، ${unit}${weighed ? ` ${weighed}` : ''}`}
+          label={`${t('الكمية،', 'Amount,')} ${unit}${weighed ? ` ${weighed}` : ''}`}
           pullStep={
             quantity.unit.kind === 'serving' ? 0.5 : Math.max(1, step / 2)
           }

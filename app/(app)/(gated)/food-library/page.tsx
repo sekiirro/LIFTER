@@ -39,10 +39,13 @@ export default async function Page({
   if (workspaceId && !isUuid(workspaceId)) notFound();
   return (
     <FoodLibrary
+      // Another gym is another page: nothing read for the one before stays on it.
+      key={workspaceId ?? 'all'}
       setup={{
         locale: parseLocale(store.get(LOCALE_COOKIE)?.value),
         role: actor.role,
         workspaceId: workspaceId ?? null,
+        user: actor.userId,
         person: createHash('sha256')
           .update(actor.userId)
           .digest('hex')

@@ -163,3 +163,13 @@ describe('a part under a new name', () => {
     ).not.toBeNull();
   });
 });
+
+it("a tour lights the owner's workspace card, not the whole window", () => {
+  for (const [path, devices] of Object.entries(read('workspace_owner').pages))
+    for (const [device, { en, ar }] of Object.entries(devices))
+      for (const [lang, parts] of Object.entries({ en, ar })) {
+        const [, , w, h] = parts['wo-workspace']!;
+        expect(w, `${path} ${device} ${lang}`).toBeLessThan(300);
+        expect(h, `${path} ${device} ${lang}`).toBeLessThan(120);
+      }
+});

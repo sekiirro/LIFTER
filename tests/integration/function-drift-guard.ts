@@ -223,7 +223,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.workspace_theme_current_read(uuid)',
-    migration: '20270126080000_po_client_theme_and_wall_regression.sql',
+    migration: '20270330010300_one_answer_for_the_colour_of_a_workspace.sql',
     name: 'public.workspace_theme_current_read',
   },
   {
@@ -368,7 +368,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_preview_client_overage(uuid,integer)',
-    migration: '20270328000000_refund_part_keeps_plan.sql',
+    migration: '20270330031000_platform_client_counts_together.sql',
     name: 'public.po_preview_client_overage',
   },
   {
@@ -418,8 +418,13 @@ export const guardedFunctions = [
     name: 'public.actor_suspended_workspaces',
   },
   {
+    identity: 'public.my_stopped_gyms()',
+    migration: '20270330022000_my_stopped_gyms.sql',
+    name: 'public.my_stopped_gyms',
+  },
+  {
     identity: 'public.po_platform_client_counts(date,integer,uuid,integer)',
-    migration: '20270222000000_po_command_center_reads.sql',
+    migration: '20270330031000_platform_client_counts_together.sql',
     name: 'public.po_platform_client_counts',
   },
   {
@@ -506,12 +511,12 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_directory_v2(uuid,jsonb)',
-    migration: '20270328010400_smaller_package_in_a_term.sql',
+    migration: '20270330005100_sent_checkin_first.sql',
     name: 'public.staff_client_directory_v2',
   },
   {
     identity: 'public.read_priorities(uuid,jsonb,integer)',
-    migration: '20270128101002_wo_priority_activity_batch.sql',
+    migration: '20270329001000_priorities_filtered_parity.sql',
     name: 'public.read_priorities',
   },
   {
@@ -528,7 +533,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_trainer_facets(uuid)',
-    migration: '20270224000000_unassigned_clients_one_definition.sql',
+    migration: '20270330004000_one_client_list_for_both_owners.sql',
     name: 'public.staff_client_trainer_facets',
   },
   {
@@ -672,12 +677,12 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.f23_subscription_expiry_schedule_run()',
-    migration: '20270104060000_c18_expiry_schedule_and_form_alert_dismiss.sql',
+    migration: '20270330001000_ending_soon_7_days.sql',
     name: 'app_private.f23_subscription_expiry_schedule_run',
   },
   {
     identity: 'app_private.f23_subscription_expiry_schedule_activate()',
-    migration: '20270104060000_c18_expiry_schedule_and_form_alert_dismiss.sql',
+    migration: '20270330001000_ending_soon_7_days.sql',
     name: 'app_private.f23_subscription_expiry_schedule_activate',
   },
   {
@@ -724,12 +729,6 @@ export const guardedFunctions = [
     identity: 'app_private.f15_alert_schedule_deactivate()',
     migration: '20261112022800_f15_alert_schedules.sql',
     name: 'app_private.f15_alert_schedule_deactivate',
-  },
-  {
-    identity: 'app_private.branding_publish(uuid,bigint)',
-    migration: '20270322000000_workspace_look_one_state.sql',
-    name: 'app_private.branding_publish',
-    owner: 'branding_definer',
   },
   {
     identity: 'app_private.branding_asset_attach(uuid,bigint)',

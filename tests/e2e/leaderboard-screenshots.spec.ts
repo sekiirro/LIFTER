@@ -5,10 +5,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { copyOf } from '../../components/po/leaderboard/copy';
+import { wordsFor } from '../../components/wo/coaches/words';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
-import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
-import { s91ShellEn } from '../../lib/i18n/messages/s91-shell.en';
 import { settleAnimations } from './settle-animations';
 import {
   formatQualifyingCount,
@@ -374,39 +373,24 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     });
   });
 
-  test('staff workspace leaderboard error state', async ({ page }) => {
+  test('Workspace Owner board when the read is refused', async ({ page }) => {
     test.setTimeout(300_000);
     const db = sql();
     const query = `?workspace=${encodeURIComponent(f.wsA.id)}`;
     try {
-      // The WO reads the full board through staff_workspace_leaderboard_read; revoke both reads.
-      await db`revoke execute on function public.workspace_leaderboard_read(uuid) from authenticated`;
-      await db`revoke execute on function public.staff_workspace_leaderboard_read(uuid) from authenticated`;
+      // The gym's owner reads one month at a time.
+      await db`revoke execute on function public.wo_leaderboard_month(uuid, text, integer, integer) from authenticated`;
       await forEachVariant(page, f.woA.client, async (variant) => {
-        const shellCopy = variant.locale === 'ar' ? s91ShellAr : s91ShellEn;
         await page.goto(`/workspace-leaderboard${query}`);
 
-        // The redesigned route uses the shared accessible FetchError boundary.
+        // A refusal is said as one: not as an empty month, and not as something to try again.
         const main = page.locator('main').filter({ visible: true });
-        const alert = main.getByRole('alert');
-        await expect(alert).toBeVisible();
         await expect(
-          alert.getByRole('heading', {
-            level: 1,
-            name: shellCopy.errorTitle,
+          main.getByRole('heading', {
+            level: 2,
+            name: wordsFor(variant.locale).noAccess,
           }),
         ).toBeVisible();
-        await expect(
-          alert.getByText(shellCopy.errorBody, { exact: true }),
-        ).toBeVisible();
-
-        // Focus and keyboard reachability of retry control
-        const retryBtn = alert.getByRole('button', {
-          name: shellCopy.errorRetry,
-        });
-        await expect(retryBtn).toBeVisible();
-        await retryBtn.focus();
-        await expect(retryBtn).toBeFocused();
 
         // No leaked data
         await expect(main).not.toContainText(/score|adherence|progress/iu);
@@ -416,11 +400,10 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
           ).not.toBeVisible();
         }
 
-        await capture(page, 'staff-leaderboard-error', variant);
+        await capture(page, 'staff-leaderboard-refused', variant);
       });
     } finally {
-      await db`grant execute on function public.workspace_leaderboard_read(uuid) to authenticated`;
-      await db`grant execute on function public.staff_workspace_leaderboard_read(uuid) to authenticated`;
+      await db`grant execute on function public.wo_leaderboard_month(uuid, text, integer, integer) to authenticated`;
       await db.end();
     }
   });

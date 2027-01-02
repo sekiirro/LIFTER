@@ -1,8 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { clientContext } from '../integration/registration-approval-fixture';
 import {
   activate,
@@ -14,11 +10,7 @@ import { admin, sql } from '../integration/harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
 import { randomUUID } from 'node:crypto';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { en } from '../../lib/i18n/messages/en';
 
-const screenshotDir =
-  process.env.LIFTER_SCREENSHOT_DIR ??
-  join(tmpdir(), 'lifter-revenue-screenshots');
 const money = /\d[\d,]*\.\d{2}/;
 const baseURL = process.env.PLAYWRIGHT_BASE_URL!;
 const db = sql();
@@ -49,7 +41,6 @@ function shiftMonth(value: string, amount: number) {
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
 test.beforeAll(async () => {
-  mkdirSync(screenshotDir, { recursive: true });
   fixture = await clientContext();
   const createActor = async (
     role: 'platform_owner' | 'workspace_owner' | 'sales' | 'trainer' | null,
@@ -147,14 +138,6 @@ const prefs = (page: Page, locale: 'en' | 'ar', theme: 'light' | 'dark') =>
     { name: THEME_COOKIE, value: theme, url: baseURL },
   ]);
 
-async function open(page: Page, extra = '') {
-  await signIn(page, actorFor('woA'));
-  await page.goto(url() + extra);
-  await expect(
-    page.locator('.rvx .chart-wrap svg, .rvx .comm').first(),
-  ).toBeVisible();
-}
-
 test('anonymous revenue route redirects to login', async ({ page }) => {
   await page.goto('/revenue');
   await expect(page).toHaveURL(/\/login/);
@@ -165,7 +148,6 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
     await prefs(page, 'en', 'light');
     await signIn(page, actorFor(role), role === 'client' ? /\/home$/ : /\/$/);
     const response = await page.goto(url());
-    await expect(page.locator('.rvx')).toHaveCount(0);
     const dom = await page.locator('body').innerText();
     expect(dom).not.toContain(clientName);
     expect(dom).not.toMatch(money);
@@ -173,176 +155,20 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
   });
 }
 
-for (const locale of ['en', 'ar'] as const) {
-  for (const theme of ['light', 'dark'] as const) {
-    test(`axe and no horizontal scroll: ${locale} ${theme}`, async ({
-      page,
-    }) => {
-      await prefs(page, locale, theme);
-      await page.setViewportSize({ width: 1920, height: 951 });
-      await open(page);
-      await expect(page.locator('html')).toHaveAttribute(
-        'dir',
-        locale === 'ar' ? 'rtl' : 'ltr',
-      );
-      await page.waitForTimeout(1500);
-      const result = await new AxeBuilder({ page })
-        .include('.rvx')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(
-        result.violations.map((v) => `${v.id} ${v.nodes[0]?.target}`),
-      ).toEqual([]);
-      for (const width of [1800, 1600, 1360, 1180, 1024, 720, 390]) {
-        await page.setViewportSize({ width, height: 900 });
-        expect(
-          await page.evaluate(
-            () =>
-              document.documentElement.scrollWidth -
-              document.documentElement.clientWidth,
-          ),
-          `width ${width}`,
-        ).toBeLessThanOrEqual(0);
-      }
-      await page.screenshot({
-        path: join(screenshotDir, `${locale}-${theme}-390.png`),
-        fullPage: true,
-      });
-    });
-  }
-}
-
-test('interactions: tabs, period, rail filters, rows, chart keys, table', async ({
+test('Revenue became part of Money: the old address keeps the gym and the month', async ({
   page,
 }) => {
-  await prefs(page, 'en', 'dark');
-  await page.setViewportSize({ width: 1920, height: 951 });
-  await open(page);
-  const rail = page.locator('.rvx .rail');
-  const railBefore = await rail.innerText();
-
-  // period: stepping back changes the URL and never changes the rail
-  await page.locator('.rvx .per-pick .ib').first().click();
+  await prefs(page, 'en', 'light');
+  await signIn(page, actorFor('woA'));
+  const month = shiftMonth(currentCairoMonth(), -1);
+  await page.goto(`${url()}&month=${month}`);
   await expect(page).toHaveURL(
-    new RegExp(`month=${shiftMonth(currentCairoMonth(), -1)}`),
+    new RegExp(`/reports\\?workspace=${fixture.wsA.id}&month=${month}$`),
   );
-  await expect.poll(() => rail.innerText()).toBe(railBefore);
-  await page.goto(url());
-
-  // popover: open, Escape closes and returns focus
-  const periodButton = page.locator('.rvx .per-btn');
-  await periodButton.click();
-  await expect(page.locator('#perPop')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#perPop')).toHaveCount(0);
-  await expect(periodButton).toBeFocused();
-
-  // rail: status filter and row disclosure
-  const rows = rail.locator('.ibtn');
-  const all = await rows.count();
-  if (all > 0) {
-    await rows.first().click();
-    await expect(rows.first()).toHaveAttribute('aria-expanded', 'true');
-    await rows.first().click();
-    await expect(rows.first()).toHaveAttribute('aria-expanded', 'false');
-    await rail.locator('.seg > button').nth(1).click();
-    expect(await rows.count()).toBeLessThanOrEqual(all);
-  }
-
-  // chart: keyboard and table alternative
-  await page.locator('.rvx [role="application"]').focus();
-  await page.keyboard.press('End');
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
-  const toggle = page.locator('.rvx .tbl-tg');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('.rvx .dtable table')).toBeVisible();
-
-  // commissions tab
-  await page.getByRole('tab', { name: en['s100.rv.tab_cm'] }).click();
-  await expect(page.locator('.rvx .comm')).toBeVisible();
-});
-
-test('reduced motion: final values at once, no running animations', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await prefs(page, 'en', 'light');
-  await open(page);
-  await page.waitForTimeout(150);
-  const running = await page.evaluate(
-    () =>
-      document
-        .getAnimations()
-        .filter(
-          (a) =>
-            a.playState === 'running' &&
-            Number(a.effect?.getTiming().duration) > 50 &&
-            (a.effect as KeyframeEffect).target?.closest('.rvx'),
-        ).length,
+  await expect(page.locator('main').first()).toBeVisible();
+  // LIFTER's share by package was a tab of the old page.
+  await page.goto(`${url()}&tab=reports`);
+  await expect(page).toHaveURL(
+    new RegExp(`/reports\\?workspace=${fixture.wsA.id}&cut=packs$`),
   );
-  expect(running).toBe(0);
-  const big = page.locator('.rvx .acct .big').first();
-  const first = await big.innerText();
-  await page.waitForTimeout(900);
-  expect(await big.innerText()).toBe(first);
-});
-
-test('sliding indicators use the 380ms prototype timing after first paint', async ({
-  page,
-}) => {
-  await prefs(page, 'en', 'dark');
-  await page.setViewportSize({ width: 1920, height: 951 });
-  await open(page);
-  const duration = (s: string) =>
-    page.locator(s).evaluate((e) => getComputedStyle(e).transitionDuration);
-  await page.locator('.rvx .rail .seg > button').nth(1).click();
-  expect(await duration('.rvx .rail .seg-pill')).toBe('0.38s, 0.38s');
-  await page.locator('.rvx .tabs [role="tab"]').nth(1).click();
-  expect(await duration('.rvx .tabs .ink')).toBe('0.38s, 0.38s');
-});
-
-test('collapsed sidebar keeps the rail and gives the canvas the width', async ({
-  page,
-}) => {
-  await prefs(page, 'en', 'light');
-  await page.setViewportSize({ width: 1920, height: 951 });
-  await open(page);
-  const width = (s: string) =>
-    page.locator(s).evaluate((e) => e.getBoundingClientRect().width);
-  const before = await width('.rvx .canvas');
-  const big = page.locator('.rvx .acct .big').first();
-  await page.waitForTimeout(1500);
-  const settled = await big.innerText();
-  expect(settled).toContain('8.00');
-  await page.getByRole('button', { name: 'Toggle sidebar' }).click();
-  await expect.poll(() => width('.rvx .canvas')).toBeGreaterThan(before + 100);
-  expect(await width('.rvx .rail')).toBe(420);
-  await expect
-    .poll(async () =>
-      Math.abs(
-        (await width('.rvx .chart-wrap')) -
-          Number(
-            (await page
-              .locator('.rvx .chart-wrap svg')
-              .getAttribute('viewBox'))!.split(' ')[2],
-          ),
-      ),
-    )
-    .toBeLessThanOrEqual(1);
-  // no count-up replay on resize
-  expect(await big.innerText()).toBe(settled);
-  await page.screenshot({ path: join(screenshotDir, 'sidebar-collapsed.png') });
-});
-
-test('a workspace with no money shows the empty state', async ({ page }) => {
-  await prefs(page, 'en', 'light');
-  await page.setViewportSize({ width: 1920, height: 951 });
-  await signIn(page, actorFor('woB'));
-  await page.goto(`/revenue?workspace=${fixture.wsB.id}`);
-  await expect(page.locator('.rvx')).toBeVisible();
-  await expect(page.locator('.rvx .chart-wrap')).toHaveCount(0);
-  await expect(page.locator('.rvx')).not.toContainText(clientName);
-  await page.screenshot({ path: join(screenshotDir, 'empty-workspace.png') });
 });

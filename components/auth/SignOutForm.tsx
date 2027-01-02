@@ -4,8 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type FormEvent } from 'react';
 import { LogOut } from 'lucide-react';
 import { signOut } from '../../app/(app)/actions';
+import { depart } from '../../lib/device/here';
+import { forgetKept } from '../../lib/device/kept';
 import { Alert } from '../ui/Alert';
 import { Button, type ButtonProps } from '../ui/Button';
+import { useSignOutQuestion } from './useSignOutQuestion';
 import { clearAllPaletteRecents } from '../shell/wo/palette-recents';
 
 const CLIENT_NOTES_PENDING_PREFIX = 'lifter-client-notes-pending-create:v1:';
@@ -22,7 +25,39 @@ export const clearPendingClientNotes = () => {
   } catch {
     // Signing out must continue even when browser storage is unavailable.
   }
+  void forgetKept();
+  depart();
 };
+
+/** The steps of signing out, one and the same for every button that does it. */
+export function useSignOut() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  const { ask, question } = useSignOutQuestion();
+
+  const go = () =>
+    startTransition(async () => {
+      try {
+        if (!(await signOut())) {
+          setFailed(true);
+          return;
+        }
+        clearPendingClientNotes();
+        clearAllPaletteRecents();
+        router.replace('/login');
+      } catch {
+        // Keep the pending note recovery when sign-out cannot be confirmed.
+        setFailed(true);
+      }
+    });
+  const leave = () => {
+    if (pending) return;
+    setFailed(false);
+    ask(go);
+  };
+  return { leave, pending, failed, question };
+}
 
 export function SignOutForm({
   label,
@@ -44,29 +79,12 @@ export function SignOutForm({
   /** Render the real control in a sample without submitting or signing out. */
   preview?: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const { leave, pending, failed, question } = useSignOut();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (preview) return;
-    if (pending) return;
-    setFailed(false);
-    startTransition(async () => {
-      try {
-        if (!(await signOut())) {
-          setFailed(true);
-          return;
-        }
-        clearPendingClientNotes();
-        clearAllPaletteRecents();
-        router.replace('/login');
-      } catch {
-        // Keep the pending note recovery when sign-out cannot be confirmed.
-        setFailed(true);
-      }
-    });
+    leave();
   };
 
   return (
@@ -91,6 +109,7 @@ export function SignOutForm({
           label
         )}
       </Button>
+      {question}
     </form>
   );
 }

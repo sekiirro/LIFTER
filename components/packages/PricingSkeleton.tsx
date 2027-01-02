@@ -1,9 +1,7 @@
 import { Skeleton } from '../ds/Skeleton';
 
 /*
- * Loading skeleton for the WO pricing plan (S91 P12). Shares the exact frame, canonical tokens,
- * header-to-controls rhythm, and container query breakpoints with OwnerPackages + PricingPlans
- * so loading-to-resolved geometry stays stable across tablet and desktop boundaries.
+ * Loading skeleton of the Packages address where no frame is around the page yet.
  * Animation = DS pulse; static under prefers-reduced-motion. Server-renderable.
  */
 export function PricingSkeleton({ label }: { label: string }) {

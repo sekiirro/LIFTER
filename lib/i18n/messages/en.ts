@@ -1,11 +1,9 @@
-import { p08wPrioritiesEn } from './p08w-priorities.en';
 import { s92RecordEn } from './s92-record.en';
 import { s92LabEn } from './s92-lab.en';
 import { s92WlabEn } from './s92-wlab.en';
 import { s93ApprEn } from './s93-appr.en';
 import { s93FormsEn } from './s93-forms.en';
 import { s93ApprwEn } from './s93-apprw.en';
-import { s93InboxEn } from './s93-inbox.en';
 import { s93NlabEn } from './s93-nlab.en';
 import { s93LinksEn } from './s93-links.en';
 import { s93TeamEn } from './s93-team.en';
@@ -19,14 +17,10 @@ import { s93SettingsEn } from './s93-settings.en';
 import { s93P19wEn } from './s93-p19w.en';
 import { s93P20wEn } from './s93-p20w.en';
 import { s93RevEn } from './s93-rev.en';
-import { s100RevEn } from './s100-rev.en';
 import { s93FoodEn } from './s93-food.en';
 import { s93ExEn } from './s93-exercise.en';
 import { s93LbEn } from './s93-lb.en';
 import type { ar } from './ar';
-import { s89KpiEn } from './s89-kpi.en';
-import { s91PackagesEn } from './s91-packages.en';
-import { s90DashEn } from './s90-dash.en';
 import { s91AuthEn } from './s91-auth.en';
 
 export const en: Record<keyof typeof ar, string> = {
@@ -348,9 +342,6 @@ export const en: Record<keyof typeof ar, string> = {
   'auth.workspace_suspended':
     'This workspace is suspended. Client sign-in is paused until it is reactivated.',
   'auth.unavailable': 'The service is unavailable. Please try again.',
-  'workspace.suspended.title': 'Workspace suspended',
-  'workspace.suspended.body':
-    'Access to your workspace is paused. Contact your platform owner to restore access.',
   'auth.continue': 'Continue',
   'auth.newPassword': 'New password',
   'auth.confirmPassword': 'Confirm password',
@@ -612,23 +603,9 @@ export const en: Record<keyof typeof ar, string> = {
   'branding.uploadDimensionSuffix':
     ' px. Keep important content inside a generous center-safe margin; the desktop banner is capped at about ',
   'branding.uploadGuidanceSuffix': '.',
-  'branding.nameArabic': 'Workspace name in Arabic',
-  'branding.nameEnglish': 'Workspace name in English',
-  'branding.invalidFields':
-    'Some branding details are invalid. Check the values and try again.',
   'branding.bannerAltArabic': 'Banner description in Arabic',
-  'branding.bannerAltEnglish': 'Banner description in English',
-  'branding.colorField': 'Brand color',
-  'branding.clash.title': '{who} published a change while you were editing',
-  'branding.clash.why':
-    'You changed the same thing. Nothing of yours is live yet. Choose what people should see.',
   'branding.clash.live': 'Live now',
   'branding.clash.mine': 'Yours',
-  'branding.clash.go': 'Publish this',
-  'branding.clash.took': 'Nothing changed. What was live stays.',
-  'branding.clash.colour': 'Colour',
-  'branding.clash.logo': 'Logo',
-  'branding.clash.banner': 'Banner',
   'branding.staleRevision':
     'This draft changed elsewhere. Reload the latest draft before continuing.',
   'branding.showcaseNotice':
@@ -1456,7 +1433,6 @@ export const en: Record<keyof typeof ar, string> = {
   'branding.uploadingImage': 'Uploading image…',
   'branding.removingImage': 'Removing image…',
   'branding.imageAttached': 'Image attached to the draft.',
-  'branding.imageRemoved': 'Image removed from the draft.',
   'branding.identityOnlyConfirm':
     'I confirm this banner contains identity content only, without pricing, contact details, calls to action, or links.',
   'branding.identityOnlyRequired':
@@ -1519,11 +1495,6 @@ export const en: Record<keyof typeof ar, string> = {
     'Your subscription ended on {expiryDate}.',
   'staff.clientDirectory.title': 'Clients',
   'staff.clientDirectory.add': 'Add client',
-  'staff.clientDirectory.manual': 'Add manually',
-  'staff.clientDirectory.manualHint':
-    'Create a registration for review. Confirm the first payment before approving it.',
-  'staff.clientDirectory.linkHint':
-    'Send a registration link so the client can fill in their own details.',
   'staff.clientDirectory.empty': 'No clients yet',
   'staff.clientDetails.title': 'Client details',
   'staff.clientDetails.nutrition': 'Nutrition Lab',
@@ -1613,7 +1584,6 @@ export const en: Record<keyof typeof ar, string> = {
     'Egypt: EGP. International: EGP, USD or SAR.',
   'workforce.salary.saved': 'Basic salary saved.',
   'workforce.payroll.input.reasonRequired': 'Write a reason first.',
-  'workforce.payroll.review.denied': 'You cannot view payroll.',
   'workforce.compensation.own.title': 'My compensation',
   'workforce.compensation.own.basicSalary': 'Basic salary',
   'workforce.compensation.own.adjustments': 'Why your salary changed',
@@ -1636,8 +1606,7 @@ export const en: Record<keyof typeof ar, string> = {
     'Something went wrong. Please try again.',
   'staff.notifications.retry': 'Retry',
   'staff.notifications.markRead': 'Mark as read',
-  'staff.notices.expiryT3':
-    "{clientName}'s subscription expires in 3 days ({expiryDate})",
+  'staff.notices.expiryT3': "{clientName}'s subscription ends on {expiryDate}",
   'staff.notices.expiryT3ShortLead':
     "{clientName}'s subscription expires soon ({expiryDate})",
   'staff.notices.clientAssigned': '{clientName} is now your client',
@@ -1706,25 +1675,11 @@ export const en: Record<keyof typeof ar, string> = {
   // S88 Lane 3: Settings
   'settings.title': 'Settings',
   'settings.navLabel': 'Settings sections',
-  'settings.group.branding': 'Workspace & Branding',
   'settings.group.preferences': 'Preferences',
   'settings.group.account': 'Account',
-  'settings.item.identity': 'Workspace Identity',
-  'settings.item.assets': 'Logo & Banner',
   'settings.item.themeLocale': 'Theme & Language',
-  'settings.item.session': 'Account & Session',
-  'settings.publishedSuccess': 'Branding published.',
-  'settings.toastInitial': 'Unsaved branding changes',
-  'settings.toastLoading': 'Saving draft…',
-  'settings.toastSuccess': 'Draft saved',
-  'settings.toastError': 'Could not save draft. Reload and try again.',
-  'settings.toastReset': 'Reset',
-  'settings.toastSave': 'Save',
-  'settings.revisionLabel': 'Draft revision',
-  'settings.publishedRevisionLabel': 'Published revision',
   'settings.noWorkspace': 'No workspace available for settings.',
   'settings.accountRole': 'Role',
-  'settings.accountRoleWo': 'Workspace Owner',
   'settings.accountEmail': 'Signed-in email',
   // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
   'wo.ops.greeting': 'Hi, {name}',
@@ -1791,18 +1746,13 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.clientDirectory.empty.description':
     'Add a client manually or share a registration link to get your first one.',
   'builder.dragHandle': 'Drag to reorder exercise {name}',
-  ...s89KpiEn,
-  ...s91PackagesEn,
-  ...s90DashEn,
   ...s91AuthEn,
   ...s92RecordEn,
   ...s92LabEn,
   ...s92WlabEn,
-  ...p08wPrioritiesEn,
   ...s93ApprEn,
   ...s93FormsEn,
   ...s93ApprwEn,
-  ...s93InboxEn,
   ...s93NlabEn,
   ...s93LinksEn,
   ...s93TeamEn,
@@ -1816,7 +1766,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...s93P19wEn,
   ...s93P20wEn,
   ...s93RevEn,
-  ...s100RevEn,
   ...s93FoodEn,
   ...s93ExEn,
   ...s93LbEn,

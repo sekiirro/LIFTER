@@ -2,21 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseBrandingRepository } from '../../lib/branding/repository';
 
-const fields = {
-  name: { ar: 'النخبة', en: 'Elite' },
-  bannerAlt: { ar: '', en: '' },
-  color: '#059669',
-};
-
-function readResult(sequence: number) {
-  return {
-    workspace_id: 'workspace-a',
-    revision: 3,
-    fields,
-    current_publication: { sequence, fields },
-  };
-}
-
 describe('Supabase branding repository publication result', () => {
   it('restores bilingual banner alt text and authenticated draft preview handles', async () => {
     const workspaceId = 'c671d83a-9870-41cb-82cd-1c93a0484d8d';
@@ -118,61 +103,5 @@ describe('Supabase branding repository publication result', () => {
       'branding_draft_save',
       expect.objectContaining({ expected_revision: 4 }),
     ]);
-  });
-
-  it('reports an asset-only publication as changed when SQL advances the version sequence', async () => {
-    const rpc = vi
-      .fn()
-      .mockResolvedValueOnce({ data: readResult(11), error: null })
-      .mockResolvedValueOnce({
-        data: { status: 'ok', version: 'published-version-12' },
-        error: null,
-      })
-      .mockResolvedValueOnce({ data: readResult(12), error: null });
-    const repository = createSupabaseBrandingRepository({
-      rpc,
-    } as unknown as SupabaseClient);
-
-    await expect(
-      repository.publishDraftCAS('workspace-a', 3, {
-        names: { ar: 'النخبة', en: 'Elite' },
-        bannerAltText: { ar: '', en: '' },
-        color: '#059669',
-      }),
-    ).resolves.toEqual({
-      status: 'published',
-      current: {
-        workspaceId: 'workspace-a',
-        sequence: 12,
-        fields: {
-          names: { ar: 'النخبة', en: 'Elite' },
-          color: '#059669',
-        },
-      },
-    });
-  });
-
-  it('maps publish validation RPC errors to BrandingValidationError', async () => {
-    const rpc = vi
-      .fn()
-      .mockResolvedValueOnce({ data: readResult(11), error: null })
-      .mockResolvedValueOnce({
-        data: null,
-        error: { code: '22023', message: 'invalid_branding_fields' },
-      });
-    const repository = createSupabaseBrandingRepository({
-      rpc,
-    } as unknown as SupabaseClient);
-
-    await expect(
-      repository.publishDraftCAS('workspace-a', 3, {
-        names: { ar: 'Elite', en: 'Elite' },
-        bannerAltText: { ar: '', en: '' },
-        color: '#059669',
-      }),
-    ).rejects.toMatchObject({
-      name: 'BrandingValidationError',
-      code: 'invalid_branding',
-    });
   });
 });

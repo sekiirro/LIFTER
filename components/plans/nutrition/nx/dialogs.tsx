@@ -979,6 +979,7 @@ export function LeaveWindow({
   const [busy, setBusy] = useState(false);
   const mine = useLab((s) => s.history.present);
   const index = useLab((s) => s.index);
+  const kept = useLab((s) => s.kept);
   const kcal = (doc: Doc) =>
     showKcal(computeTotals(doc, index).days[0]?.all.kcal ?? 0);
   const { planId } = lab.get();
@@ -991,10 +992,17 @@ export function LeaveWindow({
     <Window
       sheet={sheet}
       title={t('تسيب القالب من غير ما تحفظه؟', 'Leave without saving?')}
-      description={t(
-        'تعديلك هيفضل على الجهاز ده بس، وهيرجعلك لما تفتح القالب تاني.',
-        'Your edit stays on this device only, and comes back when you open the template again.',
-      )}
+      description={
+        kept
+          ? t(
+              'تعديلك هيفضل على الجهاز ده بس، وهيرجعلك لما تفتح القالب تاني.',
+              'Your edit stays on this device only, and comes back when you open the template again.',
+            )
+          : t(
+              'تعديلك هيضيع لو سبت القالب دلوقتي.',
+              'Your edit will be lost if you leave the template now.',
+            )
+      }
       onClose={close}
       footer={
         <>
@@ -1225,21 +1233,46 @@ export function DiscardWindow({
   );
 }
 
-/** The open plan was put away in another window, or by someone else. What is on screen is not lost. */
+/**
+ * The server takes no more changes of the open plan: it was put away somewhere else, or it is no longer this coach's to
+ * change. Closing the window leaves the work on the screen, and the state beside the name leads back here.
+ */
 export function GoneWindow({ sheet }: { sheet?: boolean }) {
   const lab = useLabStore();
   const t = useT();
   const router = useRouter();
+  const seen = useLab((s) => s.revisions.length > 0);
+  const why = useLab((s) => s.barred) ?? 'either';
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const away = why === 'access';
   return (
     <Window
       sheet={sheet}
-      title={t('الخطة دي مابقتش مفتوحة للتعديل', 'This plan is no longer open')}
-      description={t(
-        'غالبًا اترمت من مكان تاني. شغلك لسه هنا.',
-        'It was probably discarded somewhere else. Your work is still here.',
-      )}
-      onClose={() => undefined}
+      title={
+        away
+          ? t(
+              'مابقاش مسموحلك تعدّل الخطة دي',
+              'You can no longer change this plan',
+            )
+          : t('الخطة دي مابقتش مفتوحة للتعديل', 'This plan is no longer open')
+      }
+      description={
+        away
+          ? t(
+              'صلاحيتك في المساحة دي اتغيرت، فآخر تعديل ما اتحفظش. كلّم صاحب المساحة، ولو رجعت احفظ من هنا.',
+              'Your access to this workspace changed, so your last change was not saved. Ask its owner. If it comes back, save from here.',
+            )
+          : why === 'gone'
+            ? t(
+                'اترمت من مكان تاني. شغلك لسه هنا.',
+                'It was discarded somewhere else. Your work is still here.',
+              )
+            : t(
+                'يا إما اترمت من مكان تاني، يا إما صلاحيتك على العميل اتغيرت. شغلك لسه هنا.',
+                'It was discarded somewhere else, or your access to this client changed. Your work is still here.',
+              )
+      }
+      onClose={() => lab.set({ dialog: null })}
       footer={
         <>
           <button
@@ -1247,11 +1280,14 @@ export function GoneWindow({ sheet }: { sheet?: boolean }) {
             className="nx-btn"
             onClick={() => {
               lab.set({ dialog: null });
+              if (away) return router.push('/clients');
               router.replace(lab.get().init.base, { scroll: false });
               router.refresh();
             }}
           >
-            {t('سيبها وافتح خطة تانية', 'Leave it, open another plan')}
+            {away
+              ? t('ارجع للعملاء', 'Back to clients')
+              : t('سيبها وافتح خطة تانية', 'Leave it, open another plan')}
           </button>
           <button
             type="button"
@@ -1260,10 +1296,16 @@ export function GoneWindow({ sheet }: { sheet?: boolean }) {
             disabled={state === 'busy'}
             onClick={async () => {
               setState('busy');
+              if (away) {
+                lab.set({ dialog: null });
+                return void lab.flush();
+              }
               if (!(await lab.comeBack())) setState('failed');
             }}
           >
-            {t('رجّعها واحفظ شغلي', 'Bring it back with my work')}
+            {away
+              ? t('جرّب تحفظ تاني', 'Try saving again')
+              : t('رجّعها واحفظ شغلي', 'Bring it back with my work')}
           </button>
         </>
       }
@@ -1274,7 +1316,12 @@ export function GoneWindow({ sheet }: { sheet?: boolean }) {
               'ما رجعتش. ممكن تكون صلاحيتك على العميل ده اتغيرت.',
               'It did not come back. Your access to this client may have changed.',
             )
-          : t('محدش من العملاء شافها.', 'No client has seen it.')}
+          : seen
+            ? t(
+                'العميل لسه عنده آخر نسخة اتنشرت.',
+                'The client still has the last published version.',
+              )
+            : t('العميل ما شافهاش.', 'The client has not seen it.')}
       </p>
     </Window>
   );

@@ -13,7 +13,6 @@ import {
   type StaffNotice,
 } from '../../lib/progress-coaching/food-replacement/notifications';
 import { loadClientDirectoryV2 } from '../../lib/client-directory/service';
-import { loadTrainerCheckinHistory } from '../../lib/trainer-self/checkin-history';
 
 export type TrainerNoticesResult =
   { status: 'ok'; notices: StaffNotice[] } | { status: 'unavailable' };
@@ -150,60 +149,4 @@ export async function readCheckinSnapshotsAction(input: {
     if (input.assignmentIds.includes(row.assignment_id))
       snapshots[row.assignment_id] = row.version_snapshot;
   return { status: 'ok', snapshots };
-}
-
-/**
- * TP-BG-17: the client's most recent submitted check-in before `beforeDate` (Cairo date,
- * YYYY-MM-DD), including ones answered under a previous trainer. Reads
- * trainer_client_checkin_history (current responsible trainer only; no reviewer identities).
- */
-export async function readPreviousCheckinAction(input: {
-  workspaceId: string;
-  clientId: string;
-  excludeAssignmentId: string;
-  beforeDate: string;
-}): Promise<
-  | {
-      status: 'ok';
-      previous: {
-        assignmentId: string;
-        scheduledOn: string;
-        answers: Record<string, unknown>;
-      } | null;
-    }
-  | { status: 'unavailable' }
-> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.beforeDate))
-    return { status: 'unavailable' };
-  const actor = await requireCachedActor();
-  const client = await createSessionClient();
-  if (!client) return { status: 'unavailable' };
-  const history = await loadTrainerCheckinHistory(
-    client,
-    actor,
-    input.workspaceId,
-    input.clientId,
-    12,
-  );
-  if (history.status !== 'ok') return { status: 'unavailable' };
-  const previous =
-    history.data
-      .filter(
-        (row) =>
-          row.assignmentId !== input.excludeAssignmentId &&
-          row.submittedAt &&
-          row.answers &&
-          row.scheduledOn < input.beforeDate,
-      )
-      .sort((a, b) => b.scheduledOn.localeCompare(a.scheduledOn))[0] ?? null;
-  return {
-    status: 'ok',
-    previous: previous
-      ? {
-          assignmentId: previous.assignmentId,
-          scheduledOn: previous.scheduledOn,
-          answers: previous.answers!,
-        }
-      : null,
-  };
 }

@@ -76,6 +76,68 @@ export function issuesOf(
   return out;
 }
 
+/** Whether a client's page would refuse this form. The same check, in the same order, as that page. */
+export const refused = (form: StaffFormDraft): boolean =>
+  validateFormDefinition(
+    form.questions.map(({ label: _l, ...q }) => {
+      void _l;
+      return q;
+    }),
+  ).length > 0;
+
+/** Questions that stand in no section of their form. */
+export const lostIn = (form: StaffFormDraft): number => {
+  const known = new Set(form.sections.map((s) => s.id));
+  return form.questions.filter((q) => !known.has(q.sectionId)).length;
+};
+
+/** A question in no section stands nowhere in the editor either: it joins the last one, where it can be seen and kept or removed. */
+export function housed(form: StaffFormDraft): StaffFormDraft {
+  const known = new Set(form.sections.map((s) => s.id));
+  const last = form.sections.at(-1);
+  return !last || form.questions.every((q) => known.has(q.sectionId))
+    ? form
+    : {
+        ...form,
+        questions: form.questions.map((q) =>
+          known.has(q.sectionId) ? q : { ...q, sectionId: last.id },
+        ),
+      };
+}
+
+/**
+ * The part of a draft that a client could answer today. A question that is still being written would make the client's
+ * page refuse the whole form, so it stays out of the trial, with whatever depends on it, and is counted.
+ */
+export function trialOf(form: StaffFormDraft): {
+  form: StaffFormDraft;
+  left: number;
+} {
+  // Read in the order a client meets them: section by section.
+  const place = new Map(form.sections.map((s, i) => [s.id, i]));
+  const at = (q: StaffFormQuestion) => place.get(q.sectionId) ?? place.size;
+  let questions = [...form.questions].sort((a, b) => at(a) - at(b));
+  for (;;) {
+    const broken = new Set(
+      validateFormDefinition(
+        questions.map(({ label: _l, ...q }) => {
+          void _l;
+          return q;
+        }),
+      ).flatMap((i) => i.questionId ?? []),
+    );
+    const next = questions.filter((q) => !broken.has(q.id));
+    if (next.length === questions.length) break;
+    questions = next;
+  }
+  return questions.length === form.questions.length
+    ? { form, left: 0 }
+    : {
+        form: { ...form, questions },
+        left: form.questions.length - questions.length,
+      };
+}
+
 /** Texts that exist in one language only. The server needs both before publishing. */
 export function untranslated(form: StaffFormDraft): Untranslated[] {
   const out: Untranslated[] = [];

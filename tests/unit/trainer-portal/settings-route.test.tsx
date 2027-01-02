@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   session: vi.fn(),
   trainerSettings: vi.fn(),
-  settingsView: vi.fn(),
+  ownSettings: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -21,15 +21,17 @@ vi.mock('../../../components/tp/settings/TrainerSettings', () => ({
     return null;
   },
 }));
-vi.mock('../../../components/settings/SettingsView', () => ({
-  SettingsView: (props: unknown) => {
-    mocks.settingsView(props);
+vi.mock('../../../components/settings/LiveOwnSettings', () => ({
+  LiveOwnSettings: (props: unknown) => {
+    mocks.ownSettings(props);
     return null;
   },
 }));
-vi.mock('../../../app/(app)/settings/actions', () => ({
-  publishSettingsBrandingAction: vi.fn(),
-  saveSettingsBrandingAction: vi.fn(),
+vi.mock('../../../lib/platform-owner/own-look.server', () => ({
+  readOwnLook: vi.fn(),
+}));
+vi.mock('../../../components/po/settings/LiveSettings', () => ({
+  LiveSettings: () => null,
 }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({ get: () => ({ value: 'en' }) }),
@@ -87,7 +89,7 @@ describe('Trainer Settings route (TP-PO-1 R6)', () => {
     const element = await render('trainer', WS_B);
     const { renderToStaticMarkup } = await import('react-dom/server');
     renderToStaticMarkup(element);
-    expect(mocks.settingsView).not.toHaveBeenCalled();
+    expect(mocks.ownSettings).not.toHaveBeenCalled();
     expect(mocks.trainerSettings).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Mona Coach',

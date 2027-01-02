@@ -1,5 +1,6 @@
 /** One published look per workspace, whoever changes it: the newest authorized publish of a part wins, and only of that part. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { publishDraft } from './publish-draft';
 import { anonClient, sql, twoWorkspaceFixture } from './harness';
 
 type Json = Record<string, unknown>;
@@ -49,14 +50,9 @@ const save = async (color: string, name = 'Nile', who = f.woA) => {
   expect(error).toBeNull();
   return data as number;
 };
-const publish = async (revision: number, over: string[] = [], who = f.woA) => {
-  const { data, error } = await who.client.rpc('branding_draft_publish', {
-    p_workspace_id: f.wsA.id,
-    p_expected_revision: revision,
-    p_over: over,
-  });
-  expect(error).toBeNull();
-  return data as { status: string; parts?: { part: string; by: string }[] };
+const publish = async (over: string[] = [], who = f.woA) => {
+  const { status, clash } = await publishDraft(who.client, f.wsA.id, over);
+  return { status, parts: clash };
 };
 /** The two places every page reads the colour from. */
 const colours = async () => {
@@ -68,7 +64,8 @@ describe('one published look', () => {
   it('keeps the owner’s green when the platform owner then changes only the corners', async () => {
     expect((await change({ colour: '#C8263A' })).status).toBe('ok');
     const old = await seenNow();
-    expect((await publish(await save('#2E7D4F'))).status).toBe('ok');
+    await save('#2E7D4F');
+    expect((await publish()).status).toBe('ok');
     expect(await colours()).toEqual(['#2E7D4F', '#2E7D4F']);
     const got = await change({ corners: 'tight' }, old);
     expect(got.status).toBe('ok');
@@ -84,7 +81,8 @@ describe('one published look', () => {
   it('writes nothing when the same part was published since, and says by whom', async () => {
     await change({ colour: '#C8263A' });
     const old = await seenNow();
-    await publish(await save('#2E7D4F'));
+    await save('#2E7D4F');
+    await publish();
     const got = await change({ colour: '#0F766E', tone: 'warm' }, old);
     expect(got).toMatchObject({
       status: 'clash',
@@ -100,7 +98,8 @@ describe('one published look', () => {
 
   it('is no conflict when both wanted the same thing', async () => {
     const old = await seenNow();
-    await publish(await save('#2E7D4F'));
+    await save('#2E7D4F');
+    await publish();
     expect((await change({ colour: '#2e7d4f' }, old)).status).toBe('ok');
   });
 });
@@ -120,30 +119,32 @@ describe('a draft belongs to one person', () => {
   });
 
   it('asks its author about a part published since, then takes theirs or publishes over it', async () => {
-    const mine = await save('#533AFD', 'Mine');
+    await save('#533AFD', 'Mine');
     await change({ colour: '#C8263A' });
-    const met = await publish(mine);
+    const met = await publish();
     expect(met).toMatchObject({
       status: 'clash',
-      parts: [{ part: 'colour', by: f.po.userId }],
+      parts: [{ part: 'colour', by: 'platform' }],
     });
     expect((await look()).names).not.toMatchObject({ en: 'Mine' });
-    const taken = await f.woA.client.rpc('branding_draft_take', {
+    /* Takes theirs: the draft keeps only the name. */
+    await f.woA.client.rpc('workspace_look_keep', {
       p_workspace_id: f.wsA.id,
-      p_expected_revision: mine,
-      p_parts: ['colour'],
+      p_changes: { nameEn: 'Mine' },
+      p_seen: {},
     });
-    expect(taken.data).toMatchObject({
-      fields: { color: '#C8263A', name: { en: 'Mine' } },
+    expect((await open()).fields).toMatchObject({
+      color: '#C8263A',
+      name: { en: 'Mine' },
     });
-    expect((await publish(taken.data.revision)).status).toBe('ok');
+    expect((await publish()).status).toBe('ok');
     expect((await look()).names).toMatchObject({ en: 'Mine' });
     expect(await colours()).toEqual(['#C8263A', '#C8263A']);
 
-    const second = await save('#0F766E', 'Mine');
+    await save('#0F766E', 'Mine');
     await change({ colour: '#8E3FB0' });
-    expect((await publish(second)).status).toBe('clash');
-    expect((await publish(second, ['colour'])).status).toBe('ok');
+    expect((await publish()).status).toBe('clash');
+    expect((await publish(['colour'])).status).toBe('ok');
     expect(await colours()).toEqual(['#0F766E', '#0F766E']);
   });
 
@@ -172,12 +173,13 @@ describe('who may', () => {
       });
     }
   });
-  it('lets no one open, publish or take a draft of a workspace that is not theirs', async () => {
+  it('lets no one open, keep or publish a draft of a workspace that is not theirs', async () => {
     for (const who of [f.trainerA, f.salesA, f.trainerB]) {
       for (const [name, args] of [
         ['branding_draft_open', {}],
-        ['branding_draft_publish', { p_expected_revision: 0 }],
-        ['branding_draft_take', { p_expected_revision: 0, p_parts: [] }],
+        ['workspace_look_open', {}],
+        ['workspace_look_change', { p_changes: {}, p_seen: {} }],
+        ['workspace_look_keep', { p_changes: {}, p_seen: {} }],
       ] as const) {
         const { error } = await who.client.rpc(name, {
           p_workspace_id: f.wsA.id,
@@ -235,7 +237,11 @@ describe('the list in Settings', () => {
       p_first: f.wsA.id,
     });
     expect(found.rows.map((r) => r.id)).toContain(f.wsA.id);
-    expect(found.total).toBeLessThan(found.everything);
+    expect(found.total).toBeLessThanOrEqual(found.everything);
+    /* Every gym here is called "Fixture": only its own address name tells one from the others. */
+    const alone = await list({ p_query: f.wsA.slug });
+    expect(alone.rows.map((r) => r.id)).toEqual([f.wsA.id]);
+    expect(alone.total).toBe(1);
     const one = await list({ p_limit: 1 });
     const two = await list({ p_limit: 1, p_offset: 1 });
     expect(one.rows).toHaveLength(1);

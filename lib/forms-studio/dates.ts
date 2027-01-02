@@ -37,6 +37,12 @@ export function friendly(day: Day, today: Day, lang: Lang): string {
   if (d === -1) return lang === 'ar' ? 'امبارح' : 'Yesterday';
   return `${dayName(day, lang)} ${dayMonth(day, lang)}`;
 }
+/** How long somebody has waited for an answer of ours. */
+export function waiting(since: Day, today: Day, lang: Lang): string {
+  const d = diffDays(since, today);
+  if (d <= 0) return lang === 'ar' ? 'وصل النهارده' : 'Came today';
+  return `${lang === 'ar' ? 'مستني من' : 'Waiting'} ${count(d, lang, ['day', 'days'], ['يوم', 'يومين', 'أيام', 'يوم'])}`;
+}
 export function ago(day: Day, today: Day, lang: Lang): string {
   const d = diffDays(day, today);
   if (d <= 1) return friendly(day, today, lang);
@@ -60,11 +66,12 @@ export function count(
   en: [one: string, many: string],
   ar: [one: string, two: string, few: string, many: string],
 ): string {
-  if (lang === 'en') return n === 1 ? `1 ${en[0]}` : `${n} ${en[1]}`;
+  const said = n.toLocaleString('en-US');
+  if (lang === 'en') return n === 1 ? `1 ${en[0]}` : `${said} ${en[1]}`;
   if (n === 1) return ar[0];
   if (n === 2) return ar[1];
   const rest = n % 100;
-  return `${n} ${rest >= 3 && rest <= 10 ? ar[2] : ar[3]}`;
+  return `${said} ${rest >= 3 && rest <= 10 ? ar[2] : ar[3]}`;
 }
 export const clientsCount = (n: number, lang: Lang) =>
   n === 0

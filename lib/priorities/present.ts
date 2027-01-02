@@ -11,15 +11,9 @@ import {
   compareCairoDates,
   daysBetweenCairoDates,
 } from '../time/cairo-calendar';
-import type { PriorityItem, PriorityKind } from './contract';
+import type { PriorityItem } from './contract';
 
 export type PriorityGroup = 'overdue' | 'today' | 'upcoming' | 'open';
-export const GROUP_ORDER: PriorityGroup[] = [
-  'overdue',
-  'today',
-  'upcoming',
-  'open',
-];
 
 export type DueInfo =
   | { state: 'none' }
@@ -116,64 +110,6 @@ export function formatDueDays(
   return `باقي ${arPlural(n, 'يوم', 'يومين', 'أيام', 'يوم')}`;
 }
 
-/** Safe activity stage label lookup — never leaks raw stage identifiers (P08W-14). */
-export function stageLabel(
-  stage: string | undefined,
-  messages: Record<string, string>,
-): string {
-  if (stage) {
-    const known = messages[`priorities.stage.${stage}`];
-    if (known) return known;
-  }
-  return messages['priorities.stage.fallback'] ?? '';
-}
-
-/** Shared localized announcement formatter for both full page and bell panel (P08W-08). */
-export function formatPriorityAnnouncement(
-  announcement: {
-    seq: number;
-    kind: 'read' | 'unread' | 'all' | 'all-partial';
-    key?: string;
-    failedCount?: number;
-  },
-  itemsByKey: Map<string, PriorityItem>,
-  messages: Record<string, string>,
-): string {
-  if (announcement.seq === 0) return '';
-  if (announcement.kind === 'all') {
-    return messages['priorities.announceAll'] ?? '';
-  }
-  if (announcement.kind === 'all-partial') {
-    return fillTemplate(messages['priorities.announceMarkAllPartial'] ?? '', {
-      count: announcement.failedCount ?? 1,
-    });
-  }
-  const key = announcement.key;
-  const item = key ? itemsByKey.get(key) : undefined;
-  const kindPrefix = key ? key.split(':')[0] : '';
-  const name =
-    item?.display?.name?.trim() ||
-    (kindPrefix ? messages[`priorities.kind.${kindPrefix}`] : '') ||
-    messages['priorities.title'] ||
-    '';
-  const template =
-    messages[
-      announcement.kind === 'read'
-        ? 'priorities.announceRead'
-        : 'priorities.announceUnread'
-    ] ?? '';
-  return fillTemplate(template, { name });
-}
-
-export const KIND_ORDER: PriorityKind[] = [
-  'approval',
-  'payment',
-  'plan',
-  'review',
-  'replacement',
-  'notice',
-];
-
 export function relativeTime(iso: string, locale: 'en' | 'ar', now: number) {
   const then = Date.parse(iso);
   if (Number.isNaN(then)) return '';
@@ -216,28 +152,4 @@ export function relativeTime(iso: string, locale: 'en' | 'ar', now: number) {
       return formatter.format(Math.round(seconds / size), unit);
   }
   return formatter.format(0, 'minute');
-}
-
-export function shortDate(iso: string, locale: 'en' | 'ar') {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return new Intl.DateTimeFormat(
-    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
-    {
-      day: 'numeric',
-      month: 'short',
-      timeZone: 'Africa/Cairo',
-    },
-  ).format(parsed);
-}
-
-/** Time column: dated items show their due date, undated ones show how long ago they arrived. */
-export function itemTime(
-  item: PriorityItem,
-  locale: 'en' | 'ar',
-  now: Date,
-): string {
-  return item.dueAt
-    ? shortDate(item.dueAt, locale)
-    : relativeTime(item.createdAt, locale, now.getTime());
 }

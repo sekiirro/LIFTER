@@ -4,6 +4,7 @@ import { brandingValidatedObjectName } from '../../lib/branding/object-path';
 import { admin, sql, twoWorkspaceFixture } from './harness';
 import { createPublishedBannerFixture } from './branding-banner-fixture';
 import { credential } from './branding-security-fixture';
+import { publishDraft } from './publish-draft';
 
 const db = sql();
 let fixture: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
@@ -220,7 +221,7 @@ it('keeps publish blocked when banner alt text is empty in both locales', async 
   try {
     const saved = await uploaded.woA.client.rpc('branding_draft_save', {
       workspace_id: uploaded.wsA.id,
-      expected_revision: 2,
+      expected_revision: uploaded.revision,
       fields: {
         name: { ar: 'مركز النخبة', en: 'Elite Center' },
         bannerAlt: { ar: '', en: '' },
@@ -228,10 +229,10 @@ it('keeps publish blocked when banner alt text is empty in both locales', async 
       },
     });
     expect(saved.error).toBeNull();
-    const publication = await uploaded.woA.client.rpc('branding_publish', {
-      workspace_id: uploaded.wsA.id,
-      expected_revision: 3,
-    });
+    const publication = await publishDraft(
+      uploaded.woA.client,
+      uploaded.wsA.id,
+    );
     expect(publication.error?.code).toBe('22023');
   } finally {
     await uploaded.cleanup();
@@ -286,7 +287,7 @@ it('preserves the attached image when a validated replacement loses the revision
     const begin = await uploaded.woA.client.rpc('branding_upload_begin', {
       workspace_id: uploaded.wsA.id,
       role: 'banner',
-      expected_revision: 2,
+      expected_revision: uploaded.revision,
     });
     expect(begin.error).toBeNull();
     const uploadId = begin.data as string;
@@ -331,7 +332,7 @@ it('preserves the attached image when a validated replacement loses the revision
 
     const racedSave = await uploaded.woA.client.rpc('branding_draft_save', {
       workspace_id: uploaded.wsA.id,
-      expected_revision: 2,
+      expected_revision: uploaded.revision,
       fields: {
         name: { ar: 'مركز النخبة', en: 'Elite Center' },
         bannerAlt: { ar: 'لافتة زرقاء', en: 'Blue banner' },
@@ -341,13 +342,13 @@ it('preserves the attached image when a validated replacement loses the revision
     expect(racedSave.error).toBeNull();
     const attach = await uploaded.woA.client.rpc('branding_asset_attach', {
       upload_id: uploadId,
-      expected_revision: 2,
+      expected_revision: uploaded.revision,
     });
     expect(attach.error?.code).toBe('40001');
     const after = await uploaded.woA.client.rpc('branding_draft_read', {
       workspace_id: uploaded.wsA.id,
     });
-    expect(after.data?.revision).toBe(3);
+    expect(after.data?.revision).toBe(uploaded.revision + 1);
     expect(after.data?.fields?.banner?.object).toBe(uploaded.validatedPath);
   } finally {
     if (cleanup.staging)

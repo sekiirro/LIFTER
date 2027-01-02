@@ -32,10 +32,12 @@ import {
   type Metric,
   type Reading,
 } from './model';
-import type { Done, Why } from './port';
+import type { Done } from './port';
+import { corrected, measured } from './proof';
 import { Disc, stateOf } from './Disc';
 import { firstName, useFile, useSay } from './kit';
-import { Mark } from './Overview';
+import { Halved, Mark } from './Overview';
+import { useReach } from './reach';
 import { useQuery } from './Record';
 import {
   curve,
@@ -46,6 +48,7 @@ import {
   runs,
   SPRING,
   useKeys,
+  usePhone,
   useWide,
 } from './vis';
 
@@ -58,7 +61,7 @@ export function Progress({ c }: { c: Client }) {
   const say = useSay(),
     { t, n, signed, date, unit, lang } = say,
     q = useQuery(),
-    { port, act, drafts, draft: keep } = useFile(),
+    { port, act, drafts, draft: keep, past, olderReadings } = useFile(),
     { today: TODAY } = c;
   /* What the weekly form asks for stands here too before its first reading, so it can be the first one added. */
   const all = useMemo<Metric[]>(
@@ -94,14 +97,27 @@ export function Progress({ c }: { c: Client }) {
       keep(`${c.id}:reading`, d ? JSON.stringify({ ...d, m: m?.key }) : ''),
     [hover, setHover] = useState<string | null>(null),
     [fresh, setFresh] = useState<string | null>(null),
-    [many, setMany] = useState(false);
+    [many, setMany] = useState(10);
   const m: Metric | undefined =
       all.find((x) => x.key === q.get('metric')) ?? all[0],
     may = c.asked.find((a) => a.type === m?.type),
     sure = !!may && c.approved && !c.closed;
   const [stack, SW] = useWide<HTMLDivElement>(1376),
-    track = SW < 760 ? SW : SW - GUTTER,
+    track = usePhone() ? SW : SW - GUTTER,
     still = useReducedMotion();
+  /* The page brings the newest readings. A longer look back asks for the rest of what it shows, and for the period before it. */
+  const back =
+      range === 'all'
+        ? null
+        : range === 'own'
+          ? before
+            ? add(from, -between(from, to))
+            : from
+          : add(TODAY, -Number(range) * (before ? 2 : 1)),
+    short = !!c.past.readings && (back === null || back < c.past.readings);
+  useEffect(() => {
+    if (short) void olderReadings(back);
+  }, [short, back, olderReadings]);
   /* One ruler for all of them: opening another measurement must not move the days. */
   const every = useMemo(
       () => c.metrics.flatMap((x) => x.points.map((p) => p.on)).sort(),
@@ -127,7 +143,7 @@ export function Progress({ c }: { c: Client }) {
     setPair(null);
     setDraft(null);
     setHover(null);
-    setMany(false);
+    setMany(10);
   };
   const step = (d: number) => {
     const i = all.findIndex((x) => x.key === m?.key),
@@ -156,6 +172,16 @@ export function Progress({ c }: { c: Client }) {
             : 'smooth',
         });
     });
+  /* A reading is corrected where it stands, so the point and its form are brought into view together. */
+  const show3 = () =>
+    requestAnimationFrame(() =>
+      document.querySelector('.pg-chart')?.scrollIntoView({
+        block: matchMedia('(max-width: 767px)').matches ? 'start' : 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      }),
+    );
   const fresher = () =>
     m &&
     setDraft({
@@ -217,12 +243,14 @@ export function Progress({ c }: { c: Client }) {
   };
   const save = async (d: Draft, v: number): Promise<Done> => {
     const old = d.id ? m.points.find((p) => p.id === d.id) : null;
-    const done = await act(() =>
-      d.id
-        ? old
-          ? port.correct(d.id, v, old.stamp)
-          : Promise.resolve({ ok: false as const, why: 'changed' as const })
-        : port.addReading(m.type, v, d.on),
+    const done = await act(
+      () =>
+        d.id
+          ? old
+            ? port.correct(d.id, v, old.stamp)
+            : Promise.resolve({ ok: false as const, why: 'changed' as const })
+          : port.addReading(m.type, v, d.on),
+      d.id ? corrected(d.id, v) : measured(m.type, v, d.on),
     );
     if (done.ok) {
       setHover(null);
@@ -352,6 +380,35 @@ export function Progress({ c }: { c: Client }) {
             )}
           </AnimatePresence>
         </header>
+        {short && (
+          <p className="pg-past" role="status">
+            {past.readings === 'busy' ? (
+              t('Reading older measurements', 'بنقرا القياسات الأقدم')
+            ) : past.readings === '' ? (
+              <button
+                type="button"
+                className="cx-text"
+                onClick={() => void olderReadings(back)}
+              >
+                {t('Read still older ones', 'اقرا اللي أقدم من كده')}
+              </button>
+            ) : (
+              <>
+                {t(
+                  'The older measurements could not be read. What you see starts later.',
+                  'مقدرناش نقرا القياسات الأقدم. اللي قدامك بيبدأ بعد كده.',
+                )}
+                <button
+                  type="button"
+                  className="cx-text"
+                  onClick={() => void olderReadings(back)}
+                >
+                  {t('Try again', 'جرّب تاني')}
+                </button>
+              </>
+            )}
+          </p>
+        )}
         <div className="pg-stack" ref={stack}>
           <Weeks c={c} lo={lo} hi={hi} W={track} />
           {all.map((x) =>
@@ -484,7 +541,7 @@ export function Progress({ c }: { c: Client }) {
             </small>
           </h3>
           <ol>
-            {rows.slice(0, many ? undefined : 10).map((p, i) => {
+            {rows.slice(0, many).map((p, i) => {
               const o = rows[i + 1],
                 d = o ? round(p.value - o.value) : null;
               return (
@@ -544,13 +601,7 @@ export function Progress({ c }: { c: Client }) {
                     )}
                     onClick={() => {
                       setDraft({ id: p.id, on: p.on, text: String(p.value) });
-                      document.querySelector('.pg-main')?.scrollIntoView({
-                        block: 'nearest',
-                        behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                          .matches
-                          ? 'auto'
-                          : 'smooth',
-                      });
+                      show3();
                     }}
                   >
                     <Pencil size={15} aria-hidden />
@@ -563,15 +614,24 @@ export function Progress({ c }: { c: Client }) {
             <button
               type="button"
               className="cx-text"
-              aria-expanded={many}
-              onClick={() => setMany(!many)}
+              aria-expanded={many > 10}
+              onClick={() =>
+                setMany(
+                  many >= rows.length ? 10 : many === 10 ? 70 : many + 100,
+                )
+              }
             >
-              {many
+              {many >= rows.length
                 ? t('Show less', 'اعرض أقل')
-                : t(
-                    `Show all ${n(rows.length)}`,
-                    `اعرض الـ ${n(rows.length)} كلهم`,
-                  )}
+                : rows.length <= 70
+                  ? t(
+                      `Show all ${n(rows.length)}`,
+                      `اعرض الـ ${n(rows.length)} كلهم`,
+                    )
+                  : t(
+                      `Show more, ${n(rows.length - many)} left`,
+                      `اعرض كمان، فاضل ${n(rows.length - many)}`,
+                    )}
             </button>
           )}
         </section>
@@ -780,7 +840,12 @@ const Weeks = memo(function Weeks({
   if (size < 7 || !cells.length) return null;
   return (
     <div className="wk" aria-hidden>
-      <span>{t('Check-ins', 'المتابعات')}</span>
+      <span>
+        {t('Check-ins', 'المتابعات')}
+        <Halved
+          late={cells.some((k) => k.type === 'week' && k.state === 'late')}
+        />
+      </span>
       <span dir="ltr">
         <svg width={W} height={34}>
           {cells.map((k) => (
@@ -943,9 +1008,10 @@ function Chart({
     w[which] = shown[k]!.id;
     setPair(w);
   };
-  const ices = c.terms
-    .flatMap((k) => k.freezes)
-    .filter((f) => f.held > 0 && f.on < hi && add(f.on, f.held) > lo);
+  const ices = [
+    ...c.past.ice.map(([on, held]) => ({ id: on, on, held })),
+    ...c.terms.flatMap((k) => k.freezes),
+  ].filter((f) => f.held > 0 && f.on < hi && add(f.on, f.held) > lo);
   const months = useMemo(() => {
     const out: string[] = [];
     let d = `${lo.slice(0, 7)}-01`;
@@ -1433,7 +1499,7 @@ function Edit({
   const { t, n, date, lang, signed, why } = useSay(),
     id = useId(),
     [busy, setBusy] = useState(false),
-    [bad, setBad] = useState<Why | null>(null),
+    [bad, setBad] = useState<Extract<Done, { ok: false }> | null>(null),
     ref = useRef<HTMLInputElement>(null);
   const v = Number(draft.text.replace(',', '.')),
     lo = may?.min ?? 0,
@@ -1444,7 +1510,9 @@ function Edit({
     odd = !wrong && last !== null && Math.abs(v - last) > last * 0.15,
     same = !!old && v === old.value;
   const taken = !old && m.points.some((p) => p.on === draft.on);
-  const from = useRef<Element | null>(null);
+  const from = useRef<Element | null>(null),
+    form = useRef<HTMLFormElement>(null);
+  useReach(form, bad ?? true);
   useEffect(() => {
     from.current = document.activeElement;
     ref.current?.focus({ preventScroll: true });
@@ -1455,14 +1523,13 @@ function Edit({
     };
   }, []);
   const go = async () => {
-    if (wrong || same || taken || busy) return;
+    if (busy || (!bad?.again && (wrong || same || taken))) return;
     setBusy(true);
-    setBad(null);
-    const done = await save(draft, round(v));
-    if (!done.ok) {
-      setBusy(false);
-      setBad(done.why);
-    }
+    const done = await (bad?.again?.() ?? save(draft, round(v)));
+    /* What was looked up and found has to close this window too; a plain save has done that already. */
+    if (done.ok) return setDraft(null);
+    setBusy(false);
+    setBad(done);
   };
   const by = (d: number) =>
     setDraft({
@@ -1476,6 +1543,7 @@ function Edit({
     side = x > W - wide - 60 ? 'end' : 'start';
   return (
     <motion.form
+      ref={form}
       className="pg-edit"
       data-low={low || undefined}
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
@@ -1610,7 +1678,12 @@ function Edit({
         data-tone={wrong || bad || taken ? 'red' : odd ? 'orange' : undefined}
       >
         {bad
-          ? why(bad, t('Your number is still here.', 'الرقم لسه موجود.'))
+          ? why(
+              bad.why,
+              bad.again
+                ? ''
+                : t('Your number is still here.', 'الرقم لسه موجود.'),
+            )
           : wrong
             ? t(
                 `Type a number between ${n(lo)} and ${n(hi)}.`,
@@ -1641,13 +1714,17 @@ function Edit({
       <button
         type="submit"
         className="pg-save"
-        disabled={wrong || same || taken || busy}
+        disabled={busy || (!bad?.again && (wrong || same || taken))}
       >
-        {busy
-          ? t('Saving', 'بنحفظ')
-          : old
-            ? t('Save correction', 'احفظ التصحيح')
-            : t('Add it', 'ضيفها')}
+        {bad?.again
+          ? busy
+            ? t('Checking', 'بنتأكد')
+            : t('Check what was recorded', 'اتأكد اتسجّل إيه')
+          : busy
+            ? t('Saving', 'بنحفظ')
+            : old
+              ? t('Save correction', 'احفظ التصحيح')
+              : t('Add it', 'ضيفها')}
       </button>
     </motion.form>
   );

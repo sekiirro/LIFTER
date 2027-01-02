@@ -19,17 +19,11 @@ import type {
   ClientNutritionProfile,
   CoachNutritionSettings,
   GoalKind,
-  LabCatalogue,
   LabMemory,
   ProfileFact,
   PublishBlocker,
   RmrEquation,
 } from './types';
-
-export type ReadLabCatalogueResult =
-  | { status: 'ok'; unchanged: true; version: string }
-  | { status: 'ok'; catalogue: LabCatalogue }
-  | { status: 'unavailable' };
 
 export type ReadCoachSettingsResult =
   | { status: 'ok'; settings: CoachNutritionSettings; version: number }
@@ -191,42 +185,19 @@ export function validateCoachSettings(
 }
 
 /**
- * Single round-trip catalogue reader for coaching staff. Returns
- * `{ status: 'ok', unchanged: true, version }` when the client already holds
- * the current version.
+ * The foods this person is offered, as far as their device does not have them: see lib/nutrition-lab/food-parts. The answer
+ * is handed on as the database wrote it. null when it could not be read, or may not be.
  */
-export async function readLabCatalogue(
-  knownVersion?: string,
-): Promise<ReadLabCatalogueResult> {
+export async function readFoodsSince(have: unknown): Promise<string | null> {
   const [actor, session] = await Promise.all([
     getActor(),
     createSessionClient(),
   ]);
-  if (!actor || !session || !canReadGlobalCatalog(actor)) {
-    return { status: 'unavailable' };
-  }
-  const { data, error } = await session.rpc('nutrition_lab_catalogue', {
-    p_known_version:
-      typeof knownVersion === 'string' && knownVersion.trim()
-        ? knownVersion.trim()
-        : null,
+  if (!actor || !session || !canReadGlobalCatalog(actor)) return null;
+  const { data, error } = await session.rpc('nutrition_foods_since', {
+    p_have: isPlainObject(have) ? have : null,
   });
-  if (error || !isPlainObject(data) || typeof data.version !== 'string') {
-    return { status: 'unavailable' };
-  }
-  if (data.unchanged === true) {
-    return { status: 'ok', unchanged: true, version: data.version };
-  }
-  if (!Array.isArray(data.foods)) {
-    return { status: 'unavailable' };
-  }
-  return {
-    status: 'ok',
-    catalogue: {
-      version: data.version,
-      foods: data.foods as LabCatalogue['foods'],
-    },
-  };
+  return error || typeof data !== 'string' ? null : data;
 }
 
 /** Whose plan it is, however the join is written out. */

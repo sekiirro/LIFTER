@@ -405,7 +405,7 @@ describe('Spec 028 F23 expiry evaluator', () => {
 
     await inRolledBackTx(async (tx) => {
       const identity =
-        'app_private.f23_subscription_expiry_notices_run(timestamptz,integer)';
+        'app_private.f23_subscription_expiry_notices_process_one(uuid,uuid,uuid,timestamptz)';
       const original = await definition(tx, identity);
       const mutant = original.replace(
         "p.role = 'trainer'::public.staff_role",
@@ -945,7 +945,7 @@ describe('Spec 028 F23 expiry evaluator', () => {
   it('re-resolves the subscription after the client lock and rejects stale-candidate routing', async () => {
     const [row] = await p.db`
       select pg_catalog.pg_get_functiondef(
-        'app_private.f23_subscription_expiry_notices_run(timestamptz,integer)'::regprocedure
+        'app_private.f23_subscription_expiry_notices_process_one(uuid,uuid,uuid,timestamptz)'::regprocedure
       ) as definition`;
     const definition = row!.definition as string;
     const satisfiesCanonicalRouting = (body: string) => {
@@ -959,10 +959,9 @@ describe('Spec 028 F23 expiry evaluator', () => {
         'select s.* into subscription',
         resolve,
       );
-      const nextLoop = body.indexOf('end loop;', subscriptionLock);
-      const postLockBody = body.slice(resolve, nextLoop);
+      const postLockBody = body.slice(resolve);
       const candidateReferences =
-        postLockBody.match(/candidate\.subscription_id/g) ?? [];
+        postLockBody.match(/p_subscription_id/g) ?? [];
       return (
         clientLock > clientSelect &&
         resolve > clientLock &&
@@ -972,8 +971,8 @@ describe('Spec 028 F23 expiry evaluator', () => {
     };
     expect(satisfiesCanonicalRouting(definition)).toBe(true);
     const staleCandidateMutant = definition.replace(
-      'canonical_subscription_id := app_private.f19_resolve_subscription_id(\n      candidate.workspace_id, candidate.subscription_id);',
-      'canonical_subscription_id := candidate.subscription_id;',
+      'canonical_subscription_id := app_private.f19_resolve_subscription_id(\n    p_workspace_id, p_subscription_id);',
+      'canonical_subscription_id := p_subscription_id;',
     );
     expect(staleCandidateMutant).not.toBe(definition);
     expect(satisfiesCanonicalRouting(staleCandidateMutant)).toBe(false);

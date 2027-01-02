@@ -2,9 +2,9 @@ import 'server-only';
 /**
  * My work (T10-1, Decision D): one personal page for workload, pay and performance.
  * Sources, all self-scoped by the database:
- *  - loadTrainerToday (directory "mine" + assignment-scoped check-ins + open food requests) for
- *    current responsibilities and client load;
- *  - get_trainer_checkins for the chosen month (follow-ups done, on time, still open);
+ *  - coach_my_work: my clients, what is open with them now, and my follow-ups of the chosen month, all counted in the
+ *    database for this coach alone. "Now" is by whose coach I am now, as in Today and Mine on Check-ins; done and on time are
+ *    by who the coach was when the check-in was sent, as points are;
  *  - p7_get_own_compensation (trainer/sales may read only their own row) for basic salary,
  *    approval and the approved total. No reasons, adjustments or other staff are read.
  *  - trainer_self_performance / trainer_self_payroll (TP-PO-1 B2) for own point totals by
@@ -12,10 +12,7 @@ import 'server-only';
  */
 import type { Actor } from '../auth/authorize';
 import { createSessionClient } from '../supabase/server';
-import type { TrainerCheckinRow } from '../workforce/types';
-import { markRejected } from '../workforce/checkins';
-import type { TodayData } from './model';
-import { loadTrainerToday } from './today-load';
+import type { MyLoad } from './model';
 import { loadTrainerPerformance } from '../trainer-self/performance';
 import { loadTrainerPayroll } from '../trainer-self/payroll';
 import {
@@ -47,14 +44,17 @@ export type MeData = {
   now: number;
   month: string; // YYYY-MM-01 (Cairo)
   currentMonth: string;
-  today: TodayData | null;
+  /** My clients, and what is open with them now. null: it could not be read. */
+  mine: {
+    clients: MyLoad;
+    open: { plan: number; followup: number; food: number; overdue: number };
+  } | null;
   followups:
     | {
         status: 'ok';
         submitted: number;
         done: number;
         onTime: number;
-        open: number;
         weeks: FollowupWeek[];
       }
     | { status: 'error' };
@@ -100,37 +100,72 @@ export function parseMeMonth(
 
 const MONEY = /^\d+\.\d{2}$/;
 
-type SessionClient = NonNullable<
-  Awaited<ReturnType<typeof createSessionClient>>
->;
-
-/** get_trainer_checkins caps p_limit at 100: page through (bounded at 500 rows). */
-async function readMonthCheckins(
-  client: SessionClient,
-  workspaceId: string,
-  from: string,
-  to: string,
-): Promise<TrainerCheckinRow[] | null> {
-  const rows: TrainerCheckinRow[] = [];
-  for (let offset = 0; offset < 500; offset += 100) {
-    const { data, error } = await client.rpc('get_trainer_checkins', {
-      p_workspace_id: workspaceId,
-      p_from: from,
-      p_to: to,
-      p_limit: 100,
-      p_offset: offset,
-    });
-    if (error || !Array.isArray(data)) return null;
-    const page = await markRejected(
-      client,
-      workspaceId,
-      data as TrainerCheckinRow[],
-    );
-    if (!page) return null;
-    rows.push(...page);
-    if (data.length < 100) break;
+type Raw = Record<string, unknown>;
+const isRaw = (x: unknown): x is Raw =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+/** Every count of `keys`; 0 for one that is not named. null: something else came. */
+function counts<K extends string>(
+  x: unknown,
+  keys: readonly K[],
+): Record<K, number> | null {
+  if (!isRaw(x)) return null;
+  const out = {} as Record<K, number>;
+  for (const k of keys) {
+    const n = x[k] ?? 0;
+    if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) return null;
+    out[k] = n;
   }
-  return rows;
+  return out;
+}
+
+/** The answer of coach_my_work, or null when it is not whole: a number is never guessed. */
+export function parseMyWork(
+  x: unknown,
+): Pick<MeData, 'mine' | 'followups'> | null {
+  if (!isRaw(x) || x.status !== 'ok' || !Array.isArray(x.weeks)) return null;
+  const parts = counts(x.clients, [
+    'active',
+    'frozen',
+    'expiring',
+    'waiting',
+    'expired',
+  ]);
+  const open = counts(x.open, ['plan', 'checkin', 'swap', 'overdue']);
+  const month = counts(x.month, ['sent', 'done', 'on_time']);
+  const start = Date.parse(String(x.opens));
+  if (!parts || !open || !month || Number.isNaN(start)) return null;
+  // 7-day blocks from the 1st of the month, by follow-up time.
+  const weeks: FollowupWeek[] = Array.from({ length: 5 }, (_, i) => ({
+    start: new Date(start + i * 7 * 86_400_000).toISOString(),
+    done: 0,
+    onTime: 0,
+  }));
+  for (const w of x.weeks) {
+    const n = counts(w, ['i', 'done', 'on_time']);
+    if (!n || !weeks[n.i]) return null;
+    weeks[n.i] = { ...weeks[n.i]!, done: n.done, onTime: n.on_time };
+  }
+  return {
+    mine: {
+      clients: {
+        ...parts,
+        total: Object.values(parts).reduce((a, b) => a + b, 0),
+      },
+      open: {
+        plan: open.plan,
+        followup: open.checkin,
+        food: open.swap,
+        overdue: open.overdue,
+      },
+    },
+    followups: {
+      status: 'ok',
+      submitted: month.sent,
+      done: month.done,
+      onTime: month.on_time,
+      weeks,
+    },
+  };
 }
 
 export async function loadTrainerMe(
@@ -141,16 +176,13 @@ export async function loadTrainerMe(
   const client = await createSessionClient();
   if (!client) return null;
   const now = Date.now();
-  const lastDay = new Date(
-    Date.parse(`${shiftMonth(month, 1)}T00:00:00Z`) - 86_400_000,
-  )
-    .toISOString()
-    .slice(0, 10);
   const months = Array.from({ length: 6 }, (_, i) => shiftMonth(month, -i));
 
-  const [today, checkins, perf, payroll, reasons, ...pays] = await Promise.all([
-    loadTrainerToday(actor, workspaceId, ''),
-    readMonthCheckins(client, workspaceId, month, lastDay),
+  const [work, perf, payroll, reasons, ...pays] = await Promise.all([
+    client.rpc('coach_my_work', {
+      p_workspace_id: workspaceId,
+      p_month: month,
+    }),
     loadTrainerPerformance(client, actor, workspaceId, month),
     loadTrainerPayroll(client, actor, workspaceId, month),
     readMyAdjustments(client, month),
@@ -200,50 +232,10 @@ export async function loadTrainerMe(
     };
   });
 
-  let followups: MeData['followups'] = { status: 'error' };
-  if (checkins) {
-    const rows = checkins;
-    const submitted = rows.filter((r) => r.submitted_at);
-    const done = submitted.filter((r) => r.followup_status === 'Followed Up');
-    const onTime = done.filter(
-      (r) =>
-        r.followup_at &&
-        r.followup_due_at &&
-        // One the platform owner did not accept cost the same as a late one.
-        r.rejected_reason === undefined &&
-        Date.parse(r.followup_at) <= Date.parse(r.followup_due_at),
-    );
-    const open = submitted.filter(
-      (r) => r.followup_status === 'Pending' || r.followup_status === 'Late',
-    );
-    // Weekly buckets (7-day blocks from the 1st of the month), by follow-up time.
-    const start = Date.parse(`${month}T00:00:00+02:00`);
-    const weeks: FollowupWeek[] = Array.from({ length: 5 }, (_, i) => ({
-      start: new Date(start + i * 7 * 86_400_000).toISOString(),
-      done: 0,
-      onTime: 0,
-    }));
-    for (const r of done) {
-      if (!r.followup_at) continue;
-      const idx = Math.min(
-        4,
-        Math.max(
-          0,
-          Math.floor((Date.parse(r.followup_at) - start) / (7 * 86_400_000)),
-        ),
-      );
-      weeks[idx]!.done += 1;
-      if (onTime.includes(r)) weeks[idx]!.onTime += 1;
-    }
-    followups = {
-      status: 'ok',
-      submitted: submitted.length,
-      done: done.length,
-      onTime: onTime.length,
-      open: open.length,
-      weeks,
-    };
-  }
+  const { mine, followups } = (work.error ? null : parseMyWork(work.data)) ?? {
+    mine: null,
+    followups: { status: 'error' as const },
+  };
 
   const points: MeData['points'] =
     perf.status === 'ok'
@@ -264,7 +256,7 @@ export async function loadTrainerMe(
     now,
     month,
     currentMonth: cairoMonthOf(now),
-    today,
+    mine,
     followups,
     pay,
     points,

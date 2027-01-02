@@ -14,6 +14,7 @@ import {
 } from '../../../lib/platform-owner/downgrade';
 import { tierLabel, type TierRank } from '../../../lib/packages/tier-label';
 import { Act, Ask, useFile, useSay } from './kit';
+import { agreed, dropped, movedTo } from './proof';
 import { add, currentTerm, iceNow, lastEnd, type Client } from './model';
 
 export type When = 'now' | 'date' | 'renewal';
@@ -79,6 +80,7 @@ function Agreed({ p, close }: { p: Planned; close: () => void }) {
   const say = useSay(),
     { t } = say,
     { port, act } = useFile(),
+    less = port.less!,
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState<string | null>(null);
   return (
@@ -98,7 +100,7 @@ function Agreed({ p, close }: { p: Planned; close: () => void }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const done = await act(() => port.dropDowngrade(p.id));
+          const done = await act(() => less.drop(p.id), dropped(p.id));
           setBusy(false);
           if (done.ok) close();
           else setFailed(say.why(done.why));
@@ -114,6 +116,7 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
   const say = useSay(),
     { t, n, date, unit, money, lang } = say,
     { port, act } = useFile(),
+    less = port.less!,
     id = useId(),
     planned = c.sub?.next ?? null,
     now = currentTerm(c)!,
@@ -133,8 +136,8 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
     day = when === 'date' && good ? on : null;
   useEffect(() => {
     let here = true;
-    port
-      .smaller(day)
+    less
+      .offers(day)
       .catch(() => null)
       .then((x) => {
         if (here) setFound(x ?? 'failed');
@@ -142,7 +145,7 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
     return () => {
       here = false;
     };
-  }, [port, day, turn]);
+  }, [less, day, turn]);
   if (found === null)
     return (
       <p className="cd-note" role="status">
@@ -385,7 +388,7 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
                   planned.state === 'ready'
                 }
                 close={close}
-                go={() => act(() => port.planDowngrade(p))}
+                go={() => act(() => less.plan(p), agreed(p.id, null))}
               />
             </>
           ) : stop ? (
@@ -463,15 +466,17 @@ function Choose({ c, close }: { c: Client; close: () => void }) {
               }
               close={close}
               go={(give, returned) =>
-                act(() =>
-                  when === 'date'
-                    ? port.planDowngrade(p, { ...give, on })
-                    : port.moveToSmaller(p, {
-                        ...give,
-                        on: found.today,
-                        plan: null,
-                        returned,
-                      }),
+                act(
+                  () =>
+                    when === 'date'
+                      ? less.plan(p, { ...give, on })
+                      : less.move(p, {
+                          ...give,
+                          on: found.today,
+                          plan: null,
+                          returned,
+                        }),
+                  when === 'date' ? agreed(p.id, on) : movedTo(p.id),
                 )
               }
             />
@@ -496,6 +501,7 @@ function Due({
 }) {
   const { t, n, date, money } = useSay(),
     { port, act } = useFile(),
+    less = port.less!,
     now = currentTerm(c)!,
     offer = { id: p.offer, minor: p.minor, cur: p.cur };
   return (
@@ -548,13 +554,15 @@ function Due({
         label={t('Confirm the move', 'أكّد النقل')}
         close={close}
         go={(give, returned) =>
-          act(() =>
-            port.moveToSmaller(offer, {
-              ...give,
-              on: p.on,
-              plan: p.id,
-              returned,
-            }),
+          act(
+            () =>
+              less.move(offer, {
+                ...give,
+                on: p.on,
+                plan: p.id,
+                returned,
+              }),
+            movedTo(offer.id),
           )
         }
       />

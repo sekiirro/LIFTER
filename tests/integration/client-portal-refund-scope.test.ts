@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import type { TransactionSql } from 'postgres';
+import { parseDirectoryResult } from '../../lib/client-directory/query';
 import {
   clientContext,
   graph,
@@ -108,6 +109,28 @@ it('returns the scope on directory rows and keeps the helper private', async () 
         'app_private.f22_refund_scope(uuid,uuid)', 'EXECUTE') as allowed`;
       expect(g!.allowed, role).toBe(false);
     }
+  });
+});
+
+it('a client who keeps the plan after a partial refund is a row the directory reader accepts', async () => {
+  const f = await clientContext();
+  await probe(async (tx) => {
+    const ids = await graph(tx, f);
+    await refund(tx, f, ids, '600');
+    const answer = await asUser(tx, f.trainerA.userId, async () => {
+      const [value] = await tx`select public.staff_client_directory(
+        ${f.wsA.id}::uuid, null, null, null, 100, 0) as value`;
+      return value!.value as unknown;
+    });
+    /* One refused row would close the whole list. */
+    const read = parseDirectoryResult(answer, null);
+    expect(read.status).toBe('ok');
+    expect(
+      read.status === 'ok' && read.rows.find((r) => r.clientId === ids.client),
+    ).toMatchObject({
+      subscriptionStatus: 'awaiting_activation',
+      refundScope: null,
+    });
   });
 });
 

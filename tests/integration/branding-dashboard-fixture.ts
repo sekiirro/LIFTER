@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { admin, anonClient, checked, createStaff, sql } from './harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
+import { publishDraft } from './publish-draft';
 
 async function createWorkspaceOwner(label: string, workspaceCount: number) {
   const email = `f14-dashboard-${label}-${randomUUID()}@example.test`;
@@ -51,7 +52,7 @@ async function createWorkspaceOwner(label: string, workspaceCount: number) {
   if (signedIn.error || !signedIn.data.session)
     throw new Error('Dashboard owner sign-in failed');
   for (const [index, workspace] of workspaces.entries()) {
-    const revision = checked(
+    checked(
       await client.rpc('branding_draft_save', {
         workspace_id: workspace.id,
         expected_revision: 0,
@@ -60,13 +61,8 @@ async function createWorkspaceOwner(label: string, workspaceCount: number) {
           color: index === 0 ? '#2563EB' : '#FF00FF',
         },
       }),
-    ) as number;
-    checked(
-      await client.rpc('branding_publish', {
-        workspace_id: workspace.id,
-        expected_revision: revision,
-      }),
     );
+    checked(await publishDraft(client, workspace.id));
   }
   return { email, password, session: signedIn.data.session, workspaces };
 }

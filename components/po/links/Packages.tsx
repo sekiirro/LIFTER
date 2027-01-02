@@ -228,13 +228,17 @@ export function Packages({
                     pick(o);
                   }}
                 >
-                  <Tile name={o.nameEn} days={o.durationDays} />
+                  <Tile
+                    name={o.nameEn}
+                    days={o.durationDays}
+                    months={o.durationMonths}
+                  />
                   <span className="rx-pack-name">
                     <bdi>
                       <Found text={name} term={term} />
                     </bdi>
                     <small>
-                      {t.days(o.durationDays)}
+                      {t.term(o.durationDays, o.durationMonths)}
                       {o.market
                         ? `${locale === 'ar' ? '،' : ','} ${t.market[o.market] ?? o.market}`
                         : ''}

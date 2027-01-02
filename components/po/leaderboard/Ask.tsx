@@ -19,6 +19,7 @@ export function Ask({
   on,
   busy,
   failed,
+  still,
   changed,
   onDo,
   onClose,
@@ -35,7 +36,9 @@ export function Ask({
   busy: boolean;
   /** Whether the leaderboard is switched on here. */
   on: boolean;
+  /** `lost`: nobody knows whether it was saved. Then the button asks, it doesn't decide again. */
   failed: Answer | null;
+  still?: boolean;
   /** The public names are not the ones that were shown a moment ago. */
   changed: { gone: string[]; came: string[] } | null;
   onDo: () => void;
@@ -73,7 +76,8 @@ export function Ask({
     month = w.month(result.month);
   /* New names have to be read before the button works again: a second press must not approve them by habit. */
   const [checked, setChecked] = useState<object | null>(null),
-    unread = !!changed && checked !== changed;
+    lost = failed === 'lost',
+    unread = !lost && !!changed && checked !== changed;
   const ids = (r?: Result) => publicOf(r).map((e) => e.id),
     [a, b] = [ids(result), ids(old)],
     reordered =
@@ -188,9 +192,15 @@ export function Ask({
         <p className="lb-wrong" role="alert">
           {failed === 'off'
             ? c.isOff
-            : failed && failed !== 'changed'
-              ? c.failed
-              : ''}
+            : lost
+              ? still
+                ? c.lostStill
+                : c.lost
+              : failed === 'unsaved'
+                ? c.unsaved
+                : failed && failed !== 'changed'
+                  ? c.failed
+                  : ''}
         </p>
         <footer>
           <button
@@ -203,15 +213,19 @@ export function Ask({
           </button>
           <button
             type="button"
-            className={yes ? 'lb-btn lb-go' : 'lb-btn lb-no'}
+            className={yes || lost ? 'lb-btn lb-go' : 'lb-btn lb-no'}
             aria-disabled={working || (yes && unread)}
             onClick={() => !busy && !(yes && unread) && onDo()}
           >
-            {working
-              ? yes
-                ? c.working
-                : c.rejecting
-              : put(yes ? c.approve : c.noDo, { month })}
+            {lost
+              ? working
+                ? c.checking
+                : c.check
+              : working
+                ? yes
+                  ? c.working
+                  : c.rejecting
+                : put(yes ? c.approve : c.noDo, { month })}
           </button>
         </footer>
       </div>

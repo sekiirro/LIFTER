@@ -13,7 +13,14 @@ export const workspaceOwner: PortalTours = {
       path: '/',
       preview: '/showcase/wo',
       name: n('Home', 'الرئيسية'),
-      keeps: ['wo-home-title', 'wo-home-insights', 'wo-home-payments'],
+      keeps: [
+        'wo-home-title',
+        'wo-home-payments',
+        'wo-home-insights',
+        'wo-home-coaches',
+        'wo-home-ending',
+        'wo-home-packages',
+      ],
     },
     {
       path: '/clients',
@@ -30,17 +37,30 @@ export const workspaceOwner: PortalTours = {
     {
       path: '/reports',
       preview: '/showcase/wo/reports',
-      name: n('Reports', 'التقارير'),
+      name: n('Money', 'الفلوس'),
       keeps: ['wo-reports-title', 'wo-reports-tabs', 'wo-reports-table'],
     },
   ],
   places: {
     'wo-home-title': { name: n('The whole Home page', 'الصفحة الرئيسية كلها') },
     'wo-home-insights': {
-      name: n('Collections and packages', 'التحصيل والباقات'),
+      name: n('This month’s collections', 'تحصيلات الشهر'),
     },
     'wo-home-payments': {
-      name: n('Expiring and unpaid', 'اللي قرّب يخلص واللي عليه فلوس'),
+      name: n('What needs you', 'المطلوب منك'),
+      holdsActions: true,
+    },
+    'wo-home-coaches': {
+      name: n('With your coaches', 'عند المدربين'),
+      holdsActions: true,
+    },
+    'wo-home-ending': {
+      name: n('Ending soon', 'اشتراكات قربت تخلص'),
+      holdsActions: true,
+    },
+    'wo-home-packages': {
+      name: n('Clients by package', 'العملاء حسب الباقة'),
+      holdsActions: true,
     },
     'wo-clients-title': {
       name: n('The whole Clients page', 'صفحة العملاء كلها'),
@@ -56,14 +76,21 @@ export const workspaceOwner: PortalTours = {
       holdsActions: true,
     },
     'wo-payments-filter': {
-      name: n('Money pages switch', 'التنقل بين صفحات الفلوس'),
+      name: n('Find a payment', 'البحث في المدفوعات'),
     },
-    'wo-reports-title': { name: n('Reports heading', 'عنوان التقارير') },
-    'wo-reports-tabs': { name: n('Report tabs', 'تابات التقارير') },
+    'wo-reports-title': { name: n('Money heading', 'عنوان الفلوس') },
+    'wo-reports-tabs': {
+      name: n('Month, packages or days', 'الشهر أو الباقات أو الأيام'),
+    },
     'wo-reports-table': {
-      name: n('The whole Reports page', 'صفحة التقارير كلها'),
+      name: n('What explains the month', 'تفاصيل الشهر'),
     },
 
+    'wo-workspace': {
+      name: n('The workspace card', 'كارت المساحة'),
+    },
+    'wo-search': { name: n('Search', 'البحث') },
+    'wo-notifications': { name: n('Notifications', 'الإشعارات') },
     'wo-nav-home': {
       name: n('Home in the menu', 'الرئيسية في القايمة'),
       press: { to: '/' },
@@ -76,7 +103,7 @@ export const workspaceOwner: PortalTours = {
       press: { to: '/clients' },
     },
     'wo-nav-needs-approval': {
-      name: n('Needs approval in the menu', 'محتاج موافقة في القايمة'),
+      name: n('Approvals in the menu', 'الموافقات في القايمة'),
     },
     'wo-nav-registration-links': {
       name: n('Registration links in the menu', 'روابط التسجيل في القايمة'),
@@ -85,21 +112,38 @@ export const workspaceOwner: PortalTours = {
     'wo-nav-packages': {
       name: n('Packages in the menu', 'الباقات في القايمة'),
     },
-    'wo-nav-revenue': {
-      name: n('Revenue in the menu', 'الإيرادات في القايمة'),
-    },
     'wo-nav-payments': {
-      name: n('Payments in the menu', 'الدفعات في القايمة'),
+      name: n('Payments in the menu', 'المدفوعات في القايمة'),
       press: { to: '/payments' },
     },
     'wo-nav-reports': {
-      name: n('Reports in the menu', 'التقارير في القايمة'),
-      press: { to: '/reports' },
+      name: n('Money in the menu', 'الفلوس في القايمة'),
+    },
+    'wo-nav-check-ins': {
+      name: n('Follow-ups in the menu', 'المتابعات في القايمة'),
+    },
+    'wo-nav-team': {
+      name: n('Team in the menu', 'الفريق في القايمة'),
+    },
+    'wo-nav-exercise-library': {
+      name: n('Exercise library in the menu', 'مكتبة التمارين في القايمة'),
+    },
+    'wo-nav-workout-templates': {
+      name: n('Workout templates in the menu', 'قوالب التمارين في القايمة'),
+    },
+    'wo-nav-food-library': {
+      name: n('Food library in the menu', 'مكتبة الأكل في القايمة'),
+    },
+    'wo-nav-nutrition-templates': {
+      name: n('Nutrition templates in the menu', 'قوالب التغذية في القايمة'),
+    },
+    'wo-nav-settings': {
+      name: n('Settings in the menu', 'الإعدادات في القايمة'),
     },
     'wo-nav-leaderboard': {
-      name: n('Leaderboard in the menu', 'الترتيب في القايمة'),
+      name: n('Leaderboard in the menu', 'لوحة الصدارة في القايمة'),
     },
   },
-  renamed: {},
+  renamed: { 'wo-nav-revenue': 'wo-nav-reports' },
   replaced: {},
 };

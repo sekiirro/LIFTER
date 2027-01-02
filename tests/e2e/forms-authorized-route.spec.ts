@@ -18,6 +18,7 @@ import { brandToCssVars } from '../../lib/design/tokens-css';
 import { getMessages } from '../../lib/i18n';
 import { calculateAgeInCairo } from '../../lib/forms/validation';
 import starterContent from '../../lib/forms/s14-starter-content.json';
+import { stateWords } from '../../components/system-states/words';
 
 const db = sql();
 const screenshotDir = join(tmpdir(), 'lifter-s34-f15-r3');
@@ -952,7 +953,7 @@ test('real route supports keyboard progression and presents the same safe not-fo
     /\/forms\/13eba9f4-1551-48ae-bfd2-8c21076533b8$/u,
   );
   await expect(
-    page.getByRole('heading', { name: /404|not found/i }),
+    page.getByRole('heading', { name: stateWords.en.lost.title }),
   ).toBeVisible();
 });
 

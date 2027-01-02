@@ -15,6 +15,8 @@ export type Link = {
   market: string | null;
   tier_rank: number;
   duration_days: number;
+  /** Set when it was sold by the month. Absent from an older database, and then the days are written. */
+  duration_months?: number | null;
   price_minor: string;
   currency: string;
   commission_rate_bp: number | null;
@@ -74,6 +76,8 @@ export type LinksPage = {
   counts: Record<Tab, number>;
   currencies: string[];
   durations: number[];
+  /** The lengths of `durations` that are only ever sold by the month, and how many months. */
+  months?: Record<string, number>;
   /** How many links each choice would leave. */
   facets: {
     payment: Counts;

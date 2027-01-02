@@ -267,6 +267,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      if (fn.proname === 'my_stopped_gyms') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          expect(
+            [...(await inner`select * from public.my_stopped_gyms()`)],
+            fn.proname,
+          ).toEqual([]);
+          await inner`reset role`;
+        });
+        continue;
+      }
       if (fn.proname === 'po_login_entry_read') {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;
@@ -323,6 +334,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           'registration_approval_page', // 20270227000000
           'registration_approval_story',
           'registration_review_context', // 20270321000000
+          'wo_registration_review', // 20270330003000
           'workspace_payments_ledger',
           'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
@@ -426,6 +438,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      if (fn.proname === 'manual_client_create_once') {
+        // 20270330021000: strangers are refused before what they sent is looked at.
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.manual_client_create_once(gen_random_uuid(), '{}'::jsonb) as result`;
+          expect(row!.result, fn.proname).toEqual({ status: 'not_permitted' });
+          await inner`reset role`;
+        });
+        continue;
+      }
       if (fn.proname === 'manual_client_create') {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;
@@ -485,6 +508,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           // S93 reads and priorities: status-envelope denial.
                           'read_priorities',
                           'mark_all_priorities_read',
+                          // Older reads that check the reader first and answer only with the status.
+                          'read_priorities_summary',
+                          'read_priorities_filtered',
+                          'read_priority_client_facts',
+                          'wo_home_payments_page',
+                          'workspace_payments_ledger_page',
+                          'wo_home_summary',
+                          'wo_home_turns',
+                          'wo_home_month',
+                          'wo_home_clients',
+                          'wo_leaderboard_month',
                           'registration_approval_payment_context',
                         ].includes(fn.proname) &&
                           value.status === 'not_permitted') ||
@@ -501,6 +535,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           'remove_form_sending_rule',
                           'read_forms_studio_versions', // 20270117100000
                           'read_forms_studio', // 20270304002000
+                          'read_forms_studio_clients', // 20270330012000
                           'read_form_replies',
                           'save_form_sending', // 20270304001000
                           'use_form_for_new_clients',

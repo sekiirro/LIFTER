@@ -27,7 +27,7 @@ import { All } from './All';
 import { Board, type Place } from './Board';
 import { copyOf, words } from './copy';
 import './leaderboard.css';
-import { lookOf, waitingOf, type Kind } from './model';
+import { lookOf, settledOf, waitingOf, type Kind } from './model';
 import { Failed, Loading } from './Waiting';
 
 const PAGE = '/workspace-leaderboard';
@@ -135,7 +135,7 @@ function Leaderboards({ first }: { first: Promise<LeaderboardFirst | null> }) {
 
 /** A request that never came back is an answer too. */
 const safe = (p: Promise<Changed>): Promise<Changed> =>
-  p.catch(() => ({ answer: 'failed', read: null }) as const);
+  p.catch(() => ({ answer: 'lost', read: null }) as const);
 
 export function LiveLeaderboard({
   ws,
@@ -186,6 +186,13 @@ function Workspace({
   };
   /* The next workspace that waits is asked for only once this one is decided. */
   const [next, setNext] = useState<{ id: string; label: string } | null>(null);
+  const others = () =>
+    void readLeaderboardsAction()
+      .then((all) => {
+        const r = all?.rows.find((x) => x.kind === 'wait' && x.id !== ws);
+        setNext(r ? { id: r.id, label: r.label } : null);
+      })
+      .catch(() => {});
   const go = useCallback(
     (to: Place, how?: 'replace') => {
       const q = new URLSearchParams({ workspace: ws });
@@ -217,13 +224,17 @@ function Workspace({
       go={go}
       decide={async (id, v, shown) => {
         const { answer: a } = await change(decideMonthAction(ws, id, v, shown));
-        if (a === 'done')
-          void readLeaderboardsAction()
-            .then((all) => {
-              const r = all?.rows.find((x) => x.kind === 'wait' && x.id !== ws);
-              setNext(r ? { id: r.id, label: r.label } : null);
-            })
-            .catch(() => {});
+        if (a === 'done') others();
+        return a;
+      }}
+      look={async (id, v) => {
+        working.current = true;
+        const now = await readLedgerAction(ws).catch(() => null);
+        working.current = false;
+        if (!now) return 'lost';
+        setRead(now);
+        const a = settledOf(now.ledger, id, v);
+        if (a === 'done') others();
         return a;
       }}
       prepare={() => change(prepareMonthAction(ws))}

@@ -30,45 +30,31 @@ export async function readWorkspaceBrand(
   workspaceId: string,
 ): Promise<ClientBrand> {
   try {
-    const [
-      { data: brand, error: brandError },
-      { data: theme, error: themeError },
-    ] = await Promise.all([
-      client.rpc('branding_current_read', { workspace_id: workspaceId }),
-      client.rpc('workspace_theme_current_read', { workspace_id: workspaceId }),
-    ]);
-    const themeRow =
-      !themeError && theme && typeof theme === 'object'
-        ? (theme as Record<string, unknown>)
+    const { data, error } = await client.rpc('workspace_theme_current_read', {
+      workspace_id: workspaceId,
+    });
+    const row =
+      !error && data && typeof data === 'object'
+        ? (data as Record<string, unknown>)
         : null;
-    if (themeRow?.published === true) {
-      const parsed = parsePublishedTheme({
-        presetId: themeRow.presetId,
-        color: themeRow.color,
-        cornerStyle: themeRow.cornerStyle,
-        backgroundTone: themeRow.backgroundTone,
-      });
+    if (row?.published !== true)
       return {
         workspaceId,
-        color: parsed.color,
-        cornerStyle: CORNERS[parsed.cornerStyle],
-        backgroundTone: parsed.backgroundTone,
-      };
-    }
-    if (
-      !brandError &&
-      brand &&
-      typeof brand === 'object' &&
-      'color' in brand &&
-      typeof brand.color === 'string'
-    )
-      return {
-        workspaceId,
-        color: brand.color,
         cornerStyle: 'standard',
         backgroundTone: 'neutral',
       };
-    return { workspaceId, cornerStyle: 'standard', backgroundTone: 'neutral' };
+    const theme = parsePublishedTheme({
+      presetId: row.presetId,
+      color: row.color,
+      cornerStyle: row.cornerStyle,
+      backgroundTone: row.backgroundTone,
+    });
+    return {
+      workspaceId,
+      color: theme.color,
+      cornerStyle: CORNERS[theme.cornerStyle],
+      backgroundTone: theme.backgroundTone,
+    };
   } catch {
     return {};
   }

@@ -274,6 +274,8 @@
   background: var(--bg);
   color: var(--label);
   font: inherit;
+  /* Below 16 px an iPhone zooms the page when the field is touched. */
+  font-size: max(16px, 1em);
   min-inline-size: 0;
 }
 .nl-request :is(.nl-input, .nl-select) {
@@ -306,6 +308,7 @@
   background: transparent;
   color: var(--label);
   font: inherit;
+  font-size: max(16px, 1em);
   min-inline-size: 0;
 }
 /* The field around it shows the focus. */

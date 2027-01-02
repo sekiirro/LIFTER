@@ -5,6 +5,7 @@ import {
   parseLocale,
 } from '../../../../../lib/design/preferences';
 import { getMessages } from '../../../../../lib/i18n/index';
+import { Opening } from '../../../../../components/wo/coaches/Opening';
 import { Skeleton } from '../../../../../components/ds/Skeleton';
 
 /**
@@ -15,29 +16,7 @@ export default async function Loading() {
   const store = await cookies();
   const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
   const actor = await requireActor();
-  if (actor.role === 'workspace_owner')
-    return (
-      <main className="mx-auto grid w-full max-w-[1760px] min-w-0 gap-3 px-5 pt-3 pb-6">
-        <div role="status" aria-live="polite" className="sr-only">
-          {m['workforce.checkin.loading']}
-        </div>
-        <h1 className="m-0 text-title-2 font-bold text-label">
-          {m['workforce.checkin.title']}
-        </h1>
-        <div
-          aria-busy="true"
-          data-testid="checkins-loading"
-          className="grid gap-3"
-        >
-          <div aria-hidden className="grid gap-3 xl:grid-cols-3">
-            {Array.from({ length: 3 }, (_, index) => (
-              <Skeleton key={index} className="h-56 rounded-xl" />
-            ))}
-          </div>
-          <Skeleton className="h-[26rem] rounded-xl" />
-        </div>
-      </main>
-    );
+  if (actor.role === 'workspace_owner') return <Opening page="follow" />;
   return (
     <main className="mx-auto flex w-full max-w-[var(--content-width)] min-w-0 flex-col gap-6 px-4 py-6 md:px-5 md:py-8">
       <div role="status" aria-live="polite" className="sr-only">
