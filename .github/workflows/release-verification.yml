@@ -220,12 +220,12 @@ jobs:
           echo "LIFTER_SHOWCASE=0" >> "$GITHUB_ENV"
       - run: node tests/integration/client-accounts-provision.mjs
       - run: node scripts/wait-storage-ready.mjs
+      - name: Install Chromium, Firefox, and WebKit for Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Check product tour anchors (WO & Trainer)
         run: npm run tours:check -- --portal trainer,workspace_owner --tours none
       - name: Build production Next.js app (LIFTER_SHOWCASE=0)
         run: npm run build
-      - name: Install Chromium, Firefox, and WebKit for Playwright
-        run: npx playwright install --with-deps chromium firefox webkit
       - name: Start production server and run cross-browser release checks
         shell: bash
         run: |
