@@ -334,7 +334,8 @@ async function phaseC10kBenchmark() {
           email_normalized, phone_e164, username_normalized, telegram_username,
           approval_state, deletion_state, package_version_id
         )
-        select cid, ${wsId}::uuid, cid, 'B10K' || lpad(g::text, 5, '0'),
+        select cid, ${wsId}::uuid, cid,
+               upper(translate(lpad(to_hex(g + 1048576), 8, 'a'), '01', 'xy')),
                case when g % 5 = 0 then 'أحمد محمود ' || g
                     when g % 3 = 0 then 'Omar Hassan ' || g
                     else 'Client Bench ' || g end,
