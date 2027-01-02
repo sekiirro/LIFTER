@@ -204,30 +204,29 @@ async function main() {
     JSON.stringify(seeded),
   );
 
-  // Also write an isolated tours JSON matching the seeded DB rows so tours.mjs
-  // verifies every saved tour step regardless of sb_secret vs ey* JWT header format.
-  const toursFile = join(OUT_DIR, 'synthetic-saved-tours.json');
-  writeFileSync(
-    toursFile,
-    JSON.stringify(
-      {
-        tours: [
-          {
-            id: seeded.woTourId,
-            portal: 'workspace_owner',
-            name: 'CI Synthetic WO Tour',
-            steps: [
-              { path: '/', anchor: 'wo-home-title', optional: false },
-              { path: '/', anchor: 'wo-home-coaches', optional: false },
-              { path: '/clients', anchor: 'wo-clients-table', optional: false },
-              {
-                path: '/payments',
-                anchor: 'wo-payments-ledger',
-                optional: false,
-              },
-              { path: '/reports', anchor: 'wo-reports-table', optional: false },
-            ],
-          },
+  const hasTrainerRedesign = existsSync('components/tp');
+  const portals = hasTrainerRedesign
+    ? 'trainer,workspace_owner'
+    : 'workspace_owner';
+  const syntheticTours = [
+    {
+      id: seeded.woTourId,
+      portal: 'workspace_owner',
+      name: 'CI Synthetic WO Tour',
+      steps: [
+        { path: '/', anchor: 'wo-home-title', optional: false },
+        { path: '/', anchor: 'wo-home-coaches', optional: false },
+        { path: '/clients', anchor: 'wo-clients-table', optional: false },
+        {
+          path: '/payments',
+          anchor: 'wo-payments-ledger',
+          optional: false,
+        },
+        { path: '/reports', anchor: 'wo-reports-table', optional: false },
+      ],
+    },
+    ...(hasTrainerRedesign
+      ? [
           {
             id: seeded.tpTourId,
             portal: 'trainer',
@@ -248,12 +247,16 @@ async function main() {
               { path: '/me', anchor: 'tp-my-pay', optional: false },
             ],
           },
-        ],
-        releases: [],
-      },
-      null,
-      2,
-    ),
+        ]
+      : []),
+  ];
+
+  // Also write an isolated tours JSON matching the seeded DB rows so tours.mjs
+  // verifies every saved tour step regardless of sb_secret vs ey* JWT header format.
+  const toursFile = join(OUT_DIR, 'synthetic-saved-tours.json');
+  writeFileSync(
+    toursFile,
+    JSON.stringify({ tours: syntheticTours, releases: [] }, null, 2),
   );
 
   const res = spawnSync(
@@ -263,7 +266,7 @@ async function main() {
       'tours:check',
       '--',
       '--portal',
-      'trainer,workspace_owner',
+      portals,
       '--base',
       BASE_URL,
       '--tours',
